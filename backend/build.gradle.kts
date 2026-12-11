@@ -1,19 +1,19 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.allopen") version "2.4.21"
-    kotlin("plugin.jpa") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.allopen") version "2.5.0"
+    kotlin("plugin.jpa") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
 
-    id("com.google.devtools.ksp") version "2.3.14"
+    id("com.google.devtools.ksp") version "2.3.15"
     id("org.sonarqube") version "7.6.0.18749"
     id("net.researchgate.release") version "3.2.0"
-    id("com.google.cloud.tools.jib") version "3.5.4"
+    id("com.google.cloud.tools.jib") version "3.5.5"
 
-    id("io.micronaut.application") version "5.0.2"
-    id("io.micronaut.test-resources") version "5.0.2"
-    id("io.micronaut.aot") version "5.0.2"
+    id("io.micronaut.application") version "5.1.0"
+    id("io.micronaut.test-resources") version "5.1.0"
+    id("io.micronaut.aot") version "5.1.0"
 
     id("maven-publish")
     id("jacoco")
@@ -54,12 +54,12 @@ micronaut {
 
 
 dependencies {
-    implementation("ch.qos.logback:logback-classic:1.6.7")
+    implementation("ch.qos.logback:logback-classic:1.6.8")
     runtimeOnly("org.yaml:snakeyaml")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:6.1.3")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("io.mockk:mockk:1.14.13")
 
     // jackson
     ksp("io.micronaut.serde:micronaut-serde-processor")
@@ -85,13 +85,13 @@ dependencies {
     implementation("io.micronaut.security:micronaut-security")
     implementation("io.micronaut.security:micronaut-security-jwt")
     implementation("io.micronaut.security:micronaut-security-oauth2")
-    aotPlugins("io.micronaut.security:micronaut-security-aot:5.5.2")
+    aotPlugins("io.micronaut.security:micronaut-security-aot:5.5.3")
 
     // kotlin
     implementation("io.micronaut.kotlin:micronaut-kotlin-extension-functions")
     implementation("io.micronaut.kotlin:micronaut-kotlin-runtime")
-    implementation("org.jetbrains.kotlin:kotlin-reflect:2.4.21")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.4.21")
+    implementation("org.jetbrains.kotlin:kotlin-reflect:2.5.0")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.5.0")
 
     // caching
 //    implementation("io.micronaut.cache:micronaut-cache-caffeine")
@@ -117,8 +117,8 @@ dependencies {
     implementation("org.apache.velocity.tools:velocity-tools-generic:3.1")
 
     // OpenHTMLtoPDF
-    implementation("io.github.openhtmltopdf:openhtmltopdf-pdfbox:1.1.113")
-    implementation("io.github.openhtmltopdf:openhtmltopdf-svg-support:1.1.113")
+    implementation("io.github.openhtmltopdf:openhtmltopdf-pdfbox:1.2.3")
+    implementation("io.github.openhtmltopdf:openhtmltopdf-svg-support:1.2.3")
 
     // qrcode
     implementation("com.google.zxing:core:3.5.4")
@@ -138,7 +138,7 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.testcontainers:testcontainers")
-    testImplementation("org.opensearch:opensearch-testcontainers:4.1.0")
+    testImplementation("org.opensearch:opensearch-testcontainers:4.1.1")
     testImplementation("io.micronaut.test:micronaut-test-rest-assured")
     testImplementation("io.fusionauth:fusionauth-jwt:7.0.0")
 
