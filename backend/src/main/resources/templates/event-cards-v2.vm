@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <style type="text/css">
+        @page {
+            size: A4 portrait;
+            margin: 0mm;
+        }
+
+        body {
+            font-family: 'Liberation Sans', Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            color: #18181b;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ── PAGE WRAPPER ─────────────────────────────────────────── */
+        .card-page {
+            page-break-after: always;
+            width: 210mm;
+        }
+
+        .card-page-last {
+            width: 210mm;
+        }
+
+        /* ── KARTENRASTER ─────────────────────────────────────────── */
+        /* Visitenkarten 85 x 55 mm, 2 Spalten x 5 Reihen, Rand 20 mm
+           links/rechts, 11 mm oben. Gestrichelte Schnittlinien liegen
+           auf den Kartenkanten. */
+        .card-sheet {
+            padding: 11mm 20mm 0 20mm;
+        }
+
+        .cards-table {
+            width: 170mm;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .card-slot {
+            width: 85mm;
+            height: 55mm;
+            padding: 0;
+            vertical-align: top;
+            border: 0.3pt dashed #a1a1aa;
+        }
+
+        /* ── KARTE ────────────────────────────────────────────────── */
+        .v-card {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .v-card-stripe {
+            width: 1.5mm;
+            height: 55mm;
+            padding: 0;
+        }
+
+        .v-card-main {
+            vertical-align: top;
+            padding: 3mm 2.5mm 3mm 2.5mm;
+        }
+
+        .v-main-layout {
+            width: 100%;
+            height: 49mm;
+            border-collapse: collapse;
+        }
+
+        .v-main-content {
+            vertical-align: top;
+            padding: 0;
+        }
+
+        .v-main-host {
+            height: 9mm;
+            vertical-align: bottom;
+            padding: 0;
+        }
+
+        /* ── LINKE SEITE ──────────────────────────────────────────── */
+        .v-kicker {
+            font-size: 5.5pt;
+            font-weight: bold;
+            letter-spacing: 0.5pt;
+            text-transform: uppercase;
+            color: #71717a;
+            margin-bottom: 1.5mm;
+        }
+
+        .v-kicker-dot {
+            display: inline-block;
+            width: 1.4mm;
+            height: 1.4mm;
+            border-radius: 0.7mm;
+            margin-right: 1mm;
+        }
+
+        .v-title {
+            font-size: 10.5pt;
+            font-weight: bold;
+            color: #27272a;
+            line-height: 1.15;
+            max-height: 8.8mm;
+            overflow: hidden;
+            margin-bottom: 1.8mm;
+        }
+
+        .v-facts {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .v-fact-icon {
+            width: 3.4mm;
+            padding: 0.5mm 1mm 0.5mm 0;
+            vertical-align: top;
+        }
+
+        .v-fact-text {
+            font-size: 7pt;
+            color: #3f3f46;
+            padding: 0.5mm 0;
+            vertical-align: top;
+        }
+
+        /* ── GASTGEBER ────────────────────────────────────────────── */
+        .v-host {
+            width: 100%;
+            border-collapse: collapse;
+            border-top: 0.3pt solid #e4e4e7;
+        }
+
+        .v-host-avatar-cell {
+            width: 6mm;
+            padding: 1.2mm 1.2mm 0 0;
+            vertical-align: middle;
+        }
+
+        .v-avatar {
+            width: 5mm;
+            height: 5mm;
+            border-radius: 2.5mm;
+            text-align: center;
+            font-size: 5.5pt;
+            font-weight: bold;
+            line-height: 5mm;
+        }
+
+        .v-host-text {
+            padding: 1.2mm 0 0 0;
+            vertical-align: middle;
+        }
+
+        .v-host-name {
+            font-size: 6.5pt;
+            font-weight: bold;
+            color: #27272a;
+        }
+
+        .v-host-role {
+            font-size: 5.5pt;
+            color: #71717a;
+        }
+
+        /* ── QR-PANEL ─────────────────────────────────────────────── */
+        .v-card-qr {
+            width: 28mm;
+            height: 55mm;
+            vertical-align: middle;
+            text-align: center;
+            padding: 0 2mm;
+        }
+
+        .v-qr-box {
+            width: 21mm;
+            padding: 1mm;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 0.3pt solid #d4d4d8;
+            border-radius: 1mm;
+        }
+
+        .v-qr-hint {
+            font-size: 5.5pt;
+            font-weight: bold;
+            letter-spacing: 0.5pt;
+            text-transform: uppercase;
+            color: #52525b;
+            margin-top: 1.5mm;
+        }
+
+        .v-qr-url {
+            font-size: 5pt;
+            letter-spacing: 0.2pt;
+            color: #71717a;
+            margin-top: 0.6mm;
+        }
+    </style>
+</head>
+<body>
+
+#macro(businessCard $info)
+<table class="v-card">
+    <tr>
+        <td class="v-card-stripe" style="background-color:${info.accentColor};"></td>
+        <td class="v-card-main">
+            <table class="v-main-layout">
+                <tr>
+                    <td class="v-main-content">
+                        <div class="v-kicker">
+                            <span class="v-kicker-dot" style="background-color:${info.accentColor};"></span>#if(${title.length()} > 0)$esc.xml(${title})#end#if(${title.length()} > 0 && ${info.categoryLine.length()} > 0) &#183; #end#if(${info.categoryLine.length()} > 0)$esc.xml(${info.categoryLine})#end
+                        </div>
+                        <div class="v-title">$esc.xml(${info.event.title})</div>
+                        <table class="v-facts">
+                            <tr>
+                                <td class="v-fact-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="9" height="9">
+                                        <path fill="#71717a" d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/>
+                                    </svg>
+                                </td>
+                                <td class="v-fact-text">$esc.xml(${info.dateLine})</td>
+                            </tr>
+                            <tr>
+                                <td class="v-fact-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="9" height="9">
+                                        <path fill="#71717a" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                                    </svg>
+                                </td>
+                                <td class="v-fact-text">$esc.xml(${info.location.format()})</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="v-main-host">
+                        <table class="v-host">
+                            <tr>
+                                <td class="v-host-avatar-cell">
+                                    <div class="v-avatar" style="background-color:${info.accentTint}; color:${info.accentColor};">$esc.xml(${info.ownerInitials})</div>
+                                </td>
+                                <td class="v-host-text">
+                                    <div class="v-host-name">$esc.xml(${info.ownerName})</div>
+                                    <div class="v-host-role">Gastgeber</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </td>
+        #if(${info.qrCode} && ${info.qrCode.length()} > 500)
+        <td class="v-card-qr" style="background-color:${info.accentTint};">
+            <div class="v-qr-box">
+                <img src="data:image/png;base64,${info.qrCode}" style="width:19mm; height:19mm;" alt="QR"/>
+            </div>
+            <div class="v-qr-hint">Scan &amp; anmelden</div>
+            <div class="v-qr-url">$esc.xml(${info.urlShort})</div>
+        </td>
+        #end
+    </tr>
+</table>
+#end
+
+#foreach($info in ${content})
+<!-- VISITENKARTEN-BOGEN (85 x 55 mm, 10 Karten) -->
+<div class="#if($foreach.hasNext)card-page#else card-page-last#end">
+
+    <div class="card-sheet">
+        <table class="cards-table">
+            #foreach($row in [1..5])
+            <tr>
+                <td class="card-slot">#businessCard($info)</td>
+                <td class="card-slot">#businessCard($info)</td>
+            </tr>
+            #end
+        </table>
+    </div>
+
+</div><!-- /visitenkarten-bogen -->
+#end
+
+</body>
+</html>

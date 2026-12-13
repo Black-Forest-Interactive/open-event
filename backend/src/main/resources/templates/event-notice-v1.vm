@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <style type="text/css">
+        @page {
+            size: A4 portrait;
+            margin: 0mm;
+        }
+
+        body {
+            font-family: 'Liberation Sans', Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            color: #18181b;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ── PAGE STRUCTURE ───────────────────────────────────────── */
+        .page-1 {
+            page-break-after: always;
+            width: 210mm;
+        }
+
+        .page-2 {
+            width: 210mm;
+        }
+
+        /* ── HEADER BANNER (page 1) ───────────────────────────────── */
+        .header-banner {
+            width: 100%;
+        }
+
+        .header-banner img {
+            width: 100%;
+            display: block;
+        }
+
+        .header-fallback {
+            background-color: #27272a;
+            padding: 10mm 15mm;
+        }
+
+        .header-fallback-inner {
+            width: 100%;
+        }
+
+        .header-logo-cell {
+            vertical-align: middle;
+            width: 30mm;
+        }
+
+        .header-title-cell {
+            vertical-align: middle;
+            padding-left: 8mm;
+        }
+
+        .header-title {
+            font-size: 22pt;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .header-subtitle {
+            font-size: 10pt;
+            color: #a1a1aa;
+            margin-top: 2mm;
+        }
+
+        /* ── COMPACT HEADER (page 2) ──────────────────────────────── */
+        .header-compact {
+            background-color: #27272a;
+            padding: 5mm 15mm;
+        }
+
+        .header-compact-inner {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-compact-logo {
+            width: 22mm;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .header-compact-title {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #ffffff;
+            vertical-align: middle;
+            padding-left: 4pt;
+        }
+
+        .header-compact-date {
+            font-size: 8pt;
+            color: #a1a1aa;
+            text-align: right;
+            vertical-align: middle;
+            white-space: nowrap;
+            width: 38mm;
+        }
+
+        /* ── GREEN ACCENT BAR ─────────────────────────────────────── */
+        .accent-bar {
+            background-color: #059669;
+            height: 4pt;
+            width: 100%;
+        }
+
+        /* ── MAIN CONTENT ─────────────────────────────────────────── */
+        .main-content {
+            padding: 8mm 15mm 6mm 15mm;
+        }
+
+        /* ── SECTION TITLE ────────────────────────────────────────── */
+        .section-title {
+            font-size: 13pt;
+            font-weight: bold;
+            color: #27272a;
+            margin-bottom: 2mm;
+            margin-top: 6mm;
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 1pt solid #e4e4e7;
+            margin: 0 0 5mm 0;
+        }
+
+        /* ── HOW-TO STEPS ─────────────────────────────────────────── */
+        .steps-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 6mm;
+        }
+
+        .step-cell {
+            width: 33%;
+            vertical-align: top;
+            text-align: center;
+            padding: 0 3mm;
+        }
+
+        .step-cell-first {
+            padding-left: 0;
+        }
+
+        .step-cell-last {
+            padding-right: 0;
+        }
+
+        .step-box {
+            border: 1pt solid #e4e4e7;
+            padding: 5mm 4mm;
+        }
+
+        .step-number {
+            font-size: 24pt;
+            font-weight: bold;
+            color: #059669;
+            line-height: 1;
+            margin-bottom: 3mm;
+        }
+
+        .step-icon-row {
+            margin-bottom: 3mm;
+            text-align: center;
+        }
+
+        .step-icon-row svg {
+            display: block;
+            margin: 0 auto;
+        }
+
+        .step-label {
+            font-size: 10pt;
+            font-weight: bold;
+            color: #27272a;
+            margin-bottom: 2mm;
+        }
+
+        .step-desc {
+            font-size: 8.5pt;
+            color: #71717a;
+            line-height: 1.5;
+        }
+
+        /* ── PORTAL QR CODE ───────────────────────────────────────── */
+        .portal-qr-section {
+            text-align: center;
+            margin-top: 8mm;
+            padding: 6mm;
+            border: 1pt solid #e4e4e7;
+            background-color: #fafafa;
+        }
+
+        .portal-qr-label {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #27272a;
+            margin-bottom: 4mm;
+        }
+
+        .portal-qr-desc {
+            font-size: 9pt;
+            color: #3f3f46;
+            margin-bottom: 4mm;
+            line-height: 1.4;
+        }
+
+        .portal-qr-hint {
+            font-size: 8pt;
+            color: #71717a;
+            margin-top: 4mm;
+        }
+
+        /* ── EVENT CARDS ──────────────────────────────────────────── */
+        .event-card {
+            border: 1pt solid #e4e4e7;
+            margin-bottom: 3mm;
+        }
+
+        .event-card-header {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #27272a;
+        }
+
+        .event-card-title-cell {
+            font-size: 10.5pt;
+            font-weight: bold;
+            color: #ffffff;
+            padding: 4pt 8pt;
+            vertical-align: middle;
+        }
+
+        .event-card-seats-cell {
+            font-size: 8pt;
+            color: #a1a1aa;
+            text-align: right;
+            white-space: nowrap;
+            padding: 4pt 8pt;
+            vertical-align: middle;
+            width: 22mm;
+        }
+
+        .event-card-short {
+            font-size: 8.5pt;
+            color: #52525b;
+            line-height: 1.4;
+            padding: 4pt 8pt 0 8pt;
+        }
+
+        .event-card-body {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .event-card-info-cell {
+            vertical-align: top;
+            padding: 4pt 8pt;
+        }
+
+        .event-card-qr-cell {
+            width: 18mm;
+            text-align: center;
+            vertical-align: middle;
+            padding: 4pt 6pt;
+            border-left: 1pt solid #e4e4e7;
+        }
+
+        .info-row {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .info-label {
+            font-size: 7.5pt;
+            font-weight: bold;
+            color: #059669;
+            white-space: nowrap;
+            width: 10mm;
+            padding: 1.5pt 6pt 1.5pt 0;
+            vertical-align: top;
+        }
+
+        .info-value {
+            font-size: 9pt;
+            color: #18181b;
+            padding: 1.5pt 0;
+            vertical-align: top;
+        }
+
+        .info-sep td {
+            border-top: 1pt solid #f0f0f0;
+        }
+
+        .cat-tag {
+            background-color: #d1fae5;
+            color: #064e3b;
+            font-size: 7pt;
+            padding: 1pt 3pt;
+            margin-right: 1pt;
+        }
+
+        /* ── FOOTER ───────────────────────────────────────────────── */
+        .footer {
+            border-top: 1pt solid #e4e4e7;
+            padding: 4pt 15mm;
+            text-align: center;
+            font-size: 7pt;
+            color: #a1a1aa;
+            margin-top: 6mm;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- SEITE 1 — Anleitung + Portal-QR                                 -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<div class="page-1">
+
+    <!-- HEADER -->
+    #if($image && $image.length() > 500)
+    <div class="header-banner">
+        <img src="${image}" alt=""/>
+    </div>
+    #else
+    <div class="header-fallback">
+        <table class="header-fallback-inner"><tr>
+            #if($logo && $logo.length() > 500)
+            <td class="header-logo-cell">
+                <img src="${logo}" style="max-width:28mm; max-height:28mm;" alt=""/>
+            </td>
+            #end
+            <td class="header-title-cell">
+                <div class="header-title">Veranstaltungen</div>
+                <div class="header-subtitle">Aktuelle Termine auf einen Blick</div>
+            </td>
+        </tr></table>
+    </div>
+    #end
+
+    <div class="accent-bar">&#160;</div>
+
+    <div class="main-content">
+
+        <!-- HOW-TO -->
+        <div class="section-title">So meldest Du Dich an</div>
+        <hr class="section-divider"/>
+
+        <table class="steps-table">
+            <tr>
+                <!-- STEP 1 -->
+                <td class="step-cell step-cell-first">
+                    <div class="step-box">
+                        <div class="step-number">1</div>
+                        <div class="step-icon-row">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" style="display:block;margin:0 auto;">
+                                <rect x="3" y="3" width="7" height="7" fill="none" stroke="#27272a" stroke-width="1.5"/>
+                                <rect x="5" y="5" width="3" height="3" fill="#27272a"/>
+                                <rect x="14" y="3" width="7" height="7" fill="none" stroke="#27272a" stroke-width="1.5"/>
+                                <rect x="16" y="5" width="3" height="3" fill="#27272a"/>
+                                <rect x="3" y="14" width="7" height="7" fill="none" stroke="#27272a" stroke-width="1.5"/>
+                                <rect x="5" y="16" width="3" height="3" fill="#27272a"/>
+                                <rect x="14" y="14" width="2" height="2" fill="#27272a"/>
+                                <rect x="17" y="14" width="2" height="2" fill="#27272a"/>
+                                <rect x="20" y="14" width="2" height="2" fill="#27272a"/>
+                                <rect x="14" y="17" width="2" height="2" fill="#27272a"/>
+                                <rect x="20" y="17" width="2" height="2" fill="#27272a"/>
+                                <rect x="14" y="20" width="2" height="2" fill="#27272a"/>
+                                <rect x="17" y="20" width="2" height="2" fill="#27272a"/>
+                                <rect x="20" y="20" width="2" height="2" fill="#27272a"/>
+                            </svg>
+                        </div>
+                        <div class="step-label">QR-Code scannen</div>
+                        <div class="step-desc">
+                            &#214;ffne die Kamera-App und scanne den QR-Code
+                            der gew&#252;nschten Veranstaltung.
+                        </div>
+                    </div>
+                </td>
+
+                <!-- STEP 2 -->
+                <td class="step-cell">
+                    <div class="step-box">
+                        <div class="step-number">2</div>
+                        <div class="step-icon-row">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" style="display:block;margin:0 auto;">
+                                <line x1="5" y1="12" x2="19" y2="12" stroke="#27272a" stroke-width="2" stroke-linecap="round"/>
+                                <polyline points="13,6 19,12 13,18" fill="none" stroke="#27272a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="step-label">&#187;Anmelden&#171; dr&#252;cken</div>
+                        <div class="step-desc">
+                            Du wirst zur Veranstaltungsseite weitergeleitet.
+                            Klicke dort auf den Button &#187;Anmelden&#171;.
+                        </div>
+                    </div>
+                </td>
+
+                <!-- STEP 3 -->
+                <td class="step-cell step-cell-last">
+                    <div class="step-box">
+                        <div class="step-number">3</div>
+                        <div class="step-icon-row">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" style="display:block;margin:0 auto;">
+                                <rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="#27272a" stroke-width="1.5"/>
+                                <polyline points="2,4 12,13 22,4" fill="none" stroke="#27272a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="step-label">E-Mail best&#228;tigen</div>
+                        <div class="step-desc">
+                            Du erh&#228;ltst eine Best&#228;tigungs-E-Mail.
+                            Klicke darin auf den Aktivierungslink.
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- PORTAL QR CODE -->
+        #if($portalQrCode && $portalQrCode.length() > 500)
+        <div class="portal-qr-section">
+            <div class="portal-qr-label">Alle Veranstaltungen auf einen Blick</div>
+            <div class="portal-qr-desc">
+                Scanne den QR-Code und entdecke alle aktuellen Veranstaltungen &#8211;
+                mit der M&#246;glichkeit, Dich direkt online anzumelden.
+            </div>
+            <img src="data:image/png;base64,${portalQrCode}" style="width:50mm; height:50mm;" alt="Portal QR Code"/>
+            #if($portalUrl && $portalUrl.length() > 0)
+            <div class="portal-qr-hint">$esc.xml(${portalUrl})</div>
+            #end
+        </div>
+        #end
+
+    </div><!-- /main-content -->
+
+    <div class="footer">
+        Stand: ${date} &#160;&#183;&#160; Open Event
+    </div>
+
+</div><!-- /page-1 -->
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- SEITE 2 — Aktuelle Veranstaltungen                              -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<div class="page-2">
+
+    <!-- COMPACT HEADER -->
+    <div class="header-compact">
+        <table class="header-compact-inner"><tr>
+            #if($logo && $logo.length() > 500)
+            <td class="header-compact-logo">
+                <img src="${logo}" style="max-height:18pt; max-width:20mm;" alt=""/>
+            </td>
+            #end
+            <td class="header-compact-title">Aktuelle Veranstaltungen</td>
+            <td class="header-compact-date">Stand: ${date}</td>
+        </tr></table>
+    </div>
+
+    <div class="accent-bar">&#160;</div>
+
+    <div class="main-content">
+
+        #foreach($info in ${content})
+        <div class="event-card">
+
+            <!-- CARD HEADER: Titel + max. Plätze -->
+            <table class="event-card-header"><tr>
+                <td class="event-card-title-cell">$esc.xml(${info.event.title})</td>
+                <td class="event-card-seats-cell">max. $esc.xml(${info.registration.registration.maxGuestAmount}) Pl&#228;tze</td>
+            </tr></table>
+
+            <!-- SHORT TEXT -->
+            #if(${info.shortDescription} && ${info.shortDescription.length()} > 0)
+            <div class="event-card-short">${info.shortDescription}</div>
+            #end
+
+            <!-- CARD BODY: Info-Zeilen + QR -->
+            <table class="event-card-body"><tr>
+                <td class="event-card-info-cell">
+                    <table class="info-row">
+                        <tr>
+                            <td class="info-label">WANN</td>
+                            <td class="info-value">$esc.xml(${info.event.format()})</td>
+                        </tr>
+                        <tr class="info-sep">
+                            <td class="info-label">WO</td>
+                            <td class="info-value">$esc.xml(${info.location.format()})</td>
+                        </tr>
+                        #if(!${info.categories.isEmpty()})
+                        <tr class="info-sep">
+                            <td class="info-label">&#160;</td>
+                            <td class="info-value">
+                                #foreach($cat in ${info.categories})
+                                <span class="cat-tag">$esc.xml(${cat.name})</span>
+                                #end
+                            </td>
+                        </tr>
+                        #end
+                    </table>
+                </td>
+                <td class="event-card-qr-cell">
+                    <img src="data:image/png;base64,${info.qrCode}" style="width:15mm; height:15mm;" alt="QR"/>
+                </td>
+            </tr></table>
+
+        </div><!-- /event-card -->
+        #end
+
+    </div><!-- /main-content -->
+
+    <div class="footer">
+        Stand: ${date} &#160;&#183;&#160; Open Event
+        #if($logo && $logo.length() > 500)
+        &#160;&#183;&#160; <img src="${logo}" style="max-height:9pt; vertical-align:middle;" alt=""/>
+        #end
+    </div>
+
+</div><!-- /page-2 -->
+
+</body>
+</html>

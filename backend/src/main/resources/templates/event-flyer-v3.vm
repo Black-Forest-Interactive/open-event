@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <style type="text/css">
+        @page {
+            size: A4 portrait;
+            margin: 0mm;
+        }
+
+        body {
+            font-family: 'Liberation Sans', Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            color: #18181b;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ── PAGE WRAPPER ─────────────────────────────────────────── */
+        .event-page {
+            page-break-after: always;
+            width: 210mm;
+        }
+
+        .event-page-last {
+            width: 210mm;
+        }
+
+        /* ── TOP BAR ──────────────────────────────────────────────── */
+        .top-bar {
+            background-color: #27272a;
+            padding: 7pt 28pt;
+        }
+
+        .top-bar-inner {
+            width: 100%;
+        }
+
+        .top-bar-date {
+            font-size: 7.5pt;
+            color: #a1a1aa;
+            vertical-align: middle;
+        }
+
+        .top-bar-logo {
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        /* ── BANNER ───────────────────────────────────────────────── */
+        .banner-wrap {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .banner-wrap img {
+            width: 100%;
+            display: block;
+        }
+
+        /* ── BODY ─────────────────────────────────────────────────── */
+        .body-content {
+            padding: 8mm 15mm 6mm 15mm;
+        }
+
+        /* ── TITLE ────────────────────────────────────────────────── */
+        .event-title {
+            font-size: 20pt;
+            font-weight: bold;
+            color: #27272a;
+            padding-bottom: 3mm;
+            border-bottom: 2pt solid #059669;
+            margin-bottom: 5mm;
+        }
+
+        /* ── SHORT TEXT ───────────────────────────────────────────── */
+        .short-description {
+            font-size: 10.5pt;
+            color: #52525b;
+            line-height: 1.5;
+            margin-bottom: 5mm;
+        }
+
+        /* ── INFO + QR OUTER TABLE ────────────────────────────────── */
+        .layout-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        /* ── INFO BOX (left column) ───────────────────────────────── */
+        .info-cell {
+            vertical-align: top;
+            width: 62%;
+            border: 1pt solid #e4e4e7;
+            padding: 0;
+        }
+
+        .info-grid {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .info-label {
+            font-weight: bold;
+            font-size: 7.5pt;
+            color: #059669;
+            white-space: nowrap;
+            width: 14mm;
+            padding: 5pt 6pt 5pt 8pt;
+            vertical-align: top;
+        }
+
+        .info-value {
+            font-size: 9.5pt;
+            color: #18181b;
+            padding: 5pt 8pt;
+            vertical-align: top;
+        }
+
+        .info-row-sep td {
+            border-top: 1pt solid #f0f0f0;
+        }
+
+        .badge {
+            background-color: #e4e4e7;
+            color: #27272a;
+            font-size: 9pt;
+            font-weight: bold;
+            padding: 1pt 5pt;
+        }
+
+        .tag {
+            background-color: #d1fae5;
+            color: #064e3b;
+            font-size: 7.5pt;
+            padding: 1pt 4pt;
+            margin-right: 2pt;
+        }
+
+        /* ── QR BOX (right column) ────────────────────────────────── */
+        .qr-cell {
+            vertical-align: top;
+            width: 38%;
+            border: 1pt solid #e4e4e7;
+            border-left: none;
+            text-align: center;
+            padding: 8pt;
+        }
+
+        .qr-heading {
+            font-size: 8pt;
+            font-weight: bold;
+            color: #059669;
+            margin-bottom: 5pt;
+        }
+
+        .qr-hint {
+            font-size: 7pt;
+            color: #71717a;
+            margin-top: 5pt;
+        }
+
+        /* ── DESCRIPTION ──────────────────────────────────────────── */
+        .description {
+            margin-top: 6mm;
+            font-size: 9.5pt;
+            color: #3f3f46;
+            line-height: 1.5;
+        }
+
+        /* ── FOOTER ───────────────────────────────────────────────── */
+        .footer {
+            border-top: 1pt solid #e4e4e7;
+            padding: 4pt 28pt;
+            text-align: center;
+            font-size: 7pt;
+            color: #a1a1aa;
+            margin-top: 8mm;
+        }
+    </style>
+</head>
+<body>
+
+#foreach($info in ${content})
+<div class="#if($foreach.hasNext)event-page#else event-page-last#end">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <table class="top-bar-inner"><tr>
+            <td class="top-bar-date">Stand: ${date}</td>
+            <td class="top-bar-logo">
+                #if($logo && $logo.length() > 500)
+                <img src="${logo}" style="max-height:22pt; max-width:65pt;" alt=""/>
+                #end
+            </td>
+        </tr></table>
+    </div>
+
+    <!-- BANNER -->
+    #if($image && $image.length() > 500)
+    <div class="banner-wrap">
+        <img src="${image}" alt=""/>
+    </div>
+    #end
+
+    <!-- BODY CONTENT -->
+    <div class="body-content">
+
+        <!-- TITLE -->
+        <div class="event-title">$esc.xml(${info.event.title})</div>
+
+        <!-- SHORT TEXT -->
+        #if(${info.shortDescription} && ${info.shortDescription.length()} > 0)
+        <div class="short-description">${info.shortDescription}</div>
+        #end
+
+        <!-- INFO TABLE + QR CODE -->
+        <table class="layout-table">
+            <tr>
+                <!-- Left column: details -->
+                <td class="info-cell">
+                    <table class="info-grid">
+                        <tr>
+                            <td class="info-label">WER</td>
+                            <td class="info-value">$esc.xml(${info.event.owner.getTitle()})</td>
+                        </tr>
+                        <tr class="info-row-sep">
+                            <td class="info-label">WO</td>
+                            <td class="info-value">$esc.xml(${info.location.format()})</td>
+                        </tr>
+                        <tr class="info-row-sep">
+                            <td class="info-label">WANN</td>
+                            <td class="info-value">$esc.xml(${info.event.format()})</td>
+                        </tr>
+                        <tr class="info-row-sep">
+                            <td class="info-label">PLÄTZE</td>
+                            <td class="info-value">
+                                <span class="badge">max. $esc.xml(${info.registration.registration.maxGuestAmount})</span>
+                            </td>
+                        </tr>
+                        #if(!${info.categories.isEmpty()})
+                        <tr class="info-row-sep">
+                            <td class="info-label">KATEGORIE</td>
+                            <td class="info-value">
+                                #foreach($cat in ${info.categories})
+                                <span class="tag">$esc.xml(${cat.name})</span>
+                                #end
+                            </td>
+                        </tr>
+                        #end
+                    </table>
+                </td>
+
+                <!-- Right column: QR code -->
+                <td class="qr-cell">
+                    <div class="qr-heading">Online-Anmeldung</div>
+                    <img src="data:image/png;base64,${info.qrCode}" style="width:42mm; height:42mm;" alt="QR Code"/>
+                    <div class="qr-hint">QR-Code scannen &#183; Anmelden &#183; E-Mail best&#228;tigen</div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- DESCRIPTION -->
+        #if(${info.description} && ${info.description.length()} > 0)
+        <div class="description">${info.description}</div>
+        #end
+
+    </div><!-- /body-content -->
+
+    <!-- FOOTER -->
+    <div class="footer">
+        Open Event &#160;&#183;&#160; Stand: ${date}
+    </div>
+
+</div><!-- /event-page -->
+#end
+
+</body>
+</html>
