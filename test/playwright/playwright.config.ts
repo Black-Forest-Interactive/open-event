@@ -26,12 +26,12 @@ const viewports: Record<string, Project['use']> = {
 
 // Restrict via env, e.g. APPS=portal,admin VIEWPORTS=mobile-android,desktop-fhd
 const appFilter = process.env.APPS?.split(',').map((s) => s.trim())
-const viewportFilter = process.env.VIEWPORTS?.split(',').map((s) => s.trim())
+const viewportFilter = process.env.VIEWPORTS?.split(',').map((s) => s.trim()).filter(Boolean)
 
 const enabledApps = (Object.keys(apps) as AppName[]).filter(
   (app) => apps[app] && (!appFilter || appFilter.includes(app))
 )
-const enabledViewports = Object.keys(viewports).filter((v) => !viewportFilter || viewportFilter.includes(v))
+const enabledViewports = Object.keys(viewports).filter((v) => !viewportFilter?.length || viewportFilter.includes(v))
 
 const authApps = enabledApps.filter((app) => app !== 'external')
 

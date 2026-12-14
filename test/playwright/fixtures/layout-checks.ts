@@ -6,6 +6,9 @@ export interface LayoutFinding {
     | 'overlap'
     | 'small-touch-target'
     | 'icon-size-mismatch'
+    | 'text-overlap'
+    | 'text-overflow'
+    | 'occluded'
   severity: 'error' | 'warn' | 'info'
   selector: string
   detail: string
@@ -157,6 +160,125 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
         rect: rectOf(r)
       })
     }
+  }
+
+  // Text boxes: the rendered line boxes of every element's own text (not its children's), measured via Range.
+  // This catches text that collides with other text or spills out of its box even when overflow is visible.
+  type TextBox = { el: Element; text: string; rects: DOMRect[] }
+  // visible part of a rect after clipping by overflow-hidden/scroll ancestors (null = fully clipped)
+  const clipToAncestors = (el: Element, r: DOMRect): DOMRect | null => {
+    let { left, top, right, bottom } = r
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p)
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue
+      const pr = p.getBoundingClientRect()
+      left = Math.max(left, pr.left)
+      top = Math.max(top, pr.top)
+      right = Math.min(right, pr.right)
+      bottom = Math.max(top, Math.min(bottom, pr.bottom))
+    }
+    return right - left > 1 && bottom - top > 1 ? new DOMRect(left, top, right - left, bottom - top) : null
+  }
+  const textBoxes: TextBox[] = []
+  for (const el of all) {
+    if (el.tagName === 'MAT-ICON' || el.closest('mat-icon, svg, script, style')) continue
+    const nodes = Array.from(el.childNodes).filter((n) => n.nodeType === 3 && n.textContent!.trim().length > 0)
+    if (!nodes.length) continue
+    const rects: DOMRect[] = []
+    for (const n of nodes) {
+      const range = document.createRange()
+      range.selectNodeContents(n)
+      for (const r of Array.from(range.getClientRects())) {
+        const visible = r.width > 1 && r.height > 1 ? clipToAncestors(el, r) : null
+        if (visible) rects.push(visible)
+      }
+    }
+    if (rects.length) textBoxes.push({ el, text: el.textContent!.trim().slice(0, 60), rects })
+  }
+  const intersect = (a: DOMRect, b: DOMRect) => ({
+    w: Math.min(a.right, b.right) - Math.max(a.left, b.left),
+    h: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+  })
+
+  // 7. Text running into other text (e.g. a wrapped hint lying on the next field's label)
+  const boxes = textBoxes.slice(0, 600)
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i]
+      const b = boxes[j]
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue
+      let hit: { w: number; h: number } | undefined
+      for (const ra of a.rects) {
+        for (const rb of b.rects) {
+          const o = intersect(ra, rb)
+          if (o.w > 2 && o.h > 2) hit = o
+        }
+      }
+      if (hit) {
+        push('text-overlap', {
+          severity: 'error',
+          selector: `${selectorOf(a.el)}  <->  ${selectorOf(b.el)}`,
+          detail: `"${a.text}" overlaps "${b.text}" by ${Math.round(hit.w)}x${Math.round(hit.h)}px`,
+          rect: rectOf(a.el.getBoundingClientRect())
+        })
+      }
+    }
+  }
+
+  // 8. Text spilling out of its own box although overflow is visible (e.g. a 3-line label in a fixed-height button)
+  for (const { el, text, rects } of textBoxes) {
+    const s = getComputedStyle(el)
+    if (s.display === 'inline' || s.overflow === 'hidden' || s.overflowX === 'hidden' || s.overflowX === 'clip') continue
+    const box = el.getBoundingClientRect()
+    const out = rects.some((r) => r.top < box.top - 2 || r.bottom > box.bottom + 2 || r.left < box.left - 2 || r.right > box.right + 2)
+    if (out) {
+      push('text-overflow', {
+        severity: 'error',
+        selector: selectorOf(el),
+        detail: `"${text}" renders outside its ${Math.round(box.width)}x${Math.round(box.height)}px box`,
+        rect: rectOf(box)
+      })
+    }
+  }
+
+  // 9. Visible text / controls covered by an unrelated element (fixed navbars, footers, overlays).
+  // elementFromPoint only sees the current viewport, so only on-screen elements are checked.
+  const vh = window.innerHeight
+  // a point scrolled out of a scroll container is hidden on purpose, not covered
+  const visibleInClippingAncestors = (el: Element, x: number, y: number) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p)
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue
+      const pr = p.getBoundingClientRect()
+      if (x < pr.left || x > pr.right || y < pr.top || y > pr.bottom) return false
+    }
+    return true
+  }
+  const targets: Element[] = [...interactive, ...textBoxes.map((t) => t.el)]
+  const seen = new Set<Element>()
+  for (const el of targets) {
+    if (seen.has(el)) continue
+    seen.add(el)
+    const r = el.getBoundingClientRect()
+    const cx = r.left + r.width / 2
+    const cy = r.top + r.height / 2
+    if (cx < 0 || cy < 0 || cx > vw || cy > vh) continue
+    if (!visibleInClippingAncestors(el, cx, cy)) continue
+    const top = document.elementFromPoint(cx, cy)
+    if (!top || top === el || el.contains(top) || top.contains(el)) continue
+    // a label/wrapper of the same control on top is fine (e.g. mat-form-field infix over its input)
+    if (top.closest('mat-form-field, .mat-mdc-form-field') && top.closest('mat-form-field, .mat-mdc-form-field') === el.closest('mat-form-field, .mat-mdc-form-field')) continue
+    // internal layers of the same button/link/chip (label, ripple, focus indicator) are not covering it
+    const control = 'button, a[href], [role="button"], [role="option"], mat-chip-option, mat-chip, label'
+    if (el.closest(control) && el.closest(control) === top.closest(control)) continue
+    // backdrops of open overlays are not part of the page layout
+    if (top.closest('.cdk-overlay-container')) continue
+    push('occluded', {
+      severity: 'error',
+      selector: `${selectorOf(el)}  covered by  ${selectorOf(top)}`,
+      detail: `centre point (${Math.round(cx)},${Math.round(cy)}) is covered${el.textContent?.trim() ? ` – "${el.textContent.trim().slice(0, 40)}"` : ''}`,
+      rect: rectOf(r)
+    })
   }
 
   return findings

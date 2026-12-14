@@ -28,6 +28,7 @@ services:
       - ./artifacts:/test/artifacts:ro
       - ./reports:/test/reports
       - ./paperclip/agents:/test/agents:ro
+      - ./paperclip/tools:/test/tools:ro
       - ..:/workspace:ro
     pids_limit: 2048
     stop_grace_period: 90s
@@ -42,6 +43,7 @@ services:
     environment:
       RUN_DIR: "/artifacts/${RUN_ID:-local}"
       APPS: "${APPS:-}"
+      VIEWPORTS: "${VIEWPORTS:-}"
       CI: "1"
     volumes:
       - ./playwright:/e2e

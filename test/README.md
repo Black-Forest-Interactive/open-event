@@ -5,7 +5,7 @@ Automatisierte E2E-QS für portal-app, admin-app und external-app gegen die Dev-
 1. **Playwright** (Container) besucht jede Route in 6 Viewports (mobile-android, mobile-ios, tablet-portrait, tablet-landscape, desktop-hd, desktop-fhd), macht Full-Page-Screenshots (Light + Dark), sammelt JS-Fehler, fehlgeschlagene Requests, a11y-Verstöße (axe) und Layout-Heuristiken (Overflow, abgeschnittene Texte, Überlappungen, Touch-Ziele, mat-icon-Größen).
 2. **Paperclip** (Container) verteilt den Lauf an drei Claude-Code-Agenten:
    - **A – Result Reviewer** → `reports/<RUN_ID>/review.md`
-   - **B – Visual Inspector** → `reports/<RUN_ID>/visual-findings.md`
+   - **B – Visual Inspector** → `reports/<RUN_ID>/visual-findings.md` + **ein Paperclip-Ticket pro Befund** (Sub-Issue, mit markiertem Ausschnitt des Fehlers; Bilder auch unter `reports/<RUN_ID>/findings/`)
    - **C – Prompt Generator** → `reports/<RUN_ID>/prompts.md` (für Claude Code) + `design-prompts.md` (für Claude Design)
 
 ```
@@ -13,7 +13,8 @@ test/
   run-test.sh            Gesamtlauf
   setup-agents.sh        legt die 3 Agenten einmalig per API an
   podman-compose.yml     paperclip (dauerhaft) + playwright (on demand via run-test.sh)
-  paperclip/agents/*.md  Instruktionen der Agenten (hier anpassen, dann Agent neu anlegen oder im UI ändern)
+  paperclip/agents/*.md  Instruktionen der Agenten (hier anpassen, dann ./setup-agents.sh --update)
+  paperclip/tools/       Werkzeuge der Agenten, im Container unter /test/tools (PNG-Kacheln/-Zuschnitt, Ticket pro Befund)
   playwright/            Playwright-Projekt (tests/routes.ts = Routenliste)
   artifacts/<RUN_ID>/    Screenshots, report.json, html-report, manifest.json   (gitignored)
   reports/<RUN_ID>/      Ergebnisse der Agenten                                  (gitignored)
@@ -63,6 +64,8 @@ Fortschritt der Agenten live im Paperclip-UI (Issue „E2E Portal … / E2E Back
 - Die Agenten laufen mit `--dangerously-skip-permissions` (Paperclip-Default für `claude_local`). Deshalb sind Repo (`/workspace`) und Artefakte **read-only** gemountet; schreiben können sie nur nach `reports/`.
 - Routen mit `:id` werden übersprungen, solange `EVENT_ID` / `EXTERNAL_EVENT_ID` fehlen.
 - Neue Routen in `playwright/tests/routes.ts` ergänzen.
+- Die App scrollt in `mat-sidenav-content`, nicht im Dokument – `fullPage` zeigt daher nur den ersten Bildschirm. Zusätzlich entstehen `<route>.scrollN.png` (inneren Container um je eine Bildschirmhöhe weitergescrollt, max. 6).
+- Layout-Heuristiken messen auch gerenderte Textzeilen: Text auf Text (`text-overlap`), Text außerhalb seiner Box (`text-overflow`) und von fremden Elementen verdeckte Inhalte (`occluded`).
 - Onboarding-Touren (driver.js) werden im Test als „schon gesehen“ markiert, damit sie die Screenshots nicht verdecken. `SHOW_TOURS=1` lässt sie an.
 - Dark-Mode-Screenshots schalten über die App-Einstellung (`localStorage.darkMode` + Reload) um, nicht über ein nachträglich gesetztes `html.dark`.
 - Vom Browser oder der App abgebrochene Requests (`net::ERR_ABORTED`, „Load request cancelled“) gelten nicht als Fehler.

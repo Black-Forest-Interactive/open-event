@@ -77,10 +77,11 @@ for (const app of Object.keys(manifest).sort()) {
     for (const vp of Object.keys(manifest[app][route]).sort(sortVp)) {
       const p = manifest[app][route][vp]
       const issues = p.layoutFindings.filter((f) => f.severity !== 'info').length
-      const imgs = [p.screenshots.light, p.screenshots.dark].filter(Boolean) as string[]
+      const sc = p.screenshots
+      const imgs = [sc.light, ...(sc.lightScroll ?? []), sc.dark, ...(sc.darkScroll ?? [])].filter(Boolean) as string[]
       for (const img of imgs) {
         html += `<figure><a href="${esc(rel(img))}" target="_blank"><img loading="lazy" src="${esc(rel(img))}"></a>
-<figcaption>${esc(vp)}${img.includes('.dark.') ? ' · dark' : ''}${issues ? ` · <span class="bad">${issues} Befunde</span>` : ''}</figcaption></figure>`
+<figcaption>${esc(vp)}${img.includes('.dark.') ? ' · dark' : ''}${img.match(/\.scroll(\d+)\./) ? ` · gescrollt ${img.match(/\.scroll(\d+)\./)![1]}` : ''}${issues ? ` · <span class="bad">${issues} Befunde</span>` : ''}</figcaption></figure>`
       }
     }
     html += `</div>`

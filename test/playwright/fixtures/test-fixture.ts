@@ -24,7 +24,12 @@ export interface PageRecord {
   url: string
   title: string
   viewportSize: { width: number; height: number } | null
-  screenshots: { light: string; dark?: string }
+  /**
+   * `light`/`dark` show the first screen. The app scrolls inside an inner container (mat-sidenav-content),
+   * so `fullPage` cannot capture the rest: `lightScroll`/`darkScroll` are that container scrolled down one
+   * screen at a time (`<route>.scroll1.png`, …), the last one possibly overlapping the previous.
+   */
+  screenshots: { light: string; dark?: string; lightScroll?: string[]; darkScroll?: string[] }
   consoleErrors: string[]
   pageErrors: string[]
   failedRequests: { url: string; status: number | string; method: string }[]
@@ -107,6 +112,45 @@ async function settle(page: Page) {
   await page.waitForTimeout(300)
 }
 
+const MAX_SCROLL_SHOTS = 6
+
+/**
+ * Screenshot of the first screen plus one per further screen of the largest inner scroll container.
+ * Returns the extra (scrolled) screenshot paths; the scroll position is reset afterwards.
+ */
+async function captureScreens(page: Page, file: string): Promise<string[]> {
+  await page.screenshot({ path: file, fullPage: true })
+  const info = await page.evaluate(() => {
+    let best: Element | undefined
+    let bestArea = 0
+    for (const el of Array.from(document.body.querySelectorAll('*'))) {
+      const s = getComputedStyle(el)
+      if (!['auto', 'scroll'].includes(s.overflowY) || el.scrollHeight <= el.clientHeight + 1) continue
+      const area = el.clientWidth * el.clientHeight
+      if (area > bestArea) [best, bestArea] = [el, area]
+    }
+    if (!best) return null
+    best.setAttribute('data-e2e-scroller', '')
+    return { scrollHeight: best.scrollHeight, clientHeight: best.clientHeight }
+  })
+  if (!info) return []
+  const steps = Math.min(Math.ceil(info.scrollHeight / info.clientHeight) - 1, MAX_SCROLL_SHOTS)
+  const extra: string[] = []
+  for (let i = 1; i <= steps; i++) {
+    await page.evaluate((top) => document.querySelector('[data-e2e-scroller]')!.scrollTo(0, top), i * info.clientHeight)
+    await page.waitForTimeout(150)
+    const shot = file.replace(/\.png$/, `.scroll${i}.png`)
+    await page.screenshot({ path: shot })
+    extra.push(shot)
+  }
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-e2e-scroller]')
+    el?.scrollTo(0, 0)
+    el?.removeAttribute('data-e2e-scroller')
+  })
+  return extra
+}
+
 async function inspectRoute(
   page: Page,
   testInfo: TestInfo,
@@ -125,7 +169,7 @@ async function inspectRoute(
   const shotDir = path.join(RUN_DIR, 'screenshots', app, viewport)
   fs.mkdirSync(shotDir, { recursive: true })
   const light = path.join(shotDir, `${route.name}.png`)
-  await page.screenshot({ path: light, fullPage: true })
+  const lightScroll = await captureScreens(page, light)
 
   const isMobile = viewport.startsWith('mobile')
   const layoutFindings = await page.evaluate(collectLayoutFindings, {
@@ -143,6 +187,7 @@ async function inspectRoute(
   }))
 
   let dark: string | undefined
+  let darkScroll: string[] = []
   if (route.dark !== false) {
     // Switch via the app's own ThemeService preference, so the toggle icon etc. match the real dark mode.
     // Errors/requests during this reload are collected as well (on purpose: dark-mode-only bugs count).
@@ -151,7 +196,7 @@ async function inspectRoute(
     await settle(page)
     await page.addStyleTag({ content: DISABLE_ANIMATIONS })
     dark = path.join(shotDir, `${route.name}.dark.png`)
-    await page.screenshot({ path: dark, fullPage: true })
+    darkScroll = await captureScreens(page, dark)
     await page.evaluate(() => localStorage.setItem('darkMode', 'false'))
   }
 
@@ -163,7 +208,12 @@ async function inspectRoute(
     url: page.url(),
     title: await page.title(),
     viewportSize: page.viewportSize(),
-    screenshots: { light: path.relative(RUN_DIR, light), dark: dark && path.relative(RUN_DIR, dark) },
+    screenshots: {
+      light: path.relative(RUN_DIR, light),
+      dark: dark && path.relative(RUN_DIR, dark),
+      lightScroll: lightScroll.map((p) => path.relative(RUN_DIR, p)),
+      darkScroll: darkScroll.map((p) => path.relative(RUN_DIR, p))
+    },
     ...collected,
     layoutFindings,
     a11yViolations,
