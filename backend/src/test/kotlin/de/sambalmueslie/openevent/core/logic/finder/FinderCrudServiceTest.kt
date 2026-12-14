@@ -41,7 +41,8 @@ class FinderCrudServiceTest : TimeBasedTest() {
 
     @BeforeEach
     fun setup() {
-        searchOperator.setup()
+        // setup() is @Async; using it here races event creation against the index being deleted and recreated
+        searchOperator.rebuild()
     }
 
     private fun createEvent(actor: Account, day: LocalDate, status: EventStatus = EventStatus.ACTIVE): Event {
