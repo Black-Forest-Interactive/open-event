@@ -50,3 +50,13 @@ src/main/resources/static/
 /templates/
 uploads/
 Open House-handoff
+
+### E2E test pipeline (test/) ###
+test/.env
+test/artifacts/
+test/reports/
+test/playwright/node_modules/
+test/playwright/.auth/
+test/playwright/artifacts/
+test/playwright/test-results/
+test/playwright/playwright-report/

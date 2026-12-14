@@ -28,19 +28,19 @@
             }
             @if (!mobileView()) {
                 <mat-button-toggle-group [hideSingleSelectionIndicator]="true" class="shrink-0" data-tour="event-layout">
-                    <mat-button-toggle (click)="service.setLayout('cards')" [attr.aria-label]="'event.board.cards' | translate" [checked]="service.layout() === 'cards'"
+                    <mat-button-toggle (click)="service.setLayout('cards')" [aria-label]="'event.board.cards' | translate" [checked]="service.layout() === 'cards'"
                                         value="cards">
                         <mat-icon>grid_view</mat-icon>
                     </mat-button-toggle>
-                    <mat-button-toggle (click)="service.setLayout('rows')" [attr.aria-label]="'event.board.rows' | translate" [checked]="service.layout() === 'rows'"
+                    <mat-button-toggle (click)="service.setLayout('rows')" [aria-label]="'event.board.rows' | translate" [checked]="service.layout() === 'rows'"
                                         value="rows">
                         <mat-icon>view_list</mat-icon>
                     </mat-button-toggle>
-                    <mat-button-toggle (click)="service.setLayout('calendar')" [attr.aria-label]="'event.board.calendar' | translate" [checked]="service.layout() === 'calendar'"
+                    <mat-button-toggle (click)="service.setLayout('calendar')" [aria-label]="'event.board.calendar' | translate" [checked]="service.layout() === 'calendar'"
                                         value="calendar">
                         <mat-icon>calendar_month</mat-icon>
                     </mat-button-toggle>
-                    <mat-button-toggle (click)="service.setLayout('map')" [attr.aria-label]="'event.board.map' | translate" [checked]="service.layout() === 'map'"
+                    <mat-button-toggle (click)="service.setLayout('map')" [aria-label]="'event.board.map' | translate" [checked]="service.layout() === 'map'"
                                         value="map">
                         <mat-icon>map</mat-icon>
                     </mat-button-toggle>

@@ -2,10 +2,10 @@
     <ng-container toolbar-right>
         <portal-activity-button></portal-activity-button>
         @if (info(); as info) {
-            <div [matMenuTriggerFor]="userMenu" class="flex items-center gap-2 cursor-pointer px-2">
-                <div class="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-semibold select-none">{{ info.firstName[0] }}{{ info.lastName[0] }}</div>
+            <button [attr.aria-label]="'action.userMenu' | translate" [matMenuTriggerFor]="userMenu" class="flex items-center gap-2 cursor-pointer px-2 bg-transparent border-0 text-inherit rounded-full focus-visible:outline-2 focus-visible:outline-offset-2" type="button">
+                <span aria-hidden="true" class="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center text-white text-xs font-semibold select-none">{{ info.firstName[0] }}{{ info.lastName[0] }}</span>
                 <span class="text-sm font-medium hidden md:block">{{ info.firstName }} {{ info.lastName }}</span>
-            </div>
+            </button>
         }
     </ng-container>
 </lib-app-layout>

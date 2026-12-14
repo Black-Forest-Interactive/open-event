@@ -23,7 +23,9 @@
     "loadMore": "Load more",
     "more": "More",
     "share": "Share",
-    "done": "Done"
+    "done": "Done",
+    "toggleTheme": "Toggle theme",
+    "userMenu": "User menu"
   },
   "event": {
     "type": "Event",
@@ -671,7 +673,8 @@
     "action": {
       "read": "Read",
       "readAll": "All read"
-    }
+    },
+    "unread": "Notifications, {{ count }} unread"
   },
   "paginator": {
     "items": "Items per page",

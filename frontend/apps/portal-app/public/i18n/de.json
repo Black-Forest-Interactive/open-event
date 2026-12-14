@@ -23,7 +23,9 @@
     "loadMore": "Mehr laden",
     "more": "Mehr",
     "share": "Teilen",
-    "done": "Fertig"
+    "done": "Fertig",
+    "toggleTheme": "Design wechseln",
+    "userMenu": "Benutzermenü"
   },
   "event": {
     "type": "Veranstaltungen",
@@ -671,7 +673,8 @@
     "action": {
       "read": "Gelesen",
       "readAll": "Alle gelesen"
-    }
+    },
+    "unread": "Benachrichtigungen, {{ count }} ungelesen"
   },
   "paginator": {
     "items": "Anzahl pro Seite",

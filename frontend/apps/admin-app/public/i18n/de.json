@@ -19,7 +19,8 @@
     "edit": "Bearbeiten",
     "save": "Speichern",
     "delete": "Löschen",
-    "toggleTheme": "Design wechseln"
+    "toggleTheme": "Design wechseln",
+    "userMenu": "Benutzermenü"
   },
   "event": {
     "type": "Veranstaltungen",

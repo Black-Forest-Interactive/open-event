@@ -1,10 +1,10 @@
 <div class="flex flex-col content-center px-5">
     @if (unreadMessages() <= 0) {
-        <a matIconButton routerLink="/activity">
+        <a [attr.aria-label]="'activity.title' | translate" matIconButton routerLink="/activity">
             <mat-icon>notifications</mat-icon>
         </a>
     } @else {
-        <button (click)="clicked.emit($event)" matIconButton>
+        <button (click)="clicked.emit($event)" [attr.aria-label]="'activity.unread' | translate: { count: unreadMessages() }" matIconButton>
             <mat-icon matBadge="{{unreadMessages()}}" matBadgeColor="accent" matBadgeSize="small">notifications
             </mat-icon>
         </button>

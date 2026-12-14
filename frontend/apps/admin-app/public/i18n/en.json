@@ -19,7 +19,8 @@
     "edit": "Edit",
     "save": "Save",
     "delete": "Delete",
-    "toggleTheme": "Toggle theme"
+    "toggleTheme": "Toggle theme",
+    "userMenu": "User menu"
   },
   "event": {
     "type": "Event",

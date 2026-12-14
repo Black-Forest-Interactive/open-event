@@ -1,6 +1,6 @@
 <mat-toolbar class="!h-16 shrink-0 shadow-md z-10 bg-primary-toolbar">
     @if (showMenuToggle()) {
-        <button (click)="menuToggle.emit()" [attr.aria-label]="'action.collapse' | translate" mat-icon-button
+        <button (click)="menuToggle.emit()" [attr.aria-label]="'action.collapse' | translate" matIconButton
                 type="button">
             <mat-icon>menu</mat-icon>
         </button>
@@ -13,12 +13,12 @@
     <span class="flex-1 min-w-2"></span>
     <ng-content select="[toolbar-right]"></ng-content>
     @if (tourService.available()) {
-        <button (click)="tourService.start()" [attr.aria-label]="'action.help' | translate" mat-icon-button
+        <button (click)="tourService.start()" [attr.aria-label]="'action.help' | translate" matIconButton
                 type="button">
             <mat-icon>help_outline</mat-icon>
         </button>
     }
-    <button (click)="themeService.toggle()" [attr.aria-label]="'action.toggleTheme' | translate" mat-icon-button
+    <button (click)="themeService.toggle()" [attr.aria-label]="'action.toggleTheme' | translate" matIconButton
             type="button">
         <mat-icon>{{ themeService.darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
     </button>

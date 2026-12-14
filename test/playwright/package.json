@@ -1,0 +1,17 @@
+{
+  "name": "open-event-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:portal": "APPS=portal,external playwright test",
+    "test:backoffice": "APPS=admin playwright test",
+    "manifest": "tsx scripts/build-manifest.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "tsx": "4.23.16",
+    "typescript": "^5.9.0"
+  }
+}

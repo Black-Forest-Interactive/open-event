@@ -18,18 +18,18 @@
                 <ng-template matStepperIcon="done"><mat-icon>check</mat-icon></ng-template>
 
                 <!-- Schritt 1: Veranstaltung -->
-                <mat-step [editable]="true" [stepControl]="generalGroup" label="{{ 'event.step.event' | translate }}">
-                    <lib-event-change-general [hiddenFields]="generalHiddenFields" [parent]="fg"/>
+                <mat-step [editable]="true" [stepControl]="general.fg" label="{{ 'event.step.event' | translate }}">
+                    <lib-event-change-general #general [hiddenFields]="generalHiddenFields" [parent]="fg"/>
                 </mat-step>
 
                 <!-- Schritt 2: Adresse -->
-                <mat-step [editable]="true" [stepControl]="locationGroup" label="{{ 'event.step.location' | translate }}">
-                    <lib-event-change-location [addressReadAPI]="addressReadAPI" [parent]="fg"/>
+                <mat-step [editable]="true" [stepControl]="location.fg" label="{{ 'event.step.location' | translate }}">
+                    <lib-event-change-location #location [addressReadAPI]="addressReadAPI" [parent]="fg"/>
                 </mat-step>
 
                 <!-- Schritt 3: Sonstiges -->
-                <mat-step [editable]="true" [stepControl]="registrationGroup" label="{{ 'event.step.registration' | translate }}">
-                    <lib-event-change-registration [audienceReadAPI]="audienceReadAPI" [categoryReadAPI]="categoryReadAPI" [hiddenFields]="registrationHiddenFields" [parent]="fg"/>
+                <mat-step [editable]="true" [stepControl]="registration.fg" label="{{ 'event.step.registration' | translate }}">
+                    <lib-event-change-registration #registration [audienceReadAPI]="audienceReadAPI" [categoryReadAPI]="categoryReadAPI" [hiddenFields]="registrationHiddenFields" [parent]="fg"/>
                     <h3 class="text-sm font-semibold pb-2 mt-4 mb-2 border-b border-outline-variant">{{ 'event.contact.title' | translate }}</h3>
                     <lib-event-change-contact [data]="profileContact()" [parent]="fg"/>
                 </mat-step>

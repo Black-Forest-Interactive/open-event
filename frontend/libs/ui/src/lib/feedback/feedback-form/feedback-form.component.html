@@ -29,10 +29,10 @@
     </mat-form-field>
 
     <div class="flex flex-col gap-1">
-        <span class="text-sm"
+        <span class="text-sm" id="feedback-rating-label"
               style="color: var(--mat-sys-on-surface-variant)">{{ 'feedback.rating.label' | translate }}</span>
         <mat-slider class="w-full" discrete max="5" min="1" step="1">
-            <input formControlName="rating" matSliderThumb>
+            <input aria-labelledby="feedback-rating-label" formControlName="rating" matSliderThumb>
         </mat-slider>
         <div class="flex justify-between text-xs px-3" style="color: var(--mat-sys-on-surface-variant)">
             <span>{{ 'feedback.rating.very_unsatisfied' | translate }}</span>

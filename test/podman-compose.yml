@@ -1,0 +1,59 @@
+# E2E test pipeline: Playwright (on demand) + Paperclip (agent orchestration)
+# Usage: see test/README.md — normally via ./run-test.sh
+name: open-event-test
+
+services:
+  paperclip:
+    image: ghcr.io/paperclipai/paperclip:latest
+    ports:
+      - "127.0.0.1:${PAPERCLIP_PORT:-3100}:3100"
+    environment:
+      PAPERCLIP_PUBLIC_URL: "http://localhost:${PAPERCLIP_PORT:-3100}"
+      PAPERCLIP_DEPLOYMENT_MODE: authenticated
+      PAPERCLIP_DEPLOYMENT_EXPOSURE: private
+      PAPERCLIP_TELEMETRY_DISABLED: "1"
+      BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in test/.env}"
+      PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: "${PAPERCLIP_TOOL_ACTION_SIGNING_SECRET:?set PAPERCLIP_TOOL_ACTION_SIGNING_SECRET in test/.env}"
+      PAPERCLIP_AGENT_JWT_SECRET: "${PAPERCLIP_AGENT_JWT_SECRET:?set PAPERCLIP_AGENT_JWT_SECRET in test/.env}"
+      # Workaround for paperclipai/paperclip#18557: point the server-side ACPX verifier at the
+      # image's provider pack (otherwise "claude-agent-acp resolves outside the selected provider root").
+      # Remove once the fix (#20710) is in the published image.
+      PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: /opt/paperclip-runner/provider-pack
+      PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST: /opt/paperclip-runner/provider-pack/package.json
+      # Optional: Claude subscription token (`claude setup-token`). Preferred: connect the
+      # subscription in the Paperclip UI under Apps -> Connections.
+      CLAUDE_CODE_OAUTH_TOKEN: "${CLAUDE_CODE_OAUTH_TOKEN:-}"
+    volumes:
+      - paperclip-data:/paperclip
+      - ./artifacts:/test/artifacts:ro
+      - ./reports:/test/reports
+      - ./paperclip/agents:/test/agents:ro
+      - ..:/workspace:ro
+    pids_limit: 2048
+    stop_grace_period: 90s
+    restart: unless-stopped
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    working_dir: /e2e
+    shm_size: 1gb
+    init: true
+    env_file: .env
+    environment:
+      RUN_DIR: "/artifacts/${RUN_ID:-local}"
+      APPS: "${APPS:-}"
+      CI: "1"
+    volumes:
+      - ./playwright:/e2e
+      - ./artifacts:/artifacts
+    command:
+      - sh
+      - -c
+      - |
+        npm install --no-audit --no-fund --loglevel=error
+        npx playwright test; status=$$?
+        npx tsx scripts/build-manifest.ts
+        exit $$status
+
+volumes:
+  paperclip-data:
