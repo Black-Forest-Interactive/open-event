@@ -22,7 +22,7 @@
             }
         </mat-form-field>
 
-        <mat-chip-listbox class="mat-mdc-chip-set-stacked">
+        <mat-chip-listbox [attr.aria-label]="'event.filter.range.presets' | translate" class="mat-mdc-chip-set-stacked">
             <mat-chip-option (selectionChange)="handlePreselectionChange($event)" [selected]="preselection() === 'today'" color="accent"
                              value="today">
                 <div class="flex flex-row gap-2 items-center">

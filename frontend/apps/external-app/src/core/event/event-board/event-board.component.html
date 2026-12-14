@@ -9,7 +9,7 @@
 
         <div class="flex items-center justify-end gap-2 shrink-0">
             @if (mobileView()) {
-                <button (click)="filterVisible.set(!filterVisible())" matIconButton>
+                <button (click)="filterVisible.set(!filterVisible())" [attr.aria-label]="'event.filter.title' | translate" [attr.aria-expanded]="filterVisible()" matIconButton>
                     <mat-icon>filter_list</mat-icon>
                 </button>
             }

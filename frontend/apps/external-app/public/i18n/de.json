@@ -17,7 +17,7 @@
     "no": "Nein",
     "logout": "Ausloggen",
     "toggleTheme": "Design wechseln",
-    "collapse": "Collapse",
+    "collapse": "Einklappen",
     "close": "Schliesen",
     "ok": "Ok",
     "details": "Details",
@@ -55,7 +55,8 @@
         "week": "Diese Woche",
         "next": "Nächste Woche",
         "errorStart": "Ungültiges Startdatum",
-        "errorEnd": "Ungültiges Enddatum"
+        "errorEnd": "Ungültiges Enddatum",
+        "presets": "Schnellauswahl Zeitraum"
       }
     },
     "property": {

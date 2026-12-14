@@ -7,7 +7,7 @@
     <div class="flex items-center gap-2">
         <lib-board-search (searchChange)="setQuery($event)" class="flex-auto max-w-lg" data-tour="event-search" placeholder="event.search"></lib-board-search>
         @if (mobileView()) {
-            <button (click)="openFilter()" [matBadgeHidden]="activeFilterCount() === 0" [matBadge]="activeFilterCount()" data-tour="event-filter" matIconButton
+            <button (click)="openFilter()" [attr.aria-label]="'event.filter.title' | translate" [matBadgeHidden]="activeFilterCount() === 0" [matBadge]="activeFilterCount()" data-tour="event-filter" matIconButton
                     matBadgeColor="accent" matBadgeSize="small">
                 <mat-icon>filter_list</mat-icon>
             </button>

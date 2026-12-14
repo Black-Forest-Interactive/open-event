@@ -273,7 +273,8 @@
         "start": "Start date",
         "end": "End date",
         "errorStart": "Invalid start date",
-        "errorEnd": "Invalid end date"
+        "errorEnd": "Invalid end date",
+        "presets": "Date range presets"
       },
       "title": "Filter"
     },
@@ -1156,5 +1157,10 @@
       "only": "Only",
       "without": "Without"
     }
+  },
+  "pageNotFound": {
+    "title": "Page not found",
+    "text": "The requested page does not exist or has been moved.",
+    "home": "Go to home"
   }
 }

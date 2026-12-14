@@ -4,7 +4,7 @@
             <h1 class="text-2xl font-semibold text-on-surface">{{ 'address.title' | translate }}</h1>
             <p class="text-sm text-on-surface-variant mt-1">{{ 'address.subtitle' | translate }}</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
             @if (address().length <= 0) {
                 <button (click)="import()" data-tour="address-import" matButton="outlined">
                     <mat-icon>move_up</mat-icon>

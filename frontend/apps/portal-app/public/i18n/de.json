@@ -12,7 +12,7 @@
     "yes": "Ja",
     "no": "Nein",
     "logout": "Ausloggen",
-    "collapse": "Collapse",
+    "collapse": "Einklappen",
     "close": "Schliesen",
     "ok": "Ok",
     "details": "Details",
@@ -207,7 +207,8 @@
         "start": "Startdatum ",
         "end": "Enddatum",
         "errorStart": "Ungültiges Startdatum",
-        "errorEnd": "Ungültiges Enddatum"
+        "errorEnd": "Ungültiges Enddatum",
+        "presets": "Schnellauswahl Zeitraum"
       },
       "title": "Filter"
     },
@@ -1156,5 +1157,10 @@
       "only": "Nur",
       "without": "Ohne"
     }
+  },
+  "pageNotFound": {
+    "title": "Seite nicht gefunden",
+    "text": "Die angeforderte Seite existiert nicht oder wurde verschoben.",
+    "home": "Zur Startseite"
   }
 }

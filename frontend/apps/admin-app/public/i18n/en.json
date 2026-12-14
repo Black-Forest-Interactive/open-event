@@ -841,5 +841,10 @@
       "enabled": "Notification \"{{name}}\" has been enabled",
       "disabled": "Notification \"{{name}}\" has been disabled"
     }
+  },
+  "pageNotFound": {
+    "title": "Page not found",
+    "text": "The requested page does not exist or has been moved.",
+    "home": "Go to home"
   }
 }

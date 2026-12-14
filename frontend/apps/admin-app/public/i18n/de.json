@@ -12,7 +12,7 @@
     "yes": "Ja",
     "no": "Nein",
     "logout": "Ausloggen",
-    "collapse": "Collapse",
+    "collapse": "Einklappen",
     "close": "Schliesen",
     "ok": "Ok",
     "details": "Details",
@@ -841,5 +841,10 @@
       "enabled": "Benachrichtigung „{{name}}“ wurde aktiviert",
       "disabled": "Benachrichtigung „{{name}}“ wurde deaktiviert"
     }
+  },
+  "pageNotFound": {
+    "title": "Seite nicht gefunden",
+    "text": "Die angeforderte Seite existiert nicht oder wurde verschoben.",
+    "home": "Zur Startseite"
   }
 }

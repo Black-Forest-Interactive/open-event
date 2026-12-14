@@ -1,4 +1,4 @@
-<div class="flex flex-col h-screen overflow-hidden">
+<div [style.--app-sidenav-offset]="sidenavOffset()" class="flex flex-col h-screen overflow-hidden" style="--app-footer-height: 2rem">
     <lib-app-toolbar (menuToggle)="toggleSidenav()" [showMenuToggle]="isHandset()" [title]="title()">
         <ng-container toolbar-right>
             <ng-content select="[toolbar-right]"></ng-content>
@@ -9,7 +9,7 @@
         <mat-sidenav #sidenav
                      [mode]="sidenavMode()"
                      [opened]="sidenavOpen()"
-                     [style.width]="sidenavCollapsed() ? '4rem' : '16rem'"
+                     [style.width]="sidenavWidth()"
                      class="!border-r !p-0 transition-[width] duration-[250ms] ease-in-out"
                      style="background-color: var(--mat-sys-surface-container-low); border-right-color: var(--mat-sys-outline-variant)">
             <lib-app-sidenav (collapseClick)="toggleCollapse()"

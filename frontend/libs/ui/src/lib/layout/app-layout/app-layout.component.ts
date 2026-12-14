@@ -26,6 +26,9 @@ export class AppLayoutComponent {
   readonly sidenavCollapsed = signal(false)
   readonly sidenavOpen = signal(true)
   readonly sidenavMode = computed<'over' | 'side'>(() => (this.isHandset() ? 'over' : 'side'))
+  readonly sidenavWidth = computed(() => (this.sidenavCollapsed() ? '4rem' : '16rem'))
+  // horizontal space the sidenav takes from the content; fixed-positioned elements (e.g. bottom navbars) read it via --app-sidenav-offset
+  readonly sidenavOffset = computed(() => (this.sidenavMode() === 'side' && this.sidenavOpen() ? this.sidenavWidth() : '0px'))
   private readonly breakpointObserver = inject(BreakpointObserver)
   private readonly router = inject(Router)
   private readonly breakpointResult = toSignal(this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.TabletPortrait]))

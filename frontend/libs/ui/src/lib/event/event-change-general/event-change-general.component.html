@@ -59,7 +59,7 @@
         <div class="grid grid-cols-2 gap-3">
             <!-- startDate-->
             @if (isVisible('startDate')) {
-                <mat-form-field class="dense-1" data-tour="create-date">
+                <mat-form-field class="dense-1" subscriptSizing="dynamic" data-tour="create-date">
                     <mat-label>{{ 'event.form.startDate' | translate }}</mat-label>
                     <input [matDatepicker]="startPicker" formControlName="startDate" matInput>
                     <mat-datepicker-toggle [for]="startPicker" matSuffix></mat-datepicker-toggle>
@@ -69,7 +69,7 @@
             }
             <!-- endDate-->
             @if (isVisible('endDate')) {
-                <mat-form-field class="dense-1">
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
                     <mat-label>{{ 'event.form.endDate' | translate }}</mat-label>
                     <input [matDatepicker]="endPicker" formControlName="endDate" matInput>
                     <mat-datepicker-toggle [for]="endPicker" matSuffix></mat-datepicker-toggle>
@@ -81,7 +81,7 @@
         <div class="grid grid-cols-2 gap-3" data-tour="create-time">
             <!-- startTime-->
             @if (isVisible('startTime')) {
-                <mat-form-field class="dense-1">
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
                     <mat-label>{{ 'event.form.startTime' | translate }}</mat-label>
                     <input formControlName="startTime" matInput type="time">
                     <mat-hint align="start">{{ 'event.form.hint.startTime'| translate }}</mat-hint>
@@ -89,7 +89,7 @@
             }
             <!-- endTime-->
             @if (isVisible('endTime')) {
-                <mat-form-field class="dense-1">
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
                     <mat-label>{{ 'event.form.endTime' | translate }}</mat-label>
                     <input formControlName="endTime" matInput type="time">
                     <mat-hint align="start">{{ 'event.form.hint.endTime'| translate }}</mat-hint>

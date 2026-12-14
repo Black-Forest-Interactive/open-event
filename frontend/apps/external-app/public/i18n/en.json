@@ -55,7 +55,8 @@
         "week": "This week",
         "next": "Next week",
         "errorStart": "Invalid start date",
-        "errorEnd": "Invalid end date"
+        "errorEnd": "Invalid end date",
+        "presets": "Date range presets"
       }
     },
     "property": {
