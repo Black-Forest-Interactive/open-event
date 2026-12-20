@@ -14,7 +14,7 @@ interface ActivitySubscriberRelationRepository :
     fun saveAll(relations: List<ActivitySubscriberRelation>): List<ActivitySubscriberRelation>
 
     fun findByAccountIdOrderByTimestamp(accountId: Long, pageable: Pageable): Page<ActivitySubscriberRelation>
-    fun findByAccountIdAndReadFalseOrderByTimestamp(accountId: Long, pageable: Pageable): Page<ActivitySubscriberRelation>
+    fun findByAccountIdAndReadFalseOrderByTimestampDesc(accountId: Long, pageable: Pageable): Page<ActivitySubscriberRelation>
     fun findByAccountIdAndReadFalseAndTimestampGreaterThanEqualsOrderByTimestamp(accountId: Long, timestamp: LocalDateTime, pageable: Pageable): Page<ActivitySubscriberRelation>
     fun countByAccountIdAndReadFalse(accountId: Long): Long
 

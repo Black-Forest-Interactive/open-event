@@ -1,11 +1,12 @@
 const ACTIVITY_ICONS: Record<string, string> = {
-  EVENT_CREATED: 'event',
-  EVENT_CHANGED: 'edit_calendar',
-  PARTICIPANT_ACCEPTED: 'person_add',
-  PARTICIPANT_DECLINED: 'person_remove',
-  PARTICIPANT_CHANGED: 'manage_accounts'
+  'event.created': 'event',
+  'event.canceled': 'event_busy',
+  'event.announcement.added': 'campaign',
+  'registration.participant.accepted': 'person_add',
+  'registration.participant.declined': 'person_remove',
+  'registration.participant.changed': 'manage_accounts'
 }
 
 export function getActivityIcon(type: string): string {
-  return ACTIVITY_ICONS[type] ?? 'notifications'
+  return ACTIVITY_ICONS[type] ?? (type.startsWith('event.') ? 'edit_calendar' : 'notifications')
 }

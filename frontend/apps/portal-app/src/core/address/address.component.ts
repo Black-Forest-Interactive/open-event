@@ -4,7 +4,8 @@ import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatCard } from '@angular/material/card'
 import { MatIcon } from '@angular/material/icon'
 import { MatPaginator, PageEvent } from '@angular/material/paginator'
-import { TranslatePipe } from '@ngx-translate/core'
+import { TranslatePipe, TranslateService } from '@ngx-translate/core'
+import { HotToastService } from '@ngxpert/hot-toast'
 import { AddressService } from '@open-event/portal'
 import { MatDialog } from '@angular/material/dialog'
 import { Address } from '@open-event/core'
@@ -22,6 +23,8 @@ import { addressTour } from './address.tour'
 export class AddressComponent {
   private service = inject(AddressService)
   private dialog = inject(MatDialog)
+  private toast = inject(HotToastService)
+  private translate = inject(TranslateService)
   private page = signal(0)
   private size = signal(20)
 
@@ -59,7 +62,8 @@ export class AddressComponent {
           next: (created) => {
             if (result.makeDefault) this.service.setDefault(created.id).subscribe({ next: () => this.addressResource.reload() })
             else this.addressResource.reload()
-          }
+          },
+          error: () => this.showError()
         })
       })
   }
@@ -74,7 +78,8 @@ export class AddressComponent {
           next: () => {
             if (result.makeDefault) this.service.setDefault(a.id).subscribe({ next: () => this.addressResource.reload() })
             else this.addressResource.reload()
-          }
+          },
+          error: () => this.showError()
         })
       })
   }
@@ -86,6 +91,10 @@ export class AddressComponent {
       .subscribe((result) => {
         if (result) this.service.deleteAddress(a.id).subscribe({ next: () => this.addressResource.reload() })
       })
+  }
+
+  private showError() {
+    this.translate.get('address.message.error').subscribe((msg) => this.toast.error(msg))
   }
 
   setDefault(a: Address) {

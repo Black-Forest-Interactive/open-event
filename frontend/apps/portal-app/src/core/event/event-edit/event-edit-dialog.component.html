@@ -1,12 +1,12 @@
 <div class="flex items-center justify-between gap-2 px-4 pt-3">
-    <h2 mat-dialog-title class="!m-0 !text-lg font-semibold truncate">
+    <h2 mat-dialog-title class="!m-0 !text-lg font-semibold truncate min-w-0 !shrink">
         @if (event()) {
             {{ "event.change.update" | translate:{event: event()!.title} }}
         } @else {
             {{ "event.change.update" | translate }}
         }
     </h2>
-    <button matIconButton [mat-dialog-close]="false">
+    <button [attr.aria-label]="'action.close' | translate" matIconButton [mat-dialog-close]="false">
         <mat-icon>close</mat-icon>
     </button>
 </div>

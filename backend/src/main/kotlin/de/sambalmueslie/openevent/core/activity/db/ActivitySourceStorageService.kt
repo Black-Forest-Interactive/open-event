@@ -14,7 +14,6 @@ import org.slf4j.LoggerFactory
 @Singleton
 class ActivitySourceStorageService(
     private val repository: ActivitySourceRepository,
-    private val subscriberRepository: ActivitySourceSubscriberRelationRepository,
     cacheService: CacheService,
     private val timeProvider: TimeProvider,
 ) : BaseStorageService<Long, ActivitySource, ActivitySourceChangeRequest, ActivitySourceData>(
@@ -34,10 +33,6 @@ class ActivitySourceStorageService(
 
     override fun findByKey(key: String): ActivitySource? {
         return repository.findByKey(key)?.convert()
-    }
-
-    override fun filterSubscriber(source: ActivitySource, accountIds: Set<Long>): Set<Long> {
-        return subscriberRepository.findBySourceIdAndAccountIdIn(source.id, accountIds).map { it.accountId }.toSet()
     }
 
     override fun findByIds(ids: Set<Long>): List<ActivitySource> {

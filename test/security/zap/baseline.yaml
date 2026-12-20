@@ -1,0 +1,22 @@
+# Passive scan of a frontend (headers, cookies, information leaks) - directly against the target, without login, no attacks.
+env:
+  contexts:
+    - name: app
+      urls: ["${SCAN_URL}/"]
+      includePaths: ["${SCAN_URL}/.*"]
+  parameters:
+    failOnError: true
+    progressToStdout: true
+jobs:
+  - type: spider
+    parameters: { context: app, maxDuration: 3, maxDepth: 4, threadCount: 2, postForm: false }
+  - type: requestor
+    requests:
+      - { url: "${SCAN_URL}/api/external/settings/title", method: GET }
+      - { url: "${SCAN_URL}/external/index.html", method: GET }
+  - type: passiveScan-wait
+    parameters: { maxDuration: 5 }
+  - type: report
+    parameters: { template: risk-confidence-html, reportDir: /zap/wrk, reportFile: "${REPORT}.html", reportTitle: "ZAP Baseline" }
+  - type: report
+    parameters: { template: traditional-json, reportDir: /zap/wrk, reportFile: "${REPORT}.json" }

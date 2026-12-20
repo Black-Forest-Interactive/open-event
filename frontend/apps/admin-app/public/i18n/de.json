@@ -20,7 +20,9 @@
     "save": "Speichern",
     "delete": "Löschen",
     "toggleTheme": "Design wechseln",
-    "userMenu": "Benutzermenü"
+    "userMenu": "Benutzermenü",
+    "decrease": "Verringern",
+    "increase": "Erhöhen"
   },
   "event": {
     "type": "Veranstaltungen",
@@ -618,7 +620,10 @@
         "announcement": {
           "added": "Ankündigung hinzugefügt",
           "removed": "Ankündigung entfernt"
-        }
+        },
+        "canceled": "Veranstaltung abgesagt",
+        "short-text": "Kurzbeschreibung geändert",
+        "long-text": "Beschreibung geändert"
       },
       "registration": {
         "participant": {
@@ -845,6 +850,11 @@
   "pageNotFound": {
     "title": "Seite nicht gefunden",
     "text": "Die angeforderte Seite existiert nicht oder wurde verschoben.",
+    "home": "Zur Startseite"
+  },
+  "forbidden": {
+    "title": "Kein Zugriff",
+    "text": "Du hast keine Berechtigung, diese Seite zu öffnen.",
     "home": "Zur Startseite"
   }
 }

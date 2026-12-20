@@ -22,7 +22,7 @@ test/
 
 ## Einmal-Setup
 
-1. `cp .env.example .env` und ausfüllen: Dev-URLs, Keycloak-Testuser, optional `EVENT_ID`/`EXTERNAL_EVENT_ID`.
+1. `cp .env.example .env` und ausfüllen: Dev-URLs, Keycloak-Testuser, ein zweiter User für die Besucher-Sicht (`VISITOR_TEST_USER`), optional `EXTERNAL_EVENT_ID`.
    Secrets erzeugen: `openssl rand -hex 32` für `BETTER_AUTH_SECRET`, `PAPERCLIP_AGENT_JWT_SECRET`, `PAPERCLIP_TOOL_ACTION_SIGNING_SECRET`.
 2. Paperclip starten: `podman-compose -f podman-compose.yml up -d paperclip` → http://localhost:3100
 3. Im UI: Konto anlegen → **Claim this instance** → Company anlegen (z. B. „open-event Test“).
@@ -62,7 +62,14 @@ Fortschritt der Agenten live im Paperclip-UI (Issue „E2E Portal … / E2E Back
 ## Hinweise
 
 - Die Agenten laufen mit `--dangerously-skip-permissions` (Paperclip-Default für `claude_local`). Deshalb sind Repo (`/workspace`) und Artefakte **read-only** gemountet; schreiben können sie nur nach `reports/`.
-- Routen mit `:id` werden übersprungen, solange `EVENT_ID` / `EXTERNAL_EVENT_ID` fehlen.
+- **Testdaten Portal:** Das Login-Setup legt bei jedem Lauf über den Wizard neue Veranstaltungen als `TEST_USER` an („Sommerfest im Hof“, „Spieleabend im Gemeindehaus“), Termin jeweils der 15. des Folgemonats. Sie werden **bewusst nie gelöscht**: Die Datenmenge auf Dev wächst mit jedem Lauf (Last-Test). `VISITOR_TEST_USER` meldet sich beim neuen Sommerfest an und merkt es sich; `event-saved` (Merkliste) und `event-registrations` (Meine Anmeldungen) werden deshalb aus seiner Sicht aufgenommen, `event-own` (Meine Angebote) aus der von `TEST_USER`. Daraus entstehen die Detail-Screenshots `event-details-organizer` (mit Gästeliste), `event-details-participant` (angemeldeter Besucher), `event-details-visitor` und `event-details-visitor-participate` (Besucher mit offenem Anmelde-Sheet).
+  Ohne `VISITOR_TEST_USER` wird nur das Sommerfest angelegt, die Besucher-Sicht kommt dann aus vorhandenen fremden Events (falls es welche gibt). `SEED_EVENTS=0` macht den Lauf rein lesend; Ids dann per `OWN_EVENT_ID`/`VISITOR_EVENT_ID`/`PARTICIPANT_EVENT_ID` oder automatisch von den Boards.
+- Der Wizard „Veranstaltung erstellen“ wird zusätzlich in jedem Schritt befüllt fotografiert (`event-create-1-event` … `event-create-4-summary`), ohne zu speichern.
+- **Dialoge, Sheets, Menüs** und die Entdecken-Ansichten (Karten, Kalender, Landkarte) werden über `playwright/tests/portal-overlays.ts` geöffnet und fotografiert, aber nie abgeschickt. Ansichten, die es nur auf kleinen bzw. großen Bildschirmen gibt (`nav-drawer`, `event-board-filter-sheet`, `event-board-cards/calendar/map`), werden in den übrigen Viewports übersprungen; `event-manage-participant-add` braucht die Rolle zum Verwalten von Anmeldungen.
+- Adressen und Finder werden aus Sicht des Besuchers aufgenommen: Das Setup legt einmalig eine Adresse und bei jedem Lauf einen neuen Finder mit zwei Bewertungen an. Ältere App-Stände schicken dabei leere Koordinaten, die das Backend ablehnt (400); das Setup ergänzt sie (`ensureAddress`). Das kann raus, sobald die Korrektur auf der Zielumgebung läuft.
+- `activity-mocked` und `activity-menu-mocked` zeigen **erfundene** Benachrichtigungen (API-Antwort simuliert), damit alle Arten von Einträgen zu sehen sind. `activity` ist die echte Seite; sie füllt sich durch die Anmeldungen des Besuchers.
+- Das Plakat in `event-share-poster` bleibt im Screenshot leer: Headless-Chromium zeigt keine PDFs an.
+- Routen mit `:id` werden übersprungen, solange keine Id vorliegt (env oder Setup), z. B. `EXTERNAL_EVENT_ID`.
 - Neue Routen in `playwright/tests/routes.ts` ergänzen.
 - Die App scrollt in `mat-sidenav-content`, nicht im Dokument – `fullPage` zeigt daher nur den ersten Bildschirm. Zusätzlich entstehen `<route>.scrollN.png` (inneren Container um je eine Bildschirmhöhe weitergescrollt, max. 6).
 - Layout-Heuristiken messen auch gerenderte Textzeilen: Text auf Text (`text-overlap`), Text außerhalb seiner Box (`text-overflow`) und von fremden Elementen verdeckte Inhalte (`occluded`).

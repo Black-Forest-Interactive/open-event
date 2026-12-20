@@ -1,7 +1,6 @@
 package de.sambalmueslie.openevent.core.activity.handler
 
 import de.sambalmueslie.openevent.core.participant.api.ParticipantCancelRequest
-import de.sambalmueslie.openevent.core.account.AccountCrudService
 import de.sambalmueslie.openevent.core.account.api.Account
 import de.sambalmueslie.openevent.core.activity.ActivityCrudService
 import de.sambalmueslie.openevent.core.activity.ActivitySourceStorage
@@ -28,7 +27,6 @@ class RegistrationActivityHandler(
     subscriberService: ActivitySubscriberRelationService,
 
     private val eventService: EventCrudService,
-    private val accountService: AccountCrudService,
 ) : BaseActivityHandler(service, typeStorage, sourceStorage, subscriberService, logger), RegistrationChangeListener {
 
     companion object {
@@ -42,6 +40,10 @@ class RegistrationActivityHandler(
     override fun getSourceKey(): String {
         return SOURCE
     }
+
+    override fun getTypes(): Set<String> = setOf(
+        TYPE_PARTICIPANT_ACCEPTED, TYPE_PARTICIPANT_CHANGED, TYPE_PARTICIPANT_DECLINED
+    )
 
     override fun registerListener() {
         registrationService.register(this)
@@ -86,17 +88,7 @@ class RegistrationActivityHandler(
         val event = eventService.get(registration.eventId) ?: return logger.error("[${registration.id}] cannot find event for registration")
         val request = ActivityChangeRequest("${event.title} - ${participant.author.getTitle()}", event.id)
         val activity = create(actor, request, type) ?: return
-        setupSubscribers(actor, event, registration, participant, activity)
+        // only the organizer: the other participants don't need to know who else (by name) takes part
+        notify(actor, activity, setOf(event.owner.id))
     }
-
-    private fun setupSubscribers(actor: Account, event: Event, registration: Registration, participant: Participant, activity: Activity) {
-        val accountIds = mutableSetOf(event.owner.id)
-        val participants = registrationService.getParticipants(registration.id)
-        participants.forEach {accountIds.add(it.author.id)}
-        accountIds.remove(actor.id)
-
-        val accounts = accountService.getByIds(accountIds)
-        subscribe(actor, activity, accounts)
-    }
-
 }

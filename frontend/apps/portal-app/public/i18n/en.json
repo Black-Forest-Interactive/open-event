@@ -25,7 +25,11 @@
     "share": "Share",
     "done": "Done",
     "toggleTheme": "Toggle theme",
-    "userMenu": "User menu"
+    "userMenu": "User menu",
+    "decrease": "Decrease",
+    "increase": "Increase",
+    "bookmarkAdd": "Bookmark",
+    "bookmarkRemove": "Remove bookmark"
   },
   "event": {
     "type": "Event",
@@ -665,11 +669,32 @@
       "subtitle": "New updates about your registrations and events will show up here."
     },
     "type": {
-      "EVENT_CREATED": "Event created",
-      "EVENT_CHANGED": "Event changed",
-      "PARTICIPANT_ACCEPTED": "Participant added",
-      "PARTICIPANT_DECLINED": "Participant declined",
-      "PARTICIPANT_CHANGED": "Participant changed"
+      "event": {
+        "created": "Event created",
+        "changed": "Event changed",
+        "deleted": "Event deleted",
+        "published": "Event published",
+        "featured": "Featured changed",
+        "title": "Title changed",
+        "text": "Description changed",
+        "audience": "Audiences changed",
+        "category": "Categories changed",
+        "tags": "Hashtags changed",
+        "announcement": {
+          "added": "Announcement added",
+          "removed": "Announcement removed"
+        },
+        "canceled": "Event canceled",
+        "short-text": "Short description changed",
+        "long-text": "Description changed"
+      },
+      "registration": {
+        "participant": {
+          "accepted": "Participant added",
+          "declined": "Participant declined",
+          "changed": "Participant changed"
+        }
+      }
     },
     "action": {
       "read": "Read",
@@ -1161,6 +1186,11 @@
   "pageNotFound": {
     "title": "Page not found",
     "text": "The requested page does not exist or has been moved.",
+    "home": "Go to home"
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "text": "You do not have permission to open this page.",
     "home": "Go to home"
   }
 }

@@ -20,7 +20,9 @@
     "save": "Save",
     "delete": "Delete",
     "toggleTheme": "Toggle theme",
-    "userMenu": "User menu"
+    "userMenu": "User menu",
+    "decrease": "Decrease",
+    "increase": "Increase"
   },
   "event": {
     "type": "Event",
@@ -626,7 +628,10 @@
         "announcement": {
           "added": "Announcement added",
           "removed": "Announcement removed"
-        }
+        },
+        "canceled": "Event canceled",
+        "short-text": "Short description changed",
+        "long-text": "Description changed"
       },
       "registration": {
         "participant": {
@@ -845,6 +850,11 @@
   "pageNotFound": {
     "title": "Page not found",
     "text": "The requested page does not exist or has been moved.",
+    "home": "Go to home"
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "text": "You do not have permission to open this page.",
     "home": "Go to home"
   }
 }

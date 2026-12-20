@@ -107,7 +107,7 @@ class ActivityStorageService(
         val page = subscriberRelationService.getUnreadForAccount(accountId)
         val recentSubscriptions = page.associateBy { it.activityId }
         val activities = converter.convert(repository.findByIdIn(recentSubscriptions.keys))
-        return activities.map { ActivityInfo(it, recentSubscriptions[it.id]?.read ?: true) }
+        return activities.sortedByDescending { it.timestamp }.map { ActivityInfo(it, recentSubscriptions[it.id]?.read ?: true) }
     }
 
     override fun getUnreadForAccount(account: Account, timestamp: LocalDateTime, pageable: Pageable): Page<Activity> {

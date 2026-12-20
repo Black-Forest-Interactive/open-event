@@ -1,6 +1,6 @@
 <mat-toolbar>
     <div class="flex items-center gap-2 max-w-[680px] mx-auto w-full">
-        <button (click)="cancel()" [matTooltip]="'action.back' | translate" matIconButton>
+        <button (click)="cancel()" [attr.aria-label]="'action.back' | translate" [matTooltip]="'action.back' | translate" matIconButton>
             <mat-icon>arrow_back</mat-icon>
         </button>
         <span class="ps-2 font-medium truncate">

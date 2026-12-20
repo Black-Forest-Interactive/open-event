@@ -5,7 +5,7 @@
                 <h2 class="text-lg font-medium m-0">{{ data.titleKey | translate }}</h2>
                 <p class="text-sm text-on-surface-variant m-0">{{ 'registration.sheet.subtitle' | translate }}</p>
             </div>
-            <button (click)="close()" matIconButton>
+            <button (click)="close()" [attr.aria-label]="'action.close' | translate" matIconButton>
                 <mat-icon>close</mat-icon>
             </button>
         </div>
@@ -18,11 +18,11 @@
         <div class="flex flex-col gap-2">
             <span class="text-sm font-medium">{{ 'registration.peopleAmount' | translate }}</span>
             <div class="flex items-center gap-4">
-                <button (click)="decrement()" [disabled]="persons() <= 1" matIconButton>
+                <button (click)="decrement()" [attr.aria-label]="'action.decrease' | translate" [disabled]="persons() <= 1" matIconButton>
                     <mat-icon>remove</mat-icon>
                 </button>
                 <output class="text-xl font-semibold w-6 text-center">{{ persons() }}</output>
-                <button (click)="increment()" [disabled]="persons() >= maxPersons()" matIconButton>
+                <button (click)="increment()" [attr.aria-label]="'action.increase' | translate" [disabled]="persons() >= maxPersons()" matIconButton>
                     <mat-icon>add</mat-icon>
                 </button>
                 <span class="text-xs text-on-surface-variant">

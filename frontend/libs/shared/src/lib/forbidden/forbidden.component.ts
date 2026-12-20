@@ -1,11 +1,14 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core'
-import { RouterModule } from '@angular/router'
+import { RouterLink } from '@angular/router'
+import { MatButton } from '@angular/material/button'
+import { MatIcon } from '@angular/material/icon'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'lib-forbidden',
-  imports: [RouterModule],
+  imports: [RouterLink, MatButton, MatIcon, TranslatePipe],
   templateUrl: './forbidden.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./forbidden.component.scss']
+  styleUrls: ['./forbidden.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ForbiddenComponent {}

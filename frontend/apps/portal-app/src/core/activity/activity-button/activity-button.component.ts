@@ -37,8 +37,8 @@ export class ActivityButtonComponent {
   }
 
   private navigateToSource(activity: Activity) {
-    if (activity.source === 'EVENT' || activity.source === 'REGISTRATION') {
-      this.router.navigate(['event', 'details', activity.sourceId]).then()
+    if (activity.source === 'event' || activity.source === 'registration') {
+      this.router.navigate(['event', 'details', activity.referenceId]).then()
     }
     this.refresh()
   }

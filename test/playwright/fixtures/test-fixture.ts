@@ -3,6 +3,7 @@ import { expect, test as base, type Page, type TestInfo } from '@playwright/test
 import fs from 'node:fs'
 import path from 'node:path'
 import { RUN_DIR } from '../playwright.config'
+import { IDS_FILE } from './seed-files'
 import { collectLayoutFindings, type LayoutFinding } from './layout-checks'
 
 export interface RouteDef {
@@ -10,10 +11,22 @@ export interface RouteDef {
   name: string
   /** Path relative to the app base URL; `:id` placeholders are filled from `params` */
   path: string
-  /** env var name per placeholder, e.g. { id: 'EVENT_ID' } — route is skipped if unset */
+  /**
+   * Variable name per placeholder, e.g. { id: 'OWN_EVENT_ID' }. Taken from the env, otherwise from the ids
+   * the login setup found in the app (see `discovered-ids.json`). The route is skipped if neither has it.
+   */
   params?: Record<string, string>
   /** Also capture a dark-mode screenshot (default true) */
   dark?: boolean
+  /**
+   * Brings the page into the state to capture (fill a wizard step, open a sheet, …). Runs after every load,
+   * i.e. again after the reload for the dark-mode screenshot.
+   */
+  prepare?: (page: Page) => Promise<void>
+  /** Runs once before the page is opened, e.g. to mock an API that has no data for the test users */
+  before?: (page: Page) => Promise<void>
+  /** Session to use: the test user (default) or the visitor user (portal only, see tests/auth.setup.ts) */
+  as?: 'visitor'
 }
 
 export interface PageRecord {
@@ -53,7 +66,7 @@ const ABORTED_REQUEST = /(ERR_ABORTED|cancelled|canceled|NS_BINDING_ABORTED)/i
  *   so they don't cover the page in screenshots. Set SHOW_TOURS=1 to keep them.
  * - the theme starts in light mode unless the test switched it to dark via localStorage `darkMode`.
  */
-function initPage(opts: { hideTours: boolean }) {
+export function initPage(opts: { hideTours: boolean }) {
   if (localStorage.getItem('darkMode') === null) localStorage.setItem('darkMode', 'false')
   if (!opts.hideTours) return
   const getItem = Storage.prototype.getItem
@@ -90,14 +103,30 @@ export const test = base.extend<{ inspect: (route: RouteDef) => Promise<PageReco
 
 export { expect }
 
+let discoveredIds: Record<string, string> | undefined
+
+/** Ids written by the login setup (tests/auth.setup.ts), e.g. { OWN_EVENT_ID: '42' } */
+function discovered(): Record<string, string> {
+  if (!discoveredIds) {
+    discoveredIds = fs.existsSync(IDS_FILE) ? JSON.parse(fs.readFileSync(IDS_FILE, 'utf8')) : {}
+  }
+  return discoveredIds!
+}
+
 function resolvePath(route: RouteDef): string | null {
   let result = route.path
   for (const [param, envVar] of Object.entries(route.params ?? {})) {
-    const value = process.env[envVar]
+    const value = process.env[envVar] || discovered()[envVar]
     if (!value) return null
     result = result.replace(`:${param}`, encodeURIComponent(value))
   }
   return result
+}
+
+async function prepare(page: Page, route: RouteDef) {
+  if (!route.prepare) return
+  await route.prepare(page)
+  await settle(page)
 }
 
 async function settle(page: Page) {
@@ -115,7 +144,8 @@ async function settle(page: Page) {
 const MAX_SCROLL_SHOTS = 6
 
 /**
- * Screenshot of the first screen plus one per further screen of the largest inner scroll container.
+ * Screenshot of the first screen plus one per further screen of the largest inner scroll container
+ * (of the open dialog / sheet / menu, if there is one).
  * Returns the extra (scrolled) screenshot paths; the scroll position is reset afterwards.
  */
 async function captureScreens(page: Page, file: string): Promise<string[]> {
@@ -123,7 +153,10 @@ async function captureScreens(page: Page, file: string): Promise<string[]> {
   const info = await page.evaluate(() => {
     let best: Element | undefined
     let bestArea = 0
-    for (const el of Array.from(document.body.querySelectorAll('*'))) {
+    const overlays = document.querySelectorAll('mat-dialog-container, mat-bottom-sheet-container, .mat-mdc-menu-panel')
+    const overlay = overlays[overlays.length - 1]
+    const candidates = overlay ? [overlay, ...Array.from(overlay.querySelectorAll('*'))] : Array.from(document.body.querySelectorAll('*'))
+    for (const el of candidates) {
       const s = getComputedStyle(el)
       if (!['auto', 'scroll'].includes(s.overflowY) || el.scrollHeight <= el.clientHeight + 1) continue
       const area = el.clientWidth * el.clientHeight
@@ -160,11 +193,13 @@ async function inspectRoute(
   const app = testInfo.project.metadata['app'] as string
   const viewport = testInfo.project.metadata['viewport'] as string
   const resolved = resolvePath(route)
-  test.skip(!resolved, `route ${route.name} needs env ${Object.values(route.params ?? {}).join(', ')}`)
+  test.skip(!resolved, `route ${route.name} needs ${Object.values(route.params ?? {}).join(', ')} (env, or found by the login setup)`)
 
+  await route.before?.(page)
   await page.goto(resolved!)
   await settle(page)
   await page.addStyleTag({ content: DISABLE_ANIMATIONS })
+  await prepare(page, route)
 
   const shotDir = path.join(RUN_DIR, 'screenshots', app, viewport)
   fs.mkdirSync(shotDir, { recursive: true })
@@ -195,6 +230,7 @@ async function inspectRoute(
     await page.reload()
     await settle(page)
     await page.addStyleTag({ content: DISABLE_ANIMATIONS })
+    await prepare(page, route)
     dark = path.join(shotDir, `${route.name}.dark.png`)
     darkScroll = await captureScreens(page, dark)
     await page.evaluate(() => localStorage.setItem('darkMode', 'false'))

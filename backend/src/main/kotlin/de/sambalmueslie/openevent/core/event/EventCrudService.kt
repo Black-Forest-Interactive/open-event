@@ -1,6 +1,7 @@
 package de.sambalmueslie.openevent.core.event
 
 
+import de.sambalmueslie.openevent.core.image.BannerFileStorage
 import de.sambalmueslie.openevent.core.event.contact.EventContact
 import de.sambalmueslie.openevent.core.event.contact.EventContactService
 import de.sambalmueslie.openevent.common.BaseCrudService
@@ -44,6 +45,7 @@ class EventCrudService(
     private val announcementCrudService: AnnouncementCrudService,
     private val shareCrudService: ShareCrudService,
     private val contactService: EventContactService,
+    private val bannerFiles: BannerFileStorage,
 ) : BaseCrudService<Long, Event, EventChangeRequest, EventChangeListener>(storage) {
 
     companion object {
@@ -246,7 +248,7 @@ class EventCrudService(
         val share = shareCrudService.getInfo(event, account)
         val bookmarked = account?.let { storage.isBookmarked(event, it) } ?: false
         val canEdit = event.owner.id == account?.id
-        return EventInfo(event, location, registration, audiences, categories, share, bookmarked, canEdit)
+        return EventInfo(event, location, registration, audiences, categories, share, bookmarked, canEdit, bannerFiles.exists(event.id))
     }
 
     fun getInfos(pageable: Pageable): Page<EventInfo> {
@@ -302,7 +304,8 @@ class EventCrudService(
                 categories[it.id] ?: emptyList(),
                 shares[it.id],
                 bookmarks.contains(it.id),
-                canEdit[it.id] ?: false
+                canEdit[it.id] ?: false,
+                bannerFiles.exists(it.id)
             )
         }
     }
@@ -325,7 +328,8 @@ class EventCrudService(
                 categories[it.id] ?: emptyList(),
                 shares[it.id],
                 bookmarks.contains(it.id),
-                canEdit[it.id] ?: false
+                canEdit[it.id] ?: false,
+                bannerFiles.exists(it.id)
             )
         }
     }

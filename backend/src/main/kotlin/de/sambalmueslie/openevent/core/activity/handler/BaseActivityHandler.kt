@@ -1,6 +1,5 @@
 package de.sambalmueslie.openevent.core.activity.handler
 
-import de.sambalmueslie.openevent.common.PageSequence
 import de.sambalmueslie.openevent.core.account.api.Account
 import de.sambalmueslie.openevent.core.activity.ActivityCrudService
 import de.sambalmueslie.openevent.core.activity.ActivitySourceStorage
@@ -8,10 +7,10 @@ import de.sambalmueslie.openevent.core.activity.ActivityTypeStorage
 import de.sambalmueslie.openevent.core.activity.api.Activity
 import de.sambalmueslie.openevent.core.activity.api.ActivityChangeRequest
 import de.sambalmueslie.openevent.core.activity.api.ActivitySource
+import de.sambalmueslie.openevent.core.activity.api.ActivitySourceChangeRequest
 import de.sambalmueslie.openevent.core.activity.api.ActivityType
+import de.sambalmueslie.openevent.core.activity.api.ActivityTypeChangeRequest
 import de.sambalmueslie.openevent.core.activity.db.ActivitySubscriberRelationService
-import io.micronaut.data.model.Page
-import io.micronaut.data.model.Pageable
 import org.slf4j.Logger
 
 abstract class BaseActivityHandler(
@@ -29,14 +28,15 @@ abstract class BaseActivityHandler(
 
     final override fun setup() {
         val sourceKey = getSourceKey()
-        source = sourceStorage.findByKey(sourceKey) ?: return logger.error("Cannot find source '$sourceKey' - aborting setup")
-        types = typeStorage.findBySource(source).associateBy { it.key }
-        if (types.isEmpty()) logger.warn("Cannot find types for source $sourceKey")
+        source = sourceStorage.findByKey(sourceKey) ?: sourceStorage.create(ActivitySourceChangeRequest(sourceKey))
+        val existing = typeStorage.findBySource(source).associateBy { it.key }
+        types = getTypes().associateWith { existing[it] ?: typeStorage.create(ActivityTypeChangeRequest(it), source) }
 
         registerListener()
     }
 
     abstract fun getSourceKey(): String
+    abstract fun getTypes(): Set<String>
     abstract fun registerListener()
 
 
@@ -55,18 +55,11 @@ abstract class BaseActivityHandler(
     }
 
 
-    protected fun subscribe(actor: Account, activity: Activity, accountProvider: (pageable: Pageable) -> Page<Account>) {
-        val sequence = PageSequence(provider = accountProvider)
-        sequence.forEach { page -> subscribe(actor, activity, page.content) }
-    }
-
-    protected fun subscribe(actor: Account, activity: Activity, accounts: List<Account>) {
-        val accountsById = accounts.filter { it.id != actor.id }.associateBy { it.id }
-        val sourceSubscriber = sourceStorage.filterSubscriber(source, accountsById.keys)
-        val type = types[activity.type] ?: return logger.error("Cannot find type '${activity.type}' - aborting subscription")
-        val subscriberIds = typeStorage.filterSubscriber(type, sourceSubscriber)
-        val subscribers = subscriberIds.mapNotNull { accountsById[it] }
-        logger.info("[${activity.referenceId}] ${activity.type} found ${subscribers.size} subscriber")
-        subscriberService.addAccountSubscriber(activity, subscribers)
+    /** Delivers the activity to the recipients, except for the actor who already knows about it. */
+    protected fun notify(actor: Account, activity: Activity, recipientIds: Set<Long>) {
+        val subscriberIds = recipientIds - actor.id
+        logger.info("[${activity.referenceId}] ${activity.type} notify ${subscriberIds.size} accounts")
+        if (subscriberIds.isEmpty()) return
+        subscriberService.addSubscriber(activity, subscriberIds)
     }
 }

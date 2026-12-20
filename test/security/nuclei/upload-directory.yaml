@@ -1,0 +1,22 @@
+id: open-event-upload-directory
+
+info:
+  name: Open Event - upload directory served or listed by nginx
+  author: open-event
+  severity: medium
+  description: Banners have to be delivered by the backend, because nginx does not check whether an event is published. 403 on the directory means that it exists.
+  tags: open-event
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/upload/"
+      - "{{BaseURL}}/upload../"
+      - "{{BaseURL}}/external../app/config.json"
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: body
+        words: ["Index of /", "mapsApiKey"]
+      - type: dsl
+        dsl: ['status_code == 403 && contains(to_lower(body), "nginx")']

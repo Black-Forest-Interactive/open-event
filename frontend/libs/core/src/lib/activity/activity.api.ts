@@ -10,7 +10,7 @@ export interface Activity {
   title: string
   actor: AccountInfo
   source: string
-  sourceId: number
+  referenceId: number
   type: string
   timestamp: string
 }

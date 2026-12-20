@@ -25,7 +25,11 @@
     "share": "Teilen",
     "done": "Fertig",
     "toggleTheme": "Design wechseln",
-    "userMenu": "Benutzermenü"
+    "userMenu": "Benutzermenü",
+    "decrease": "Verringern",
+    "increase": "Erhöhen",
+    "bookmarkAdd": "Merken",
+    "bookmarkRemove": "Von der Merkliste entfernen"
   },
   "event": {
     "type": "Veranstaltungen",
@@ -665,11 +669,32 @@
       "subtitle": "Neue Hinweise zu deinen Anmeldungen und Veranstaltungen erscheinen hier."
     },
     "type": {
-      "EVENT_CREATED": "Veranstaltung erstellt",
-      "EVENT_CHANGED": "Veranstaltung geändert",
-      "PARTICIPANT_ACCEPTED": "Neuer Teilnehmer",
-      "PARTICIPANT_DECLINED": "Teilnahme abgesagt",
-      "PARTICIPANT_CHANGED": "Teilnehmer geändert"
+      "event": {
+        "created": "Veranstaltung erstellt",
+        "changed": "Veranstaltung geändert",
+        "deleted": "Veranstaltung gelöscht",
+        "published": "Veranstaltung veröffentlicht",
+        "featured": "Hervorhebung geändert",
+        "title": "Titel geändert",
+        "text": "Beschreibung geändert",
+        "audience": "Zielgruppen geändert",
+        "category": "Kategorien geändert",
+        "tags": "Hashtags geändert",
+        "announcement": {
+          "added": "Ankündigung hinzugefügt",
+          "removed": "Ankündigung entfernt"
+        },
+        "canceled": "Veranstaltung abgesagt",
+        "short-text": "Kurzbeschreibung geändert",
+        "long-text": "Beschreibung geändert"
+      },
+      "registration": {
+        "participant": {
+          "accepted": "Neuer Teilnehmer",
+          "declined": "Teilnahme abgesagt",
+          "changed": "Teilnehmer geändert"
+        }
+      }
     },
     "action": {
       "read": "Gelesen",
@@ -1161,6 +1186,11 @@
   "pageNotFound": {
     "title": "Seite nicht gefunden",
     "text": "Die angeforderte Seite existiert nicht oder wurde verschoben.",
+    "home": "Zur Startseite"
+  },
+  "forbidden": {
+    "title": "Kein Zugriff",
+    "text": "Du hast keine Berechtigung, diese Seite zu öffnen.",
     "home": "Zur Startseite"
   }
 }

@@ -5,7 +5,7 @@
                 <mat-icon inline>shield</mat-icon>
                 {{ 'registration.organizer' | translate }}
             </span>
-            <button [matMenuTriggerFor]="orgMenu" matIconButton>
+            <button [attr.aria-label]="'action.more' | translate" [matMenuTriggerFor]="orgMenu" matIconButton>
                 <mat-icon>more_vert</mat-icon>
             </button>
             <mat-menu #orgMenu="matMenu">

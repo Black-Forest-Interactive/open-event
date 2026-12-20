@@ -28,8 +28,9 @@ export class AddressChangeComponent {
       city: ['', Validators.required],
       country: ['Deutschland', Validators.required],
       additionalInfo: [''],
-      lat: [''],
-      lon: ['']
+      // numbers are required by the backend, 0/0 = unknown
+      lat: [0],
+      lon: [0]
     })
 
     effect(() => {

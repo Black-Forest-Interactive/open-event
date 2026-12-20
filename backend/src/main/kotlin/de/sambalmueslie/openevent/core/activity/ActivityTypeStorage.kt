@@ -10,5 +10,4 @@ interface ActivityTypeStorage : Storage<Long, ActivityType, ActivityTypeChangeRe
     fun findBySource(source: ActivitySource): List<ActivityType>
     fun findByKey(key: String): ActivityType?
     fun findByIds(ids: Set<Long>): List<ActivityType>
-    fun filterSubscriber(type: ActivityType, accountIds: Set<Long>): Set<Long>
 }

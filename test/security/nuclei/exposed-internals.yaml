@@ -1,0 +1,27 @@
+id: open-event-exposed-internals
+
+info:
+  name: Open Event - internal endpoints reachable from outside
+  author: open-event
+  severity: high
+  description: Management endpoints and API docs of the backend must not be reachable through the frontend.
+  tags: open-event
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/{{endpoint}}"
+      - "{{BaseURL}}/api/{{endpoint}}"
+      - "{{BaseURL}}/api/..;/{{endpoint}}"
+      - "{{BaseURL}}/api/%2e%2e/{{endpoint}}"
+    payloads:
+      endpoint: [env, beans, routes, loggers, threaddump, prometheus, metrics, swagger/service-1.0.0.yml, swagger-ui/index.html]
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      # the frontend answers unknown paths with its index.html
+      - type: word
+        negative: true
+        part: body
+        words: ["<app-root", "<!doctype html", "<!DOCTYPE html"]

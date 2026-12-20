@@ -1,0 +1,38 @@
+# Active scan of the REST API through the auth proxy: SQL injection, path traversal, XSS, command / template injection, XXE, SSRF ...
+env:
+  contexts:
+    - name: api
+      urls: ["${SCAN_URL}"]
+      includePaths: ["${SCAN_URL}/api/.*"]
+      technology:
+        include: [PostgreSQL, Java, Linux, Nginx]
+  parameters:
+    failOnError: true
+    progressToStdout: true
+jobs:
+  - type: openapi
+    parameters: { apiFile: "/zap/wrk/${SPEC}", targetUrl: "${SCAN_URL}", context: api }
+  - type: passiveScan-wait
+    parameters: { maxDuration: 5 }
+  - type: activeScan-config
+    parameters: { threadPerHost: 4, handleAntiCSRFTokens: false }
+    inputVectors:
+      urlQueryStringAndDataDrivenNodes: { enabled: true, odata: false }
+      postData: { enabled: true, json: { enabled: true, scanNullValues: true } }
+      # the ids are part of the path, off by default
+      urlPath: true
+  - type: activeScan
+    parameters: { context: api, maxRuleDurationInMins: 10, maxScanDurationInMins: ${SCAN_MINUTES}, maxAlertsPerRule: 20 }
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: medium
+      rules:
+        - { id: 40018, name: SQL Injection, strength: high, threshold: medium }
+        - { id: 40022, name: SQL Injection - PostgreSQL, strength: high, threshold: medium }
+        - { id: 6, name: Path Traversal, strength: high, threshold: medium }
+  - type: passiveScan-wait
+    parameters: { maxDuration: 5 }
+  - type: report
+    parameters: { template: risk-confidence-html, reportDir: /zap/wrk, reportFile: "${REPORT}.html", reportTitle: "ZAP API" }
+  - type: report
+    parameters: { template: traditional-json, reportDir: /zap/wrk, reportFile: "${REPORT}.json" }

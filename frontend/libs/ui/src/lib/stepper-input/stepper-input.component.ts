@@ -13,6 +13,10 @@ export class StepperInputComponent {
   value = input.required<number>()
   min = input<number>(1)
   step = input<number>(1)
+  /** accessible names (translated by the caller) for the value field and the -/+ buttons */
+  label = input<string>('')
+  decrementLabel = input<string>('-')
+  incrementLabel = input<string>('+')
 
   changed = output<number>()
 

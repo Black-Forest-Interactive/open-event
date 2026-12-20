@@ -15,14 +15,14 @@ import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
 import java.util.*
 import kotlin.io.path.name
-import kotlin.io.path.notExists
 
 
 @Singleton
 class ImageCrudService(
     private val validator: FileUploadValidator,
     private val eventService: EventCrudService,
-    private val config: ImageConfig
+    private val config: ImageConfig,
+    private val bannerFiles: BannerFileStorage,
 ) {
 
     companion object {
@@ -43,7 +43,7 @@ class ImageCrudService(
             val fileExtension = getFileExtension(filename)
             validator.validate(fileExtension, bytes, contentType)
 
-            val directory = Paths.get(config.uploadPath, "${event.id}")
+            val directory = bannerFiles.directory(event.id)
             Files.createDirectories(directory)
             // remove a previous banner with another extension, otherwise it is undefined which one gets delivered
             Files.list(directory).use { stream -> stream.filter { it.fileName.name.startsWith("banner.") }.forEach { Files.deleteIfExists(it) } }
@@ -64,11 +64,7 @@ class ImageCrudService(
 
 
     fun getBanner(eventId: Long): BannerData? {
-        val filePath = Paths.get(config.uploadPath, "$eventId")
-        if (filePath.notExists()) return null
-        val banner = Files.list(filePath).use { stream ->
-            stream.filter { it.fileName.name.contains("banner", true) }.findFirst().orElse(null)
-        } ?: return null
+        val banner = bannerFiles.find(eventId) ?: return null
         val contentType = Files.probeContentType(banner) ?: MediaType.IMAGE_JPEG
         return BannerData(Files.readAllBytes(banner), contentType)
     }

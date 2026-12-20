@@ -43,15 +43,15 @@ export class EventDetailsBannerComponent {
   private translate = inject(TranslateService)
   private bannerImage = signal('')
   readonly bannerUrl = computed(() => this.bannerImage())
-  readonly hasImage = signal(true)
+  readonly hasImage = signal(false)
 
   constructor() {
     effect(() => {
       const data = this.data()
-      if (data) {
-        this.hasImage.set(true)
-        this.bannerImage.set(this.service.getBannerImageUrl(data.event.id))
-      }
+      if (!data) return
+      // without an uploaded banner the request would only produce a 404, show the placeholder instead
+      this.hasImage.set(!!data.hasBanner)
+      this.bannerImage.set(data.hasBanner ? this.service.getBannerImageUrl(data.event.id) : '')
     })
   }
 
