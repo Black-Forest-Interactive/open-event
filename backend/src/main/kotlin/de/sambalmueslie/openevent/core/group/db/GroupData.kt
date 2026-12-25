@@ -1,0 +1,56 @@
+package de.sambalmueslie.openevent.core.group.db
+
+import de.sambalmueslie.openevent.common.DataObject
+import de.sambalmueslie.openevent.core.group.api.Group
+import de.sambalmueslie.openevent.core.group.api.GroupChangeRequest
+import de.sambalmueslie.openevent.core.group.api.GroupStatus
+import de.sambalmueslie.openevent.core.group.api.GroupType
+import jakarta.persistence.*
+import java.time.LocalDateTime
+
+@Entity(name = "Group")
+@Table(name = "groups")
+data class GroupData(
+    @Id @GeneratedValue var id: Long = 0,
+
+    @Column @Enumerated(EnumType.STRING) var type: GroupType,
+    @Column var title: String,
+    @Column var shortText: String,
+    @Column var longText: String,
+    @Column @Enumerated(EnumType.STRING) var status: GroupStatus,
+    @Column var areaId: Long,
+
+    @Column var created: LocalDateTime,
+    @Column var updated: LocalDateTime? = null
+) : DataObject {
+
+    companion object {
+        fun create(request: GroupChangeRequest, timestamp: LocalDateTime): GroupData {
+            return GroupData(
+                0,
+                request.type,
+                request.title,
+                request.shortText,
+                request.longText,
+                request.status,
+                request.areaId,
+                timestamp
+            )
+        }
+    }
+
+    fun convert(): Group {
+        return Group(id, type, title, shortText, longText, status, areaId)
+    }
+
+    fun update(request: GroupChangeRequest, timestamp: LocalDateTime): GroupData {
+        type = request.type
+        title = request.title
+        shortText = request.shortText
+        longText = request.longText
+        status = request.status
+        areaId = request.areaId
+        updated = timestamp
+        return this
+    }
+}

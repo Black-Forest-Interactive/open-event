@@ -141,15 +141,28 @@ class AddressCrudServiceTest : TimeBasedTest() {
     @Test
     fun setDefault() {
         val account = AccountTestData.createActor(accountStorage)
-        val address = AddressTestData.create(service, account, account)
+        val first = AddressTestData.create(service, account, account, AddressTestData.createRequest(street = "first"))
+        val second = AddressTestData.create(service, account, account, AddressTestData.createRequest(street = "second"))
         val listener = registerListener()
 
-        val result = service.setDefault(account, address.id)
+        val result = service.setDefault(account, second.id)
 
         assertNotNull(result)
-        assertEquals(address.id, result!!.id)
+        assertEquals(second.id, result!!.id)
         assertTrue(result.standard)
-        verify(exactly = 1) { listener.handleUpdated(account, any()) }
+        assertFalse(service.get(first.id)!!.standard)
+        verify(exactly = 2) { listener.handleUpdated(account, any()) }
+    }
+
+    @Test
+    fun onlyFirstAddressBecomesDefault() {
+        val account = AccountTestData.createActor(accountStorage)
+
+        val first = AddressTestData.create(service, account, account, AddressTestData.createRequest(street = "first"))
+        val second = AddressTestData.create(service, account, account, AddressTestData.createRequest(street = "second"))
+
+        assertTrue(first.standard)
+        assertFalse(second.standard)
     }
 
     @Test

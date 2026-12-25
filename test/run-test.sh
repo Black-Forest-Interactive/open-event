@@ -44,6 +44,8 @@ if [[ $MODE != agents ]]; then
 fi
 
 # ---------- 2. Paperclip ----------
+# Compact summary of report.json/manifest.json for the agents (small local models cannot read the big JSON files)
+node paperclip/tools/summarize-run.mjs "artifacts/$RUN_ID" || echo "⚠ summary.md konnte nicht erzeugt werden"
 : "${PAPERCLIP_API_KEY:?}" "${PAPERCLIP_COMPANY_ID:?}" "${AGENT_REVIEWER_ID:?}" "${AGENT_VISUAL_ID:?}" "${AGENT_PROMPTS_ID:?}"
 $COMPOSE up -d paperclip >/dev/null
 for _ in $(seq 60); do curl -fsS "http://localhost:${PAPERCLIP_PORT:-3100}/" >/dev/null 2>&1 && break; sleep 2; done
@@ -79,7 +81,7 @@ wait_done() { # issueId expected-output-file...
 
 CTX="RUN_ID=$RUN_ID
 Suite: $SUITE_LABEL – nur diese App(s) wurden getestet, Befunde und Prompts nur dafür.
-Artefakte: /test/artifacts/$RUN_ID (report.json, manifest.json, layout-findings.json, screenshots/)
+Artefakte: /test/artifacts/$RUN_ID (summary.md zuerst lesen, report.json, manifest.json, layout-findings.json, screenshots/)
 Reports schreiben nach: /test/reports/$RUN_ID/
 Quellcode (read-only): /workspace"
 

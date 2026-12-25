@@ -59,6 +59,25 @@ Ergebnisse:
 
 Fortschritt der Agenten live im Paperclip-UI (Issue „E2E Portal … / E2E Backoffice … – <RUN_ID>“ mit Sub-Issues).
 
+## Lokales Modell (Ollama) statt Claude
+
+Einzelne oder alle Agenten können auf OpenCode mit einem lokalen Ollama-Modell laufen (keine Tokens):
+
+1. Modell mit ausreichend Kontext anlegen (Ollama-Standard 4096 Tokens ist zu klein):
+   `ollama create gemma4-agent -f paperclip/ollama/Modelfile`
+2. In `.env` das Modell setzen, z. B. nur für den Reviewer `AGENT_REVIEWER_MODEL=ollama/gemma4-agent`
+   (`ollama/<name>` → OpenCode, sonst Claude Code). Anderer Modellname/Kontext: `OLLAMA_MODEL`, `OLLAMA_CONTEXT`.
+3. `podman-compose -f podman-compose.yml up -d --force-recreate paperclip`, dann `./setup-agents.sh --update`.
+
+Der Container erreicht Ollama über `slirp4netns:allow_host_loopback=true` als `10.0.2.2:11434`; Ollama bleibt auf `127.0.0.1`.
+Beim Umstellen auf OpenCode löst `setup-agents.sh` die Claude-Abo-Bindung des Agenten und merkt sie sich in
+`runtimeConfig.claudeAiConnection`; beim Zurückstellen auf ein Claude-Modell wird sie wiederhergestellt.
+
+`run-test.sh` erzeugt vor den Agenten `artifacts/<RUN_ID>/summary.md` (`paperclip/tools/summarize-run.mjs`): fehlgeschlagene
+Tests nach Ursache gruppiert, Flakes, Konsolenfehler, Requests, a11y. Kleine Modelle lesen sonst nur den Anfang der
+mehrere MB großen JSON-Dateien. Einschätzung mit `gemma4:e4b` (8B): Reviewer und Prompt Generator brauchbar mit Nacharbeit,
+Visual Inspector (viele Bilder, Kacheln, Tickets) besser bei Claude lassen.
+
 ## Hinweise
 
 - Die Agenten laufen mit `--dangerously-skip-permissions` (Paperclip-Default für `claude_local`). Deshalb sind Repo (`/workspace`) und Artefakte **read-only** gemountet; schreiben können sie nur nach `reports/`.

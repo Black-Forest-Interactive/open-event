@@ -5,6 +5,9 @@ name: open-event-test
 services:
   paperclip:
     image: ghcr.io/paperclipai/paperclip:latest
+    # slirp4netns with host loopback: the container reaches the host's Ollama (127.0.0.1:11434) as 10.0.2.2,
+    # so Ollama does not have to listen on the LAN.
+    network_mode: "slirp4netns:allow_host_loopback=true"
     ports:
       - "127.0.0.1:${PAPERCLIP_PORT:-3100}:3100"
     environment:
@@ -23,6 +26,13 @@ services:
       # Optional: Claude subscription token (`claude setup-token`). Preferred: connect the
       # subscription in the Paperclip UI under Apps -> Connections.
       CLAUDE_CODE_OAUTH_TOKEN: "${CLAUDE_CODE_OAUTH_TOKEN:-}"
+      # Local models via Ollama for agents on the OpenCode adapter (model "ollama/<name>", see README).
+      # Context and output limits must match the Ollama model (num_ctx in its Modelfile).
+      PAPERCLIP_OPENCODE_SMALL_MODEL: "ollama/${OLLAMA_MODEL:-gemma4-agent}"
+      PAPERCLIP_OPENCODE_PROVIDERS: >-
+        {"ollama":{"npm":"@ai-sdk/openai-compatible","name":"Ollama","options":{"baseURL":"http://10.0.2.2:11434/v1"},
+        "models":{"${OLLAMA_MODEL:-gemma4-agent}":{"name":"${OLLAMA_MODEL:-gemma4-agent}","tool_call":true,"attachment":true,
+        "modalities":{"input":["text","image"],"output":["text"]},"limit":{"context":${OLLAMA_CONTEXT:-65536},"output":8192}}}}}
     volumes:
       - paperclip-data:/paperclip
       - ./artifacts:/test/artifacts:ro

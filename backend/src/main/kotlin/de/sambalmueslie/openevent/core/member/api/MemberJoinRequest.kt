@@ -1,0 +1,8 @@
+package de.sambalmueslie.openevent.core.member.api
+
+data class MemberJoinRequest(
+    val note: String,
+    val sharePhone: Boolean,
+    val shareEmail: Boolean,
+    val addressId: Long? = null,
+)

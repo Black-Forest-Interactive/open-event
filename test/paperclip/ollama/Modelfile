@@ -1,0 +1,7 @@
+# Ollama model for the OpenCode agents: gemma4:e4b with a context large enough for agent work
+# (Ollama's default of 4096 tokens is far too small). Create with:
+#   ollama create gemma4-agent -f test/paperclip/ollama/Modelfile
+# 64k context fits a 12 GB GPU together with the model (about 3.3 GB at Q4_K_M).
+FROM gemma4:e4b
+PARAMETER num_ctx 65536
+PARAMETER temperature 0.2
