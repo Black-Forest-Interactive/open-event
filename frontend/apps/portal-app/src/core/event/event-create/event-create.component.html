@@ -1,132 +1,126 @@
-<div (keydown.enter)="handleEnter($event)" class="pb-8">
-
-    <!-- Seitenkopf -->
-    <div class="max-w-[760px] mx-auto w-full px-4 pt-4">
-        <button (click)="back()" matButton>
+<div (keydown.enter)="handleEnter($event)">
+    <header class="page-head">
+        <button (click)="back()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
             <mat-icon>arrow_back</mat-icon>
-            {{ 'action.back' | translate }}
         </button>
-        <h1 class="text-xl font-semibold mt-2">{{ 'event.wizard.title' | translate }}</h1>
-        <p class="text-sm text-on-surface-variant mb-3">{{ (stepIndex() === 3 ? 'event.wizard.subtitleConfirm' : 'event.wizard.subtitle') | translate }}</p>
-    </div>
+        <div class="flex-1 min-w-0">
+            <h1>{{ 'event.wizard.title' | translate }}</h1>
+            <p class="hidden md:block">{{ (stepIndex() === 3 ? 'event.wizard.subtitleConfirm' : 'event.wizard.subtitle') | translate }}</p>
+            <p class="md:hidden">{{ steps[stepIndex()] | translate }}</p>
+        </div>
+        <ol class="flex items-center gap-1.5" data-tour="create-steps">
+            @for (step of steps; track step) {
+                <li class="flex items-center gap-1.5">
+                    @if ($index > 0) {
+                        <span class="w-2 lg:w-5 h-px bg-outline"></span>
+                    }
+                    <button (click)="stepper.selectedIndex = $index" [attr.aria-current]="stepIndex() === $index ? 'step' : null" [attr.aria-label]="step | translate" [class.is-done]="$index < stepIndex()" [disabled]="$index > stepIndex()" class="wizard-step" type="button">
+                        <b>
+                            @if ($index < stepIndex()) {
+                                <mat-icon style="font-size: 16px; width: 16px; height: 16px">check</mat-icon>
+                            } @else {
+                                {{ $index + 1 }}
+                            }
+                        </b>
+                        <span class="hidden lg:inline">{{ step | translate }}</span>
+                    </button>
+                </li>
+            }
+        </ol>
+    </header>
 
-    <!-- Wizard-Karte -->
-    <div class="max-w-[760px] mx-auto w-full px-4">
-        <mat-card class="p-2 sm:p-4">
+    <div class="page-content">
+        <div class="max-w-[1080px] mx-auto">
             <mat-stepper #stepper (selectionChange)="handleStepChange($event)" [linear]="true" class="wizard-stepper">
-                <ng-template matStepperIcon="edit"><mat-icon>check</mat-icon></ng-template>
-                <ng-template matStepperIcon="done"><mat-icon>check</mat-icon></ng-template>
-
-                <!-- Schritt 1: Veranstaltung -->
                 <mat-step [editable]="true" [stepControl]="general.fg" label="{{ 'event.step.event' | translate }}">
                     <lib-event-change-general #general [hiddenFields]="generalHiddenFields" [parent]="fg"/>
                 </mat-step>
 
-                <!-- Schritt 2: Adresse -->
                 <mat-step [editable]="true" [stepControl]="location.fg" label="{{ 'event.step.location' | translate }}">
                     <lib-event-change-location #location [addressReadAPI]="addressReadAPI" [parent]="fg"/>
                 </mat-step>
 
-                <!-- Schritt 3: Sonstiges -->
                 <mat-step [editable]="true" [stepControl]="registration.fg" label="{{ 'event.step.registration' | translate }}">
-                    <lib-event-change-registration #registration [audienceReadAPI]="audienceReadAPI" [categoryReadAPI]="categoryReadAPI" [hiddenFields]="registrationHiddenFields" [parent]="fg"/>
-                    <h3 class="text-sm font-semibold pb-2 mt-4 mb-2 border-b border-outline-variant">{{ 'event.contact.title' | translate }}</h3>
-                    <lib-event-change-contact [data]="profileContact()" [parent]="fg"/>
+                    <lib-event-change-registration #registration [audienceReadAPI]="audienceReadAPI" [categoryReadAPI]="categoryReadAPI" [hiddenFields]="registrationHiddenFields" [parent]="fg">
+                        <lib-event-change-contact [data]="profileContact()" [parent]="fg"/>
+                    </lib-event-change-registration>
                 </mat-step>
 
-                <!-- Schritt 4: Zusammenfassung -->
                 <mat-step [editable]="true" label="{{ 'event.step.summary' | translate }}">
                     @if (summary(); as s) {
-                        <div class="flex flex-col pt-2" data-tour="create-summary">
-
-                            <div class="flex items-start justify-between gap-3 py-3 border-b border-outline-variant">
-                                <div class="min-w-0">
-                                    <div class="text-[11px] uppercase tracking-wide text-on-surface-variant">{{ 'event.wizard.summary.event' | translate }}</div>
-                                    <div class="font-semibold truncate">{{ s.title }}</div>
-                                    @if (s.shortText) {
-                                        <div class="text-sm text-on-surface-variant">{{ s.shortText }}</div>
-                                    }
-                                </div>
-                                <button (click)="stepper.selectedIndex = 0" matButton>{{ 'action.edit' | translate }}</button>
+                        <dl class="panel-list" data-tour="create-summary">
+                            <div class="summary-row">
+                                <dt>{{ 'event.wizard.summary.event' | translate }}</dt>
+                                <dd>
+                                    <strong>{{ s.title }}</strong>
+                                    <div class="text-sm text-on-surface-variant">{{ s.shortText }}</div>
+                                </dd>
+                                <button (click)="stepper.selectedIndex = 0" matButton="text" type="button">{{ 'action.edit' | translate }}</button>
                             </div>
-
-                            <div class="flex items-start justify-between gap-3 py-3 border-b border-outline-variant">
-                                <div class="min-w-0">
-                                    <div class="text-[11px] uppercase tracking-wide text-on-surface-variant">{{ 'event.wizard.summary.date' | translate }}</div>
-                                    <div class="text-sm">{{ s.dateLine }}</div>
-                                </div>
-                                <button (click)="stepper.selectedIndex = 0" matButton>{{ 'action.edit' | translate }}</button>
+                            <div class="summary-row">
+                                <dt>{{ 'event.wizard.summary.date' | translate }}</dt>
+                                <dd>{{ s.dateLine }}</dd>
+                                <button (click)="stepper.selectedIndex = 0" matButton="text" type="button">{{ 'action.edit' | translate }}</button>
                             </div>
-
-                            <div class="flex items-start justify-between gap-3 py-3 border-b border-outline-variant">
-                                <div class="min-w-0">
-                                    <div class="text-[11px] uppercase tracking-wide text-on-surface-variant">{{ 'event.wizard.summary.location' | translate }}</div>
-                                    <div class="text-sm">{{ s.locationLine }}</div>
-                                </div>
-                                <button (click)="stepper.selectedIndex = 1" matButton>{{ 'action.edit' | translate }}</button>
+                            <div class="summary-row">
+                                <dt>{{ 'event.wizard.summary.location' | translate }}</dt>
+                                <dd>{{ s.locationLine }}</dd>
+                                <button (click)="stepper.selectedIndex = 1" matButton="text" type="button">{{ 'action.edit' | translate }}</button>
                             </div>
-
-                            <div class="flex items-start justify-between gap-3 py-3 border-b border-outline-variant">
-                                <div class="min-w-0">
-                                    <div class="text-[11px] uppercase tracking-wide text-on-surface-variant">{{ 'event.wizard.summary.participants' | translate }}</div>
-                                    <div class="text-sm">{{ s.maxGuests }}@if (s.audienceNames) { · {{ s.audienceNames }} }</div>
-                                    @if (s.categoryNames.length > 0) {
-                                        <div class="flex flex-wrap gap-1 mt-1">
-                                            @for (name of s.categoryNames; track name) {
-                                                <lib-category-chip [name]="name" size="sm"/>
-                                            }
-                                        </div>
-                                    }
-                                </div>
-                                <button (click)="stepper.selectedIndex = 2" matButton>{{ 'action.edit' | translate }}</button>
+                            <div class="summary-row">
+                                <dt>{{ 'event.wizard.summary.participants' | translate }}</dt>
+                                <dd>
+                                    {{ s.maxGuests }} {{ 'registration.space' | translate }}@if (s.audienceNames) { · {{ s.audienceNames }} }
+                                    <div class="flex flex-wrap gap-3">
+                                        @for (name of s.categoryNames; track name) {
+                                            <lib-category-chip [name]="name" size="sm"/>
+                                        }
+                                    </div>
+                                </dd>
+                                <button (click)="stepper.selectedIndex = 2" matButton="text" type="button">{{ 'action.edit' | translate }}</button>
                             </div>
-
-                            <div class="flex items-start justify-between gap-3 py-3">
-                                <div class="min-w-0">
-                                    <div class="text-[11px] uppercase tracking-wide text-on-surface-variant">{{ 'event.wizard.summary.misc' | translate }}</div>
-                                    <div class="text-sm">{{ s.tagsLine || ('event.wizard.none' | translate) }} · {{ (s.shared ? 'action.yes' : 'action.no') | translate }} ({{ 'action.share' | translate }})</div>
-                                </div>
-                                <button (click)="stepper.selectedIndex = 2" matButton>{{ 'action.edit' | translate }}</button>
+                            <div class="summary-row">
+                                <dt>{{ 'event.wizard.summary.misc' | translate }}</dt>
+                                <dd>{{ s.tagsLine || ('event.wizard.none' | translate) }} · {{ 'action.share' | translate }}: {{ (s.shared ? 'action.yes' : 'action.no') | translate }}</dd>
+                                <button (click)="stepper.selectedIndex = 2" matButton="text" type="button">{{ 'action.edit' | translate }}</button>
                             </div>
-
-                        </div>
+                        </dl>
                     }
                 </mat-step>
             </mat-stepper>
+        </div>
+    </div>
 
-            <!-- Fußleiste -->
-            <div class="border-t border-outline-variant mt-3 pt-3 flex items-center gap-3" data-tour="create-nav">
-                @if (stepIndex() === 0) {
-                    <button (click)="back()" matButton>{{ 'action.cancel' | translate }}</button>
+    <div class="page-bar" data-tour="create-nav">
+        @if (stepIndex() === 0) {
+            <button (click)="back()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+        } @else {
+            <button (click)="stepper.previous()" matButton="text" type="button">
+                <mat-icon>arrow_back</mat-icon>
+                {{ 'action.back' | translate }}
+            </button>
+        }
+        <span class="text-center text-[13px] text-on-surface-variant">
+            @if (isCurrentStepValid()) {
+                {{ stepIndex() + 1 }} / 4
+            } @else {
+                {{ stepHint() | translate }}
+            }
+        </span>
+        @if (stepIndex() < 3) {
+            <button (click)="stepper.next()" [disabled]="!isCurrentStepValid()" class="wizard-next" matButton="filled" type="button">
+                {{ 'action.next' | translate }}
+                <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+            </button>
+        } @else {
+            <button (click)="save()" [disabled]="saving() || !fg.valid" data-tour="create-save" matButton="filled" type="button">
+                @if (saving()) {
+                    <mat-spinner diameter="18"></mat-spinner>
                 } @else {
-                    <button (click)="stepper.previous()" matButton>
-                        <mat-icon>arrow_back</mat-icon>
-                        {{ 'action.back' | translate }}
-                    </button>
+                    <mat-icon>check</mat-icon>
                 }
-                <div class="flex-1 text-center text-xs text-on-surface-variant">
-                    @if (isCurrentStepValid()) {
-                        {{ stepIndex() + 1 }} / 4
-                    } @else {
-                        {{ stepHint() | translate }}
-                    }
-                </div>
-                @if (stepIndex() < 3) {
-                    <button (click)="stepper.next()" [disabled]="!isCurrentStepValid()" class="wizard-next" matButton="filled">
-                        {{ 'action.next' | translate }}
-                        <mat-icon iconPositionEnd>arrow_forward</mat-icon>
-                    </button>
-                } @else {
-                    <button (click)="save()" [disabled]="saving() || !fg.valid" data-tour="create-save" matButton="filled">
-                        @if (saving()) {
-                            <mat-spinner diameter="18"></mat-spinner>
-                        } @else {
-                            <mat-icon>check</mat-icon>
-                        }
-                        {{ 'action.save' | translate }}
-                    </button>
-                }
-            </div>
-        </mat-card>
+                {{ 'action.save' | translate }}
+            </button>
+        }
     </div>
 </div>

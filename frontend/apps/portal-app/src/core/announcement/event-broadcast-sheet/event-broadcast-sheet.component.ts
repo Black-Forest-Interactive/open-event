@@ -2,7 +2,6 @@ import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/cor
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet'
 import { FormsModule } from '@angular/forms'
 import { MatButton, MatIconButton } from '@angular/material/button'
-import { MatChipsModule } from '@angular/material/chips'
 import { MatFormField, MatLabel } from '@angular/material/form-field'
 import { MatInput } from '@angular/material/input'
 import { MatIcon } from '@angular/material/icon'
@@ -22,7 +21,7 @@ export interface EventBroadcastSheetData {
 @Component({
   selector: 'portal-event-broadcast-sheet',
   templateUrl: './event-broadcast-sheet.component.html',
-  imports: [FormsModule, MatButton, MatIconButton, MatChipsModule, MatFormField, MatLabel, MatInput, MatIcon, TranslatePipe],
+  imports: [FormsModule, MatButton, MatIconButton, MatFormField, MatLabel, MatInput, MatIcon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventBroadcastSheetComponent {
@@ -41,9 +40,9 @@ export class EventBroadcastSheetComponent {
   readonly sending = signal(false)
 
   readonly templates = [
-    { key: 'event.broadcast.template.reminder', subject: '', body: '' },
-    { key: 'event.broadcast.template.bring', subject: '', body: '' },
-    { key: 'event.broadcast.template.thanks', subject: '', body: '' },
+    { key: 'event.broadcast.template.reminder', icon: 'alarm' },
+    { key: 'event.broadcast.template.bring', icon: 'shopping_basket' },
+    { key: 'event.broadcast.template.thanks', icon: 'favorite' }
   ]
 
   applyTemplate(key: string) {

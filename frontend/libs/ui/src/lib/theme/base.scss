@@ -23,6 +23,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 700;
+  src: url('/fonts/roboto-v50-latin-700.woff2') format('woff2');
+  font-display: swap;
+}
+
 /* MATERIAL ICONS */
 @font-face {
   font-family: 'Material Icons';
@@ -35,9 +43,12 @@ html, body {
   height: 100%;
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+body {
+  font: var(--mat-sys-body-medium);
 }
 
 .material-icons {
@@ -82,6 +93,16 @@ html, body {
   --color-surface-container-high: var(--mat-sys-surface-container-high);
   --color-outline: var(--mat-sys-outline);
   --color-outline-variant: var(--mat-sys-outline-variant);
+  --color-surface-container-highest: var(--mat-sys-surface-container-highest);
+  --color-surface-variant: var(--mat-sys-surface-variant);
+  --color-tertiary: var(--mat-sys-tertiary);
+  --color-on-tertiary: var(--mat-sys-on-tertiary);
+  --color-tertiary-container: var(--mat-sys-tertiary-container);
+  --color-on-tertiary-container: var(--mat-sys-on-tertiary-container);
+  --color-notice: var(--ev-notice);
+  --color-on-notice: var(--ev-on-notice);
+  --color-line: var(--ev-line);
+  --shadow-lift: var(--ev-lift);
   --color-error: var(--mat-sys-error);
   --color-on-error: var(--mat-sys-on-error);
   --color-error-container: var(--mat-sys-error-container);

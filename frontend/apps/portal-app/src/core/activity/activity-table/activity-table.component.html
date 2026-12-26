@@ -1,30 +1,32 @@
-<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
-@if (items().length === 0 && !reloading()) {
-    <div class="flex flex-col items-center justify-center gap-2 py-16 text-center text-on-surface-variant">
-        <mat-icon inline style="font-size: 48px; width: 48px; height: 48px">notifications_none</mat-icon>
-        <span class="text-lg font-semibold text-on-surface">{{ 'activity.empty.title' | translate }}</span>
-        <span class="text-sm">{{ 'activity.empty.subtitle' | translate }}</span>
+<header class="page-head">
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'activity.title' | translate }}</h1>
+        <p>{{ 'activity.subtitle' | translate }}</p>
     </div>
-}
-@if (items().length > 0) {
-    <div class="border-t border-outline-variant">
-        @if (unread() > 0) {
-            <div class="flex justify-end border-b border-outline-variant p-2">
-                <button (click)="handleMarkAllReadClick()" matButton="text">
-                    <mat-icon>mark_chat_read</mat-icon>
-                    {{ 'activity.action.readAll' | translate }}
-                </button>
-            </div>
-        }
-        <div class="divide-y divide-outline-variant">
+    @if (unread() > 0) {
+        <button (click)="handleMarkAllReadClick()" matButton="outlined" type="button">
+            <mat-icon>mark_chat_read</mat-icon>
+            {{ 'activity.action.readAll' | translate }}
+        </button>
+    }
+</header>
+<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
+
+<div class="page-content">
+    @if (items().length > 0) {
+        <div class="panel-list">
             @for (info of items(); track info.activity.id) {
-                <portal-activity-row (changed)="handleReadStatusChanged($event)" [info]="info"></portal-activity-row>
+                <portal-activity-row (changed)="handleReadStatusChanged($event)" [info]="info" class="block"></portal-activity-row>
             }
         </div>
-    </div>
-    <div class="border-t border-outline-variant">
-        <mat-paginator (page)="handlePageChange($event)" [disabled]="reloading()" [length]="totalSize()"
-                       [pageIndex]="pageIndex()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()"
-                       showFirstLastButtons></mat-paginator>
-    </div>
-}
+        @if (totalSize() > 10) {
+            <mat-paginator (page)="handlePageChange($event)" [disabled]="reloading()" [length]="totalSize()" [pageIndex]="pageIndex()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()" class="!bg-transparent" showFirstLastButtons></mat-paginator>
+        }
+    } @else if (!reloading()) {
+        <div class="empty-state">
+            <mat-icon>notifications</mat-icon>
+            <h2>{{ 'activity.empty.title' | translate }}</h2>
+            <p>{{ 'activity.empty.subtitle' | translate }}</p>
+        </div>
+    }
+</div>

@@ -5,6 +5,7 @@ import de.sambalmueslie.openevent.core.account.api.Account
 import de.sambalmueslie.openevent.core.group.api.Group
 import de.sambalmueslie.openevent.core.member.api.Member
 import de.sambalmueslie.openevent.core.member.api.MemberChangeRequest
+import de.sambalmueslie.openevent.core.responsibility.api.Responsibility
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.cache.CacheService
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
@@ -18,6 +19,7 @@ class MemberStorageService(
     private val converter: MemberConverter,
     cacheService: CacheService,
     private val timeProvider: TimeProvider,
+    private val responsibilityRelationService: MemberResponsibilityRelationService,
 ) : BaseStorageService<Long, Member, MemberChangeRequest, MemberData>(repository, converter, cacheService, Member::class, logger), MemberStorage {
     companion object {
         private val logger: Logger = LoggerFactory.getLogger(MemberStorageService::class.java)
@@ -51,7 +53,19 @@ class MemberStorageService(
         return repository.findByGroupId(group.id).let { converter.convert(it) }
     }
 
+    override fun getByAccount(account: Account): List<Member> {
+        return repository.findByAccountId(account.id).let { converter.convert(it) }
+    }
+
     override fun findByAccount(group: Group, account: Account): Member? {
         return repository.findByGroupIdAndAccountId(group.id, account.id)?.let { converter.convert(it) }
+    }
+
+    override fun getResponsibilities(members: List<Member>): Map<Long, List<Responsibility>> {
+        return responsibilityRelationService.get(members)
+    }
+
+    override fun setResponsibilities(member: Member, responsibilities: List<Responsibility>) {
+        responsibilityRelationService.set(member, responsibilities)
     }
 }

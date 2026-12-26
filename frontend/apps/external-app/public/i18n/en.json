@@ -23,7 +23,14 @@
     "details": "Details",
     "edit": "Edit",
     "save": "Save",
-    "delete": "Delete"
+    "delete": "Delete",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "menu": "Menu",
+    "bookmarkAdd": "Bookmark",
+    "bookmarkRemove": "Remove bookmark",
+    "login": "Log in",
+    "language": "Choose language"
   },
   "event": {
     "type": "Event",
@@ -34,7 +41,10 @@
       "rows": "List",
       "calendar": "Calendar",
       "results": "results",
-      "details": "Details"
+      "details": "Details",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "featured": "Featured"
     },
     "detail": {
       "about": "About this event",
@@ -68,6 +78,10 @@
     },
     "message": {
       "error": "The events could not be loaded. Please try again later."
+    },
+    "status": {
+      "CANCELED": "Canceled",
+      "ENDED": "Ended"
     }
   },
   "registration": {
@@ -113,6 +127,9 @@
     },
     "message": {
       "error": "Your registration could not be processed. Please try again later."
+    },
+    "bookbar": {
+      "registered": "Registered"
     }
   },
   "account": {

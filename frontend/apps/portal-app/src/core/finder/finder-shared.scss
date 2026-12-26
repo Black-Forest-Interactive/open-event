@@ -6,16 +6,16 @@
 }
 
 .fprog__track {
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
-  background: var(--mat-sys-surface-container-high);
+  background: var(--mat-sys-surface-container);
   overflow: hidden;
 }
 
 .fprog__fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--mat-sys-secondary);
+  background: var(--mat-sys-on-surface);
   transition: width 0.4s ease;
 }
 
@@ -39,7 +39,7 @@
   padding: 0 10px;
   border-radius: 999px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   background: var(--mat-sys-surface-container);
   color: var(--mat-sys-on-surface-variant);
   font-variant-numeric: tabular-nums;
@@ -52,27 +52,12 @@
 
 .fcount--maybe {
   background: color-mix(in oklab, var(--ev-warn) 16%, transparent);
-  color: oklch(0.5 0.12 70);
+  color: var(--ev-warn);
 }
 
 .fcount--no {
   background: color-mix(in oklab, var(--ev-danger) 10%, transparent);
   color: var(--ev-danger);
-}
-
-:host-context(.dark) {
-  .fcount--yes {
-    color: oklch(0.8 0.1 153);
-  }
-
-  .fcount--maybe {
-    color: var(--ev-warn);
-  }
-
-  .fcount--no {
-    background: color-mix(in oklab, var(--ev-danger) 22%, transparent);
-    color: oklch(0.85 0.09 27);
-  }
 }
 
 .fcounts--lg .fcount {

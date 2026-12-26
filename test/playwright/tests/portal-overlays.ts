@@ -9,6 +9,7 @@ import { test } from '../fixtures/test-fixture'
 
 const OVERLAY = 'mat-dialog-container, mat-bottom-sheet-container'
 const MENU = '.mat-mdc-menu-panel'
+const POPOVER = '.popover[role="dialog"]'
 
 const iconButton = (page: Page, scope: string, icon: string) =>
   page
@@ -27,9 +28,9 @@ async function openOverlay(page: Page, button: Locator, overlay = OVERLAY) {
 export const openByIcon = (icon: string, scope = 'mat-sidenav-content') => (page: Page) =>
   openOverlay(page, iconButton(page, scope, icon))
 
-/** Click the first visible element matching `selector` and wait for the dialog / sheet (or menu). */
-export const openBySelector = (selector: string, overlay: 'dialog' | 'menu' = 'dialog') => (page: Page) =>
-  openOverlay(page, page.locator(selector).filter({ visible: true }).first(), overlay === 'menu' ? MENU : OVERLAY)
+/** Click the first visible element matching `selector` and wait for the dialog / sheet (or menu, popover). */
+export const openBySelector = (selector: string, overlay: 'dialog' | 'menu' | 'popover' = 'dialog') => (page: Page) =>
+  openOverlay(page, page.locator(selector).filter({ visible: true }).first(), { dialog: OVERLAY, menu: MENU, popover: POPOVER }[overlay])
 
 /** Discover board in another layout; the toggle only exists on wider screens. */
 export const boardLayout = (layout: 'cards' | 'calendar' | 'map') => async (page: Page) => {
@@ -44,19 +45,26 @@ export const boardLayout = (layout: 'cards' | 'calendar' | 'map') => async (page
   }
 }
 
-/** Filter sheet of the discover / own board; only small screens have it, others show the filter inline. */
+/** Filter panel of the discover / own board; only small screens have it, others show the filter inline. */
 export async function openFilterSheet(page: Page) {
   const button = page.locator('button[data-tour="event-filter"]')
   test.skip((await button.count()) === 0, 'filter is shown inline on wide screens')
-  await openOverlay(page, button)
+  await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
 }
 
-/** Navigation drawer behind the toolbar's menu button; only small screens have it. */
+/** Navigation drawer behind the tab bar's menu button; only small screens have it. */
 export async function openNavDrawer(page: Page) {
-  const button = page.locator('lib-app-toolbar button').filter({ has: page.locator('mat-icon:text-is("menu")') })
+  const button = page.locator('lib-app-tabs button').filter({ has: page.locator('mat-icon:text-is("menu")') })
   test.skip((await button.count()) === 0, 'navigation is always visible on wide screens')
   await button.click()
   await expect(page.locator('mat-sidenav')).toBeVisible()
+}
+
+/** Entry of the "more" menu of the first own event; the direct action buttons only exist on wider screens. */
+export const openOwnAction = (icon: string) => async (page: Page) => {
+  await openBySelector('[data-tour="own-text"]', 'menu')(page)
+  await openOverlay(page, page.locator(`${MENU} button`).filter({ has: page.locator(`mat-icon:text-is("${icon}")`) }))
 }
 
 /** "More" menu of the organizer on the event details. */

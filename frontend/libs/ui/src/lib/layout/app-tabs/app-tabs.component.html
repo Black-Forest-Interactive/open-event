@@ -1,0 +1,12 @@
+<nav class="flex h-14 border-t border-line bg-surface-container-low">
+    @for (item of items(); track item.url) {
+        <a #active="routerLinkActive" [class.tab--active]="active.isActive && !menuOpen()" [routerLinkActiveOptions]="linkActiveOptions" [routerLink]="item.url" class="tab" routerLinkActive ariaCurrentWhenActive="page">
+            <mat-icon class="tab__icon">{{ item.icon }}</mat-icon>
+            <span class="max-w-full truncate">{{ item.text | translate }}</span>
+        </a>
+    }
+    <button (click)="menuClick.emit()" [attr.aria-expanded]="menuOpen()" [class.tab--active]="menuOpen()" class="tab" type="button">
+        <mat-icon class="tab__icon">menu</mat-icon>
+        <span>{{ 'action.menu' | translate }}</span>
+    </button>
+</nav>

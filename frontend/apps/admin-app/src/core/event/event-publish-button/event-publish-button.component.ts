@@ -5,10 +5,11 @@ import { EventService } from '@open-event/admin'
 import { MatIcon } from '@angular/material/icon'
 import { MatProgressSpinner } from '@angular/material/progress-spinner'
 import { MatMiniFabButton } from '@angular/material/button'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'admin-event-publish-button',
-  imports: [MatIcon, MatProgressSpinner, MatMiniFabButton],
+  imports: [MatIcon, MatProgressSpinner, MatMiniFabButton, TranslatePipe],
   templateUrl: './event-publish-button.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './event-publish-button.component.scss'

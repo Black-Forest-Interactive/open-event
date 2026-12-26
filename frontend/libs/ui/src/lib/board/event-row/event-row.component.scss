@@ -1,26 +1,166 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
 .erow {
-  cursor: pointer;
-  transition: box-shadow 150ms ease, border-color 150ms ease;
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1fr) 104px 40px auto;
+  grid-template-areas: "date title place seats save act" "date when street seats save act";
+  column-gap: 14px;
+  padding: 10px 16px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
 
   &:hover {
-    border-color: var(--mat-sys-primary);
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+    background: var(--mat-sys-surface-container-low);
   }
 }
 
-.erow__media {
-  background: linear-gradient(150deg, oklch(0.92 0.05 var(--h)) 0%, oklch(0.85 0.08 var(--h)) 100%);
-  color: oklch(0.42 0.1 var(--h));
+.erow__date {
+  grid-area: date;
+}
 
-  :host-context(.dark) & {
-    background: linear-gradient(150deg, oklch(0.36 0.06 var(--h)) 0%, oklch(0.29 0.07 var(--h)) 100%);
-    color: oklch(0.85 0.06 var(--h));
+.erow__title {
+  grid-area: title;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--mat-sys-on-surface);
+}
+
+.erow__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.erow__when {
+  grid-area: when;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.erow__category {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  color: var(--t);
+}
+
+.erow__place {
+  grid-area: place;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  color: var(--mat-sys-on-surface);
+}
+
+.erow__free,
+.erow__short {
+  display: none;
+  font-style: normal;
+}
+
+.erow__street {
+  grid-area: street;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.erow__seats {
+  grid-area: seats;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.erow__meter {
+  display: block;
+  width: 72px;
+  height: 5px;
+  margin: 5px 0 0 auto;
+  border-radius: 3px;
+  background: var(--mat-sys-surface-container);
+  overflow: hidden;
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--ev-ok);
+  }
+
+  > .is-low {
+    background: var(--ev-warn);
   }
 }
 
-.erow__glyph {
-  font-variation-settings: 'FILL' 1, 'wght' 300;
-  width: auto;
-  height: auto;
-  line-height: 1;
+.erow__save {
+  grid-area: save;
+  z-index: 1;
+}
+
+.erow__act {
+  grid-area: act;
+  z-index: 1;
+}
+
+.erow--canceled :is(.erow__title, .erow__when) {
+  text-decoration: line-through;
+  text-decoration-color: var(--mat-sys-outline);
+}
+
+@container (max-width: 700px) {
+  .erow {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: "date title save" "date when act" "date place act";
+    column-gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .erow__date {
+    align-self: start;
+    margin-top: 2px;
+  }
+
+  .erow__place {
+    color: inherit;
+  }
+
+  .erow__free {
+    display: inline;
+    flex: none;
+  }
+
+  .erow__save {
+    justify-self: end;
+    margin: -9px -6px -9px 0;
+  }
+
+  .erow__street,
+  .erow__seats,
+  .erow__long {
+    display: none !important;
+  }
+
+  .erow__short {
+    display: inline;
+  }
+
+  .erow__act {
+    height: 36px;
+    padding: 0 14px;
+  }
 }

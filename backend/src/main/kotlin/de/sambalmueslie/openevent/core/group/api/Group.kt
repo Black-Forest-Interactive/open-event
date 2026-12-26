@@ -10,4 +10,14 @@ data class Group(
     val longText: String,
     val status: GroupStatus,
     val areaId: Long,
-) : BusinessObject<Long>
+    val openForRequests: Boolean = true,
+    val maxMembers: Int? = null,
+) : BusinessObject<Long> {
+    fun calculateFreeSeats(memberAmount: Int): Int? = maxMembers?.let { maxOf(0, it - memberAmount) }
+
+    fun calculateAvailability(memberAmount: Int): GroupAvailability = when {
+        !openForRequests -> GroupAvailability.CLOSED
+        calculateFreeSeats(memberAmount) == 0 -> GroupAvailability.FULL
+        else -> GroupAvailability.OPEN
+    }
+}

@@ -1,0 +1,120 @@
+package de.sambalmueslie.openevent.gateway.portal.group
+
+import de.sambalmueslie.openevent.common.PatchRequest
+import de.sambalmueslie.openevent.core.announcement.api.AnnouncementChangeRequest
+import de.sambalmueslie.openevent.core.channel.api.ChannelChangeRequest
+import de.sambalmueslie.openevent.core.group.api.GroupChangeRequest
+import de.sambalmueslie.openevent.core.member.api.MemberJoinRequest
+import de.sambalmueslie.openevent.core.member.api.MemberRole
+import de.sambalmueslie.openevent.core.member.api.MemberSharingRequest
+import de.sambalmueslie.openevent.core.reference.api.ReferenceChangeRequest
+import de.sambalmueslie.openevent.core.schedule.api.ScheduleChangeRequest
+import de.sambalmueslie.openevent.core.search.api.GroupSearchRequest
+import io.micronaut.data.model.Pageable
+import io.micronaut.http.annotation.*
+import io.micronaut.security.authentication.Authentication
+import io.swagger.v3.oas.annotations.tags.Tag
+
+@Controller("/api/portal/group")
+@Tag(name = "APP Group API")
+class GroupController(private val service: GroupGuardService) {
+
+    @Get()
+    fun getAll(auth: Authentication, pageable: Pageable) = service.getAll(auth, pageable)
+
+    @Post("/search")
+    fun search(auth: Authentication, @Body request: GroupSearchRequest, pageable: Pageable) = service.search(auth, request, pageable)
+
+    @Get("/own")
+    fun getOwn(auth: Authentication) = service.getOwn(auth)
+
+    @Get("/{id}")
+    fun get(auth: Authentication, id: Long) = service.get(auth, id)
+
+    @Post()
+    fun create(auth: Authentication, @Body request: GroupChangeRequest) = service.create(auth, request)
+
+    @Put("/{id}")
+    fun update(auth: Authentication, id: Long, @Body request: GroupChangeRequest) = service.update(auth, id, request)
+
+    @Delete("/{id}")
+    fun delete(auth: Authentication, id: Long) = service.delete(auth, id)
+
+    @Get("/{id}/member")
+    fun getMembers(auth: Authentication, id: Long) = service.getMembers(auth, id)
+
+    @Get("/{id}/member/mail")
+    fun getMailInfo(auth: Authentication, id: Long) = service.getMailInfo(auth, id)
+
+    @Post("/{id}/member")
+    fun join(auth: Authentication, id: Long, @Body request: MemberJoinRequest) = service.join(auth, id, request)
+
+    @Delete("/{id}/member")
+    fun leave(auth: Authentication, id: Long) = service.leave(auth, id)
+
+    @Put("/{id}/member/sharing")
+    fun updateSharing(auth: Authentication, id: Long, @Body request: MemberSharingRequest) = service.updateSharing(auth, id, request)
+
+    @Put("/{id}/member/address")
+    fun setAddress(auth: Authentication, id: Long, @Body value: PatchRequest<Long>) = service.setAddress(auth, id, value.value)
+
+    @Delete("/{id}/member/address")
+    fun clearAddress(auth: Authentication, id: Long) = service.setAddress(auth, id, null)
+
+    @Put("/{id}/member/{memberId}/confirm")
+    fun confirmMember(auth: Authentication, id: Long, memberId: Long) = service.confirmMember(auth, id, memberId)
+
+    @Put("/{id}/member/{memberId}/reject")
+    fun rejectMember(auth: Authentication, id: Long, memberId: Long) = service.rejectMember(auth, id, memberId)
+
+    @Put("/{id}/member/{memberId}/role")
+    fun setMemberRole(auth: Authentication, id: Long, memberId: Long, @Body value: PatchRequest<MemberRole>) = service.setMemberRole(auth, id, memberId, value.value)
+
+    @Put("/{id}/member/{memberId}/responsibility")
+    fun setMemberResponsibilities(auth: Authentication, id: Long, memberId: Long, @Body value: PatchRequest<Set<Long>>) = service.setMemberResponsibilities(auth, id, memberId, value.value)
+
+    @Post("/{id}/schedule")
+    fun addSchedule(auth: Authentication, id: Long, @Body request: ScheduleChangeRequest) = service.addSchedule(auth, id, request)
+
+    @Put("/{id}/schedule/{scheduleId}")
+    fun updateSchedule(auth: Authentication, id: Long, scheduleId: Long, @Body request: ScheduleChangeRequest) = service.updateSchedule(auth, id, scheduleId, request)
+
+    @Delete("/{id}/schedule/{scheduleId}")
+    fun removeSchedule(auth: Authentication, id: Long, scheduleId: Long) = service.removeSchedule(auth, id, scheduleId)
+
+    @Get("/{id}/channel")
+    fun getChannels(auth: Authentication, id: Long) = service.getChannels(auth, id)
+
+    @Post("/{id}/channel")
+    fun addChannel(auth: Authentication, id: Long, @Body request: ChannelChangeRequest) = service.addChannel(auth, id, request)
+
+    @Put("/{id}/channel/{channelId}")
+    fun updateChannel(auth: Authentication, id: Long, channelId: Long, @Body request: ChannelChangeRequest) = service.updateChannel(auth, id, channelId, request)
+
+    @Delete("/{id}/channel/{channelId}")
+    fun removeChannel(auth: Authentication, id: Long, channelId: Long) = service.removeChannel(auth, id, channelId)
+
+    @Get("/{id}/reference")
+    fun getReferences(auth: Authentication, id: Long) = service.getReferences(auth, id)
+
+    @Post("/{id}/reference")
+    fun addReference(auth: Authentication, id: Long, @Body request: ReferenceChangeRequest) = service.addReference(auth, id, request)
+
+    @Put("/{id}/reference/{referenceId}")
+    fun updateReference(auth: Authentication, id: Long, referenceId: Long, @Body request: ReferenceChangeRequest) = service.updateReference(auth, id, referenceId, request)
+
+    @Delete("/{id}/reference/{referenceId}")
+    fun removeReference(auth: Authentication, id: Long, referenceId: Long) = service.removeReference(auth, id, referenceId)
+
+    @Get("/{id}/event")
+    fun getEvents(auth: Authentication, id: Long, pageable: Pageable) = service.getEvents(auth, id, pageable)
+
+    @Get("/{id}/announcement")
+    fun getAnnouncements(auth: Authentication, id: Long, pageable: Pageable) = service.getAnnouncements(auth, id, pageable)
+
+    @Post("/{id}/announcement")
+    fun addAnnouncement(auth: Authentication, id: Long, @Body request: AnnouncementChangeRequest) = service.addAnnouncement(auth, id, request)
+
+    @Delete("/{id}/announcement/{announcementId}")
+    fun removeAnnouncement(auth: Authentication, id: Long, announcementId: Long) = service.removeAnnouncement(auth, id, announcementId)
+}

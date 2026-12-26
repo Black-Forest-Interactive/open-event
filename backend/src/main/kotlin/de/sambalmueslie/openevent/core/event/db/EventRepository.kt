@@ -23,6 +23,9 @@ interface EventRepository : DataObjectRepository<Long, EventData> {
     )
     fun findForUser(ownerId: Long, pageable: Pageable): Page<EventData>
     fun findByOwnerId(id: Long, pageable: Pageable): Page<EventData>
+    fun findByOwnerIdInAndStatusAndPublishedAndFinishAfterOrderByStart(
+        ownerIds: Set<Long>, status: EventStatus, published: Boolean, timestamp: LocalDateTime, pageable: Pageable
+    ): Page<EventData>
 
     fun findByStatusAndFinishBefore(status: EventStatus, timestamp: LocalDateTime, pageable: Pageable): Page<EventData>
 

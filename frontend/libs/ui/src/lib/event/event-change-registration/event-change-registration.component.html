@@ -1,16 +1,17 @@
-<form [formGroup]="fg">
-    <div class="flex flex-col gap-4 pt-2">
-        <div class="flex items-center justify-between gap-3 bg-surface-container rounded-xl p-4" data-tour="create-participants">
+<form [formGroup]="fg" class="@container">
+    <div class="grid gap-3 @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-start">
+        <div class="panel flex flex-col gap-5">
+        <div class="flex items-center justify-between gap-4" data-tour="create-participants">
             <div class="flex flex-col">
                 <span class="text-sm font-medium">{{ 'event.form.maxGuests' | translate }}</span>
-                <span class="text-xs text-on-surface-variant">{{ 'event.form.hint.maxGuest' | translate }}</span>
+                <span class="text-[13px] text-on-surface-variant">{{ 'event.form.hint.maxGuest' | translate }}</span>
             </div>
             <lib-stepper-input (changed)="maxGuestAmount.setValue($event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate"
                                [label]="'event.form.maxGuests' | translate" [min]="minCapacity()" [step]="1" [value]="maxGuestAmount.value"></lib-stepper-input>
         </div>
 
         @if (isVisible('interestedAllowed')) {
-            <mat-form-field class="dense-1">
+            <mat-form-field subscriptSizing="dynamic" class="dense-1">
                 <mat-label>{{ 'event.form.interestedAllowed' | translate }}</mat-label>
                 <mat-select formControlName="interestedAllowed">
                     <mat-option [value]="true">{{ 'ACTION.YES'|translate }}</mat-option>
@@ -21,7 +22,7 @@
         }
 
         @if (isVisible('ticketsEnabled')) {
-            <mat-form-field class="dense-1">
+            <mat-form-field subscriptSizing="dynamic" class="dense-1">
                 <mat-label>{{ 'event.form.ticketsEnabled' | translate }}</mat-label>
                 <mat-select formControlName="ticketsEnabled">
                     <mat-option [value]="true">{{ 'ACTION.YES'|translate }}</mat-option>
@@ -33,7 +34,10 @@
 
         <lib-loading-bar [reloading]="loading()"></lib-loading-bar>
         @if (!loading()) {
-            <lib-category-picker (toggled)="toggleCategory($event)" [categories]="allCategories()" [selectedIds]="categories.value ?? []" data-tour="create-categories"></lib-category-picker>
+            <div class="flex flex-col gap-2" data-tour="create-categories">
+                <span class="text-sm font-medium">{{ 'event.form.categories' | translate }}</span>
+                <lib-category-picker (toggled)="toggleCategory($event)" [categories]="allCategories()" [selectedIds]="categories.value ?? []"></lib-category-picker>
+            </div>
         }
 
         @if (allAudiences().length > 0) {
@@ -41,20 +45,19 @@
                 <span class="text-sm font-medium">{{ 'event.form.audiences' | translate }}</span>
                 <div class="flex flex-wrap gap-2">
                     @for (a of allAudiences(); track a.id) {
-                        <button (click)="toggleAudience(a.id)" [class.!bg-primary]="(audiences.value ?? []).includes(a.id)" [class.!text-on-primary]="(audiences.value ?? []).includes(a.id)"
-                                class="px-3 py-1 rounded-full border border-outline-variant text-sm" type="button">{{ a.name }}</button>
+                        <button (click)="toggleAudience(a.id)" [attr.aria-pressed]="(audiences.value ?? []).includes(a.id)" class="choice-chip" type="button">{{ a.name }}</button>
                     }
                 </div>
             </div>
         }
 
-        <mat-form-field class="dense-1" data-tour="create-tags">
+        <mat-form-field subscriptSizing="dynamic" class="dense-1" data-tour="create-tags">
             <mat-label>{{ 'event.form.tags' | translate }}</mat-label>
             <mat-chip-grid #chipGrid aria-label="Enter tags" formControlName="tags">
                 @for (tag of tags.value; track tag) {
                     <mat-chip-row (removed)="removeTag(tag)">
                         {{ tag }}
-                        <button aria-label="'remove ' + keyword" matChipRemove>
+                        <button [attr.aria-label]="'action.delete' | translate" matChipRemove>
                             <mat-icon>cancel</mat-icon>
                         </button>
                     </mat-chip-row>
@@ -68,14 +71,18 @@
             <mat-hint align="start">{{ 'event.form.hint.tags'| translate }}</mat-hint>
         </mat-form-field>
 
-        @if (isVisible('shared')) {
-            <div class="flex items-start gap-3 bg-surface-container rounded-xl p-4" data-tour="create-share">
-                <mat-checkbox [aria-label]="'share.action.activate' | translate" formControlName="shared"></mat-checkbox>
-                <div class="flex flex-col">
-                    <span class="text-sm font-medium">{{ 'share.action.activate' | translate }}</span>
-                    <span class="text-xs text-on-surface-variant">{{ 'share.info.description.content' | translate }}</span>
+        </div>
+        <div class="flex flex-col gap-3">
+            @if (isVisible('shared')) {
+                <div class="panel flex items-start gap-1" data-tour="create-share">
+                    <mat-checkbox [aria-label]="'share.action.activate' | translate" class="-ml-2.5 -mt-2.5" formControlName="shared"></mat-checkbox>
+                    <div class="flex flex-col">
+                        <span class="text-sm font-medium">{{ 'share.action.activate' | translate }}</span>
+                        <span class="text-[13px] text-on-surface-variant">{{ 'share.info.description.content' | translate }}</span>
+                    </div>
                 </div>
-            </div>
-        }
+            }
+            <ng-content></ng-content>
+        </div>
     </div>
 </form>

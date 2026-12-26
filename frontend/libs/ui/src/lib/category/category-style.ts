@@ -1,39 +1,43 @@
 export interface CategoryStyle {
-  hue: number
+  color: string
+  tint: string
   icon: string
 }
 
-const CATEGORY_STYLES: Record<string, CategoryStyle> = {
-  // 12 Kategorien — Farbtöne gleichmäßig über den Farbkreis verteilt (30° Abstand)
-  familie: { hue: 0, icon: 'family_restroom' },
-  family: { hue: 0, icon: 'family_restroom' },
-  café: { hue: 30, icon: 'local_cafe' },
-  kulinarik: { hue: 60, icon: 'restaurant' },
-  food: { hue: 60, icon: 'restaurant' },
-  touren: { hue: 90, icon: 'hiking' },
-  sport: { hue: 120, icon: 'directions_run' },
-  gemeinschaft: { hue: 150, icon: 'groups' },
-  glaube: { hue: 180, icon: 'church' },
-  bildung: { hue: 210, icon: 'school' },
-  film: { hue: 240, icon: 'movie' },
-  spiele: { hue: 270, icon: 'casino' },
-  musik: { hue: 300, icon: 'music_note' },
-  music: { hue: 300, icon: 'music_note' },
-  kreativ: { hue: 330, icon: 'palette' },
+const TONES = ['sport', 'cafe', 'kulinarik', 'familie', 'touren', 'glaube', 'bildung', 'spiele', 'film', 'musik', 'kreativ', 'gemeinschaft'] as const
+
+type Tone = (typeof TONES)[number]
+
+const CATEGORY_STYLES: Record<string, { tone: Tone; icon: string }> = {
+  familie: { tone: 'familie', icon: 'family_restroom' },
+  family: { tone: 'familie', icon: 'family_restroom' },
+  café: { tone: 'cafe', icon: 'local_cafe' },
+  kulinarik: { tone: 'kulinarik', icon: 'restaurant' },
+  food: { tone: 'kulinarik', icon: 'restaurant' },
+  touren: { tone: 'touren', icon: 'hiking' },
+  sport: { tone: 'sport', icon: 'directions_run' },
+  gemeinschaft: { tone: 'gemeinschaft', icon: 'groups' },
+  glaube: { tone: 'glaube', icon: 'church' },
+  bildung: { tone: 'bildung', icon: 'school' },
+  film: { tone: 'film', icon: 'movie' },
+  spiele: { tone: 'spiele', icon: 'casino' },
+  musik: { tone: 'musik', icon: 'music_note' },
+  music: { tone: 'musik', icon: 'music_note' },
+  kreativ: { tone: 'kreativ', icon: 'palette' },
   // Prototyp-Aliase (kanonische 6 Keys aus dem Design)
-  community: { hue: 150, icon: 'groups' },
-  crafts: { hue: 330, icon: 'palette' },
-  outing: { hue: 90, icon: 'hiking' },
-  games: { hue: 270, icon: 'casino' },
+  community: { tone: 'gemeinschaft', icon: 'groups' },
+  crafts: { tone: 'kreativ', icon: 'palette' },
+  outing: { tone: 'touren', icon: 'hiking' },
+  games: { tone: 'spiele', icon: 'casino' },
   // Legacy-Aliase (andere Namensschemata)
-  tour: { hue: 90, icon: 'explore' },
-  führung: { hue: 90, icon: 'explore' },
-  fuehrung: { hue: 90, icon: 'explore' },
-  workshop: { hue: 330, icon: 'handyman' },
-  contest: { hue: 0, icon: 'emoji_events' },
-  wettbewerb: { hue: 0, icon: 'emoji_events' },
-  talk: { hue: 210, icon: 'mic' },
-  vortrag: { hue: 210, icon: 'mic' }
+  tour: { tone: 'touren', icon: 'explore' },
+  führung: { tone: 'touren', icon: 'explore' },
+  fuehrung: { tone: 'touren', icon: 'explore' },
+  workshop: { tone: 'kreativ', icon: 'handyman' },
+  contest: { tone: 'familie', icon: 'emoji_events' },
+  wettbewerb: { tone: 'familie', icon: 'emoji_events' },
+  talk: { tone: 'bildung', icon: 'mic' },
+  vortrag: { tone: 'bildung', icon: 'mic' }
 }
 
 function hashString(value: string): number {
@@ -47,5 +51,7 @@ function hashString(value: string): number {
 
 export function getCategoryStyle(name: string): CategoryStyle {
   const key = name.trim().toLowerCase()
-  return CATEGORY_STYLES[key] ?? { hue: hashString(key) % 360, icon: 'label' }
+  if (!key) return { color: 'var(--mat-sys-on-surface)', tint: 'var(--mat-sys-surface-container)', icon: 'event' }
+  const { tone, icon } = CATEGORY_STYLES[key] ?? { tone: TONES[hashString(key) % TONES.length], icon: 'label' }
+  return { color: `var(--cat-${tone})`, tint: `var(--cat-${tone}-tint)`, icon }
 }

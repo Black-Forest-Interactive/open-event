@@ -1,14 +1,14 @@
 @for (a of data(); track a.activity.id) {
-    <div (click)="clicked.emit(a)" class="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-surface-container">
-        <div class="flex items-center justify-center w-9 h-9 rounded-[10px] bg-primary-container text-on-primary-container shrink-0">
-            <mat-icon inline style="font-size: 20px; width: 20px; height: 20px">{{ getActivityIcon(a.activity.type) }}</mat-icon>
-        </div>
-        <div class="flex flex-col gap-0.5 min-w-0">
-            <span [class.font-semibold]="!a.read" class="text-sm truncate">{{ a.activity.title }}</span>
-            <span class="flex items-center gap-2 text-xs text-on-surface-variant">
-                <span class="truncate">{{ a.activity.actor.firstName }} {{ a.activity.actor.lastName }}</span>
-                <span class="whitespace-nowrap">{{ a.activity.timestamp | date: 'short' }}</span>
-            </span>
-        </div>
-    </div>
+    <button (click)="clicked.emit(a)" class="flex items-start gap-3 w-full px-4 py-2.5 text-left cursor-pointer hover:bg-surface-container-low" type="button">
+        <span class="grid place-items-center shrink-0 w-9 h-9 rounded-full bg-surface-container">
+            <mat-icon style="font-size: 20px; width: 20px; height: 20px">{{ getActivityIcon(a.activity.type) }}</mat-icon>
+        </span>
+        <span class="flex-1 min-w-0 text-[13px] leading-[18px] text-on-surface-variant">
+            <span [class.font-medium]="!a.read" class="block text-sm truncate text-on-surface">{{ a.activity.title }}</span>
+            {{ a.activity.actor.firstName }} {{ a.activity.actor.lastName }} · {{ a.activity.timestamp | date: 'short' }}
+        </span>
+        @if (!a.read) {
+            <span class="shrink-0 w-2 h-2 mt-1.5 rounded-full bg-[var(--ev-ok)]"></span>
+        }
+    </button>
 }

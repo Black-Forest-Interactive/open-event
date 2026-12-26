@@ -1,0 +1,7 @@
+<div [class]="'tile tile--' + size()" [style.--t]="style().color" [style.--tl]="style().tint">
+    <span>{{ date() | date: 'EE' }}</span>
+    <strong>{{ date() | date: 'd' }}</strong>
+    @if (size() !== 'sm') {
+        <span>{{ date() | date: 'MMM' }}</span>
+    }
+</div>

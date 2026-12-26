@@ -1,28 +1,15 @@
-<div class="flex items-center justify-between gap-2 px-4 pt-3">
-    <h2 mat-dialog-title class="!m-0 !text-lg font-semibold truncate min-w-0 !shrink">
-        @if (event()) {
-            {{ "event.change.update" | translate:{event: event()!.title} }}
-        } @else {
-            {{ "event.change.update" | translate }}
-        }
-    </h2>
-    <button [attr.aria-label]="'action.close' | translate" matIconButton [mat-dialog-close]="false">
+<div class="dialog-head px-6 pt-5 pb-3">
+    <div class="min-w-0">
+        <h2 mat-dialog-title>{{ 'event.action.edit' | translate }}</h2>
+        <p class="truncate text-sm text-on-surface-variant">{{ event()?.title }}</p>
+    </div>
+    <button [aria-label]="'action.close' | translate" [mat-dialog-close]="false" matIconButton type="button">
         <mat-icon>close</mat-icon>
     </button>
 </div>
-
-<mat-dialog-content class="!p-0 !max-h-[80vh]">
+<mat-dialog-content class="!p-0 !max-h-[80vh] bg-surface">
     <lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
-    @if (event()) {
-        <lib-event-change
-                (cancelled)="dialogRef.close(false)"
-                (request)="handleRequest($event)"
-                [addressReadAPI]="this"
-                [audienceReadAPI]="this"
-                [categoryReadAPI]="this"
-                [eventReadAPI]="this"
-                [event]="event()!"
-                submitLabel="event.action.saveChanges"
-        ></lib-event-change>
+    @if (event(); as event) {
+        <lib-event-change (cancelled)="dialogRef.close(false)" (request)="handleRequest($event)" [addressReadAPI]="this" [audienceReadAPI]="this" [categoryReadAPI]="this" [eventReadAPI]="this" [event]="event" submitLabel="event.action.saveChanges"></lib-event-change>
     }
 </mat-dialog-content>

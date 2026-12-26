@@ -1,40 +1,35 @@
-<section class="p-4 border-t border-outline-variant">
-    <div class="flex items-center justify-between gap-2 mb-3">
-        <h2 class="text-lg font-medium">{{ 'registration.title' | translate }}</h2>
-        <span class="text-sm text-on-surface-variant">{{ totalPersons() }}/{{ capacity() }}</span>
-    </div>
-    <div class="flex flex-col gap-3.5">
-        @if (userParticipant()) {
-            <div class="flex items-center gap-3 bg-secondary-container rounded-xl p-3">
-                <lib-avatar [name]="userParticipant()!.author | accountDisplayName" size="md"></lib-avatar>
-                <div class="flex-1 min-w-0">
-                    <b class="text-sm font-semibold block truncate">{{ userParticipant()!.author | accountDisplayName }}</b>
-                    <i class="text-xs text-on-surface-variant not-italic">{{ userParticipant()!.size }} {{ 'registration.people' | translate }}</i>
-                </div>
-                @if (userParticipant()!.waitingList) {
-                    <span class="inline-flex items-center gap-1 text-xs font-semibold bg-tertiary text-on-tertiary rounded-lg px-2.5 py-1 shrink-0">
-                        <mat-icon inline>hourglass_top</mat-icon>{{ 'registration.message.waitlistPosition' | translate: { position: waitlistPosition() } }}
-                    </span>
-                } @else {
-                    <span class="inline-flex items-center gap-1 text-xs font-semibold bg-primary text-on-primary rounded-lg px-2.5 py-1 shrink-0">
-                        <mat-icon inline>check</mat-icon>{{ 'registration.bookbar.registered' | translate }}
-                    </span>
-                }
-            </div>
-        }
-        @if (totalPersons() === 0) {
-            <p class="text-sm text-on-surface-variant">{{ 'registration.empty' | translate }}</p>
+<div class="flex items-baseline justify-between gap-3">
+    <h2>{{ 'registration.title' | translate }}</h2>
+    <span class="text-[13px] text-on-surface-variant">{{ totalPersons() }}/{{ capacity() }}</span>
+</div>
+@if (userParticipant(); as participant) {
+    <div class="flex items-center gap-3 text-sm">
+        <lib-avatar [name]="participant.author | accountDisplayName"></lib-avatar>
+        <div class="flex-1 min-w-0">
+            <div class="font-medium truncate">{{ participant.author | accountDisplayName }}</div>
+            <div class="text-[13px] text-on-surface-variant">{{ participant.size }} {{ (participant.size === 1 ? 'registration.person' : 'registration.people') | translate }}</div>
+        </div>
+        @if (participant.waitingList) {
+            <span class="font-medium text-[var(--ev-warn)]">{{ 'registration.message.waitlistPosition' | translate: { position: waitlistPosition() } }}</span>
         } @else {
-            <div class="flex items-center">
-                @for (hue of stackHues(); track $index) {
-                    <span [style.--h]="hue" class="avstack-item">
-                        <mat-icon>person</mat-icon>
-                    </span>
-                }
-                @if (overflow() > 0) {
-                    <span class="ml-2.5 text-sm font-semibold text-on-surface-variant">+{{ overflow() }}</span>
-                }
-            </div>
+            <span class="flex items-center gap-1 font-medium text-[var(--ev-ok)]">
+                <mat-icon style="font-size: 18px; width: 18px; height: 18px">check</mat-icon>
+                {{ 'registration.bookbar.registered' | translate }}
+            </span>
         }
     </div>
-</section>
+}
+@if (totalPersons() === 0) {
+    <p class="text-sm text-on-surface-variant">{{ 'registration.empty' | translate }}</p>
+} @else {
+    <div class="flex items-center mt-3">
+        @for (person of stack(); track person) {
+            <span class="avstack-item">
+                <mat-icon style="font-size: 18px; width: 18px; height: 18px">person</mat-icon>
+            </span>
+        }
+        @if (overflow() > 0) {
+            <span class="ml-2.5 text-sm font-medium text-on-surface-variant">+{{ overflow() }}</span>
+        }
+    </div>
+}

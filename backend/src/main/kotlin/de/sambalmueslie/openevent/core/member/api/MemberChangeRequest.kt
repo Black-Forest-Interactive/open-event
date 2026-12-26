@@ -9,4 +9,5 @@ data class MemberChangeRequest(
     val sharePhone: Boolean,
     val shareEmail: Boolean,
     val addressId: Long?,
+    val shareBirthday: Boolean = false,
 ) : BusinessObjectChangeRequest

@@ -51,6 +51,8 @@ export class Roles {
   public static ACTIVITY_WRITE = 'activity.write'
   public static ACTIVITY_ADMIN = 'activity.admin'
 
+  public static GROUP_ADMIN = 'group.admin'
+
   public static SEARCH_ADMIN = 'search.admin'
 
   public static ISSUE_ADMIN = 'issue.admin'

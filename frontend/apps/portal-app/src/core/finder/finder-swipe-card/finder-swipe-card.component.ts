@@ -4,7 +4,7 @@ import { MatButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
 import { TranslatePipe } from '@ngx-translate/core'
 import { EventSearchEntry, FinderAnswer } from '@open-event/core'
-import { AccountDisplayNamePipe, AvatarComponent, CategoryChipComponent, getCategoryStyle, RegistrationStatusComponent } from '@open-event/ui'
+import { AccountDisplayNamePipe, AvatarComponent, CategoryChipComponent, EventDateTileComponent, RegistrationStatusComponent } from '@open-event/ui'
 import { durationMinutes, plainText } from '../finder.util'
 
 export type SwipeExit = 'right' | 'left' | 'down'
@@ -16,7 +16,7 @@ const SWIPE_THRESHOLD = 110
   selector: 'portal-finder-swipe-card',
   templateUrl: './finder-swipe-card.component.html',
   styleUrl: './finder-swipe-card.component.scss',
-  imports: [DatePipe, MatButton, MatIcon, TranslatePipe, AccountDisplayNamePipe, AvatarComponent, CategoryChipComponent, RegistrationStatusComponent],
+  imports: [DatePipe, MatButton, MatIcon, TranslatePipe, AccountDisplayNamePipe, AvatarComponent, CategoryChipComponent, EventDateTileComponent, RegistrationStatusComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     '[class.is-drag]': 'dragging()',
@@ -40,7 +40,7 @@ export class FinderSwipeCardComponent {
   readonly dragging = signal(false)
   private startX: number | null = null
 
-  readonly media = computed(() => getCategoryStyle(this.entry().categories[0] ?? ''))
+  readonly category = computed(() => this.entry().categories[0] ?? '')
   readonly duration = computed(() => durationMinutes(this.entry()))
   readonly longText = computed(() => plainText(this.entry().longText))
   readonly hasRegistration = computed(() => this.entry().maxGuestAmount > 0)

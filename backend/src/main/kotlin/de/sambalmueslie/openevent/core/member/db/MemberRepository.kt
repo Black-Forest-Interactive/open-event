@@ -8,6 +8,7 @@ import io.micronaut.data.model.query.builder.sql.Dialect
 interface MemberRepository : DataObjectRepository<Long, MemberData> {
 
     fun findByGroupId(groupId: Long): List<MemberData>
+    fun findByAccountId(accountId: Long): List<MemberData>
     fun existsByGroupIdAndAccountId(groupId: Long, accountId: Long): Boolean
     fun findByGroupIdAndAccountId(groupId: Long, accountId: Long): MemberData?
 }

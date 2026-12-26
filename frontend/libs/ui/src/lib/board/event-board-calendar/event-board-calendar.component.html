@@ -1,34 +1,37 @@
 <lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
 
-@if (entries().length === 0 && !reloading()) {
-    <div class="flex flex-col items-center justify-center gap-2 py-16 text-center text-on-surface-variant text-5xl">
-        <mat-icon inline>search_off</mat-icon>
-        <span class="text-lg font-semibold text-on-surface">{{ 'event.empty.title' | translate }}</span>
-        <span class="text-sm">{{ 'event.empty.subtitle' | translate }}</span>
+<div class="panel-list">
+    <div class="flex items-center gap-1 pl-4 pr-2 py-2">
+        <h2 class="flex-1 text-base font-medium text-on-surface">{{ monthStart() | date: 'LLLL yyyy' }}</h2>
+        <button (click)="changeMonth(-1)" [attr.aria-label]="'event.board.previousMonth' | translate" matIconButton type="button">
+            <mat-icon>chevron_left</mat-icon>
+        </button>
+        <button (click)="changeMonth(1)" [attr.aria-label]="'event.board.nextMonth' | translate" matIconButton type="button">
+            <mat-icon>chevron_right</mat-icon>
+        </button>
     </div>
-} @else {
-    <div class="flex flex-col gap-7">
-        @for (group of groups(); track group.date) {
-            <section class="flex flex-col gap-3">
-                <div class="flex items-center gap-3.5">
-                    <div class="flex items-center gap-2.5">
-                        <span class="text-3xl font-medium text-primary leading-none">{{ group.date | date: 'd' }}</span>
-                        <div class="flex flex-col text-xs uppercase tracking-wide text-on-surface-variant leading-tight">
-                            <strong class="text-sm font-semibold text-on-surface normal-case">{{ group.date | date: 'EEE' }}</strong>
-                            {{ group.date | date: 'MMM' }}
-                        </div>
-                    </div>
-                    <span class="text-xs font-medium text-on-surface-variant bg-surface-container px-3 py-1 rounded-full whitespace-nowrap">
-                        {{ group.entries.length }}× {{ 'event.type' | translate }}
-                    </span>
-                    <div class="flex-1 h-px bg-outline-variant"></div>
-                </div>
-                <div class="flex flex-col gap-3">
-                    @for (entry of group.entries; track entry.id) {
-                        <lib-event-board-row [data]="entry"></lib-event-board-row>
-                    }
-                </div>
-            </section>
+    <div class="grid grid-cols-7 text-xs">
+        @for (day of weekdays(); track day) {
+            <span class="px-2 py-1.5 max-md:px-0.5 max-md:text-center text-on-surface-variant">{{ day | date: 'EE' }}</span>
+        }
+        @for (day of days(); track day.date) {
+            <div (click)="selectedDate.set(day.date)" [class.is-outside]="!day.inMonth" [class.is-selected]="day.date === selectedDate()" class="cal__day">
+                <span [class.cal__number--today]="day.today" class="cal__number">{{ day.date | date: 'd' }}</span>
+                @for (event of day.events; track event.entry.id) {
+                    <a [routerLink]="event.entry.link" [style.--t]="event.style.color" [style.--tl]="event.style.tint" [title]="event.entry.title" class="cal__event">{{ event.entry.title }}</a>
+                }
+                @if (day.events.length > 0) {
+                    <button (click)="selectedDate.set(day.date)" [attr.aria-label]="day.date | date: 'fullDate'" class="cal__select" type="button"></button>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@if (selectedEntries().length > 0) {
+    <div class="panel-list mt-3 md:hidden">
+        @for (entry of selectedEntries(); track entry.id) {
+            <lib-event-board-row [data]="entry"></lib-event-board-row>
         }
     </div>
 }

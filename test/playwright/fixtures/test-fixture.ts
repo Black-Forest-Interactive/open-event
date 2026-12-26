@@ -58,7 +58,8 @@ const DISABLE_ANIMATIONS = `
 // Third-party noise that is not actionable for this project.
 const IGNORED_REQUEST = /(google-analytics|googletagmanager|logrocket|gravatar|sentry)/i
 // Requests cancelled by the browser/app (navigation, reload, AbortSignal of resource()) are not failures.
-const ABORTED_REQUEST = /(ERR_ABORTED|cancelled|canceled|NS_BINDING_ABORTED)/i
+// "Frame load interrupted": headless WebKit has no viewer for the poster PDF.
+const ABORTED_REQUEST = /(ERR_ABORTED|cancelled|canceled|NS_BINDING_ABORTED|Frame load interrupted)/i
 
 /**
  * Runs before any app script on every page load:
@@ -198,6 +199,7 @@ async function inspectRoute(
   await route.before?.(page)
   await page.goto(resolved!)
   await settle(page)
+  expect(new URL(page.url()).origin, 'left the app, session missing?').toBe(new URL(testInfo.project.use.baseURL!).origin)
   await page.addStyleTag({ content: DISABLE_ANIMATIONS })
   await prepare(page, route)
 

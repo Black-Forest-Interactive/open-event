@@ -2,6 +2,8 @@ export * from './lib/account/account.service'
 
 export * from './lib/activity/activity.service'
 
+export * from './lib/area/area.service'
+
 export * from './lib/audience/audience.service'
 
 export * from './lib/address/address.service'
@@ -27,6 +29,9 @@ export * from './lib/metrics/metrics.service'
 export * from './lib/notification/notification.model'
 export * from './lib/notification/notification.service'
 export * from './lib/notification/notification-type.service'
+
+export * from './lib/property/property.service'
+export * from './lib/responsibility/responsibility.service'
 
 export * from './lib/registration/registration.service'
 

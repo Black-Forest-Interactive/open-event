@@ -4,17 +4,16 @@ import { MatTooltipModule } from '@angular/material/tooltip'
 import { MatIconModule } from '@angular/material/icon'
 import { EventInfo } from '@open-event/core'
 
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
 import { ImageUploadService } from '@open-event/portal'
 import { MatButtonModule } from '@angular/material/button'
 import { MatProgressBarModule } from '@angular/material/progress-bar'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
-import { CategoryChipComponent, getCategoryStyle } from '@open-event/ui'
+import { EventActionExportComponent } from '../event-action-export/event-action-export.component'
 
 @Component({
   selector: 'portal-event-details-banner',
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule, MatProgressBarModule, MatProgressSpinnerModule, TranslatePipe, CategoryChipComponent, RouterLink],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule, MatProgressBarModule, TranslatePipe, EventActionExportComponent, RouterLink],
   templateUrl: './event-details-banner.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './event-details-banner.component.scss'
@@ -22,20 +21,15 @@ import { CategoryChipComponent, getCategoryStyle } from '@open-event/ui'
 export class EventDetailsBannerComponent {
   data = input<EventInfo>()
   bookmarked = input<boolean>(false)
+  back = output<void>()
   toggleBookmark = output<void>()
   share = output<void>()
+  readonly event = computed(() => this.data()?.event)
   readonly canEdit = computed(() => this.data()?.canEdit ?? false)
   readonly readOnly = computed(() => {
     const status = this.data()?.event.status
     return status === 'ENDED' || status === 'CANCELED'
   })
-  readonly isBookmarked = computed(() => this.bookmarked())
-  readonly categories = computed(() => this.data()?.categories ?? [])
-  readonly audiences = computed(() => this.data()?.audiences ?? [])
-  readonly featured = computed(() => this.data()?.event.featured ?? false)
-  readonly canceled = computed(() => this.data()?.event.status === 'CANCELED')
-  readonly ended = computed(() => this.data()?.event.status === 'ENDED')
-  readonly mediaStyle = computed(() => getCategoryStyle(this.categories()[0]?.name ?? ''))
   private service = inject(ImageUploadService)
   readonly isUploading = computed(() => this.service.isUploading())
   readonly uploadPercentage = computed(() => this.service.uploadPercentage())

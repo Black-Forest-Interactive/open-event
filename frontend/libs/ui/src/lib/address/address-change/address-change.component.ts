@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output, ChangeDetectionStrategy } from '@angular/core'
+import { Component, inject, input, OnInit, output, ChangeDetectionStrategy } from '@angular/core'
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms'
 import { Address, AddressChangeRequest } from '@open-event/core'
 import { MatFormField, MatLabel } from '@angular/material/form-field'
@@ -12,7 +12,7 @@ import { TranslatePipe } from '@ngx-translate/core'
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './address-change.component.scss'
 })
-export class AddressChangeComponent {
+export class AddressChangeComponent implements OnInit {
   data = input<Address>()
   request = output<AddressChangeRequest>()
 
@@ -32,11 +32,11 @@ export class AddressChangeComponent {
       lat: [0],
       lon: [0]
     })
+  }
 
-    effect(() => {
-      const address = this.data()
-      if (address) this.handleDataChanged(address)
-    })
+  ngOnInit() {
+    const address = this.data()
+    if (address) this.handleDataChanged(address)
   }
 
   submit() {

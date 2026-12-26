@@ -6,15 +6,14 @@ import { MatDialog } from '@angular/material/dialog'
 import { BreakpointObserver } from '@angular/cdk/layout'
 import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
-import { MatMenu, MatMenuTrigger } from '@angular/material/menu'
-import { MatProgressBar } from '@angular/material/progress-bar'
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu'
 import { MatTooltip } from '@angular/material/tooltip'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { Audience, EventSearchEntry } from '@open-event/core'
 import { AudienceService, CategoryService, EventService } from '@open-event/portal'
-import { CategoryChipComponent, CategoryPickerComponent, EventBoardEntry, EventBoardListComponent as LibEventBoardListComponent, EventBoardCalendarComponent, getCategoryStyle } from '@open-event/ui'
-import { toPromise } from '@open-event/shared'
+import { CategoryPickerComponent, EventBoardEntry, EventBoardListComponent as LibEventBoardListComponent, EventDateTileComponent, EventGroupHeaderComponent, getCategoryStyle, groupEventsByPeriod, PopoverComponent } from '@open-event/ui'
+import { LoadingBarComponent, toPromise } from '@open-event/shared'
 import { EventBroadcastSheetComponent } from '../../announcement/event-broadcast-sheet/event-broadcast-sheet.component'
 import { EventCancelDialogComponent } from '../event-cancel-dialog/event-cancel-dialog.component'
 import { EventDeleteDialogComponent } from '../event-delete-dialog/event-delete-dialog.component'
@@ -27,7 +26,7 @@ import { toEventBoardEntry } from '../event-board-entry.mapper'
   selector: 'portal-event-board-list',
   templateUrl: './event-board-list.component.html',
   styleUrl: './event-board-list.component.scss',
-  imports: [LibEventBoardListComponent, EventBoardCalendarComponent, DatePipe, RouterLink, MatButton, MatIconButton, MatIcon, MatMenu, MatMenuTrigger, MatProgressBar, MatTooltip, TranslatePipe, CategoryChipComponent, CategoryPickerComponent],
+  imports: [LibEventBoardListComponent, EventDateTileComponent, EventGroupHeaderComponent, LoadingBarComponent, DatePipe, RouterLink, MatButton, MatIconButton, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip, TranslatePipe, CategoryPickerComponent, PopoverComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventBoardListComponent {
@@ -38,6 +37,7 @@ export class EventBoardListComponent {
   hasMoreElements = input.required<boolean>()
   nearEnd = output<void>()
   refresh = output<void>()
+  resetFilter = output<void>()
 
   private bottomSheet = inject(MatBottomSheet)
   private dialog = inject(MatDialog)
@@ -49,7 +49,8 @@ export class EventBoardListComponent {
   private toast = inject(HotToastService)
   private translate = inject(TranslateService)
 
-  readonly mapped = computed(() => this.entries().map(e => toEventBoardEntry(e)))
+  readonly mapped = computed(() => this.entries().map((e) => ({ ...toEventBoardEntry(e), bookmarked: this.localBookmarks().get(e.id) ?? e.bookmarked })))
+  readonly groups = computed(() => groupEventsByPeriod(this.entries()))
   readonly listLayout = computed(() => this.layout() === 'rows' ? 'rows' as const : 'cards' as const)
 
   private allCatsResource = resource({ loader: (p) => toPromise(this.categoryService.getCategories(0, 100), p.abortSignal) })
@@ -57,6 +58,8 @@ export class EventBoardListComponent {
 
   private allAudsResource = resource({ loader: (p) => toPromise(this.audienceService.getAudiences(0, 100), p.abortSignal) })
   readonly allAudiences = computed(() => this.allAudsResource.value()?.content ?? [])
+
+  private localBookmarks = signal(new Map<number, boolean>())
 
   // Committed overrides — shown in the chip row after saving
   private localCats = signal(new Map<number, string[]>())
@@ -68,9 +71,9 @@ export class EventBoardListComponent {
 
   readonly savingCat = signal(false)
   readonly savingAud = signal(false)
+  readonly publishing = signal(false)
 
-  private activeCatTrigger: MatMenuTrigger | null = null
-  private activeAudTrigger: MatMenuTrigger | null = null
+  private activePopover: PopoverComponent | undefined
 
   // ── Chip row (committed) ───────────────────────────────────────────────────
 
@@ -84,19 +87,6 @@ export class EventBoardListComponent {
 
   categoryStyle(entry: EventSearchEntry) {
     return getCategoryStyle(this.entryCats(entry)[0] ?? '')
-  }
-
-  isGhostAud(entry: EventSearchEntry): boolean {
-    return this.entryAuds(entry).length === 0
-  }
-
-  isAllAud(entry: EventSearchEntry): boolean {
-    return this.entryAuds(entry).length > 1
-  }
-
-  audLabel(entry: EventSearchEntry): string {
-    const auds = this.entryAuds(entry)
-    return auds.length === 1 ? auds[0] : ''
   }
 
   // ── Picker (pending) ───────────────────────────────────────────────────────
@@ -116,15 +106,17 @@ export class EventBoardListComponent {
     return names.includes(aud.name)
   }
 
-  // ── Menu open handlers ─────────────────────────────────────────────────────
+  // ── Popover open handlers ─────────────────────────────────────────────────────
 
-  initPendingCats(entry: EventSearchEntry, trigger: MatMenuTrigger) {
-    this.activeCatTrigger = trigger
+  openCategories(entry: EventSearchEntry, popover: PopoverComponent, origin: HTMLElement) {
+    this.activePopover = popover
+    popover.open(origin)
     this.pendingCats.update(m => new Map(m).set(entry.id, [...this.entryCats(entry)]))
   }
 
-  initPendingAuds(entry: EventSearchEntry, trigger: MatMenuTrigger) {
-    this.activeAudTrigger = trigger
+  openAudiences(entry: EventSearchEntry, popover: PopoverComponent, origin: HTMLElement) {
+    this.activePopover = popover
+    popover.open(origin)
     this.pendingAuds.update(m => new Map(m).set(entry.id, [...this.entryAuds(entry)]))
   }
 
@@ -159,7 +151,7 @@ export class EventBoardListComponent {
       next: () => {
         this.localCats.update(m => new Map(m).set(entry.id, names))
         this.savingCat.set(false)
-        this.activeCatTrigger?.closeMenu()
+        this.activePopover?.close()
       },
       error: () => {
         this.savingCat.set(false)
@@ -177,7 +169,7 @@ export class EventBoardListComponent {
       next: () => {
         this.localAuds.update(m => new Map(m).set(entry.id, names))
         this.savingAud.set(false)
-        this.activeAudTrigger?.closeMenu()
+        this.activePopover?.close()
       },
       error: () => {
         this.savingAud.set(false)
@@ -198,11 +190,11 @@ export class EventBoardListComponent {
   }
 
   edit(entry: EventSearchEntry) {
-    this.dialog.open(EventEditDialogComponent, { data: { id: entry.id }, width: '680px', maxWidth: '95vw', disableClose: true })
+    this.dialog.open(EventEditDialogComponent, { data: { id: entry.id }, width: '760px', maxWidth: '95vw', disableClose: true })
   }
 
   openTextEdit(entry: EventSearchEntry) {
-    this.dialog.open(EventTextEditDialogComponent, { data: { id: entry.id }, width: '360px', maxWidth: '95vw', disableClose: true })
+    this.dialog.open(EventTextEditDialogComponent, { data: { id: entry.id }, width: '480px', maxWidth: '95vw', disableClose: true })
   }
 
   openBroadcast(entry: EventSearchEntry) {
@@ -214,16 +206,35 @@ export class EventBoardListComponent {
   }
 
   openCancel(entry: EventSearchEntry) {
-    this.dialog.open(EventCancelDialogComponent, { width: '400px', data: { event: { id: entry.id, title: entry.title } } })
+    this.dialog.open(EventCancelDialogComponent, { width: '480px', data: { event: entry, category: entry.categories[0] } })
   }
 
-  removeBookmark(entry: EventBoardEntry) {
-    this.eventService.clearBookmarked(+entry.id).subscribe({
+  toggleBookmark(entry: EventBoardEntry) {
+    const id = +entry.id
+    const bookmarked = !entry.bookmarked
+    const request = bookmarked ? this.eventService.setBookmarked(id) : this.eventService.clearBookmarked(id)
+    request.subscribe({
       next: () => {
-        this.translate.get('event.message.bookmark.removed').subscribe(msg => this.toast.success(msg))
+        this.localBookmarks.update((m) => new Map(m).set(id, bookmarked))
+        this.translate.get(bookmarked ? 'event.message.bookmark.added' : 'event.message.bookmark.removed').subscribe((msg) => this.toast.success(msg))
+        if (this.navView() === 'saved') this.refresh.emit()
+      },
+      error: () => this.translate.get('event.message.update.failed').subscribe((msg) => this.toast.error(msg))
+    })
+  }
+
+  publish(entry: EventSearchEntry) {
+    this.publishing.set(true)
+    this.eventService.publish(entry.id).subscribe({
+      next: () => {
+        this.translate.get('event.message.published').subscribe((msg) => this.toast.success(msg))
+        this.publishing.set(false)
         this.refresh.emit()
       },
-      error: () => this.translate.get('event.message.update.failed').subscribe(msg => this.toast.error(msg))
+      error: () => {
+        this.translate.get('event.message.update.failed').subscribe((msg) => this.toast.error(msg))
+        this.publishing.set(false)
+      }
     })
   }
 
@@ -232,7 +243,7 @@ export class EventBoardListComponent {
   }
 
   openDelete(entry: EventSearchEntry) {
-    this.dialog.open(EventDeleteDialogComponent, { width: '400px', data: { id: entry.id, title: entry.title } }).afterClosed().subscribe(confirmed => {
+    this.dialog.open(EventDeleteDialogComponent, { width: '480px', data: { title: entry.title, start: entry.start, finish: entry.finish, category: entry.categories[0] } }).afterClosed().subscribe(confirmed => {
       if (!confirmed) return
       this.eventService.deleteEvent(entry.id).subscribe({
         next: () => {

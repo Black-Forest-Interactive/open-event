@@ -11,6 +11,8 @@ import de.sambalmueslie.openevent.core.member.api.MemberRole
 import de.sambalmueslie.openevent.core.member.api.MemberSharingRequest
 import de.sambalmueslie.openevent.core.member.api.MemberStatus
 import de.sambalmueslie.openevent.core.member.db.MemberStorage
+import de.sambalmueslie.openevent.core.responsibility.ResponsibilityCrudService
+import de.sambalmueslie.openevent.core.responsibility.api.Responsibility
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import jakarta.inject.Singleton
@@ -21,6 +23,7 @@ import org.slf4j.LoggerFactory
 class MemberCrudService(
     private val storage: MemberStorage,
     private val addressService: AddressCrudService,
+    private val responsibilityService: ResponsibilityCrudService,
 ) : BaseCrudService<Long, Member, MemberChangeRequest, MemberChangeListener>(storage) {
 
     companion object {
@@ -31,6 +34,10 @@ class MemberCrudService(
 
     fun get(group: Group): List<Member> {
         return storage.get(group)
+    }
+
+    fun getByAccount(account: Account): List<Member> {
+        return storage.getByAccount(account)
     }
 
     fun findByAccount(group: Group, account: Account): Member? {
@@ -58,29 +65,77 @@ class MemberCrudService(
             request.note,
             request.sharePhone,
             request.shareEmail,
-            request.addressId
+            request.addressId,
+            request.shareBirthday
         )
-        val existing = storage.findByAccount(group, actor) ?: return create(actor, group, actor, changeRequest)
+        val existing = storage.findByAccount(group, actor)
+            ?: return create(actor, group, actor, changeRequest).also { notifyRequested(actor, group, it) }
         return when (existing.status) {
             MemberStatus.ACTIVE -> existing
             MemberStatus.REQUESTED -> update(actor, existing.id, changeRequest.copy(role = existing.role))
-            MemberStatus.INACTIVE -> update(actor, existing.id, changeRequest)
+            MemberStatus.INACTIVE -> update(actor, existing.id, changeRequest).also { notifyRequested(actor, group, it) }
         }
+    }
+
+    private fun notifyRequested(actor: Account, group: Group, member: Member) {
+        notify { it.handleRequested(actor, group, member) }
     }
 
     fun confirm(actor: Account, group: Group, memberId: Long): Member {
         val member = getRequested(actor, group, memberId)
-        return update(actor, member.id, toChangeRequest(member).copy(status = MemberStatus.ACTIVE))
+        val result = update(actor, member.id, toChangeRequest(member).copy(status = MemberStatus.ACTIVE))
+        notify { it.handleConfirmed(actor, group, result) }
+        return result
     }
 
     fun reject(actor: Account, group: Group, memberId: Long): Member? {
         val member = getRequested(actor, group, memberId)
-        return delete(actor, member.id)
+        val result = delete(actor, member.id) ?: return null
+        notify { it.handleRejected(actor, group, result) }
+        return result
+    }
+
+    fun updateRole(actor: Account, group: Group, memberId: Long, role: MemberRole): Member {
+        if (!isActive(group, actor, setOf(MemberRole.LEADER))) throw IllegalAccessException("Only an active leader can change roles")
+        val member = getActive(group, memberId)
+        if (member.role == role) return member
+        if (isLastLeader(group, member)) throw InvalidRequestException("The last leader of group ${group.id} cannot change the role")
+        return update(actor, member.id, toChangeRequest(member).copy(role = role))
+    }
+
+    fun setResponsibilities(actor: Account, group: Group, memberId: Long, responsibilityIds: Set<Long>): Member {
+        if (!isActive(group, actor, MODERATOR_ROLES)) throw IllegalAccessException("Only an active leader or host can assign responsibilities")
+        val member = getActive(group, memberId)
+        val responsibilities = responsibilityService.getByIds(responsibilityIds)
+        if (responsibilities.size != responsibilityIds.size) throw InvalidRequestException("Cannot find all responsibilities")
+        storage.setResponsibilities(member, responsibilities)
+        return member
+    }
+
+    fun getResponsibilities(members: List<Member>): Map<Long, List<Responsibility>> {
+        return storage.getResponsibilities(members)
+    }
+
+    fun isLastLeader(group: Group, member: Member): Boolean {
+        if (!isActiveLeader(member)) return false
+        return storage.get(group).none { it.id != member.id && isActiveLeader(it) }
+    }
+
+    private fun isActiveLeader(member: Member) = member.status == MemberStatus.ACTIVE && member.role == MemberRole.LEADER
+
+    private fun isActive(group: Group, account: Account, roles: Set<MemberRole>): Boolean {
+        val member = storage.findByAccount(group, account) ?: return false
+        return member.status == MemberStatus.ACTIVE && member.role in roles
+    }
+
+    private fun getActive(group: Group, memberId: Long): Member {
+        return storage.get(group).find { it.id == memberId && it.status == MemberStatus.ACTIVE }
+            ?: throw InvalidRequestException("Cannot find active member $memberId in group ${group.id}")
     }
 
     fun updateSharing(actor: Account, group: Group, request: MemberSharingRequest): Member {
         val member = getOwn(actor, group)
-        val changeRequest = toChangeRequest(member).copy(sharePhone = request.sharePhone, shareEmail = request.shareEmail)
+        val changeRequest = toChangeRequest(member).copy(sharePhone = request.sharePhone, shareEmail = request.shareEmail, shareBirthday = request.shareBirthday)
         return update(actor, member.id, changeRequest)
     }
 
@@ -104,7 +159,8 @@ class MemberCrudService(
         member.note,
         member.sharePhone,
         member.shareEmail,
-        member.addressId
+        member.addressId,
+        member.shareBirthday
     )
 
     private fun validateAddress(accountId: Long, addressId: Long?) {
@@ -115,8 +171,7 @@ class MemberCrudService(
     }
 
     private fun getRequested(actor: Account, group: Group, memberId: Long): Member {
-        val moderator = storage.findByAccount(group, actor)
-        if (moderator == null || moderator.status != MemberStatus.ACTIVE || moderator.role !in MODERATOR_ROLES) {
+        if (!isActive(group, actor, MODERATOR_ROLES)) {
             throw IllegalAccessException("Only an active leader or host can decide about member requests")
         }
         val member = storage.get(group).find { it.id == memberId }

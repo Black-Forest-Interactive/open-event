@@ -1,4 +1,4 @@
-<button (click)="export()" mat-mini-fab matTooltip="{{'backoffice.export.action.all' | translate}}">
+<button [attr.aria-label]="'backoffice.export.action.all' | translate" (click)="export()" mat-mini-fab matTooltip="{{'backoffice.export.action.all' | translate}}">
     @if (exporting) {
         <mat-spinner diameter="22"></mat-spinner>
     } @else {

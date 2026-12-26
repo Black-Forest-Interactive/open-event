@@ -21,6 +21,7 @@ class PropertyCrudService(
     companion object {
         private val logger: Logger = LoggerFactory.getLogger(PropertyCrudService::class.java)
         private const val MAX_VALUE_LENGTH = 255
+        private const val MAX_DESCRIPTION_LENGTH = 500
     }
 
     override fun update(actor: Account, id: Long, request: PropertyChangeRequest): Property {
@@ -33,6 +34,7 @@ class PropertyCrudService(
 
     override fun isValid(request: PropertyChangeRequest) {
         if (request.name.isBlank()) throw InvalidRequestException("Name cannot be blank")
+        if (request.description.length > MAX_DESCRIPTION_LENGTH) throw InvalidRequestException("Description is too long")
         val min = request.minValue
         val max = request.maxValue
         if (request.type != PropertyType.NUMBER && (min != null || max != null)) {

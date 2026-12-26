@@ -1,5 +1,5 @@
-<div [style.--app-sidenav-offset]="sidenavOffset()" class="flex flex-col h-screen overflow-hidden" style="--app-footer-height: 2rem">
-    <lib-app-toolbar (menuToggle)="toggleSidenav()" [showMenuToggle]="isHandset()" [title]="title()">
+<div class="flex flex-col h-dvh overflow-hidden">
+    <lib-app-toolbar (menuToggle)="toggleSidenav()" [showMenuToggle]="showMenuToggle()" [title]="title()">
         <ng-container toolbar-right>
             <ng-content select="[toolbar-right]"></ng-content>
         </ng-container>
@@ -7,11 +7,11 @@
 
     <mat-sidenav-container autosize class="flex-1 min-h-0">
         <mat-sidenav #sidenav
+                     (openedChange)="sidenavOpen.set($event)"
                      [mode]="sidenavMode()"
                      [opened]="sidenavOpen()"
                      [style.width]="sidenavWidth()"
-                     class="!border-r !p-0 transition-[width] duration-[250ms] ease-in-out"
-                     style="background-color: var(--mat-sys-surface-container-low); border-right-color: var(--mat-sys-outline-variant)">
+                     class="!border-r !border-line !p-0 transition-[width] duration-[250ms] ease-in-out">
             <lib-app-sidenav (collapseClick)="toggleCollapse()"
                              (logoutClick)="logoutClick.emit()"
                              [collapsed]="sidenavCollapsed()"
@@ -19,10 +19,17 @@
                              [showCollapse]="!isHandset()"/>
         </mat-sidenav>
 
-        <mat-sidenav-content class="overflow-y-auto overflow-x-hidden">
-            <router-outlet></router-outlet>
+        <mat-sidenav-content class="!flex flex-col overflow-y-auto overflow-x-hidden">
+            <div class="flex-auto">
+                <router-outlet></router-outlet>
+            </div>
+            @if (!showTabs()) {
+                <lib-app-footer [info]="footerInfo()" [version]="version()"></lib-app-footer>
+            }
         </mat-sidenav-content>
     </mat-sidenav-container>
 
-    <lib-app-footer [info]="footerInfo()" [version]="version()"></lib-app-footer>
+    @if (showTabs()) {
+        <lib-app-tabs (menuClick)="toggleSidenav()" [items]="tabs()" [menuOpen]="sidenavOpen()"></lib-app-tabs>
+    }
 </div>

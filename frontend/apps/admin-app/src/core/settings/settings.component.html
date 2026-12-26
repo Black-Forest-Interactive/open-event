@@ -25,7 +25,7 @@
             <ng-container matColumnDef="cmd">
                 <th *matHeaderCellDef mat-header-cell></th>
                 <td *matCellDef="let setting" class="cmd-cell" mat-cell>
-                    <button (click)="edit(setting)" color="primary" mat-icon-button>
+                    <button [attr.aria-label]="'action.edit' | translate" (click)="edit(setting)" color="primary" mat-icon-button>
                         <mat-icon>edit</mat-icon>
                     </button>
                 </td>

@@ -16,6 +16,7 @@ data class PropertyData(
     @Column @Enumerated(EnumType.STRING) var type: PropertyType,
     @Column var minValue: Int?,
     @Column var maxValue: Int?,
+    @Column var description: String,
 
     @Column var created: LocalDateTime,
     @Column var updated: LocalDateTime? = null
@@ -29,13 +30,14 @@ data class PropertyData(
                 request.type,
                 request.minValue,
                 request.maxValue,
+                request.description,
                 timestamp
             )
         }
     }
 
     fun convert(): Property {
-        return Property(id, name, type, minValue, maxValue)
+        return Property(id, name, type, minValue, maxValue, description)
     }
 
     fun update(request: PropertyChangeRequest, timestamp: LocalDateTime): PropertyData {
@@ -43,6 +45,7 @@ data class PropertyData(
         type = request.type
         minValue = request.minValue
         maxValue = request.maxValue
+        description = request.description
         updated = timestamp
         return this
     }

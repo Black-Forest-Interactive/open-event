@@ -1,20 +1,16 @@
-<div class="flex-1 overflow-y-auto overflow-x-hidden flex flex-col py-1">
-    @for (group of navGroups(); track group.title; let first = $first) {
+<div class="flex-1 overflow-y-auto overflow-x-hidden flex flex-col py-1.5">
+    @for (group of navGroups(); track group.title) {
         @if (group.items.length > 0) {
-            @if (!first) {
-                <hr class="border-t my-1 mx-0" style="border-color: var(--mat-sys-outline-variant)">
-            }
-            <div class="flex flex-col gap-0.5 px-2">
+            <div class="flex flex-col px-2.5 pt-2 pb-0.5">
                 @if (group.title && !collapsed()) {
-                    <div class="text-[11px] font-semibold uppercase tracking-widest px-2 pt-2 pb-1"
-                         style="color: var(--mat-sys-on-surface-variant)">{{ group.title | translate }}
+                    <div class="text-xs font-medium px-2.5 pt-1.5 pb-1 text-on-surface-variant">{{ group.title | translate }}
                     </div>
                 }
                 @for (item of group.items; track item.text) {
                     <a [attr.data-tour]="'nav:' + item.url"
                        [class.gap-3]="!collapsed()"
                        [class.justify-center]="collapsed()"
-                       [class.px-3]="!collapsed()"
+                       [class.px-2.5]="!collapsed()"
                        [matTooltip]="collapsed() ? (item.text | translate) : ''"
                        [queryParams]="item.queryParams"
                        [routerLink]="item.url"
@@ -22,7 +18,7 @@
                        class="nav-item flex items-center h-10 rounded-lg no-underline transition-colors duration-150"
                        matTooltipPosition="right"
                        routerLinkActive="nav-active">
-                        <mat-icon class="shrink-0 text-[20px]">{{ item.icon }}</mat-icon>
+                        <mat-icon class="shrink-0" style="font-size: 20px; width: 20px; height: 20px">{{ item.icon }}</mat-icon>
                         @if (!collapsed()) {
                             <span class="text-sm overflow-hidden text-ellipsis whitespace-nowrap">{{ item.text | translate }}</span>
                         }
@@ -33,34 +29,34 @@
     }
 </div>
 
-<div class="shrink-0 border-t" style="border-color: var(--mat-sys-outline-variant)">
+<div class="shrink-0 border-t border-line px-2.5 py-2">
     @if (showCollapse()) {
-        <div class="px-2 pt-2">
+        <div>
             <button (click)="collapseClick.emit()"
                     [class.gap-3]="!collapsed()"
                     [class.justify-center]="collapsed()"
-                    [class.px-3]="!collapsed()"
+                    [class.px-2.5]="!collapsed()"
                     [matTooltip]="collapsed() ? ('action.collapse' | translate) : ''"
                     class="collapse-btn flex items-center h-10 w-full rounded-lg border-none bg-transparent cursor-pointer transition-colors duration-150"
                     matTooltipPosition="right"
                     type="button">
-                <mat-icon class="shrink-0 text-[20px]">{{ collapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+                <mat-icon class="shrink-0" style="font-size: 20px; width: 20px; height: 20px">{{ collapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
                 @if (!collapsed()) {
                     <span class="text-sm">{{ 'action.collapse' | translate }}</span>
                 }
             </button>
         </div>
     }
-    <div class="px-2 py-2">
+    <div>
         <button (click)="logoutClick.emit()"
                 [class.gap-3]="!collapsed()"
                 [class.justify-center]="collapsed()"
-                [class.px-3]="!collapsed()"
+                [class.px-2.5]="!collapsed()"
                 [matTooltip]="collapsed() ? ('action.logout' | translate) : ''"
                 class="logout-btn flex items-center h-10 w-full rounded-lg border-none bg-transparent cursor-pointer transition-colors duration-150"
                 matTooltipPosition="right"
                 type="button">
-            <mat-icon class="shrink-0 text-[20px]">logout</mat-icon>
+            <mat-icon class="shrink-0" style="font-size: 20px; width: 20px; height: 20px">logout</mat-icon>
             @if (!collapsed()) {
                 <span class="text-sm">{{ 'action.logout' | translate }}</span>
             }

@@ -1,0 +1,72 @@
+<admin-board (reload)="reload()" [reloading]="reloading() || processing()" [showSearch]="false" title="area.title">
+    <board-toolbar-actions>
+        <button (click)="create()" matButton="filled" type="button">
+            <mat-icon>add</mat-icon>
+            {{ 'area.create' | translate }}
+        </button>
+    </board-toolbar-actions>
+    <div class="grid gap-4 items-start lg:grid-cols-2 text-sm text-on-surface-variant">
+        <div class="min-w-0 max-lg:order-2">
+            <div class="panel divide-y divide-outline-variant">
+                @for (entry of entries(); track entry.id) {
+                    <div [class.bg-surface-container]="entry.id === selectedId()" class="flex items-center gap-2 px-2 py-1.5 rounded">
+                        <button (click)="edit(entry)" class="flex-1 min-w-0 text-left cursor-pointer" type="button">
+                            <strong class="block font-medium text-on-surface break-words">{{ entry.name }}</strong>
+                            {{ 'area.radius' | translate: { radius: entry.radius } }}
+                        </button>
+                        <button (click)="delete(entry)" [attr.aria-label]="'action.delete' | translate" [disabled]="processing()" matIconButton type="button">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+                } @empty {
+                    @if (error()) {
+                        <p class="py-3">{{ 'area.message.loadFailed' | translate }}</p>
+                    } @else if (!reloading()) {
+                        <p class="py-3">{{ 'area.message.empty' | translate }}</p>
+                    }
+                }
+            </div>
+            @if (totalSize() > 10) {
+                <mat-paginator (page)="handlePageChange($event)" [disabled]="reloading()" [length]="totalSize()" [pageIndex]="pageIndex()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()" class="!bg-transparent" showFirstLastButtons></mat-paginator>
+            }
+        </div>
+        <div class="panel min-w-0 flex flex-col gap-4 max-lg:order-1 lg:sticky lg:top-20">
+            @if (editing()) {
+                <form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-4">
+                    <h2 class="!mb-0">{{ (selectedId() ? 'area.edit' : 'area.create') | translate }}</h2>
+                    <mat-form-field subscriptSizing="dynamic">
+                        <mat-label>{{ 'area.form.name' | translate }}</mat-label>
+                        <input formControlName="name" matInput maxlength="255">
+                        <mat-error>{{ 'area.form.error.name' | translate }}</mat-error>
+                    </mat-form-field>
+                    <p>{{ 'area.form.hint.place' | translate }}</p>
+                    <div class="grid gap-3 sm:grid-cols-3">
+                        <mat-form-field subscriptSizing="dynamic">
+                            <mat-label>{{ 'area.form.radius' | translate }}</mat-label>
+                            <input formControlName="radius" matInput step="any" type="number">
+                            <mat-error>{{ 'area.form.error.radius' | translate }}</mat-error>
+                        </mat-form-field>
+                        <mat-form-field subscriptSizing="dynamic">
+                            <mat-label>{{ 'area.form.lat' | translate }}</mat-label>
+                            <input formControlName="lat" matInput step="any" type="number">
+                            <mat-error>{{ 'area.form.error.lat' | translate }}</mat-error>
+                        </mat-form-field>
+                        <mat-form-field subscriptSizing="dynamic">
+                            <mat-label>{{ 'area.form.lon' | translate }}</mat-label>
+                            <input formControlName="lon" matInput step="any" type="number">
+                            <mat-error>{{ 'area.form.error.lon' | translate }}</mat-error>
+                        </mat-form-field>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button (click)="close()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                        <button [disabled]="processing()" matButton="filled" type="submit">
+                            <mat-icon>check</mat-icon>
+                            {{ 'action.save' | translate }}
+                        </button>
+                    </div>
+                </form>
+            }
+            <lib-area-map (picked)="pick($event)" (placed)="place($event)" [areas]="mapAreas()" [placeable]="editing()" [selected]="selectedId()" class="h-[420px] rounded-lg"></lib-area-map>
+        </div>
+    </div>
+</admin-board>

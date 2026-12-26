@@ -23,7 +23,14 @@
     "details": "Details",
     "edit": "Bearbeiten",
     "save": "Speichern",
-    "delete": "Löschen"
+    "delete": "Löschen",
+    "themeDark": "Dunkel",
+    "themeLight": "Hell",
+    "menu": "Menü",
+    "bookmarkAdd": "Merken",
+    "bookmarkRemove": "Von der Merkliste entfernen",
+    "login": "Anmelden",
+    "language": "Sprache wählen"
   },
   "event": {
     "type": "Veranstaltung",
@@ -34,7 +41,10 @@
       "rows": "Liste",
       "calendar": "Kalender",
       "results": "Ergebnisse",
-      "details": "Details"
+      "details": "Details",
+      "previousMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "featured": "Empfohlen"
     },
     "detail": {
       "about": "Über die Veranstaltung",
@@ -68,6 +78,10 @@
     },
     "message": {
       "error": "Die Veranstaltungen konnten nicht geladen werden. Bitte versuche es später erneut."
+    },
+    "status": {
+      "CANCELED": "Abgesagt",
+      "ENDED": "Beendet"
     }
   },
   "registration": {
@@ -85,7 +99,7 @@
     "dialog": {
       "manual": {
         "title": "Anmelden",
-        "question": "Bitte Daten des Teilnehemers eingeben"
+        "question": "Bitte Daten des Teilnehmers eingeben"
       },
       "response": {
         "title": "Anmeldung eingegangen",
@@ -113,6 +127,9 @@
     },
     "message": {
       "error": "Deine Anmeldung konnte nicht verarbeitet werden. Bitte versuche es später erneut."
+    },
+    "bookbar": {
+      "registered": "Angemeldet"
     }
   },
   "account": {

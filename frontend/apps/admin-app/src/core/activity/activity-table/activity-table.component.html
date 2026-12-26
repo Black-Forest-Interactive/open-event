@@ -38,7 +38,7 @@
     <ng-container matColumnDef="cmd">
         <th *matHeaderCellDef class="col-1" mat-header-cell></th>
         <td *matCellDef="let activity" mat-cell>
-            <button color="accent" mat-icon-button routerLink="./details/{{activity.id}}">
+            <button [attr.aria-label]="'action.details' | translate" color="accent" mat-icon-button routerLink="./details/{{activity.id}}">
                 <mat-icon>arrow_circle_right</mat-icon>
             </button>
         </td>

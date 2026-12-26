@@ -47,7 +47,8 @@ for (const app of enabledApps) {
     projects.push({
       name: `${app}-${viewport}`,
       testMatch: new RegExp(`${app}\\.spec\\.ts`),
-      dependencies: app === 'external' ? [] : [`setup-${app}`],
+      // the portal setup creates the shared event the external app shows
+      dependencies: app !== 'external' ? [`setup-${app}`] : enabledApps.includes('portal') ? ['setup-portal'] : [],
       use: {
         ...viewports[viewport],
         baseURL: apps[app],
@@ -72,6 +73,7 @@ export default defineConfig({
     ['html', { outputFolder: path.join(RUN_DIR, 'html-report'), open: 'never' }]
   ],
   use: {
+    actionTimeout: 15_000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     locale: 'de-DE',

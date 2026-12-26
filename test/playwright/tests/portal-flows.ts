@@ -101,14 +101,28 @@ export async function participate(page: Page, eventId: string) {
   await expect(page.locator('mat-bottom-sheet-container').getByText(/anmeldung bestätigt|confirmed/i)).toBeVisible()
 }
 
+/** Makes sure an own event has its public link (new events usually do) and returns the key used by the external app. */
+export async function shareEvent(page: Page, eventId: string): Promise<string> {
+  const loaded = page.waitForResponse((res) => res.request().method() === 'GET' && res.url().includes(`/portal/event/${eventId}/info`))
+  await page.goto(`/event/details/${eventId}`)
+  let share = (await (await loaded).json()).share?.share
+  if (!share?.enabled) {
+    const saved = page.waitForResponse((res) => res.request().method() === 'PUT' && /\/shared$/.test(res.url()))
+    await page.locator('portal-share-settings mat-slide-toggle button').click()
+    share = (await (await saved).json()).share?.share
+  }
+  expect(share?.enabled, `public link of event ${eventId}`).toBeTruthy()
+  return String(share.id)
+}
+
 /** Puts the event on the logged-in user's saved list (no-op if already there). */
 export async function bookmark(page: Page, eventId: string) {
   await page.goto(`/event/details/${eventId}`)
   await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => undefined)
   const button = page.locator('[data-tour="details-bookmark"]')
   await expect(button).toBeVisible()
-  // the icon ligature is the state: favorite = saved, favorite_border = not saved
-  if ((await button.innerText()).trim() === 'favorite') return
+  // the icon ligature is the state: bookmark = saved, bookmark_border = not saved
+  if ((await button.innerText()).trim() === 'bookmark') return
   const saved = page.waitForResponse((res) => res.request().method() === 'PUT' && /\/bookmark$/.test(res.url()))
   await button.click()
   const response = await saved
@@ -133,7 +147,7 @@ export async function ensureAddress(page: Page) {
   const dialog = page.locator('mat-dialog-container')
   const values = { street: 'Hauptstraße', streetNumber: '12', zip: '70173', city: 'Stuttgart', country: 'Deutschland' }
   for (const [name, value] of Object.entries(values)) await dialog.locator(`input[formcontrolname="${name}"]`).fill(value)
-  await dialog.locator('mat-dialog-actions button').first().click()
+  await dialog.locator('.dialog-actions button').last().click()
   await expect(page.locator('[data-tour="address-card"]')).toBeVisible()
 }
 

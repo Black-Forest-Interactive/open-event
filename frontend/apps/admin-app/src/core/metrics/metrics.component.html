@@ -36,10 +36,10 @@
       </mat-chip-listbox>
       @if (preset() === 'year') {
         <div class="flex items-center gap-0.5">
-          <button (click)="previousYear()" matIconButton>
+          <button [attr.aria-label]="'metrics.filter.previousYear' | translate" (click)="previousYear()" matIconButton>
             <mat-icon>chevron_left</mat-icon>
           </button>
-          <button (click)="nextYear()" matIconButton>
+          <button [attr.aria-label]="'metrics.filter.nextYear' | translate" (click)="nextYear()" matIconButton>
             <mat-icon>chevron_right</mat-icon>
           </button>
         </div>

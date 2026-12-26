@@ -2,11 +2,11 @@
     <lib-app-toolbar [showMenuToggle]="false" [title]="title()">
         <ng-container toolbar-right>
             @if (portalUrl()) {
-                <a [href]="portalUrl()" mat-icon-button>
+                <a [attr.aria-label]="'action.login' | translate" [href]="portalUrl()" mat-icon-button>
                     <mat-icon>login</mat-icon>
                 </a>
             }
-            <button [matMenuTriggerFor]="langMenu" mat-icon-button>
+            <button [attr.aria-label]="'action.language' | translate" [matMenuTriggerFor]="langMenu" mat-icon-button>
                 <mat-icon>language</mat-icon>
             </button>
         </ng-container>

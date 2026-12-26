@@ -1,3 +1,4 @@
+<div class="overflow-x-auto">
 <table [dataSource]="dataSource" mat-table matSort>
 
     <!-- Rank Column -->
@@ -101,3 +102,4 @@
     <tr *matHeaderRowDef="displayedColumns" class="bg-primary-default" mat-header-row></tr>
     <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
 </table>
+</div>

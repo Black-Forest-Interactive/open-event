@@ -1,22 +1,14 @@
-<mat-toolbar>
-    <div class="flex flex-row gap-2 flex-auto items-center">
-        <button (click)="back()" [matTooltip]="'action.back' | translate" matIconButton>
-            <mat-icon>arrow_back</mat-icon>
-        </button>
-        <span class="text-base font-medium truncate ps-1">{{ event()?.title }}</span>
-        <div class="flex-auto"></div>
-
-        @if (!reloading()) {
-            <portal-event-action-export [event]="event()"></portal-event-action-export>
-        }
+<header class="page-head">
+    <button (click)="back()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'registration.title' | translate }}</h1>
+        <p class="truncate">{{ event()?.title }} · {{ event()?.start | date: 'fullDate' }}</p>
     </div>
-</mat-toolbar>
-
+    <portal-event-action-export [event]="event()"></portal-event-action-export>
+</header>
 <lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
-@if (info()) {
-    <div class="p-3">
-        @if (registration()) {
-            <portal-registration-moderation [data]="registration()!"></portal-registration-moderation>
-        }
-    </div>
+@if (registration(); as registration) {
+    <portal-registration-moderation [data]="registration" class="page-content block"></portal-registration-moderation>
 }

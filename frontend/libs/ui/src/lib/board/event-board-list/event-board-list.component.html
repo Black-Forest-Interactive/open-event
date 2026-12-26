@@ -3,25 +3,28 @@
 @if (entries().length === 0 && !reloading()) {
     <ng-content select="[emptyState]"></ng-content>
 } @else {
-    <div (nearEnd)="nearEnd.emit()" libScrollNearEnd>
+    <div (nearEnd)="nearEnd.emit()" class="flex flex-col gap-3.5" libScrollNearEnd>
         @if (layout() === 'rows') {
-            <div class="flex flex-col gap-2 pb-4">
-                @for (entry of entries(); track entry.id; let first = $first) {
-                    <lib-event-board-row (removeClick)="entryRemove.emit(entry)" [attr.data-tour]="first ? 'event-card' : null" [data]="entry" [removable]="removable()"></lib-event-board-row>
-                }
-            </div>
+            @for (group of groups(); track group.key; let firstGroup = $first) {
+                <section>
+                    <lib-event-group-header [group]="group"></lib-event-group-header>
+                    <div class="panel-list">
+                        @for (entry of group.entries; track entry.id; let first = $first) {
+                            <lib-event-board-row (bookmarkToggle)="bookmarkToggle.emit(entry)" [attr.data-tour]="firstGroup && first ? 'event-card' : null" [bookmarkable]="bookmarkable()" [data]="entry"></lib-event-board-row>
+                        }
+                    </div>
+                </section>
+            }
         } @else {
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-4">
+            <div class="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-4">
                 @for (entry of entries(); track entry.id; let first = $first) {
-                    <lib-event-card [attr.data-tour]="first ? 'event-card' : null" [data]="entry"></lib-event-card>
+                    <lib-event-card (bookmarkToggle)="bookmarkToggle.emit(entry)" [attr.data-tour]="first ? 'event-card' : null" [bookmarkable]="bookmarkable()" [data]="entry"></lib-event-card>
                 }
             </div>
         }
 
         @if (hasMoreElements() && !reloading()) {
-            <button (click)="nearEnd.emit()" class="w-full" color="accent" matButton="filled">
-                {{ 'action.loadMore' | translate }}
-            </button>
+            <button (click)="nearEnd.emit()" class="self-center" matButton="outlined">{{ 'action.loadMore' | translate }}</button>
         }
     </div>
 }

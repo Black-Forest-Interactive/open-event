@@ -1,6 +1,6 @@
 <div class="flex flex-wrap gap-1.5">
     @for (chip of chips(); track chip.key) {
-        <span [class.fsum--out]="chip.out" [style.--h]="chip.hue" class="fsum">
+        <span [class.fsum--out]="chip.out" [style.--tl]="chip.tint" [style.--t]="chip.color" class="fsum">
             @if (chip.out) {
                 <mat-icon style="font-size: 13px; width: 13px; height: 13px">block</mat-icon>
                 {{ 'filter.tri.without' | translate }}

@@ -4,10 +4,9 @@ import { Router } from '@angular/router'
 import { FormBuilder, FormGroup } from '@angular/forms'
 import { StepperSelectionEvent } from '@angular/cdk/stepper'
 import { MatStepperModule } from '@angular/material/stepper'
-import { MatButton } from '@angular/material/button'
+import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
 import { MatProgressSpinner } from '@angular/material/progress-spinner'
-import { MatCard } from '@angular/material/card'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { DateTime } from 'luxon'
@@ -34,9 +33,9 @@ interface WizardSummary {
   imports: [
     MatStepperModule,
     MatButton,
+    MatIconButton,
     MatIcon,
     MatProgressSpinner,
-    MatCard,
     TranslatePipe,
     CategoryChipComponent,
     EventChangeGeneralComponent,
@@ -61,6 +60,7 @@ export class EventCreateComponent {
   private tourService = inject(TourService)
   private destroyRef = inject(DestroyRef)
 
+  readonly steps = ['event.step.event', 'event.step.location', 'event.step.registration', 'event.step.summary']
   readonly generalHiddenFields = ['imageUrl', 'iconUrl', 'endDate']
   readonly registrationHiddenFields = ['interestedAllowed', 'ticketsEnabled']
 

@@ -1,26 +1,88 @@
 :host ::ng-deep .wizard-stepper {
   --mat-stepper-container-color: transparent;
-  background: transparent;
 
-  .mat-horizontal-content-container {
-    padding: 0 4px 8px;
+  .mat-horizontal-stepper-header-container {
+    display: none;
   }
 
-  .mat-step-icon-state-edit,
-  .mat-step-icon-state-done {
-    background-color: var(--ev-ok);
-    color: #fff;
+  .mat-horizontal-content-container {
+    margin: -4px;
+    padding: 4px;
   }
 }
 
-@media (max-width: 640px) {
-  :host ::ng-deep .wizard-stepper {
-    .mat-step-label {
-      display: none;
+.wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 4px;
+  border-radius: 999px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 14px;
+
+  b {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--mat-sys-outline);
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  &.is-done {
+    cursor: pointer;
+
+    b {
+      border-color: transparent;
+      background: var(--mat-sys-surface-container);
+      color: var(--mat-sys-on-surface);
+    }
+  }
+
+  &[aria-current] {
+    color: var(--mat-sys-on-surface);
+    font-weight: 500;
+
+    b {
+      border-color: transparent;
+      background: var(--mat-sys-on-surface);
+      color: var(--mat-sys-surface-container-lowest);
+    }
+  }
+}
+
+.summary-row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 20px;
+
+  dt {
+    font-size: 13px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  @media (max-width: 767.98px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+    padding: 10px 14px;
+
+    dd {
+      grid-column: 1;
     }
 
-    .mat-horizontal-stepper-header {
-      padding: 0 8px;
+    button {
+      grid-column: 2;
+      grid-row: 1 / 3;
     }
   }
 }

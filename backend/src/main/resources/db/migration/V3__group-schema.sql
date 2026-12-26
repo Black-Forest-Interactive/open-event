@@ -26,16 +26,18 @@ CREATE TABLE schedule
 CREATE SEQUENCE groups_seq;
 CREATE TABLE groups
 (
-    id         BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('groups_seq'::regclass),
-    type       VARCHAR(255) NOT NULL,
-    title      VARCHAR(255) NOT NULL,
-    short_text VARCHAR(255) NOT NULL,
-    long_text  TEXT         NOT NULL,
-    status     VARCHAR(255) NOT NULL,
-    area_id    BIGINT       NOT NULL REFERENCES area (id),
+    id                BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('groups_seq'::regclass),
+    type              VARCHAR(255) NOT NULL,
+    title             VARCHAR(255) NOT NULL,
+    short_text        VARCHAR(255) NOT NULL,
+    long_text         TEXT         NOT NULL,
+    status            VARCHAR(255) NOT NULL,
+    area_id           BIGINT       NOT NULL REFERENCES area (id),
+    open_for_requests BOOLEAN      NOT NULL,
+    max_members       INT,
 
-    created    TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-    updated    TIMESTAMP WITHOUT TIME ZONE
+    created           TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    updated           TIMESTAMP WITHOUT TIME ZONE
 );
 
 CREATE TABLE group_schedule
@@ -57,6 +59,31 @@ CREATE TABLE group_audience
     group_id    BIGINT NOT NULL REFERENCES groups (id),
     audience_id BIGINT NOT NULL REFERENCES audience (id),
     PRIMARY KEY (group_id, audience_id)
+);
+
+CREATE TABLE group_announcement
+(
+    group_id        BIGINT NOT NULL REFERENCES groups (id),
+    announcement_id BIGINT NOT NULL REFERENCES announcement (id) ON DELETE CASCADE,
+    PRIMARY KEY (group_id, announcement_id)
+);
+
+CREATE SEQUENCE reference_seq;
+CREATE TABLE reference
+(
+    id      BIGINT        NOT NULL PRIMARY KEY DEFAULT nextval('reference_seq'::regclass),
+    title   VARCHAR(255)  NOT NULL,
+    url     VARCHAR(2000) NOT NULL,
+
+    created TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    updated TIMESTAMP WITHOUT TIME ZONE
+);
+
+CREATE TABLE group_reference
+(
+    group_id     BIGINT NOT NULL REFERENCES groups (id),
+    reference_id BIGINT NOT NULL REFERENCES reference (id) ON DELETE CASCADE,
+    PRIMARY KEY (group_id, reference_id)
 );
 
 CREATE SEQUENCE channel_seq;
@@ -82,14 +109,15 @@ CREATE TABLE group_channel
 CREATE SEQUENCE property_seq;
 CREATE TABLE property
 (
-    id        BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('property_seq'::regclass),
-    name      VARCHAR(255) NOT NULL,
-    type      VARCHAR(255) NOT NULL,
-    min_value INT,
-    max_value INT,
+    id          BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('property_seq'::regclass),
+    name        VARCHAR(255) NOT NULL,
+    type        VARCHAR(255) NOT NULL,
+    min_value   INT,
+    max_value   INT,
+    description TEXT         NOT NULL,
 
-    created   TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-    updated   TIMESTAMP WITHOUT TIME ZONE
+    created     TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    updated     TIMESTAMP WITHOUT TIME ZONE
 );
 
 CREATE TABLE group_property
@@ -100,21 +128,39 @@ CREATE TABLE group_property
     PRIMARY KEY (group_id, property_id)
 );
 
+CREATE SEQUENCE responsibility_seq;
+CREATE TABLE responsibility
+(
+    id      BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('responsibility_seq'::regclass),
+    name    VARCHAR(255) NOT NULL,
+
+    created TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    updated TIMESTAMP WITHOUT TIME ZONE
+);
+
 CREATE SEQUENCE member_seq;
 CREATE TABLE member
 (
-    id          BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('member_seq'::regclass),
-    account_id  BIGINT       NOT NULL REFERENCES account (id),
-    group_id    BIGINT       NOT NULL REFERENCES groups (id),
-    role        VARCHAR(255) NOT NULL,
-    status      VARCHAR(255) NOT NULL,
-    note        TEXT         NOT NULL,
-    share_phone BOOLEAN      NOT NULL,
-    share_email BOOLEAN      NOT NULL,
-    address_id  BIGINT REFERENCES address (id) ON DELETE SET NULL,
+    id             BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('member_seq'::regclass),
+    account_id     BIGINT       NOT NULL REFERENCES account (id),
+    group_id       BIGINT       NOT NULL REFERENCES groups (id),
+    role           VARCHAR(255) NOT NULL,
+    status         VARCHAR(255) NOT NULL,
+    note           TEXT         NOT NULL,
+    share_phone    BOOLEAN      NOT NULL,
+    share_email    BOOLEAN      NOT NULL,
+    share_birthday BOOLEAN      NOT NULL,
+    address_id     BIGINT REFERENCES address (id) ON DELETE SET NULL,
 
-    created     TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-    updated     TIMESTAMP WITHOUT TIME ZONE,
+    created        TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    updated        TIMESTAMP WITHOUT TIME ZONE,
 
     UNIQUE (group_id, account_id)
+);
+
+CREATE TABLE member_responsibility
+(
+    member_id         BIGINT NOT NULL REFERENCES member (id) ON DELETE CASCADE,
+    responsibility_id BIGINT NOT NULL REFERENCES responsibility (id) ON DELETE CASCADE,
+    PRIMARY KEY (member_id, responsibility_id)
 );

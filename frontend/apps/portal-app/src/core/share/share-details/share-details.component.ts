@@ -1,19 +1,21 @@
 import { Component, computed, effect, inject, input, output, resource, signal, ChangeDetectionStrategy } from '@angular/core'
 import { DomSanitizer } from '@angular/platform-browser'
 import { Clipboard } from '@angular/cdk/clipboard'
-import { LoadingBarComponent, download, toPromise } from '@open-event/shared'
+import { download, toPromise } from '@open-event/shared'
 import { EventInfo } from '@open-event/core'
 import { EventService } from '@open-event/portal'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { MatButtonModule } from '@angular/material/button'
 import { MatButtonToggleModule } from '@angular/material/button-toggle'
+import { MatFormFieldModule } from '@angular/material/form-field'
+import { MatInput } from '@angular/material/input'
 import { MatIcon } from '@angular/material/icon'
 
 @Component({
   selector: 'portal-share-details',
   templateUrl: './share-details.component.html',
-  imports: [TranslatePipe, LoadingBarComponent, MatButtonModule, MatButtonToggleModule, MatIcon],
+  imports: [TranslatePipe, MatFormFieldModule, MatInput, MatButtonModule, MatButtonToggleModule, MatIcon],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ShareDetailsComponent {

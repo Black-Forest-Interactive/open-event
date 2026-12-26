@@ -1,4 +1,5 @@
 import type { RouteDef } from '../fixtures/test-fixture'
+import { openMemberEdit } from './group-flows'
 import { createWizardAt, openParticipateSheet } from './portal-flows'
 import {
   boardLayout,
@@ -9,6 +10,7 @@ import {
   openEventDelete,
   openFilterSheet,
   openNavDrawer,
+  openOwnAction,
   openOrganizerMenu,
   openParticipateManual,
   openSharePoster,
@@ -38,17 +40,17 @@ export const portalRoutes: RouteDef[] = [
   { name: 'event-saved', path: '/event/saved', as: 'visitor' },
   { name: 'event-registrations', path: '/event/regs', as: 'visitor' },
   { name: 'event-own', path: '/event/own' },
-  { name: 'event-own-quick-edit', path: '/event/own', prepare: openBySelector('[data-tour="own-action-edit"]') },
-  { name: 'event-own-text-edit', path: '/event/own', prepare: openBySelector('[data-tour="own-text"]') },
+  { name: 'event-own-quick-edit', path: '/event/own', prepare: openOwnAction('edit') },
+  { name: 'event-own-text-edit', path: '/event/own', prepare: openOwnAction('notes') },
   {
     name: 'event-own-category-menu',
     path: '/event/own',
-    prepare: openBySelector('[data-tour="own-chips"] .mat-mdc-menu-trigger:nth-child(1)', 'menu')
+    prepare: openBySelector('[data-tour="own-chips"] button:nth-child(1)', 'popover')
   },
   {
     name: 'event-own-audience-menu',
     path: '/event/own',
-    prepare: openBySelector('[data-tour="own-chips"] .mat-mdc-menu-trigger:nth-child(2)', 'menu')
+    prepare: openBySelector('[data-tour="own-chips"] button:nth-child(2)', 'popover')
   },
   { name: 'event-create', path: '/event/create' },
   { name: 'event-create-1-event', path: '/event/create', prepare: createWizardAt(1) },
@@ -91,6 +93,15 @@ export const portalRoutes: RouteDef[] = [
   { name: 'finder-create', path: '/finder', as: 'visitor', prepare: openByIcon('add') },
   { name: 'finder-session', path: '/finder/:id', params: { id: 'FINDER_ID' }, as: 'visitor' },
   { name: 'finder-session-yes', path: '/finder/:id', params: { id: 'FINDER_ID' }, as: 'visitor', prepare: showFinderYesList },
+  // Home groups (login setup): the test user leads both, the visitor is a member of GROUP_ID only
+  { name: 'group-board', path: '/group' },
+  { name: 'group-create', path: '/group/create' },
+  { name: 'group-details-leader', path: '/group/details/:id', params: { id: 'GROUP_ID' } },
+  { name: 'group-details-member', path: '/group/details/:id', params: { id: 'GROUP_ID' }, as: 'visitor' },
+  { name: 'group-details-visitor', path: '/group/details/:id', params: { id: 'OPEN_GROUP_ID' }, as: 'visitor' },
+  { name: 'group-members', path: '/group/members/:id', params: { id: 'GROUP_ID' } },
+  { name: 'group-members-edit', path: '/group/members/:id', params: { id: 'GROUP_ID' }, prepare: openMemberEdit },
+  { name: 'group-edit', path: '/group/edit/:id', params: { id: 'GROUP_ID' } },
   { name: 'account', path: '/account' },
   { name: 'account-edit', path: '/account', prepare: editProfile },
   { name: 'address', path: '/address', as: 'visitor' },
@@ -104,7 +115,7 @@ export const portalRoutes: RouteDef[] = [
     name: 'activity-menu-mocked',
     path: '/event',
     before: mockActivities,
-    prepare: openBySelector('portal-activity-indicator button', 'menu')
+    prepare: openBySelector('portal-activity-indicator button', 'popover')
   },
   { name: 'imprint', path: '/imprint' },
   { name: 'feedback', path: '/feedback' },
@@ -119,6 +130,9 @@ export const adminRoutes: RouteDef[] = [
   'address',
   'audience',
   'category',
+  'area',
+  'property',
+  'responsibility',
   'settings',
   'cache',
   'mail',
@@ -131,7 +145,8 @@ export const adminRoutes: RouteDef[] = [
   'metrics'
 ].map((p) => ({ name: p, path: `/${p}` }))
 
+/** Relative paths, so an EXTERNAL_URL with a sub path (https://host/external/) works */
 export const externalRoutes: RouteDef[] = [
-  { name: 'event', path: '/event/:id', params: { id: 'EXTERNAL_EVENT_ID' } },
-  { name: 'event-search', path: '/event/:id/search', params: { id: 'EXTERNAL_EVENT_ID' } }
+  { name: 'event', path: 'event/:id', params: { id: 'EXTERNAL_EVENT_ID' } },
+  { name: 'event-search', path: 'event/:id/search', params: { id: 'EXTERNAL_EVENT_ID' } }
 ]

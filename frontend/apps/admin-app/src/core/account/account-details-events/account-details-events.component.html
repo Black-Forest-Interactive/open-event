@@ -61,18 +61,18 @@
                 <td *matCellDef="let event" mat-cell>
                     <div class="flex flex-row gap-2 justify-end">
                         @if (!event.published) {
-                            <button (click)="publishEvent(event); $event.stopPropagation()" color="primary"
+                            <button [attr.aria-label]="'event.action.publish' | translate" (click)="publishEvent(event); $event.stopPropagation()" color="primary"
                                     mat-icon-button>
                                 <mat-icon>publish</mat-icon>
                             </button>
                         }
-                        <button (click)="editEvent(event); $event.stopPropagation()" color="primary" mat-icon-button>
+                        <button [attr.aria-label]="'event.action.edit' | translate" (click)="editEvent(event); $event.stopPropagation()" color="primary" mat-icon-button>
                             <mat-icon>edit</mat-icon>
                         </button>
-                        <button (click)="deleteEvent(event); $event.stopPropagation()" color="warn" mat-icon-button>
+                        <button [attr.aria-label]="'event.action.delete' | translate" (click)="deleteEvent(event); $event.stopPropagation()" color="warn" mat-icon-button>
                             <mat-icon>delete</mat-icon>
                         </button>
-                        <button color="accent" mat-icon-button routerLink="/event/details/{{event.id}}">
+                        <button [attr.aria-label]="'action.details' | translate" color="accent" mat-icon-button routerLink="/event/details/{{event.id}}">
                             <mat-icon>arrow_circle_right</mat-icon>
                         </button>
                     </div>

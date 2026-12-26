@@ -1,0 +1,28 @@
+<h2>{{ 'group.join.title' | translate }}</h2>
+@if (requested()) {
+    <div class="info-box mb-3">
+        <mat-icon>check_circle</mat-icon>
+        <div>
+            <strong class="block font-medium">{{ 'group.join.sent' | translate }}</strong>
+            {{ 'group.join.sentHint' | translate }}
+        </div>
+    </div>
+    <button (click)="withdraw()" [disabled]="submitting()" matButton="outlined" type="button">{{ 'group.action.withdraw' | translate }}</button>
+} @else if (!info().canJoin) {
+    <p class="text-sm text-on-surface-variant">{{ 'group.join.' + info().availability | translate }}</p>
+} @else {
+    <div class="flex flex-col gap-3 text-sm text-on-surface-variant">
+        <p class="text-[13px] leading-[18px]">{{ 'group.join.hint' | translate }}</p>
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'group.join.note' | translate }}</mat-label>
+            <textarea (input)="note.set($any($event.target).value)" [value]="note()" matInput maxlength="1000" rows="3"></textarea>
+        </mat-form-field>
+        <mat-slide-toggle (change)="sharePhone.set($event.checked)" [checked]="sharePhone()">{{ 'group.sharing.phone' | translate }}</mat-slide-toggle>
+        <mat-slide-toggle (change)="shareEmail.set($event.checked)" [checked]="shareEmail()">{{ 'group.sharing.email' | translate }}</mat-slide-toggle>
+        <mat-slide-toggle (change)="shareBirthday.set($event.checked)" [checked]="shareBirthday()">{{ 'group.sharing.birthday' | translate }}</mat-slide-toggle>
+        <button (click)="join()" [disabled]="submitting()" matButton="filled" type="button">
+            <mat-icon>waving_hand</mat-icon>
+            {{ 'group.action.join' | translate }}
+        </button>
+    </div>
+}

@@ -6,7 +6,7 @@ import { MatIcon } from '@angular/material/icon'
 import { MatTooltip } from '@angular/material/tooltip'
 import { TranslatePipe } from '@ngx-translate/core'
 import { EventSearchEntry, FinderAnswer } from '@open-event/core'
-import { CategoryChipComponent, getCategoryStyle } from '@open-event/ui'
+import { CategoryChipComponent, EventDateTileComponent } from '@open-event/ui'
 import { FINDER_ANSWER_ICONS } from '../finder.util'
 
 export interface FinderRateEvent {
@@ -18,7 +18,7 @@ export interface FinderRateEvent {
   selector: 'portal-finder-rated-list',
   templateUrl: './finder-rated-list.component.html',
   styleUrl: './finder-rated-list.component.scss',
-  imports: [DatePipe, MatButton, MatButtonToggle, MatButtonToggleGroup, MatIcon, MatTooltip, TranslatePipe, CategoryChipComponent],
+  imports: [DatePipe, MatButton, MatButtonToggle, MatButtonToggleGroup, MatIcon, MatTooltip, TranslatePipe, CategoryChipComponent, EventDateTileComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class FinderRatedListComponent {
@@ -31,5 +31,4 @@ export class FinderRatedListComponent {
 
   readonly answers: FinderAnswer[] = ['YES', 'MAYBE', 'NO']
   readonly icons = FINDER_ANSWER_ICONS
-  readonly style = getCategoryStyle
 }

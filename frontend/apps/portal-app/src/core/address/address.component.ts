@@ -1,7 +1,6 @@
 import { Component, computed, DestroyRef, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core'
 import { LoadingBarComponent, toPromise, TourService } from '@open-event/shared'
 import { MatButton, MatIconButton } from '@angular/material/button'
-import { MatCard } from '@angular/material/card'
 import { MatIcon } from '@angular/material/icon'
 import { MatPaginator, PageEvent } from '@angular/material/paginator'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
@@ -15,7 +14,7 @@ import { addressTour } from './address.tour'
 
 @Component({
   selector: 'portal-address',
-  imports: [LoadingBarComponent, MatButton, MatCard, MatIcon, MatIconButton, MatPaginator, TranslatePipe],
+  imports: [LoadingBarComponent, MatButton, MatIcon, MatIconButton, MatPaginator, TranslatePipe],
   templateUrl: './address.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './address.component.scss'
@@ -54,7 +53,7 @@ export class AddressComponent {
 
   create() {
     this.dialog
-      .open(AddressChangeDialogComponent, { data: undefined })
+      .open(AddressChangeDialogComponent, { width: '480px', data: undefined })
       .afterClosed()
       .subscribe((result) => {
         if (!result) return
@@ -70,7 +69,7 @@ export class AddressComponent {
 
   edit(a: Address) {
     this.dialog
-      .open(AddressChangeDialogComponent, { data: a })
+      .open(AddressChangeDialogComponent, { width: '480px', data: a })
       .afterClosed()
       .subscribe((result) => {
         if (!result) return
@@ -86,7 +85,7 @@ export class AddressComponent {
 
   delete(a: Address) {
     this.dialog
-      .open(AddressDeleteDialogComponent, { data: a })
+      .open(AddressDeleteDialogComponent, { width: '480px', data: a })
       .afterClosed()
       .subscribe((result) => {
         if (result) this.service.deleteAddress(a.id).subscribe({ next: () => this.addressResource.reload() })

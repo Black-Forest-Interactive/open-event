@@ -1,16 +1,10 @@
-<mat-card>
-    <div class="flex items-center gap-3 h-14 px-4 rounded-t bg-surface-container-high text-on-surface">
-        <mat-icon>filter_list</mat-icon>
-        <span class="text-xl font-semibold">{{ 'event.filter.title' | translate }}</span>
-    </div>
-    <mat-divider></mat-divider>
-
-    <div class="flex flex-col gap-3 px-4 py-4">
-        <mat-form-field class="dense-1" subscriptSizing="dynamic">
-            <mat-label>{{ 'event.filter.range.label' | translate }}</mat-label>
+<div class="panel flex flex-col gap-4 !px-4 !py-3.5">
+    <div class="flex flex-col gap-3">
+        <span class="text-sm font-medium text-on-surface">{{ 'event.filter.range.label' | translate }}</span>
+        <mat-form-field class="dense-2" subscriptSizing="dynamic">
             <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
-                <input formControlName="start" matStartDate placeholder="{{ 'event.filter.range.start' | translate }}">
-                <input formControlName="end" matEndDate placeholder="{{ 'event.filter.range.end' | translate }}">
+                <input [attr.aria-label]="'event.filter.range.start' | translate" formControlName="start" matStartDate placeholder="{{ 'event.filter.range.start' | translate }}">
+                <input [attr.aria-label]="'event.filter.range.end' | translate" formControlName="end" matEndDate placeholder="{{ 'event.filter.range.end' | translate }}">
             </mat-date-range-input>
             <mat-datepicker-toggle [for]="picker" matIconSuffix></mat-datepicker-toggle>
             <mat-date-range-picker #picker (closed)="onDateRangePickerClosed()"></mat-date-range-picker>
@@ -22,39 +16,21 @@
             }
         </mat-form-field>
 
-        <mat-chip-listbox [attr.aria-label]="'event.filter.range.presets' | translate" class="mat-mdc-chip-set-stacked">
-            <mat-chip-option (selectionChange)="handlePreselectionChange($event)" [selected]="preselection() === 'today'" color="accent"
-                             value="today">
-                <div class="flex flex-row gap-2 items-center">
-                    <mat-icon>today</mat-icon>
-                    {{ 'event.filter.range.today' | translate }}
-                </div>
-            </mat-chip-option>
-            <mat-chip-option (selectionChange)="handlePreselectionChange($event)" [selected]="preselection() === 'this_week'" color="accent"
-                             value="this_week">
-                <div class="flex flex-row gap-2 items-center">
-                    <mat-icon>date_range</mat-icon>
-                    {{ 'event.filter.range.week' | translate }}
-                </div>
-            </mat-chip-option>
-            <mat-chip-option (selectionChange)="handlePreselectionChange($event)" [selected]="preselection() === 'next_week'" color="accent"
-                             value="next_week">
-                <div class="flex flex-row gap-2 items-center">
-                    <mat-icon>next_week</mat-icon>
-                    {{ 'event.filter.range.next' | translate }}
-                </div>
-            </mat-chip-option>
-        </mat-chip-listbox>
+        <div [attr.aria-label]="'event.filter.range.presets' | translate" class="flex flex-col gap-0.5 -mx-2" role="group">
+            @for (preset of presets; track preset.value) {
+                <button (click)="togglePreset(preset.value)" [attr.aria-pressed]="preselection() === preset.value" class="filter-option" type="button">
+                    <mat-icon style="font-size: 22px; width: 22px; height: 22px">{{ preset.icon }}</mat-icon>
+                    {{ preset.label | translate }}
+                </button>
+            }
+            <ng-content select="[filterOption]"></ng-content>
+        </div>
     </div>
 
-    <!-- app-specific extra filters projected here (e.g. portal-specific toggle buttons) -->
     <ng-content></ng-content>
 
-    <mat-divider></mat-divider>
-    <div class="flex flex-col gap-2 px-4 py-4">
-        <button (click)="onReset()" color="warn" data-tour="event-filter-reset" matButton="outlined">
-            <mat-icon>cancel</mat-icon>
-            {{ 'event.filter.reset' | translate }}
-        </button>
-    </div>
-</mat-card>
+    <button (click)="onReset()" class="self-start -ml-2" data-tour="event-filter-reset" matButton="text">
+        <mat-icon>restart_alt</mat-icon>
+        {{ 'event.filter.reset' | translate }}
+    </button>
+</div>

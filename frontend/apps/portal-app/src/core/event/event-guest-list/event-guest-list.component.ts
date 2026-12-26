@@ -7,14 +7,13 @@ import { TranslatePipe } from '@ngx-translate/core'
 import { DatePipe, NgTemplateOutlet } from '@angular/common'
 import { MatButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
-import { MatDivider } from '@angular/material/divider'
 import FileSaver from 'file-saver'
 
 @Component({
   selector: 'portal-event-guest-list',
   templateUrl: './event-guest-list.component.html',
   styleUrl: './event-guest-list.component.scss',
-  imports: [AvatarComponent, AccountDisplayNamePipe, TranslatePipe, DatePipe, NgTemplateOutlet, MatButton, MatIcon, MatDivider],
+  imports: [AvatarComponent, AccountDisplayNamePipe, TranslatePipe, DatePipe, NgTemplateOutlet, MatButton, MatIcon],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventGuestListComponent {

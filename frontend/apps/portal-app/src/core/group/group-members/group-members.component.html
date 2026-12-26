@@ -1,0 +1,124 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'group.detail.members' | translate }}</h1>
+        <p class="truncate">{{ info()?.group?.title }} · {{ (members().length === 1 ? 'group.memberOne' : 'group.memberAmount') | translate: { count: members().length } }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
+@if (loaded()) {
+    <div class="page-content flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_328px] lg:gap-4 lg:items-start text-sm text-on-surface-variant">
+        <article class="panel min-w-0">
+            <lib-board-search (searchChange)="query.set($event)" class="block mb-2" placeholder="group.members.search"></lib-board-search>
+            <div class="divide-y divide-outline-variant">
+                @for (member of filteredMembers(); track member.id) {
+                    <div>
+                        <div class="flex items-center gap-2.5 py-2.5">
+                            <lib-avatar [name]="member.account | accountDisplayName"></lib-avatar>
+                            <span class="flex-1 min-w-0">
+                                <strong class="block break-words font-medium text-on-surface">{{ member.account | accountDisplayName }}</strong>
+                                <small class="block text-xs">
+                                    {{ 'group.members.joined' | translate: { date: member.joined | date: 'MMMM y' } }}
+                                    @if (member.birthday) {
+                                        · {{ 'group.members.birthday' | translate: { date: member.birthday | date: 'd. MMMM' } }}
+                                    }
+                                </small>
+                                @if (member.responsibilities.length > 0) {
+                                    <span class="flex flex-wrap gap-1.5 mt-1">
+                                        @for (responsibility of member.responsibilities; track responsibility.id) {
+                                            <span class="px-2 py-[3px] rounded-full bg-surface-container text-xs text-on-surface">{{ responsibility.name }}</span>
+                                        }
+                                    </span>
+                                }
+                            </span>
+                            <span [class]="member.role === 'MEMBER' ? 'bg-surface-container text-on-surface' : 'bg-tertiary-container text-on-tertiary-container'" class="px-2.5 py-0.5 rounded-full text-xs font-medium">{{ 'group.role.' + member.role | translate }}</span>
+                            <span class="flex">
+                                @if (member.mobile || member.phone) {
+                                    <a [attr.aria-label]="'group.members.call' | translate: { name: member.account | accountDisplayName }" [href]="'tel:' + (member.mobile || member.phone)" matIconButton>
+                                        <mat-icon>call</mat-icon>
+                                    </a>
+                                }
+                                @if (member.account.email) {
+                                    <a [attr.aria-label]="'group.members.mail' | translate: { name: member.account | accountDisplayName }" [href]="'mailto:' + member.account.email" matIconButton>
+                                        <mat-icon>mail</mat-icon>
+                                    </a>
+                                }
+                                @if (member.canChangeRole || member.canChangeResponsibilities) {
+                                    <button (click)="toggleEdit(member)" [attr.aria-expanded]="editId() === member.id" [attr.aria-label]="'group.members.edit' | translate: { name: member.account | accountDisplayName }" matIconButton type="button">
+                                        <mat-icon>{{ editId() === member.id ? 'expand_less' : 'edit' }}</mat-icon>
+                                    </button>
+                                }
+                            </span>
+                        </div>
+                        @if (editId() === member.id) {
+                            <div class="flex flex-col gap-3 pb-4 sm:pl-[50px]">
+                                @if (member.canChangeRole) {
+                                    <div>
+                                        <h3 class="mb-1.5 text-[13px] font-medium">{{ 'group.members.role' | translate }}</h3>
+                                        <div class="flex flex-wrap gap-2">
+                                            @for (role of roles; track role) {
+                                                <button (click)="setRole(member, role)" [attr.aria-pressed]="member.role === role" [disabled]="saving()" class="choice-chip" type="button">{{ 'group.role.' + role | translate }}</button>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                                @if (member.canChangeResponsibilities) {
+                                    <div>
+                                        <h3 class="mb-1.5 text-[13px] font-medium">{{ 'group.members.responsibilities' | translate }}</h3>
+                                        <div class="flex flex-wrap gap-2">
+                                            @for (responsibility of responsibilities(); track responsibility.id) {
+                                                <button (click)="toggleResponsibility(member, responsibility.id)" [attr.aria-pressed]="assignedIds().includes(responsibility.id)" [disabled]="saving()" class="choice-chip" type="button">{{ responsibility.name }}</button>
+                                            } @empty {
+                                                <p class="text-[13px]">{{ 'group.members.noResponsibilities' | translate }}</p>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                } @empty {
+                    <p class="py-3">{{ 'group.members.empty' | translate }}</p>
+                }
+            </div>
+        </article>
+        <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+            @if (mail(); as mail) {
+                <section class="panel">
+                    <h2>{{ 'group.mail.title' | translate }}</h2>
+                    @if (mail.link) {
+                        <p class="mb-3 text-[13px] leading-[18px]">{{ 'group.mail.hint' | translate: { count: mail.recipientAmount, total: mail.memberAmount } }}</p>
+                        <a [href]="mail.link" matButton="outlined">
+                            <mat-icon>mail</mat-icon>
+                            {{ 'group.mail.send' | translate }}
+                        </a>
+                    } @else {
+                        <p class="text-[13px] leading-[18px]">{{ 'group.mail.empty' | translate }}</p>
+                    }
+                </section>
+            }
+            <section class="panel">
+                <h2>{{ 'group.members.visibility' | translate }}</h2>
+                <p class="mb-3 text-[13px] leading-[18px]">{{ 'group.members.visibilityHint' | translate }}</p>
+                <div class="flex flex-col gap-3">
+                    <mat-slide-toggle (change)="updateSharing($event.checked, shareEmail(), shareBirthday())" [checked]="sharePhone()" [disabled]="saving()">{{ 'group.sharing.phone' | translate }}</mat-slide-toggle>
+                    <mat-slide-toggle (change)="updateSharing(sharePhone(), $event.checked, shareBirthday())" [checked]="shareEmail()" [disabled]="saving()">{{ 'group.sharing.email' | translate }}</mat-slide-toggle>
+                    <mat-slide-toggle (change)="updateSharing(sharePhone(), shareEmail(), $event.checked)" [checked]="shareBirthday()" [disabled]="saving()">{{ 'group.sharing.birthday' | translate }}</mat-slide-toggle>
+                </div>
+            </section>
+            @if (info(); as info) {
+                <portal-group-channels [groupId]="info.group.id" class="panel block"></portal-group-channels>
+            }
+        </div>
+    </div>
+} @else if (!reloading()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>lock</mat-icon>
+            <h2>{{ 'group.members.forbidden' | translate }}</h2>
+            <a matButton="outlined" routerLink="/group">{{ 'group.action.overview' | translate }}</a>
+        </div>
+    </div>
+}

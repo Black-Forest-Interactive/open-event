@@ -1,21 +1,15 @@
-<mat-card appearance="outlined" class="h-full">
-    <div class="p-4">
-        <h1 class="text-xl font-semibold text-on-surface">{{ 'preferences.title' | translate }}</h1>
+<h2>{{ 'preferences.title' | translate }}</h2>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<p class="mb-3 text-sm text-on-surface-variant">{{ 'preferences.newsletter.description' | translate }}</p>
+@if (preferences()?.emailNotificationsPreferences?.enabled) {
+    <div class="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--ev-ok)]">
+        <mat-icon>check_circle</mat-icon>
+        {{ 'preferences.newsletter.subscribed' | translate }}
+        <button (click)="unsubscribe()" matButton="text" type="button">{{ 'preferences.newsletter.unsubscribe' | translate }}</button>
     </div>
-    <lib-loading-bar [reloading]="loading()"></lib-loading-bar>
-
-    <div class="flex flex-col gap-3 border-t border-outline-variant p-4">
-        <p class="text-sm text-on-surface-variant">{{ 'preferences.newsletter.description' | translate }}</p>
-        @if (preferences()?.emailNotificationsPreferences?.enabled) {
-            <button (click)="unsubscribe()" matButton="outlined">
-                <mat-icon>unsubscribe</mat-icon>
-                {{ 'preferences.newsletter.unsubscribe' | translate }}
-            </button>
-        } @else {
-            <button (click)="subscribe()" matButton="filled">
-                <mat-icon>mail</mat-icon>
-                {{ 'preferences.newsletter.subscribe' | translate }}
-            </button>
-        }
-    </div>
-</mat-card>
+} @else {
+    <button (click)="subscribe()" matButton="outlined" type="button">
+        <mat-icon>mail</mat-icon>
+        {{ 'preferences.newsletter.subscribe' | translate }}
+    </button>
+}

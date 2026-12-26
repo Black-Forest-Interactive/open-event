@@ -1,11 +1,19 @@
-<div class="container mx-auto p-4 max-w-2xl">
-    <mat-card>
-        <div class="card-header flex items-center gap-3 py-4 px-6 rounded-t">
-            <mat-icon>feedback</mat-icon>
-            <span class="text-xl font-semibold">{{ 'feedback.title' | translate }}</span>
+<header class="page-head">
+    <h1>{{ 'feedback.title' | translate }}</h1>
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content">
+    @if (sent()) {
+        <div class="empty-state">
+            <mat-icon>check</mat-icon>
+            <h2>{{ 'feedback.sent.title' | translate }}</h2>
+            <p>{{ 'feedback.sent.text' | translate }}</p>
+            <button (click)="sent.set(false)" matButton="outlined" type="button">{{ 'feedback.sent.again' | translate }}</button>
         </div>
-        <lib-loading-bar [reloading]="loading()"></lib-loading-bar>
-        <p class="card-intro px-6 pt-4 pb-0 text-sm">{{ 'feedback.introduction' | translate }}</p>
-        <lib-feedback-form (request)="submit($event)"></lib-feedback-form>
-    </mat-card>
+    } @else {
+        <div class="panel max-w-[760px]">
+            <p class="mb-5 text-sm text-on-surface-variant">{{ 'feedback.introduction' | translate }}</p>
+            <lib-feedback-form (request)="submit($event)"></lib-feedback-form>
+        </div>
+    }
 </div>

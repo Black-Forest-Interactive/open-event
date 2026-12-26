@@ -12,6 +12,7 @@ import { MatIcon } from '@angular/material/icon'
 export class StepperInputComponent {
   value = input.required<number>()
   min = input<number>(1)
+  max = input<number | undefined>(undefined)
   step = input<number>(1)
   /** accessible names (translated by the caller) for the value field and the -/+ buttons */
   label = input<string>('')
@@ -21,16 +22,20 @@ export class StepperInputComponent {
   changed = output<number>()
 
   decrement() {
-    this.changed.emit(Math.max(this.min(), this.value() - this.step()))
+    this.changed.emit(this.limit(this.value() - this.step()))
   }
 
   increment() {
-    this.changed.emit(this.value() + this.step())
+    this.changed.emit(this.limit(this.value() + this.step()))
   }
 
   setValue(raw: string) {
     const parsed = Math.round(Number(raw))
     if (isNaN(parsed)) return
-    this.changed.emit(Math.max(this.min(), parsed))
+    this.changed.emit(this.limit(parsed))
+  }
+
+  private limit(value: number) {
+    return Math.max(this.min(), Math.min(this.max() ?? value, value))
   }
 }

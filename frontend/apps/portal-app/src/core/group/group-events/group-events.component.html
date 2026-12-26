@@ -1,0 +1,22 @@
+<h2>{{ 'group.event.title' | translate }}</h2>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="flex flex-col gap-2">
+    @for (event of events(); track event.id) {
+        <a [routerLink]="'/event/details/' + event.id" class="flex items-center gap-3 p-2 rounded-lg bg-surface hover:bg-surface-container-low">
+            <lib-event-date-tile [date]="event.start" category="Gemeinschaft"></lib-event-date-tile>
+            <div class="min-w-0">
+                <strong class="block font-medium text-on-surface break-words">{{ event.title }}</strong>
+                <span class="text-[13px]">{{ event.start | date: 'd. MMMM, HH:mm' }} · {{ 'group.event.by' | translate: { name: event.owner | accountDisplayName } }}</span>
+            </div>
+        </a>
+    } @empty {
+        @if (error()) {
+            <p>{{ 'action.error' | translate }}</p>
+        } @else if (!loading()) {
+            <p>{{ 'group.event.empty' | translate }}</p>
+        }
+    }
+    @if (hasMore()) {
+        <button (click)="loadMore()" [disabled]="loading()" class="self-start" matButton="outlined" type="button">{{ 'action.loadMore' | translate }}</button>
+    }
+</div>

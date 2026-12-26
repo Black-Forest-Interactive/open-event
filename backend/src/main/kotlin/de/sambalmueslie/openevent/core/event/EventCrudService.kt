@@ -285,6 +285,11 @@ class EventCrudService(
         return storage.getOwned(owner, pageable)
     }
 
+    fun getUpcoming(ownerIds: Set<Long>, pageable: Pageable): Page<Event> {
+        if (ownerIds.isEmpty()) return Page.empty()
+        return storage.getUpcoming(ownerIds, pageable)
+    }
+
 
     internal fun convertInfo(events: Page<Event>, account: Account? = null): Page<EventInfo> {
         val eventIds = events.content.map { it.id }.toSet()

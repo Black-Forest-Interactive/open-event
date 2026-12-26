@@ -1,43 +1,34 @@
-<div class="px-3 sm:px-4 pt-4 pb-1">
-    <h1 class="text-2xl font-semibold text-on-surface">{{ 'event.board.intro.ownTitle' | translate }}</h1>
-    <p class="text-sm text-on-surface-variant">{{ 'event.board.intro.ownSubtitle' | translate }}</p>
-</div>
-
-<div class="sticky top-0 z-10 px-3 py-2 sm:px-4 border-b bg-surface-container-lowest border-outline-variant">
-    <div class="flex items-center gap-2">
-        <lib-board-search (searchChange)="setQuery($event)" class="flex-auto max-w-lg" data-tour="event-search" placeholder="event.search"></lib-board-search>
-        @if (mobileView()) {
-            <button (click)="openFilter()" [attr.aria-label]="'event.filter.title' | translate" [matBadgeHidden]="activeFilterCount() === 0" [matBadge]="activeFilterCount()" data-tour="event-filter" matIconButton
-                    matBadgeColor="accent" matBadgeSize="small">
-                <mat-icon>filter_list</mat-icon>
-            </button>
-        }
-        @if (!mobileView()) {
-            <button color="accent" matButton="filled" routerLink="../create" class="shrink-0" data-tour="event-create">
-                <mat-icon>add</mat-icon>
-                {{ 'event.create' | translate }}
-            </button>
-        }
+<header class="page-head">
+    <div class="shrink-0 md:mr-2 max-md:order-4 max-md:flex-1">
+        <h1 class="max-md:!text-[15px] max-md:!leading-5">{{ 'event.board.intro.ownTitle' | translate }}</h1>
+        <p><b class="font-medium text-on-surface">{{ totalSize() }}</b> {{ 'event.board.results' | translate }}</p>
     </div>
-</div>
+    <lib-board-search (searchChange)="setQuery($event)" class="flex-[1_1_220px] max-w-[420px] max-md:max-w-none max-md:basis-[calc(100%-112px)]" data-tour="event-search" placeholder="event.search"></lib-board-search>
+    @if (filterCollapsed()) {
+        <button (click)="filterOpen.set(!filterOpen())" [attr.aria-expanded]="filterOpen()" [attr.aria-label]="'event.filter.title' | translate" [matBadgeHidden]="activeFilterCount() === 0" [matBadge]="activeFilterCount()" class="!bg-surface-container" data-tour="event-filter" matBadgeSize="small"
+                matIconButton type="button">
+            <mat-icon>tune</mat-icon>
+        </button>
+    }
+    @if (filterCollapsed()) {
+        <a [attr.aria-label]="'event.create' | translate" class="!bg-[var(--ev-filled)] !text-white" data-tour="event-create" matIconButton routerLink="../create">
+            <mat-icon>add</mat-icon>
+        </a>
+    } @else {
+        <a data-tour="event-create" matButton="filled" routerLink="../create">
+            <mat-icon>add</mat-icon>
+            {{ 'event.create' | translate }}
+        </a>
+    }
+</header>
 
-<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
-
-<div class="flex flex-row gap-4 p-4 pb-20 xl:pb-4 max-w-[1600px]">
-    @if (!mobileView()) {
-        <div class="basis-64 2xl:basis-80 shrink-0 flex flex-col gap-3" data-tour="event-filter">
+<div [class.grid-cols-1]="filterCollapsed()" [class.grid-cols-[248px_minmax(0,1fr)]]="!filterCollapsed()" class="page-content grid gap-4 items-start">
+    @if (!filterCollapsed() || filterOpen()) {
+        <div data-tour="event-filter">
             <portal-event-board-filter [isDiscover]="false" [categoryFilter]="categoryFilter()" [audienceFilter]="audienceFilter()" [showHistory]="showHistory()" [showAvailableOnly]="false" [showCancelled]="false" (dateRangeChanged)="setDateRange($event)" (toggleHistory)="toggleHistory()" (toggleCategory)="toggleCategory($event)" (toggleAudience)="toggleAudience($event)" (resetFilter)="resetFilter()"></portal-event-board-filter>
         </div>
     }
-    <div class="min-w-0 flex-auto">
-        <portal-event-board-list [entries]="entries()" [reloading]="reloading()" layout="rows" navView="own" [hasMoreElements]="hasMoreElements()" (nearEnd)="onScroll()" (refresh)="reload()"></portal-event-board-list>
+    <div class="min-w-0 flex flex-col gap-3">
+        <portal-event-board-list (nearEnd)="onScroll()" (refresh)="reload()" (resetFilter)="resetFilter()" [entries]="entries()" [hasMoreElements]="hasMoreElements()" [reloading]="reloading()" layout="rows" navView="own"></portal-event-board-list>
     </div>
 </div>
-
-<ng-template #filterSheet>
-    <div class="px-4 pt-4 pb-6">
-        <portal-event-board-filter [isDiscover]="false" [categoryFilter]="categoryFilter()" [audienceFilter]="audienceFilter()" [showHistory]="showHistory()" [showAvailableOnly]="false" [showCancelled]="false" (dateRangeChanged)="setDateRange($event)" (toggleHistory)="toggleHistory()" (toggleCategory)="toggleCategory($event)" (toggleAudience)="toggleAudience($event)" (resetFilter)="resetFilter()"></portal-event-board-filter>
-    </div>
-</ng-template>
-
-<portal-event-board-navbar></portal-event-board-navbar>

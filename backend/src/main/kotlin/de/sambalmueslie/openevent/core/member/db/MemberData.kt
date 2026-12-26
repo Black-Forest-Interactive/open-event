@@ -25,6 +25,7 @@ data class MemberData(
     @Column var sharePhone: Boolean,
     @Column var shareEmail: Boolean,
     @Column var addressId: Long?,
+    @Column var shareBirthday: Boolean,
 
     @Column var created: LocalDateTime,
     @Column var updated: LocalDateTime? = null
@@ -42,13 +43,14 @@ data class MemberData(
                 request.sharePhone,
                 request.shareEmail,
                 request.addressId,
+                request.shareBirthday,
                 timestamp
             )
         }
     }
 
     fun convert(): Member {
-        return Member(id, accountId, groupId, role, status, note, sharePhone, shareEmail, addressId)
+        return Member(id, accountId, groupId, role, status, note, sharePhone, shareEmail, addressId, shareBirthday, created)
     }
 
     fun update(request: MemberChangeRequest, timestamp: LocalDateTime): MemberData {
@@ -58,6 +60,7 @@ data class MemberData(
         sharePhone = request.sharePhone
         shareEmail = request.shareEmail
         addressId = request.addressId
+        shareBirthday = request.shareBirthday
         updated = timestamp
         return this
     }

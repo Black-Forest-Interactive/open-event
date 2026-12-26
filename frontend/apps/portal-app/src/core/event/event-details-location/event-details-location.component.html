@@ -1,11 +1,8 @@
-<div class="p-3 font-medium">{{ 'location.title' | translate }}</div>
-<mat-divider></mat-divider>
-<div class="flex flex-col gap-1 p-3 text-sm">
-    <div>{{ info().location?.street }} {{ info().location?.streetNumber }}</div>
+<h2>{{ 'location.title' | translate }}</h2>
+<p class="text-sm text-on-surface-variant">
+    {{ info().location?.street }} {{ info().location?.streetNumber }}, {{ info().location?.zip }} {{ info().location?.city }}, {{ info().location?.country }}
     @if (info().location?.additionalInfo?.length) {
-        <div>{{ info().location?.additionalInfo }}</div>
+        <br>{{ info().location?.additionalInfo }}
     }
-    <div>{{ info().location?.zip }} {{ info().location?.city }}</div>
-    <div>{{ info().location?.country }}</div>
-</div>
-<lib-location-map [location]="info().location!" [scrollWheelZoom]="false"></lib-location-map>
+</p>
+<lib-location-map [location]="info().location!" [scrollWheelZoom]="false" class="block mt-2.5 rounded-lg overflow-hidden isolate [--location-map-height:150px]"></lib-location-map>

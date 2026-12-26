@@ -1,5 +1,5 @@
 @if (type() === 'icon') {
-    <button (click)="export(); $event.stopPropagation()" mat-icon-button>
+    <button [attr.aria-label]="'backoffice.export.action.single' | translate" (click)="export(); $event.stopPropagation()" mat-icon-button>
         @if (exporting) {
             <mat-spinner diameter="22"></mat-spinner>
         } @else {
@@ -7,7 +7,7 @@
         }
     </button>
 } @else {
-    <button (click)="export()" mat-mini-fab matTooltip="{{'backoffice.export.action.single' | translate}}">
+    <button [attr.aria-label]="'backoffice.export.action.single' | translate" (click)="export()" mat-mini-fab matTooltip="{{'backoffice.export.action.single' | translate}}">
         @if (exporting) {
             <mat-spinner diameter="22"></mat-spinner>
         } @else {

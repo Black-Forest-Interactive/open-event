@@ -22,7 +22,11 @@
     "toggleTheme": "Design wechseln",
     "userMenu": "Benutzermenü",
     "decrease": "Verringern",
-    "increase": "Erhöhen"
+    "increase": "Erhöhen",
+    "themeDark": "Dunkel",
+    "themeLight": "Hell",
+    "menu": "Menü",
+    "reload": "Neu laden"
   },
   "event": {
     "type": "Veranstaltungen",
@@ -67,7 +71,7 @@
       },
       "street": "Straße",
       "nr": "Nr",
-      "info": "Addresszusatz",
+      "info": "Adresszusatz",
       "zip": "PLZ",
       "city": "Wohnort",
       "country": "Land",
@@ -100,7 +104,8 @@
       "imageUrl": "Bild URL",
       "interestedAllowed": "Interessenten erlauben",
       "ticketsEnabled": "Tickets aktivieren",
-      "audiences": "Zielgruppen"
+      "audiences": "Zielgruppen",
+      "categories": "Kategorien"
     },
     "dialog": {
       "create": {
@@ -172,7 +177,8 @@
       "venue": "Veranstaltungsort",
       "registration": "Anmeldungen",
       "history": "Protokoll",
-      "announcements": "Ankündigungen"
+      "announcements": "Ankündigungen",
+      "capacity": "Plätze"
     },
     "message": {
       "create": {
@@ -224,7 +230,7 @@
       },
       "manual": {
         "title": "Manuellen Teilnehmer hinzufügen",
-        "question": "Bitte Daten des Teilnehemers eingeben"
+        "question": "Bitte Daten des Teilnehmers eingeben"
       },
       "account": {
         "title": "Teilnehmer hinzufügen",
@@ -348,7 +354,10 @@
     }
   },
   "cache": {
-    "type": "Cache"
+    "type": "Cache",
+    "action": {
+      "clear": "Cache leeren"
+    }
   },
   "user": {
     "logout": {
@@ -568,7 +577,7 @@
     "property": {
       "street": "Straße",
       "streetNumber": "Nr",
-      "info": "Addresszusatz",
+      "info": "Adresszusatz",
       "zip": "PLZ",
       "city": "Wohnort",
       "country": "Land",
@@ -630,6 +639,16 @@
           "accepted": "Neuer Teilnehmer",
           "declined": "Teilnahme abgesagt",
           "changed": "Teilnehmer geändert"
+        }
+      },
+      "group": {
+        "announcement": {
+          "added": "Neuigkeit im Hauskreis"
+        },
+        "member": {
+          "requested": "Neue Anfrage im Hauskreis",
+          "confirmed": "Anfrage im Hauskreis angenommen",
+          "rejected": "Anfrage im Hauskreis abgelehnt"
         }
       }
     },
@@ -703,7 +722,8 @@
       "content": "Inhalte",
       "communication": "Kommunikation",
       "system": "System",
-      "monitoring": "Überwachung"
+      "monitoring": "Überwachung",
+      "community": "Gemeindeleben"
     }
   },
   "issue": {
@@ -746,7 +766,9 @@
     "filter": {
       "period": "Zeitraum",
       "today": "Heute",
-      "reset": "Zurücksetzen"
+      "reset": "Zurücksetzen",
+      "previousYear": "Vorheriges Jahr",
+      "nextYear": "Nächstes Jahr"
     },
     "kpi": {
       "totalViews": "Gesamt-Aufrufe",
@@ -856,5 +878,114 @@
     "title": "Kein Zugriff",
     "text": "Du hast keine Berechtigung, diese Seite zu öffnen.",
     "home": "Zur Startseite"
+  },
+  "area": {
+    "type": "Gebiete",
+    "title": "Gebiete",
+    "create": "Gebiet anlegen",
+    "edit": "Gebiet bearbeiten",
+    "radius": "Radius {{radius}} m",
+    "form": {
+      "name": "Name",
+      "radius": "Radius in Metern",
+      "lat": "Breitengrad",
+      "lon": "Längengrad",
+      "hint": {
+        "place": "Klick in die Karte, um den Mittelpunkt zu setzen."
+      },
+      "error": {
+        "name": "Bitte einen Namen angeben",
+        "radius": "Bitte ganze Meter ab 1 angeben",
+        "lat": "Wert von -90 bis 90 angeben",
+        "lon": "Wert von -180 bis 180 angeben"
+      }
+    },
+    "dialog": {
+      "delete": {
+        "title": "Gebiet löschen",
+        "question": "Soll das Gebiet wirklich gelöscht werden?"
+      }
+    },
+    "message": {
+      "empty": "Noch kein Gebiet angelegt. Ohne Gebiet lässt sich kein Hauskreis gründen.",
+      "loadFailed": "Gebiete konnten nicht geladen werden",
+      "saved": "Gebiet gespeichert",
+      "saveFailed": "Gebiet konnte nicht gespeichert werden",
+      "deleted": "Gebiet gelöscht",
+      "deleteFailed": "Gebiet konnte nicht gelöscht werden. Gebiete, die eine Gruppe nutzt, lassen sich nicht löschen."
+    }
+  },
+  "property": {
+    "type": "Eigenschaften",
+    "title": "Eigenschaften",
+    "create": "Eigenschaft anlegen",
+    "edit": "Eigenschaft bearbeiten",
+    "range": "{{min}} bis {{max}}",
+    "hint": "Eigenschaften beschreiben einen Hauskreis, zum Beispiel „Gemeinschaft“ von 1 bis 5 oder „Offen für Neue“ mit Ja/Nein.",
+    "types": {
+      "NUMBER": "Zahl",
+      "BOOLEAN": "Ja/Nein",
+      "TEXT": "Text"
+    },
+    "form": {
+      "name": "Name",
+      "type": "Art",
+      "minValue": "Kleinster Wert",
+      "maxValue": "Größter Wert",
+      "hint": {
+        "NUMBER": "Von 1 bis höchstens 10 erscheint sie als Skala",
+        "BOOLEAN": "Erscheint im Portal auch als Filter",
+        "TEXT": "Freier Text bis 255 Zeichen",
+        "description": "Erklärt im Portal, was gemeint ist, zum Beispiel „1 = kurzer Impuls, 5 = intensives Bibelstudium“"
+      },
+      "error": {
+        "name": "Bitte einen Namen angeben",
+        "minValue": "Bitte eine ganze Zahl angeben",
+        "maxValue": "Bitte eine ganze Zahl angeben",
+        "range": "Der kleinste Wert darf nicht über dem größten liegen"
+      },
+      "description": "Beschreibung"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Eigenschaft löschen",
+        "question": "Soll die Eigenschaft wirklich gelöscht werden? Sie verschwindet damit auch bei allen Gruppen."
+      }
+    },
+    "message": {
+      "empty": "Noch keine Eigenschaft angelegt.",
+      "loadFailed": "Eigenschaften konnten nicht geladen werden",
+      "saved": "Eigenschaft gespeichert",
+      "saveFailed": "Eigenschaft konnte nicht gespeichert werden. Die Art lässt sich nicht mehr ändern, wenn eine Gruppe sie nutzt.",
+      "deleted": "Eigenschaft gelöscht",
+      "deleteFailed": "Eigenschaft konnte nicht gelöscht werden"
+    }
+  },
+  "responsibility": {
+    "type": "Zuständigkeiten",
+    "title": "Zuständigkeiten",
+    "create": "Zuständigkeit anlegen",
+    "edit": "Zuständigkeit bearbeiten",
+    "hint": "Zuständigkeiten wie „Lobpreis“ oder „Essen“ vergeben Leitung und Gastgeber im Hauskreis an ihre Mitglieder. Rechte sind damit nicht verbunden.",
+    "form": {
+      "name": "Name",
+      "error": {
+        "name": "Bitte einen Namen angeben"
+      }
+    },
+    "dialog": {
+      "delete": {
+        "title": "Zuständigkeit löschen",
+        "question": "Soll die Zuständigkeit wirklich gelöscht werden? Sie verschwindet damit auch bei allen Mitgliedern."
+      }
+    },
+    "message": {
+      "empty": "Noch keine Zuständigkeit angelegt.",
+      "loadFailed": "Zuständigkeiten konnten nicht geladen werden",
+      "saved": "Zuständigkeit gespeichert",
+      "saveFailed": "Zuständigkeit konnte nicht gespeichert werden",
+      "deleted": "Zuständigkeit gelöscht",
+      "deleteFailed": "Zuständigkeit konnte nicht gelöscht werden"
+    }
   }
 }

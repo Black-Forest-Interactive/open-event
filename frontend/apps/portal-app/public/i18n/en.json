@@ -29,7 +29,11 @@
     "decrease": "Decrease",
     "increase": "Increase",
     "bookmarkAdd": "Bookmark",
-    "bookmarkRemove": "Remove bookmark"
+    "bookmarkRemove": "Remove bookmark",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "menu": "Menu",
+    "error": "Something went wrong"
   },
   "event": {
     "type": "Event",
@@ -94,7 +98,8 @@
         "editAudience": "Edit audience",
         "copy": "Copy",
         "delete": "Delete",
-        "promoteDisabled": "Enable sharing in the event settings first."
+        "promoteDisabled": "Enable sharing in the event settings first.",
+        "publish": "Publish"
       },
       "chips": {
         "audiences": "Audience",
@@ -103,7 +108,8 @@
       "picker": {
         "categoryHint": "At least one category must remain selected.",
         "audienceHint": "Who is this offer for?"
-      }
+      },
+      "draft": "Draft"
     },
     "action": {
       "edit": "Edit Event",
@@ -129,16 +135,23 @@
         "failed": "Failed to delete event"
       },
       "bookmark": {
-        "removed": "Removed from your saved events"
+        "removed": "Removed from your saved events",
+        "added": "Added to your bookmarks"
       },
       "create": {
         "succeed": "Event created",
         "failed": "Failed to create the event",
         "saved": "Event saved."
+      },
+      "published": "Event published",
+      "bannerUpdated": "Image updated",
+      "copy": {
+        "succeed": "Event copied",
+        "failed": "Event could not be copied"
       }
     },
     "board": {
-      "cards": "Cards",
+      "cards": "Tiles",
       "rows": "List",
       "calendar": "Calendar",
       "map": "Map",
@@ -146,7 +159,7 @@
       "details": "View details",
       "imageTag": "Event image",
       "venues": "Venues",
-      "explore": "Explore",
+      "explore": "Discover events",
       "saved": "Saved",
       "regs": "Registrations",
       "own": "My Events",
@@ -164,13 +177,20 @@
         "ownTitle": "My events",
         "ownSubtitle": "Events you created."
       },
-      "removeSaved": "Remove"
+      "removeSaved": "Remove",
+      "group": {
+        "past": "Past",
+        "thisWeek": "This week",
+        "nextWeek": "Next week"
+      },
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month"
     },
     "empty": {
       "title": "No events found",
       "subtitle": "Adjust your filters or reset them.",
       "savedTitle": "Nothing saved yet",
-      "savedSubtitle": "Tap the heart on an event to save it for later.",
+      "savedSubtitle": "Tap the bookmark of an event to save it.",
       "regsTitle": "No registrations",
       "regsSubtitle": "Register for an event to see it here."
     },
@@ -240,12 +260,15 @@
       "iconUrl": "Icon URL",
       "imageUrl": "Image URL",
       "interestedAllowed": "Allow interested",
-      "ticketsEnabled": "Enable tickets"
+      "ticketsEnabled": "Enable tickets",
+      "categories": "Categories"
     },
     "dialog": {
       "delete": {
-        "title": "Delete event",
-        "question": "Do you really want to delete the event?"
+        "title": "Delete event?",
+        "question": "The event and all its registrations will be deleted permanently. This cannot be undone.",
+        "hint": "Want to inform the participants? Then cancel the event instead.",
+        "confirm": "Delete permanently"
       },
       "editText": {
         "title": "Edit texts"
@@ -270,12 +293,12 @@
       "cancelled": "Show cancelled",
       "audience": "Audience",
       "range": {
-        "label": "Enter a date range",
-        "today": "Only tody",
+        "label": "Period",
+        "today": "Today only",
         "week": "This week",
         "next": "Next week",
-        "start": "Start date",
-        "end": "End date",
+        "start": "From",
+        "end": "To",
         "errorStart": "Invalid start date",
         "errorEnd": "Invalid end date",
         "presets": "Date range presets"
@@ -384,6 +407,10 @@
       "manual": {
         "title": "Add manual participant",
         "question": "Add the data of the participant please"
+      },
+      "remove": {
+        "title": "Remove participant",
+        "question": "Do you really want to remove this registration?"
       }
     },
     "message": {
@@ -418,7 +445,11 @@
         "INTERESTED": "Interested",
         "CANCELED": "Canceled"
       }
-    }
+    },
+    "person": "person",
+    "single": "registration",
+    "ownEvent": "Your event",
+    "youAreRegistered": "You are registered"
   },
   "category": {
     "type": "Category",
@@ -556,7 +587,8 @@
     "gender": "Gender",
     "profilePicture": "Profile Picture",
     "website": "Website",
-    "language": "Language"
+    "language": "Language",
+    "empty": "Not specified"
   },
   "address": {
     "type": "Address",
@@ -576,7 +608,8 @@
       "delete": {
         "title": "Delete address",
         "question": "Do you really want to delete the address?"
-      }
+      },
+      "hint": "Saved addresses can be selected as event location."
     },
     "property": {
       "street": "Street",
@@ -636,10 +669,11 @@
   },
   "nav": {
     "group": {
-      "main": "Overview",
-      "account": "Account",
+      "main": "Open House",
+      "account": "My account",
       "communication": "Communication",
-      "info": "Info"
+      "info": "Help & legal",
+      "community": "Community"
     },
     "item": {
       "discover": "Discover",
@@ -658,7 +692,8 @@
     "newsletter": {
       "description": "By giving your consent, you’ll be signed up for our newsletter. We’ll send you regular updates about new events straight to your inbox. You can unsubscribe or withdraw your consent at any time.",
       "subscribe": "Subscribe to newsletter",
-      "unsubscribe": "Unsubscribe from newsletter"
+      "unsubscribe": "Unsubscribe from newsletter",
+      "subscribed": "Newsletter subscribed"
     }
   },
   "activity": {
@@ -694,13 +729,26 @@
           "declined": "Participant declined",
           "changed": "Participant changed"
         }
+      },
+      "group": {
+        "announcement": {
+          "added": "News in the home group"
+        },
+        "member": {
+          "requested": "New request in the home group",
+          "confirmed": "You are part of the home group",
+          "rejected": "Home group request declined"
+        }
       }
     },
     "action": {
       "read": "Read",
       "readAll": "All read"
     },
-    "unread": "Notifications, {{ count }} unread"
+    "unread": "Notifications, {{ count }} unread",
+    "short": "Notices",
+    "new": "New",
+    "showAll": "Show all"
   },
   "paginator": {
     "items": "Items per page",
@@ -772,7 +820,12 @@
       "current": "Current Rating",
       "error_required": "Please select a rating"
     },
-    "confirmation": "We received your feedback, thanks"
+    "confirmation": "We received your feedback, thanks",
+    "sent": {
+      "title": "Thank you for your support!",
+      "text": "We have received your feedback.",
+      "again": "Give more feedback"
+    }
   },
   "tour": {
     "progress": "{{current}} of {{total}}",
@@ -807,7 +860,7 @@
       },
       "layout": {
         "title": "Switch view",
-        "description": "Switch between card, list, calendar and map view — whatever suits you best."
+        "description": "Switch between tiles, list, calendar and map — whatever suits you best."
       },
       "filterReset": {
         "title": "Reset filters",
@@ -873,15 +926,15 @@
       },
       "card": {
         "title": "Your offer",
-        "description": "Each card shows your event with all important information — much of it can be edited right here without leaving the page."
+        "description": "Each row shows your event with all important information — you can edit much of it right here without leaving the page."
       },
       "chips": {
         "title": "Categories & audiences",
         "description": "Click the category or audience chips to adjust them directly — changes are saved immediately."
       },
       "text": {
-        "title": "Edit texts",
-        "description": "Use the pencil to quickly adjust the title and short description of your event."
+        "title": "More actions",
+        "description": "Use the menu to quickly adjust title and short description, copy the event or delete it."
       },
       "stats": {
         "title": "Registrations at a glance",
@@ -1192,5 +1245,283 @@
     "title": "Access denied",
     "text": "You do not have permission to open this page.",
     "home": "Go to home"
+  },
+  "group": {
+    "type": "Home group",
+    "title": "Home groups",
+    "search": "Name or district",
+    "create": "Start a home group",
+    "memberOne": "1 member",
+    "memberAmount": "{{count}} members",
+    "requestOne": "1 request",
+    "requestAmount": "{{count}} requests",
+    "board": {
+      "results": "home groups",
+      "list": "List",
+      "map": "Map",
+      "mapHint": "Circles only show the approximate area.",
+      "empty": {
+        "title": "No home group found",
+        "subtitle": "Try other filters – or start one yourself."
+      }
+    },
+    "filter": {
+      "own": "My home groups",
+      "reset": "Reset filters"
+    },
+    "dayTime": {
+      "MORNING": "Morning",
+      "AFTERNOON": "Afternoon",
+      "EVENING": "Evening"
+    },
+    "frequency": {
+      "WEEKLY": "every week",
+      "BIWEEKLY": "every 2 weeks",
+      "MONTHLY": "once a month"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "CANCELED": "Canceled",
+      "ENDED": "Ended"
+    },
+    "role": {
+      "LEADER": "Leader",
+      "HOST": "Host",
+      "MEMBER": "Member"
+    },
+    "membership": {
+      "active": "You are a member",
+      "requested": "Requested"
+    },
+    "property": {
+      "rating": "{{value}} of {{max}}"
+    },
+    "detail": {
+      "about": "About us",
+      "next": "Next meetings",
+      "profile": "What defines us",
+      "profileHint": "Rated by the leaders",
+      "areaHint": "approximate area",
+      "area": "Area",
+      "own": "Your home group",
+      "requests": "Requests",
+      "noRequests": "No open requests.",
+      "members": "Members",
+      "leaders": "Leaders"
+    },
+    "join": {
+      "title": "Join",
+      "hint": "Tell the leaders briefly who you are. They decide on your request.",
+      "note": "Hello, I am …",
+      "sent": "Request sent",
+      "sentHint": "Once accepted you will see the members and the group chat.",
+      "FULL": "This home group is currently full. Check back later.",
+      "CLOSED": "This home group is not accepting newcomers right now."
+    },
+    "sharing": {
+      "phone": "Show my phone number to members",
+      "email": "Show my email address to members",
+      "birthday": "Show my birthday (without the year) to members"
+    },
+    "channel": {
+      "title": "Group chat",
+      "empty": "No group chat yet.",
+      "hint": "Only visible to members.",
+      "type": {
+        "WHATSAPP": "WhatsApp",
+        "SIGNAL": "Signal",
+        "TELEGRAM": "Telegram",
+        "THREEMA": "Threema",
+        "OTHER": "Other",
+        "MAIL": "Email"
+      },
+      "visitorHint": "There is a group chat. You will see the link once you have been accepted."
+    },
+    "members": {
+      "search": "Search member",
+      "empty": "Nobody found.",
+      "call": "Call {{name}}",
+      "mail": "Write to {{name}}",
+      "visibility": "Who can see this list?",
+      "visibilityHint": "Only members of the home group. Everyone decides what the others can see.",
+      "forbidden": "Only members can see the member list.",
+      "edit": "Change role and responsibilities of {{name}}",
+      "role": "Role",
+      "responsibilities": "Responsibilities",
+      "noResponsibilities": "No responsibilities have been set up yet.",
+      "joined": "member since {{date}}",
+      "birthday": "birthday {{date}}"
+    },
+    "edit": {
+      "title": "Edit home group",
+      "about": "About the home group",
+      "schedule": "Meetings",
+      "visibility": "Visibility",
+      "audience": "Audience",
+      "members": "Members"
+    },
+    "form": {
+      "title": "Name",
+      "shortText": "Short description",
+      "longText": "Details",
+      "date": "First meeting",
+      "startTime": "Start",
+      "endTime": "End",
+      "frequency": "Frequency",
+      "area": "Area",
+      "status": "Status",
+      "audiences": "Best suited for",
+      "categories": "Categories",
+      "channelType": "Service",
+      "channelName": "Label",
+      "channelUrl": "Invitation link",
+      "channelMail": "Email address",
+      "hint": {
+        "shortText": "Shown in the list",
+        "date": "The weekday is taken from the date",
+        "area": "The map only shows the approximate area",
+        "noArea": "No area has been set up yet",
+        "status": "Drafts are only visible to the leaders",
+        "maxMembers": "Including the leaders. Leave empty for no limit."
+      },
+      "error": {
+        "title": "Please enter a name",
+        "shortText": "Please enter a short description",
+        "date": "Please enter a date",
+        "endTime": "The end must be after the start",
+        "area": "Please select an area",
+        "property": "This value is not valid",
+        "channelName": "Please enter a label",
+        "channelUrl": "Please enter a valid link (https://…) or email address",
+        "maxMembers": "Please enter a whole number of at least 1"
+      },
+      "openForRequests": "Open for newcomers",
+      "maxMembers": "Maximum number of members (optional)"
+    },
+    "action": {
+      "show": "View",
+      "retry": "Try again",
+      "overview": "To the overview",
+      "join": "Ask to join",
+      "withdraw": "Withdraw request",
+      "confirm": "Accept",
+      "reject": "Decline",
+      "members": "Member list",
+      "leave": "Leave",
+      "clear": "Not specified",
+      "addSchedule": "Add meeting",
+      "removeSchedule": "Remove meeting",
+      "addChannel": "Add chat",
+      "removeChannel": "Remove chat"
+    },
+    "dialog": {
+      "leave": {
+        "title": "Leave home group",
+        "question": "Do you really want to leave this home group?"
+      },
+      "delete": {
+        "title": "Delete home group",
+        "question": "Do you really want to delete this home group with all memberships and meetings?"
+      },
+      "announcement": {
+        "title": "Delete news",
+        "question": "Do you really want to delete this news entry?"
+      },
+      "ownRole": {
+        "title": "Change your own role",
+        "question": "You will no longer be able to assign roles. Do you really want to step down as leader?"
+      },
+      "reference": {
+        "title": "Delete link",
+        "question": "Do you really want to delete this link?"
+      }
+    },
+    "message": {
+      "loadFailed": "The home groups could not be loaded",
+      "notFound": "Home group not found",
+      "notEditable": "You cannot edit this home group",
+      "requested": "Request sent",
+      "withdrawn": "Request withdrawn",
+      "confirmed": "Member accepted",
+      "rejected": "Request declined",
+      "left": "You left the home group",
+      "sharingSaved": "Setting saved",
+      "saved": "Home group saved",
+      "saveFailed": "The home group could not be saved completely",
+      "invalid": "Please check your input",
+      "meetingPlaceSaved": "Meeting place saved",
+      "announcementAdded": "News published",
+      "announcementRemoved": "News deleted",
+      "roleSaved": "Role changed",
+      "responsibilitiesSaved": "Responsibilities saved",
+      "referenceSaved": "Link saved",
+      "referenceRemoved": "Link deleted",
+      "deleted": "Home group deleted"
+    },
+    "meetingPlace": {
+      "title": "Meeting places",
+      "empty": "Nobody has offered an address yet.",
+      "from": "at {{name}}",
+      "offer": "My address as meeting place",
+      "none": "Do not offer",
+      "hint": "Only visible to members of this home group",
+      "noAddress": "Would you like to offer a meeting place?",
+      "addAddress": "Add an address"
+    },
+    "announcement": {
+      "title": "News",
+      "empty": "No news yet.",
+      "subject": "Subject",
+      "content": "News for the home group",
+      "send": "Publish"
+    },
+    "event": {
+      "title": "Events by members",
+      "empty": "No member is offering an event right now.",
+      "by": "by {{name}}"
+    },
+    "availability": {
+      "OPEN": "Open for newcomers",
+      "FULL": "Currently full",
+      "CLOSED": "Not accepting newcomers"
+    },
+    "freeSeats": "{{count}} free",
+    "mail": {
+      "title": "Email everyone",
+      "hint": "Opens your mail app. Reaches {{count}} of {{total}} members, those who shared their address. Publish news to reach everyone.",
+      "send": "Write email",
+      "empty": "Nobody has shared an email address yet. Publish news instead."
+    },
+    "reference": {
+      "title": "Links & material",
+      "empty": "No links yet.",
+      "create": "Add link",
+      "edit": "Edit link",
+      "name": "Label",
+      "url": "Link",
+      "error": {
+        "name": "Please enter a label",
+        "url": "Please enter a valid link (https://…)"
+      }
+    },
+    "day": {
+      "MONDAY": "Monday",
+      "TUESDAY": "Tuesday",
+      "WEDNESDAY": "Wednesday",
+      "THURSDAY": "Thursday",
+      "FRIDAY": "Friday",
+      "SATURDAY": "Saturday",
+      "SUNDAY": "Sunday"
+    },
+    "dayShort": {
+      "MONDAY": "Mon",
+      "TUESDAY": "Tue",
+      "WEDNESDAY": "Wed",
+      "THURSDAY": "Thu",
+      "FRIDAY": "Fri",
+      "SATURDAY": "Sat",
+      "SUNDAY": "Sun"
+    }
   }
 }

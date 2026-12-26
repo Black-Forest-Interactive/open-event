@@ -8,19 +8,18 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { RegistrationParticipateManualDialogComponent } from '../registration-participate-manual-dialog/registration-participate-manual-dialog.component'
 import { Participant, ParticipantAddRequest, ParticipateRequest, ParticipateResponse, RegistrationInfo } from '@open-event/core'
 import { MatButton, MatIconButton } from '@angular/material/button'
-import { DatePipe, NgStyle } from '@angular/common'
+import { DatePipe } from '@angular/common'
 import { MatIcon } from '@angular/material/icon'
-import { MatCard } from '@angular/material/card'
-import { MatDivider } from '@angular/material/divider'
 import { MatTooltip } from '@angular/material/tooltip'
 import { Roles } from '../../../shared/roles'
 import { RegistrationService } from '@open-event/portal'
+import { AvatarComponent } from '@open-event/ui'
 
 @Component({
   selector: 'portal-registration-moderation',
   templateUrl: './registration-moderation.component.html',
   styleUrl: './registration-moderation.component.scss',
-  imports: [MatIcon, MatIconButton, MatTooltip, TranslatePipe, MatCard, DatePipe, NgStyle, MatDivider, MatButton, LoadingBarComponent],
+  imports: [MatIcon, MatIconButton, MatTooltip, TranslatePipe, DatePipe, AvatarComponent, MatButton, LoadingBarComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RegistrationModerationComponent {
@@ -39,26 +38,15 @@ export class RegistrationModerationComponent {
 
   readonly loading = computed(() => this.reloading() || this.detailsResource.isLoading())
   readonly participants = computed(() => this.detailsResource.value()?.participants ?? [])
-
-  statusStyle(status: string): Record<string, string> {
-    switch (status) {
-      case 'ACCEPTED':
-        return { background: 'var(--mat-sys-primary)', color: 'var(--mat-sys-on-primary)' }
-      case 'WAITING_LIST':
-      case 'WAITING_LIST_DECREASE_SIZE':
-        return { background: 'var(--mat-sys-tertiary)', color: 'var(--mat-sys-on-tertiary)' }
-      case 'DECLINED':
-      case 'FAILED':
-        return { background: 'var(--mat-sys-error)', color: 'var(--mat-sys-on-error)' }
-      default:
-        return { background: 'var(--mat-sys-surface-variant)', color: 'var(--mat-sys-on-surface-variant)' }
-    }
-  }
+  private accepted = computed(() => this.participants().filter((p) => !p.waitingList))
+  readonly registrations = computed(() => this.accepted().length)
+  readonly persons = computed(() => this.accepted().reduce((sum, p) => sum + p.size, 0))
+  readonly remaining = computed(() => Math.max(0, (this.data()?.registration.maxGuestAmount ?? 0) - this.persons()))
 
   editParticipant(part: Participant) {
     if (this.loading() || !this.data()) return
     this.dialog
-      .open(RegistrationEditDialogComponent, { data: part })
+      .open(RegistrationEditDialogComponent, { width: '480px', data: part })
       .afterClosed()
       .subscribe((request) => {
         if (request) this.requestEditParticipant(part, request)
@@ -68,7 +56,7 @@ export class RegistrationModerationComponent {
   removeParticipant(part: Participant) {
     if (this.loading() || !this.data()) return
     this.dialog
-      .open(RegistrationCancelDialogComponent, { data: part })
+      .open(RegistrationCancelDialogComponent, { width: '480px' })
       .afterClosed()
       .subscribe((request) => {
         if (request) this.requestRemoveParticipant(part)
@@ -78,7 +66,7 @@ export class RegistrationModerationComponent {
   participateManual() {
     if (!this.data() || this.loading()) return
     this.dialog
-      .open(RegistrationParticipateManualDialogComponent)
+      .open(RegistrationParticipateManualDialogComponent, { width: '480px' })
       .afterClosed()
       .subscribe((request) => {
         if (request) this.requestParticipateManual(request)

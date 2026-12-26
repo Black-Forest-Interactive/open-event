@@ -8,4 +8,5 @@ data class Property(
     val type: PropertyType,
     val minValue: Int?,
     val maxValue: Int?,
+    val description: String,
 ) : BusinessObject<Long>

@@ -58,14 +58,7 @@ services:
     volumes:
       - ./playwright:/e2e
       - ./artifacts:/artifacts
-    command:
-      - sh
-      - -c
-      - |
-        npm install --no-audit --no-fund --loglevel=error
-        npx playwright test; status=$$?
-        npx tsx scripts/build-manifest.ts
-        exit $$status
+    command: sh scripts/run.sh
 
 volumes:
   paperclip-data:

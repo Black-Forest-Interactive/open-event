@@ -7,6 +7,8 @@ import de.sambalmueslie.openevent.core.search.audience.AudienceSearchOperator
 import de.sambalmueslie.openevent.core.search.category.CategorySearchOperator
 import de.sambalmueslie.openevent.core.search.common.SearchOperatorInfo
 import de.sambalmueslie.openevent.core.search.event.EventSearchOperator
+import de.sambalmueslie.openevent.core.search.group.GroupSearchOperator
+import de.sambalmueslie.openevent.core.search.member.MemberSearchOperator
 import io.micronaut.context.annotation.Context
 import io.micronaut.data.model.Pageable
 import org.slf4j.Logger
@@ -18,12 +20,14 @@ class SearchService(
     private val accountOperator: AccountSearchOperator,
     private val categoryOperator: CategorySearchOperator,
     private val audienceSearchOperator: AudienceSearchOperator,
+    private val groupOperator: GroupSearchOperator,
+    private val memberOperator: MemberSearchOperator,
 ) {
     companion object {
         private val logger: Logger = LoggerFactory.getLogger(SearchService::class.java)
     }
 
-    private val operators = listOf(eventOperator, accountOperator, categoryOperator, audienceSearchOperator).associateBy { it.key() }
+    private val operators = listOf(eventOperator, accountOperator, categoryOperator, audienceSearchOperator, groupOperator, memberOperator).associateBy { it.key() }
 
     fun searchEvents(actor: Account, request: EventSearchRequest, pageable: Pageable): EventSearchResponse {
         return eventOperator.search(actor, request, pageable)
@@ -59,6 +63,14 @@ class SearchService(
 
     fun setupAudiences() {
         return audienceSearchOperator.setup()
+    }
+
+    fun searchGroups(actor: Account, request: GroupSearchRequest, pageable: Pageable): GroupSearchResponse {
+        return groupOperator.search(actor, request, pageable)
+    }
+
+    fun searchMembers(actor: Account, request: MemberSearchRequest, pageable: Pageable): MemberSearchResponse {
+        return memberOperator.search(actor, request, pageable)
     }
 
     fun getInfo() = operators.values.map { it.info() }

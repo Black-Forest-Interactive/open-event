@@ -1,16 +1,5 @@
-@if (info().read) {
-
-} @else if (!reloading()) {
-    <button (click)="markRead()" color="accent" matButton="filled">
-        <mat-icon>task</mat-icon>
-        {{ 'activity.action.read' | translate }}
-    </button>
-} @else {
-    <button color="accent" disabled matButton="filled">
-        <mat-icon>
-            <mat-spinner diameter="18" mode="indeterminate"></mat-spinner>
-        </mat-icon>
-        {{ 'activity.action.read' | translate }}
+@if (!info().read) {
+    <button (click)="markRead()" [attr.aria-label]="'activity.action.read' | translate" [disabled]="reloading()" [matTooltip]="'activity.action.read' | translate" class="px-2 rounded-full bg-surface-container text-xs leading-6 font-medium text-[var(--ev-ok)] cursor-pointer" type="button">
+        {{ 'activity.new' | translate }}
     </button>
 }
-

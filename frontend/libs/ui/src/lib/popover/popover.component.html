@@ -1,0 +1,7 @@
+@if (origin(); as target) {
+    <ng-template (backdropClick)="close()" (detach)="close()" [cdkConnectedOverlayOpen]="true" [cdkConnectedOverlayOrigin]="target" [cdkConnectedOverlayPositions]="positions()" [cdkConnectedOverlayPush]="true" [cdkConnectedOverlayViewportMargin]="8" cdkConnectedOverlay cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop" cdkConnectedOverlayHasBackdrop>
+        <div [attr.aria-label]="label()" aria-modal="true" cdkTrapFocus cdkTrapFocusAutoCapture class="popover" role="dialog">
+            <ng-content></ng-content>
+        </div>
+    </ng-template>
+}

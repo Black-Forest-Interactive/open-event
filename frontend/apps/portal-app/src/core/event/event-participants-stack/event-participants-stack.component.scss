@@ -1,26 +1,15 @@
 .avstack-item {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
   display: grid;
   place-items: center;
+  width: 36px;
+  height: 36px;
   margin-left: -10px;
-  background: oklch(0.9 0.05 var(--h));
-  color: oklch(0.46 0.1 var(--h));
-  border: 2px solid var(--mat-sys-surface);
+  border: 2px solid var(--mat-sys-surface-container-lowest);
+  border-radius: 50%;
+  background: #4b5563;
+  color: #ffffff;
 
   &:first-child {
     margin-left: 0;
-  }
-
-  :host-context(.dark) & {
-    background: oklch(0.36 0.05 var(--h));
-    color: oklch(0.86 0.07 var(--h));
-  }
-
-  mat-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
   }
 }

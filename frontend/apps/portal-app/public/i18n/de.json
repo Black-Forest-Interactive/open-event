@@ -13,7 +13,7 @@
     "no": "Nein",
     "logout": "Ausloggen",
     "collapse": "Einklappen",
-    "close": "Schliesen",
+    "close": "Schließen",
     "ok": "Ok",
     "details": "Details",
     "edit": "Bearbeiten",
@@ -29,7 +29,11 @@
     "decrease": "Verringern",
     "increase": "Erhöhen",
     "bookmarkAdd": "Merken",
-    "bookmarkRemove": "Von der Merkliste entfernen"
+    "bookmarkRemove": "Von der Merkliste entfernen",
+    "themeDark": "Dunkel",
+    "themeLight": "Hell",
+    "menu": "Menü",
+    "error": "Das hat leider nicht geklappt"
   },
   "event": {
     "type": "Veranstaltungen",
@@ -40,8 +44,8 @@
       "ENDED": "Beendet"
     },
     "action": {
-      "edit": "Veranstaltung Bearbeiten",
-      "copy": "Veranstaltung Kopieren",
+      "edit": "Veranstaltung bearbeiten",
+      "copy": "Veranstaltung kopieren",
       "delete": "Veranstaltung Löschen",
       "publish": "Veranstaltung Veröffentlichen",
       "admin": "Teilnehmer anzeigen",
@@ -63,16 +67,23 @@
         "failed": "Fehler beim Löschen"
       },
       "bookmark": {
-        "removed": "Von der Merkliste entfernt"
+        "removed": "Von der Merkliste entfernt",
+        "added": "Zur Merkliste hinzugefügt"
       },
       "create": {
         "succeed": "Veranstaltung erstellt",
         "failed": "Fehler beim Erstellen der Veranstaltung",
         "saved": "Veranstaltung gespeichert."
+      },
+      "published": "Veranstaltung veröffentlicht",
+      "bannerUpdated": "Bild aktualisiert",
+      "copy": {
+        "succeed": "Veranstaltung kopiert",
+        "failed": "Veranstaltung konnte nicht kopiert werden"
       }
     },
     "board": {
-      "cards": "Karten",
+      "cards": "Kacheln",
       "rows": "Liste",
       "calendar": "Kalender",
       "map": "Karte",
@@ -80,7 +91,7 @@
       "details": "Details ansehen",
       "imageTag": "Veranstaltungsbild",
       "venues": "Veranstaltungsorte",
-      "explore": "Entdecken",
+      "explore": "Veranstaltungen entdecken",
       "saved": "Merkliste",
       "regs": "Anmeldungen",
       "own": "Angebote",
@@ -98,13 +109,20 @@
         "ownTitle": "Meine Angebote",
         "ownSubtitle": "Veranstaltungen, die du erstellt hast."
       },
-      "removeSaved": "Entfernen"
+      "removeSaved": "Entfernen",
+      "group": {
+        "past": "Vergangen",
+        "thisWeek": "Diese Woche",
+        "nextWeek": "Nächste Woche"
+      },
+      "previousMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat"
     },
     "empty": {
       "title": "Keine Veranstaltungen gefunden",
       "subtitle": "Passe deine Filter an oder setze sie zurück.",
       "savedTitle": "Noch nichts gemerkt",
-      "savedSubtitle": "Tippe auf das Herz einer Veranstaltung, um sie zu merken.",
+      "savedSubtitle": "Tippe auf das Lesezeichen einer Veranstaltung, um sie zu merken.",
       "regsTitle": "Keine Anmeldungen",
       "regsSubtitle": "Melde dich für eine Veranstaltung an, um sie hier zu sehen."
     },
@@ -141,7 +159,7 @@
       },
       "street": "Straße",
       "nr": "Nr",
-      "info": "Addresszusatz",
+      "info": "Adresszusatz",
       "zip": "PLZ",
       "city": "Wohnort",
       "country": "Land",
@@ -174,12 +192,15 @@
       "iconUrl": "Icon URL",
       "imageUrl": "Bild URL",
       "interestedAllowed": "Interessenten erlauben",
-      "ticketsEnabled": "Tickets aktivieren"
+      "ticketsEnabled": "Tickets aktivieren",
+      "categories": "Kategorien"
     },
     "dialog": {
       "delete": {
-        "title": "Veranstaltung löschen",
-        "question": "Soll die Veranstaltung wirklich gelöscht werden?"
+        "title": "Veranstaltung löschen?",
+        "question": "Die Veranstaltung wird mit allen Anmeldungen dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
+        "hint": "Möchtest du die Teilnehmer informieren? Dann sage die Veranstaltung lieber ab.",
+        "confirm": "Endgültig löschen"
       },
       "editText": {
         "title": "Texte bearbeiten"
@@ -204,12 +225,12 @@
       "onlyAvailable": "Nur freie Plätze",
       "cancelled": "Abgesagte anzeigen",
       "range": {
-        "label": "Zeitraum wählen",
-        "today": "Nur heute anzeigen",
-        "week": "Diese Woche anzeigen",
-        "next": "Nächste Woche anzeigen",
-        "start": "Startdatum ",
-        "end": "Enddatum",
+        "label": "Zeitraum",
+        "today": "Nur heute",
+        "week": "Diese Woche",
+        "next": "Nächste Woche",
+        "start": "Von",
+        "end": "Bis",
         "errorStart": "Ungültiges Startdatum",
         "errorEnd": "Ungültiges Enddatum",
         "presets": "Schnellauswahl Zeitraum"
@@ -280,7 +301,8 @@
         "editAudience": "Zielgruppen bearbeiten",
         "copy": "Kopieren",
         "delete": "Löschen",
-        "promoteDisabled": "Aktiviere zuerst das Teilen in den Einstellungen der Veranstaltung."
+        "promoteDisabled": "Aktiviere zuerst das Teilen in den Einstellungen der Veranstaltung.",
+        "publish": "Veröffentlichen"
       },
       "chips": {
         "audiences": "Zielgruppen",
@@ -289,7 +311,8 @@
       "picker": {
         "categoryHint": "Mindestens eine Kategorie muss ausgewählt bleiben.",
         "audienceHint": "Für wen ist das Angebot?"
-      }
+      },
+      "draft": "Entwurf"
     },
     "wizard": {
       "title": "Neue Veranstaltung",
@@ -383,7 +406,11 @@
       },
       "manual": {
         "title": "Manuellen Teilnehmer hinzufügen",
-        "question": "Bitte Daten des Teilnehemers eingeben"
+        "question": "Bitte Daten des Teilnehmers eingeben"
+      },
+      "remove": {
+        "title": "Teilnehmer entfernen",
+        "question": "Soll diese Anmeldung wirklich entfernt werden?"
       }
     },
     "message": {
@@ -418,7 +445,11 @@
         "INTERESTED": "Interesiert",
         "CANCELED": "Abgesagt"
       }
-    }
+    },
+    "person": "Person",
+    "single": "Anmeldung",
+    "ownEvent": "Deine Veranstaltung",
+    "youAreRegistered": "Du bist angemeldet"
   },
   "category": {
     "type": "Kategorien",
@@ -556,7 +587,8 @@
     "gender": "Geschlecht",
     "profilePicture": "Profil-Bild",
     "website": "Webseite",
-    "language": "Sprache"
+    "language": "Sprache",
+    "empty": "Nicht angegeben"
   },
   "address": {
     "type": "Adressen",
@@ -576,12 +608,13 @@
       "delete": {
         "title": "Adresse löschen",
         "question": "Soll die Adresse wirklich gelöscht werden?"
-      }
+      },
+      "hint": "Gespeicherte Adressen kannst du als Veranstaltungsort auswählen."
     },
     "property": {
       "street": "Straße",
       "streetNumber": "Nr",
-      "info": "Addresszusatz",
+      "info": "Adresszusatz",
       "zip": "PLZ",
       "city": "Wohnort",
       "country": "Land"
@@ -636,10 +669,11 @@
   },
   "nav": {
     "group": {
-      "main": "Übersicht",
-      "account": "Konto",
+      "main": "Open House",
+      "account": "Mein Konto",
       "communication": "Kommunikation",
-      "info": "Info"
+      "info": "Hilfe & Rechtliches",
+      "community": "Gemeindeleben"
     },
     "item": {
       "discover": "Entdecken",
@@ -658,7 +692,8 @@
     "newsletter": {
       "description": "Wenn du zustimmst, meldest du dich für unseren Newsletter an. Du bekommst regelmäßig Infos zu neuen Events direkt in dein Postfach. Du kannst dich jederzeit wieder abmelden oder deine Zustimmung widerrufen.",
       "subscribe": "Newsletter abonnieren",
-      "unsubscribe": "Vom Newsletter abmelden"
+      "unsubscribe": "Vom Newsletter abmelden",
+      "subscribed": "Newsletter abonniert"
     }
   },
   "activity": {
@@ -694,13 +729,26 @@
           "declined": "Teilnahme abgesagt",
           "changed": "Teilnehmer geändert"
         }
+      },
+      "group": {
+        "announcement": {
+          "added": "Neuigkeit im Hauskreis"
+        },
+        "member": {
+          "requested": "Neue Anfrage im Hauskreis",
+          "confirmed": "Du bist im Hauskreis dabei",
+          "rejected": "Anfrage im Hauskreis abgelehnt"
+        }
       }
     },
     "action": {
       "read": "Gelesen",
       "readAll": "Alle gelesen"
     },
-    "unread": "Benachrichtigungen, {{ count }} ungelesen"
+    "unread": "Benachrichtigungen, {{ count }} ungelesen",
+    "short": "Hinweise",
+    "new": "Neu",
+    "showAll": "Alle anzeigen"
   },
   "paginator": {
     "items": "Anzahl pro Seite",
@@ -772,7 +820,12 @@
       "current": "Aktuelle Bewertung",
       "error_required": "Bitte gib eine Bewertung ab"
     },
-    "confirmation": "Wir haben dein Feedback erhalten, vielen Dank"
+    "confirmation": "Wir haben dein Feedback erhalten, vielen Dank",
+    "sent": {
+      "title": "Vielen Dank für deine Unterstützung!",
+      "text": "Dein Feedback ist bei uns angekommen.",
+      "again": "Weiteres Feedback geben"
+    }
   },
   "tour": {
     "progress": "{{current}} von {{total}}",
@@ -807,7 +860,7 @@
       },
       "layout": {
         "title": "Ansicht wechseln",
-        "description": "Wechsle zwischen Karten-, Listen-, Kalender- und Kartenansicht — ganz wie es dir am besten passt."
+        "description": "Wechsle zwischen Kacheln, Liste, Kalender und Karte — ganz wie es dir am besten passt."
       },
       "filterReset": {
         "title": "Filter zurücksetzen",
@@ -873,15 +926,15 @@
       },
       "card": {
         "title": "Dein Angebot",
-        "description": "Jede Karte zeigt deine Veranstaltung mit allen wichtigen Informationen — vieles davon kannst du direkt hier bearbeiten, ohne die Seite zu verlassen."
+        "description": "Jede Zeile zeigt deine Veranstaltung mit allen wichtigen Informationen — vieles davon kannst du direkt hier bearbeiten, ohne die Seite zu verlassen."
       },
       "chips": {
         "title": "Kategorien & Zielgruppen",
         "description": "Klicke auf die Kategorie- oder Zielgruppen-Chips, um sie direkt anzupassen — die Änderung wird sofort gespeichert."
       },
       "text": {
-        "title": "Texte bearbeiten",
-        "description": "Über den Stift passt du Titel und Kurzbeschreibung deiner Veranstaltung schnell an."
+        "title": "Weitere Aktionen",
+        "description": "Im Menü passt du Titel und Kurzbeschreibung schnell an, kopierst die Veranstaltung oder löschst sie."
       },
       "stats": {
         "title": "Anmeldungen im Blick",
@@ -1192,5 +1245,283 @@
     "title": "Kein Zugriff",
     "text": "Du hast keine Berechtigung, diese Seite zu öffnen.",
     "home": "Zur Startseite"
+  },
+  "group": {
+    "type": "Hauskreis",
+    "title": "Hauskreise",
+    "search": "Name oder Stadtteil",
+    "create": "Hauskreis gründen",
+    "memberOne": "1 Mitglied",
+    "memberAmount": "{{count}} Mitglieder",
+    "requestOne": "1 Anfrage",
+    "requestAmount": "{{count}} Anfragen",
+    "board": {
+      "results": "Hauskreise",
+      "list": "Liste",
+      "map": "Karte",
+      "mapHint": "Kreise zeigen nur die ungefähre Gegend.",
+      "empty": {
+        "title": "Kein Hauskreis gefunden",
+        "subtitle": "Probier andere Filter – oder gründe selbst einen."
+      }
+    },
+    "filter": {
+      "own": "Meine Hauskreise",
+      "reset": "Filter zurücksetzen"
+    },
+    "dayTime": {
+      "MORNING": "Vormittags",
+      "AFTERNOON": "Nachmittags",
+      "EVENING": "Abends"
+    },
+    "frequency": {
+      "WEEKLY": "jede Woche",
+      "BIWEEKLY": "alle 14 Tage",
+      "MONTHLY": "einmal im Monat"
+    },
+    "status": {
+      "DRAFT": "Entwurf",
+      "ACTIVE": "Aktiv",
+      "CANCELED": "Abgesagt",
+      "ENDED": "Beendet"
+    },
+    "role": {
+      "LEADER": "Leitung",
+      "HOST": "Gastgeber",
+      "MEMBER": "Mitglied"
+    },
+    "membership": {
+      "active": "Du bist dabei",
+      "requested": "Angefragt"
+    },
+    "property": {
+      "rating": "{{value}} von {{max}}"
+    },
+    "detail": {
+      "about": "Über uns",
+      "next": "Nächste Treffen",
+      "profile": "Was uns ausmacht",
+      "profileHint": "Einschätzung der Verantwortlichen",
+      "areaHint": "ungefähre Gegend",
+      "area": "Gegend",
+      "own": "Dein Hauskreis",
+      "requests": "Anfragen",
+      "noRequests": "Keine offenen Anfragen.",
+      "members": "Mitglieder",
+      "leaders": "Verantwortliche"
+    },
+    "join": {
+      "title": "Mitmachen",
+      "hint": "Schreib den Verantwortlichen kurz, wer du bist. Sie entscheiden über die Aufnahme.",
+      "note": "Hallo, ich bin …",
+      "sent": "Anfrage gesendet",
+      "sentHint": "Nach der Aufnahme siehst du Mitglieder und Gruppenchat.",
+      "FULL": "Dieser Hauskreis ist gerade voll. Schau später noch einmal vorbei.",
+      "CLOSED": "Dieser Hauskreis nimmt gerade niemanden auf."
+    },
+    "sharing": {
+      "phone": "Meine Telefonnummer den Mitgliedern zeigen",
+      "email": "Meine E-Mail-Adresse den Mitgliedern zeigen",
+      "birthday": "Meinen Geburtstag (ohne Jahr) den Mitgliedern zeigen"
+    },
+    "channel": {
+      "title": "Gruppenchat",
+      "empty": "Noch kein Gruppenchat hinterlegt.",
+      "hint": "Nur für Mitglieder sichtbar.",
+      "type": {
+        "WHATSAPP": "WhatsApp",
+        "SIGNAL": "Signal",
+        "TELEGRAM": "Telegram",
+        "THREEMA": "Threema",
+        "OTHER": "Andere",
+        "MAIL": "E-Mail"
+      },
+      "visitorHint": "Es gibt einen Gruppenchat. Den Link siehst du, sobald du aufgenommen bist."
+    },
+    "members": {
+      "search": "Mitglied suchen",
+      "empty": "Niemand gefunden.",
+      "call": "{{name}} anrufen",
+      "mail": "{{name}} schreiben",
+      "visibility": "Wer sieht diese Liste?",
+      "visibilityHint": "Nur Mitglieder des Hauskreises. Jede Person entscheidet selbst, was die anderen sehen.",
+      "forbidden": "Die Mitgliederliste sehen nur Mitglieder.",
+      "edit": "Rolle und Zuständigkeiten von {{name}} ändern",
+      "role": "Rolle",
+      "responsibilities": "Zuständigkeiten",
+      "noResponsibilities": "Die Gemeinde hat noch keine Zuständigkeiten angelegt.",
+      "joined": "dabei seit {{date}}",
+      "birthday": "Geburtstag {{date}}"
+    },
+    "edit": {
+      "title": "Hauskreis bearbeiten",
+      "about": "Über den Hauskreis",
+      "schedule": "Treffen",
+      "visibility": "Sichtbarkeit",
+      "audience": "Zielgruppe",
+      "members": "Teilnehmer"
+    },
+    "form": {
+      "title": "Name",
+      "shortText": "Kurze Beschreibung",
+      "longText": "Ausführlich",
+      "date": "Erstes Treffen",
+      "startTime": "Beginn",
+      "endTime": "Ende",
+      "frequency": "Rhythmus",
+      "area": "Gegend",
+      "status": "Status",
+      "audiences": "Passt besonders für",
+      "categories": "Kategorien",
+      "channelType": "Dienst",
+      "channelName": "Bezeichnung",
+      "channelUrl": "Einladungslink",
+      "channelMail": "E-Mail-Adresse",
+      "hint": {
+        "shortText": "Erscheint in der Liste",
+        "date": "Der Wochentag ergibt sich aus dem Datum",
+        "area": "Auf der Karte erscheint nur die ungefähre Gegend",
+        "noArea": "Es ist noch keine Gegend angelegt",
+        "status": "Entwürfe sehen nur die Verantwortlichen",
+        "maxMembers": "Einschließlich Leitung. Ohne Angabe gibt es keine Grenze."
+      },
+      "error": {
+        "title": "Bitte einen Namen angeben",
+        "shortText": "Bitte eine kurze Beschreibung angeben",
+        "date": "Bitte ein Datum angeben",
+        "endTime": "Das Ende muss nach dem Beginn liegen",
+        "area": "Bitte eine Gegend auswählen",
+        "property": "Dieser Wert ist nicht gültig",
+        "channelName": "Bitte eine Bezeichnung angeben",
+        "channelUrl": "Bitte einen gültigen Link (https://…) oder eine E-Mail-Adresse angeben",
+        "maxMembers": "Bitte eine ganze Zahl ab 1 angeben"
+      },
+      "openForRequests": "Offen für neue Teilnehmer",
+      "maxMembers": "Höchstzahl Mitglieder (optional)"
+    },
+    "action": {
+      "show": "Ansehen",
+      "retry": "Nochmal versuchen",
+      "overview": "Zur Übersicht",
+      "join": "Kennenlernen anfragen",
+      "withdraw": "Anfrage zurückziehen",
+      "confirm": "Annehmen",
+      "reject": "Ablehnen",
+      "members": "Mitgliederliste",
+      "leave": "Verlassen",
+      "clear": "Keine Angabe",
+      "addSchedule": "Termin hinzufügen",
+      "removeSchedule": "Termin entfernen",
+      "addChannel": "Chat hinzufügen",
+      "removeChannel": "Chat entfernen"
+    },
+    "dialog": {
+      "leave": {
+        "title": "Hauskreis verlassen",
+        "question": "Möchtest du den Hauskreis wirklich verlassen?"
+      },
+      "delete": {
+        "title": "Hauskreis löschen",
+        "question": "Soll der Hauskreis mit allen Mitgliedschaften und Terminen wirklich gelöscht werden?"
+      },
+      "announcement": {
+        "title": "Neuigkeit löschen",
+        "question": "Soll diese Neuigkeit wirklich gelöscht werden?"
+      },
+      "ownRole": {
+        "title": "Eigene Rolle ändern",
+        "question": "Danach kannst du keine Rollen mehr vergeben. Möchtest du die Leitung wirklich abgeben?"
+      },
+      "reference": {
+        "title": "Link löschen",
+        "question": "Soll dieser Link wirklich gelöscht werden?"
+      }
+    },
+    "message": {
+      "loadFailed": "Die Hauskreise konnten nicht geladen werden",
+      "notFound": "Hauskreis nicht gefunden",
+      "notEditable": "Diesen Hauskreis kannst du nicht bearbeiten",
+      "requested": "Anfrage gesendet",
+      "withdrawn": "Anfrage zurückgezogen",
+      "confirmed": "Mitglied aufgenommen",
+      "rejected": "Anfrage abgelehnt",
+      "left": "Du hast den Hauskreis verlassen",
+      "sharingSaved": "Einstellung gespeichert",
+      "saved": "Hauskreis gespeichert",
+      "saveFailed": "Der Hauskreis konnte nicht vollständig gespeichert werden",
+      "invalid": "Bitte prüfe deine Angaben",
+      "meetingPlaceSaved": "Treffpunkt gespeichert",
+      "announcementAdded": "Neuigkeit veröffentlicht",
+      "announcementRemoved": "Neuigkeit gelöscht",
+      "roleSaved": "Rolle geändert",
+      "responsibilitiesSaved": "Zuständigkeiten gespeichert",
+      "referenceSaved": "Link gespeichert",
+      "referenceRemoved": "Link gelöscht",
+      "deleted": "Hauskreis gelöscht"
+    },
+    "meetingPlace": {
+      "title": "Treffpunkte",
+      "empty": "Noch niemand hat eine Adresse angeboten.",
+      "from": "bei {{name}}",
+      "offer": "Meine Adresse als Treffpunkt",
+      "none": "Nicht anbieten",
+      "hint": "Sehen nur die Mitglieder dieses Hauskreises",
+      "noAddress": "Du möchtest einen Treffpunkt anbieten?",
+      "addAddress": "Adresse anlegen"
+    },
+    "announcement": {
+      "title": "Neuigkeiten",
+      "empty": "Noch keine Neuigkeiten.",
+      "subject": "Betreff",
+      "content": "Neuigkeit für den Hauskreis",
+      "send": "Veröffentlichen"
+    },
+    "event": {
+      "title": "Veranstaltungen der Mitglieder",
+      "empty": "Gerade bietet kein Mitglied eine Veranstaltung an.",
+      "by": "von {{name}}"
+    },
+    "availability": {
+      "OPEN": "Offen für Neue",
+      "FULL": "Gerade voll",
+      "CLOSED": "Nimmt gerade niemanden auf"
+    },
+    "freeSeats": "noch {{count}} frei",
+    "mail": {
+      "title": "E-Mail an alle",
+      "hint": "Öffnet dein Mailprogramm. Erreicht {{count}} von {{total}} Mitgliedern, nämlich alle mit freigegebener Adresse. Alle erreichst du mit einer Neuigkeit.",
+      "send": "E-Mail schreiben",
+      "empty": "Noch hat niemand eine E-Mail-Adresse freigegeben. Schreib stattdessen eine Neuigkeit."
+    },
+    "reference": {
+      "title": "Links & Material",
+      "empty": "Noch keine Links.",
+      "create": "Link hinzufügen",
+      "edit": "Link bearbeiten",
+      "name": "Bezeichnung",
+      "url": "Link",
+      "error": {
+        "name": "Bitte eine Bezeichnung angeben",
+        "url": "Bitte einen gültigen Link angeben (https://…)"
+      }
+    },
+    "day": {
+      "MONDAY": "Montag",
+      "TUESDAY": "Dienstag",
+      "WEDNESDAY": "Mittwoch",
+      "THURSDAY": "Donnerstag",
+      "FRIDAY": "Freitag",
+      "SATURDAY": "Samstag",
+      "SUNDAY": "Sonntag"
+    },
+    "dayShort": {
+      "MONDAY": "Mo",
+      "TUESDAY": "Di",
+      "WEDNESDAY": "Mi",
+      "THURSDAY": "Do",
+      "FRIDAY": "Fr",
+      "SATURDAY": "Sa",
+      "SUNDAY": "So"
+    }
   }
 }

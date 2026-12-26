@@ -1,0 +1,35 @@
+<h2>{{ 'group.meetingPlace.title' | translate }}</h2>
+<div class="flex flex-col gap-3 text-sm text-on-surface-variant">
+    @for (place of places(); track place.id) {
+        <div class="flex items-start gap-3">
+            <mat-icon class="flex-none">home</mat-icon>
+            <div class="min-w-0 break-words">
+                <strong class="block font-medium text-on-surface">{{ place.address.street }} {{ place.address.streetNumber }}</strong>
+                {{ place.address.zip }} {{ place.address.city }}<br>
+                @if (place.address.additionalInfo) {
+                    {{ place.address.additionalInfo }}<br>
+                }
+                <span class="text-[13px]">{{ 'group.meetingPlace.from' | translate: { name: place.account | accountDisplayName } }}</span>
+            </div>
+        </div>
+    } @empty {
+        <p>{{ 'group.meetingPlace.empty' | translate }}</p>
+    }
+    @if (addresses().length > 0) {
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'group.meetingPlace.offer' | translate }}</mat-label>
+            <mat-select (selectionChange)="select($event.value)" [disabled]="saving()" [value]="selectedId()">
+                <mat-option [value]="0">{{ 'group.meetingPlace.none' | translate }}</mat-option>
+                @for (address of addresses(); track address.id) {
+                    <mat-option [value]="address.id">{{ address.street }} {{ address.streetNumber }}, {{ address.city }}</mat-option>
+                }
+            </mat-select>
+            <mat-hint>{{ 'group.meetingPlace.hint' | translate }}</mat-hint>
+        </mat-form-field>
+    } @else if (!loading()) {
+        <p class="text-[13px]">
+            {{ 'group.meetingPlace.noAddress' | translate }}
+            <a class="underline" routerLink="/address">{{ 'group.meetingPlace.addAddress' | translate }}</a>
+        </p>
+    }
+</div>

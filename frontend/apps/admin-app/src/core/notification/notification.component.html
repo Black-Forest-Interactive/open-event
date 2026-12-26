@@ -24,7 +24,7 @@
                     <span>{{ 'notification.table.enabled' | translate }}</span>
                 </th>
                 <td *matCellDef="let entry" mat-cell>
-                    <mat-slide-toggle [checked]="entry.enabled" [disabled]="updating() === entry.id" (change)="toggle(entry, $event)"></mat-slide-toggle>
+                    <mat-slide-toggle [aria-label]="entry.name" [checked]="entry.enabled" [disabled]="updating() === entry.id" (change)="toggle(entry, $event)"></mat-slide-toggle>
                 </td>
             </ng-container>
 

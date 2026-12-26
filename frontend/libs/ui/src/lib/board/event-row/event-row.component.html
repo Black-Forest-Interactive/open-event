@@ -1,84 +1,82 @@
-<mat-card appearance="outlined" class="erow flex !flex-row items-center gap-3 sm:gap-4 p-3" [routerLink]="link()">
-    <div class="erow__date flex flex-col items-center justify-center text-center shrink-0 w-14 min-h-[60px] rounded-xl px-1 py-2 bg-primary-container text-on-primary-container">
-        <span class="text-[11px] font-semibold uppercase tracking-wide">{{ start() | date: 'EEE' }}</span>
-        <span class="text-2xl font-medium leading-none">{{ start() | date: 'd' }}</span>
-        <span class="text-[11px] font-medium uppercase opacity-80">{{ start() | date: 'MMM' }}</span>
+<article [class.erow--canceled]="canceled()" [style.--t]="style().color" class="erow">
+    <lib-event-date-tile [category]="category()" [date]="start()" class="erow__date"></lib-event-date-tile>
+
+    <h3 class="erow__title">
+        @if (featured()) {
+            <mat-icon [attr.aria-label]="'event.board.featured' | translate" class="align-text-bottom mr-1" style="font-size: 18px; width: 18px; height: 18px">star</mat-icon>
+        }
+        <a [routerLink]="link()" class="erow__link">{{ title() }}</a>
+    </h3>
+    <div class="erow__when">
+        <span>{{ start() | date: 'HH:mm' }} – {{ finish() | date: 'HH:mm' }}</span>
+        @if (category()) {
+            <b class="erow__category">
+                <mat-icon style="font-size: 16px; width: 16px; height: 16px">{{ style().icon }}</mat-icon>
+                {{ category() }}
+            </b>
+        }
+        @if (audiences().length > 0) {
+            <span class="truncate">{{ audiences().join(', ') }}</span>
+        }
     </div>
 
-    <div [style.--h]="mediaStyle().hue" class="erow__media hidden sm:grid place-items-center w-16 h-16 rounded-xl shrink-0 text-2xl overflow-hidden">
-        <mat-icon class="erow__glyph" inline>{{ mediaStyle().icon }}</mat-icon>
-    </div>
-
-    <div class="flex flex-col gap-1 flex-auto min-w-0">
-        <div class="flex items-center gap-2 flex-wrap">
+    <div class="erow__place">
+        @if (hasLocation()) {
+            <span class="truncate">{{ city() }}</span>
+        } @else {
+            <span class="truncate">{{ owner() }}</span>
+        }
+        <em class="erow__free">
             @if (canceled()) {
-                <span class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-error text-on-error text-xs font-medium">
-                    <mat-icon inline>event_busy</mat-icon>
-                    {{ 'event.status.CANCELED' | translate }}
-                </span>
+                · {{ 'event.status.CANCELED' | translate }}
             } @else if (ended()) {
-                <span class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-variant text-on-surface-variant text-xs font-medium">
-                    <mat-icon inline>history</mat-icon>
-                    {{ 'event.status.ENDED' | translate }}
+                · {{ 'event.status.ENDED' | translate }}
+            } @else if (isRegistered()) {
+                · {{ 'registration.bookbar.registered' | translate }}
+            } @else if (full()) {
+                · {{ 'registration.availability.soldOut' | translate }}
+            } @else if (hasRegistration()) {
+                · {{ remaining() }} {{ (remaining() === 1 ? 'registration.availability.spotFree' : 'registration.availability.spotsFree') | translate }}
+            }
+        </em>
+    </div>
+    <div class="erow__street">{{ street() || shortText() }}</div>
+
+    <div class="erow__seats">
+        @if (canceled()) {
+            <span class="font-medium text-error">{{ 'event.status.CANCELED' | translate }}</span>
+        } @else if (ended()) {
+            <span>{{ 'event.status.ENDED' | translate }}</span>
+        } @else {
+            @if (hasRegistration()) {
+                <span>
+                    @if (full()) {
+                        {{ 'registration.availability.soldOut' | translate }}
+                    } @else {
+                        {{ remaining() }} {{ (remaining() === 1 ? 'registration.availability.spotFree' : 'registration.availability.spotsFree') | translate }}
+                    }
                 </span>
-            }
-            @if (featured()) {
-                <span class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container text-xs font-medium">
-                    <mat-icon inline>star</mat-icon>
-                    {{ 'event.board.featured' | translate }}
-                </span>
-            }
-            @for (cat of categories(); track cat) {
-                <lib-category-chip [name]="cat" size="sm"></lib-category-chip>
-            }
-            @for (audience of audiences(); track audience) {
-                <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-medium">{{ audience }}</span>
             }
             @if (isRegistered()) {
-                <span class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary text-on-secondary text-xs font-medium">
-                    <mat-icon inline>check</mat-icon>
+                <span class="flex items-center justify-end gap-1 text-xs font-medium text-on-surface">
+                    <mat-icon style="font-size: 16px; width: 16px; height: 16px">check</mat-icon>
                     {{ 'registration.bookbar.registered' | translate }}
                 </span>
+            } @else if (hasRegistration()) {
+                <span class="erow__meter"><span [class.is-low]="low()" [style.width.%]="fillPct()"></span></span>
             }
-        </div>
-        <h3 class="text-base font-medium truncate">{{ title() }}</h3>
-        @if (shortText()) {
-            <p class="text-sm text-on-surface-variant line-clamp-1">{{ shortText() }}</p>
         }
-        <div class="flex items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant flex-wrap">
-            <span class="flex items-center gap-1">
-                <mat-icon inline>schedule</mat-icon>
-                {{ start() | date: 'shortTime' }} – {{ finish() | date: 'shortTime' }}
-            </span>
-            @if (hasLocation()) {
-                <span class="flex items-center gap-1">
-                    <mat-icon inline>place</mat-icon>
-                    {{ city() }}
-                </span>
-            }
-            @if (owner()) {
-                <span class="flex items-center gap-1">
-                    <mat-icon inline>person</mat-icon>
-                    {{ owner() }}
-                </span>
-            }
-        </div>
     </div>
 
-    <div class="hidden md:flex flex-col items-stretch gap-2 w-48 shrink-0">
-        @if (hasRegistration()) {
-            <lib-registration-status [compact]="true" [public]="data()"></lib-registration-status>
-        }
-        <button (click)="$event.stopPropagation()" color="accent" data-tour="row-details" matButton="filled" [routerLink]="link()" class="!px-3">
-            {{ 'event.board.details' | translate }}
-            <mat-icon>arrow_forward</mat-icon>
+    @if (bookmarkable()) {
+        <button (click)="bookmarkToggle.emit()" [attr.aria-label]="(bookmarked() ? 'action.bookmarkRemove' : 'action.bookmarkAdd') | translate" [attr.aria-pressed]="bookmarked()" class="erow__save" data-tour="row-remove" matIconButton type="button">
+            <mat-icon>{{ bookmarked() ? 'bookmark' : 'bookmark_border' }}</mat-icon>
         </button>
-        @if (removable()) {
-            <button (click)="$event.stopPropagation(); removeClick.emit()" data-tour="row-remove" matButton="outlined" class="!px-3" type="button">
-                <mat-icon>bookmark_remove</mat-icon>
-                {{ 'event.board.removeSaved' | translate }}
-            </button>
-        }
-    </div>
+    }
 
-</mat-card>
+    <a [routerLink]="link()" class="erow__act" data-tour="row-details" matButton="filled">
+        <mat-icon class="erow__long">arrow_forward</mat-icon>
+        <span class="erow__long">{{ 'event.board.details' | translate }}</span>
+        <span class="erow__short">{{ 'action.details' | translate }}</span>
+    </a>
+</article>

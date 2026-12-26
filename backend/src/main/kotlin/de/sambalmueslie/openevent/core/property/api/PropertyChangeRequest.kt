@@ -7,4 +7,5 @@ data class PropertyChangeRequest(
     val type: PropertyType,
     val minValue: Int? = null,
     val maxValue: Int? = null,
+    val description: String = "",
 ) : BusinessObjectChangeRequest

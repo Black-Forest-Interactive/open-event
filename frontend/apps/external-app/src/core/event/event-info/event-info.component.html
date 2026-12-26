@@ -1,5 +1,5 @@
-<div [style.--h]="mediaStyle().hue" class="hero-placeholder relative w-full h-[160px] sm:h-[220px] lg:h-[250px] flex items-center justify-center text-6xl overflow-hidden">
-    <mat-icon inline>{{ mediaStyle().icon }}</mat-icon>
+<div [style.--tl]="mediaStyle().tint" [style.--t]="mediaStyle().color" class="hero-placeholder relative w-full h-[160px] sm:h-[220px] lg:h-[250px] flex items-center justify-center overflow-hidden">
+    <mat-icon style="font-size: 60px; width: 60px; height: 60px">{{ mediaStyle().icon }}</mat-icon>
     @if (categories().length > 0) {
         <div class="absolute top-3 left-3 flex flex-wrap gap-2">
             @for (cat of categories(); track cat) {

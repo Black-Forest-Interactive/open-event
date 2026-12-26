@@ -19,6 +19,8 @@ data class GroupData(
     @Column var longText: String,
     @Column @Enumerated(EnumType.STRING) var status: GroupStatus,
     @Column var areaId: Long,
+    @Column var openForRequests: Boolean,
+    @Column var maxMembers: Int?,
 
     @Column var created: LocalDateTime,
     @Column var updated: LocalDateTime? = null
@@ -34,13 +36,15 @@ data class GroupData(
                 request.longText,
                 request.status,
                 request.areaId,
+                request.openForRequests,
+                request.maxMembers,
                 timestamp
             )
         }
     }
 
     fun convert(): Group {
-        return Group(id, type, title, shortText, longText, status, areaId)
+        return Group(id, type, title, shortText, longText, status, areaId, openForRequests, maxMembers)
     }
 
     fun update(request: GroupChangeRequest, timestamp: LocalDateTime): GroupData {
@@ -50,6 +54,8 @@ data class GroupData(
         longText = request.longText
         status = request.status
         areaId = request.areaId
+        openForRequests = request.openForRequests
+        maxMembers = request.maxMembers
         updated = timestamp
         return this
     }

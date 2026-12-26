@@ -1,6 +1,5 @@
 import { Component, inject, resource, ChangeDetectionStrategy } from '@angular/core'
 import { TranslatePipe } from '@ngx-translate/core'
-import { MatCard } from '@angular/material/card'
 import { MatButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
 import { LoadingBarComponent, toPromise } from '@open-event/shared'
@@ -10,7 +9,7 @@ import { HotToastService } from '@ngxpert/hot-toast'
 
 @Component({
   selector: 'portal-account-preferences',
-  imports: [TranslatePipe, MatCard, MatButton, MatIcon, LoadingBarComponent],
+  imports: [TranslatePipe, MatButton, MatIcon, LoadingBarComponent],
   templateUrl: './account-preferences.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './account-preferences.component.scss'

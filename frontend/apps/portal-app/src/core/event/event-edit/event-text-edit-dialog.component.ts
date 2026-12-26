@@ -1,8 +1,9 @@
 import { Component, inject, linkedSignal, resource, signal, ChangeDetectionStrategy } from '@angular/core'
 import { FormsModule } from '@angular/forms'
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog'
-import { MatButton } from '@angular/material/button'
+import { MAT_DIALOG_DATA, MatDialogClose, MatDialogRef, MatDialogTitle } from '@angular/material/dialog'
+import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field'
+import { MatIcon } from '@angular/material/icon'
 import { MatInput } from '@angular/material/input'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
@@ -14,7 +15,7 @@ import { LoadingBarComponent, toPromise } from '@open-event/shared'
   selector: 'portal-event-text-edit-dialog',
   templateUrl: './event-text-edit-dialog.component.html',
   styleUrl: './event-text-edit-dialog.component.scss',
-  imports: [FormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose, MatFormField, MatLabel, MatHint, MatInput, MatButton, TranslatePipe, LoadingBarComponent],
+  imports: [FormsModule, MatDialogTitle, MatDialogClose, MatFormField, MatLabel, MatHint, MatInput, MatButton, MatIconButton, MatIcon, TranslatePipe, LoadingBarComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventTextEditDialogComponent {

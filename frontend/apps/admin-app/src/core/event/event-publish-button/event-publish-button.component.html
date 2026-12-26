@@ -1,5 +1,5 @@
 @if (!published()) {
-    <button (click)="publish()" class="action-fab" mat-mini-fab>
+    <button [attr.aria-label]="'event.action.publish' | translate" (click)="publish()" class="action-fab" mat-mini-fab>
         @if (publishing) {
             <mat-icon>
                 <mat-spinner diameter="18"></mat-spinner>

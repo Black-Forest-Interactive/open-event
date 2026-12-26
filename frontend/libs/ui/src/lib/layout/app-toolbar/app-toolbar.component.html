@@ -1,25 +1,24 @@
-<mat-toolbar class="!h-16 shrink-0 shadow-md z-10 bg-primary-toolbar">
+<mat-toolbar class="!h-[52px] md:!h-14 !px-3 md:!pl-[22px] shrink-0 z-10 bg-primary-toolbar">
     @if (showMenuToggle()) {
-        <button (click)="menuToggle.emit()" [attr.aria-label]="'action.collapse' | translate" matIconButton
+        <button (click)="menuToggle.emit()" [attr.aria-label]="'action.menu' | translate" matIconButton
                 type="button">
             <mat-icon>menu</mat-icon>
         </button>
     }
-    @if (!showMenuToggle()) {
-        <img alt="Logo" class="h-8 ml-2" src="/img/logo.png">
-    }
-    <span [class.text-base]="showMenuToggle()" [class.text-lg]="!showMenuToggle()"
-          class="ml-2 font-medium truncate">{{ title() | translate }}</span>
+    <img alt="Logo" class="h-[26px] md:h-8" src="/img/logo.png">
+    <span class="ml-3 text-base md:text-xl font-medium truncate">{{ title() | translate }}</span>
     <span class="flex-1 min-w-2"></span>
-    <ng-content select="[toolbar-right]"></ng-content>
-    @if (tourService.available()) {
-        <button (click)="tourService.start()" [attr.aria-label]="'action.help' | translate" matIconButton
-                type="button">
-            <mat-icon>help_outline</mat-icon>
+    <div class="flex items-center md:gap-2">
+        @if (tourService.available()) {
+            <button (click)="tourService.start()" class="toolbar-action" type="button">
+                <mat-icon>help_outline</mat-icon>
+                <span>{{ 'action.help' | translate }}</span>
+            </button>
+        }
+        <button (click)="themeService.toggle()" class="toolbar-action order-1" type="button">
+            <mat-icon>{{ themeService.darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+            <span>{{ (themeService.darkMode() ? 'action.themeLight' : 'action.themeDark') | translate }}</span>
         </button>
-    }
-    <button (click)="themeService.toggle()" [attr.aria-label]="'action.toggleTheme' | translate" matIconButton
-            type="button">
-        <mat-icon>{{ themeService.darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
-    </button>
+        <ng-content select="[toolbar-right]"></ng-content>
+    </div>
 </mat-toolbar>

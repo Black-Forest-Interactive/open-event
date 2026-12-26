@@ -1,16 +1,14 @@
 import { Component, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core'
-import { MatButton } from '@angular/material/button'
+import { MatTooltip } from '@angular/material/tooltip'
 import { TranslatePipe } from '@ngx-translate/core'
-import { MatProgressSpinner } from '@angular/material/progress-spinner'
 import { Activity, ActivityInfo } from '@open-event/core'
-import { MatIcon } from '@angular/material/icon'
 import { ActivityService } from '@open-event/portal'
 
 @Component({
   selector: 'portal-activity-read',
   templateUrl: './activity-read.component.html',
   styleUrl: './activity-read.component.scss',
-  imports: [MatButton, MatIcon, TranslatePipe, MatProgressSpinner],
+  imports: [MatTooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ActivityReadComponent {

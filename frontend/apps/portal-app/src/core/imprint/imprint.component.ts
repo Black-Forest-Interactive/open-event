@@ -2,13 +2,11 @@ import { Component, computed, inject, resource, ChangeDetectionStrategy } from '
 
 import { toPromise } from '@open-event/shared'
 import { SettingsService } from '@open-event/portal'
-import { MatCard } from '@angular/material/card'
-import { MatIcon } from '@angular/material/icon'
 import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'portal-imprint',
-  imports: [MatCard, MatIcon, TranslatePipe],
+  imports: [TranslatePipe],
   templateUrl: './imprint.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './imprint.component.scss'

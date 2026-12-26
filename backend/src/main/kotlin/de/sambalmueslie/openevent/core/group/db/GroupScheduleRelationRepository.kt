@@ -7,6 +7,7 @@ import io.micronaut.data.repository.GenericRepository
 @JdbcRepository(dialect = Dialect.POSTGRES)
 interface GroupScheduleRelationRepository : GenericRepository<GroupScheduleRelation, Long> {
     fun existsByGroupIdAndScheduleId(groupId: Long, scheduleId: Long): Boolean
+    fun findByScheduleId(scheduleId: Long): List<GroupScheduleRelation>
     fun findByGroupId(groupId: Long): List<GroupScheduleRelation>
 
     fun save(relation: GroupScheduleRelation): GroupScheduleRelation

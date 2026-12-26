@@ -2,7 +2,6 @@ import { Component, input, output, ChangeDetectionStrategy } from '@angular/core
 import { EventBoardDateFilterComponent, EventBoardDateRange } from '@open-event/ui'
 import { MatIcon } from '@angular/material/icon'
 import { MatSlideToggle } from '@angular/material/slide-toggle'
-import { MatButton } from '@angular/material/button'
 import { TranslatePipe } from '@ngx-translate/core'
 import { TriFilter } from '@open-event/core'
 import { CategoryFilterComponent } from './category-filter/category-filter.component'
@@ -12,7 +11,7 @@ import { AudienceFilterComponent } from './audience-filter/audience-filter.compo
   selector: 'portal-event-board-filter',
   templateUrl: './event-board-filter.component.html',
   styleUrl: './event-board-filter.component.scss',
-  imports: [EventBoardDateFilterComponent, MatIcon, MatSlideToggle, MatButton, TranslatePipe, CategoryFilterComponent, AudienceFilterComponent],
+  imports: [EventBoardDateFilterComponent, MatIcon, MatSlideToggle, TranslatePipe, CategoryFilterComponent, AudienceFilterComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventBoardFilterComponent {

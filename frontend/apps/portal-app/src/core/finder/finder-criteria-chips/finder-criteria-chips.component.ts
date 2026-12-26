@@ -7,12 +7,12 @@ import { getCategoryStyle } from '@open-event/ui'
 interface CriteriaChip {
   key: string
   label: string
-  hue: number
+  color: string
+  tint: string
   out: boolean
 }
 
-// audiences have no own hue, use a warm neutral tone to tell them apart from categories
-const AUDIENCE_HUE = 30
+const AUDIENCE_STYLE = { color: 'var(--mat-sys-on-surface-variant)', tint: 'var(--mat-sys-surface-container)' }
 
 @Component({
   selector: 'portal-finder-criteria-chips',
@@ -27,8 +27,11 @@ export class FinderCriteriaChipsComponent {
 
   readonly chips = computed<CriteriaChip[]>(() => {
     const r = this.request()
-    const category = (name: string, out: boolean) => ({ key: 'c' + name, label: name, hue: getCategoryStyle(name).hue, out })
-    const audience = (name: string, out: boolean) => ({ key: 'a' + name, label: name, hue: AUDIENCE_HUE, out })
+    const category = (name: string, out: boolean) => {
+      const { color, tint } = getCategoryStyle(name)
+      return { key: 'c' + name, label: name, color, tint, out }
+    }
+    const audience = (name: string, out: boolean) => ({ key: 'a' + name, label: name, ...AUDIENCE_STYLE, out })
     return [
       ...(r.categories ?? []).map((c) => category(c, false)),
       ...(r.excludedCategories ?? []).map((c) => category(c, true)),

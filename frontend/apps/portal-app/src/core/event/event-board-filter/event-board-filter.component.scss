@@ -1,3 +1,9 @@
-.mdc-button {
-  justify-content: start;
+:host ::ng-deep .filter-switch .mdc-form-field {
+  display: flex;
+  justify-content: space-between;
+}
+
+portal-category-filter,
+portal-audience-filter {
+  display: block;
 }

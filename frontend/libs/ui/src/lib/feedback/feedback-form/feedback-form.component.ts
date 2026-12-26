@@ -1,7 +1,6 @@
 import { Component, inject, output, ChangeDetectionStrategy } from '@angular/core'
 import { MatFormFieldModule } from '@angular/material/form-field'
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
-import { MatSliderModule } from '@angular/material/slider'
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
 import { MatSelectModule } from '@angular/material/select'
 import { MatInput } from '@angular/material/input'
@@ -10,7 +9,7 @@ import { FeedbackChangeRequest } from '@open-event/core'
 
 @Component({
   selector: 'lib-feedback-form',
-  imports: [MatFormFieldModule, MatSliderModule, MatButtonModule, MatSelectModule, ReactiveFormsModule, MatInput, TranslatePipe],
+  imports: [MatFormFieldModule, MatButtonModule, MatSelectModule, ReactiveFormsModule, MatInput, TranslatePipe],
   templateUrl: './feedback-form.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './feedback-form.component.scss'
@@ -23,6 +22,9 @@ export class FeedbackFormComponent {
     topic: ['', Validators.required],
     rating: [3, [Validators.min(1), Validators.max(5)]]
   })
+
+  readonly ratings = [1, 2, 3, 4, 5]
+  readonly rating = this.feedbackForm.get('rating') as FormControl<number>
 
   onSubmit(): void {
     if (this.feedbackForm.valid) {

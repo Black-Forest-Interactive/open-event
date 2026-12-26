@@ -1,0 +1,18 @@
+.rate {
+  height: 44px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  &[aria-pressed=true] {
+    border-color: transparent;
+    background: var(--mat-sys-on-surface);
+    color: var(--mat-sys-surface-container-lowest);
+  }
+}

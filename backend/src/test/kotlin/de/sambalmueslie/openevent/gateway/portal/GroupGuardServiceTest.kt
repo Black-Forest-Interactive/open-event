@@ -1,0 +1,454 @@
+package de.sambalmueslie.openevent.gateway.portal
+
+import de.sambalmueslie.openevent.TimeBasedTest
+import de.sambalmueslie.openevent.core.account.AccountStorage
+import de.sambalmueslie.openevent.core.account.ProfileStorage
+import de.sambalmueslie.openevent.core.account.api.Account
+import de.sambalmueslie.openevent.core.account.api.AccountChangeRequest
+import de.sambalmueslie.openevent.core.account.api.ProfileChangeRequest
+import de.sambalmueslie.openevent.core.activity.ActivityCrudService
+import de.sambalmueslie.openevent.core.address.AddressCrudService
+import de.sambalmueslie.openevent.core.address.api.AddressChangeRequest
+import de.sambalmueslie.openevent.core.announcement.AnnouncementCrudService
+import de.sambalmueslie.openevent.core.announcement.api.AnnouncementChangeRequest
+import de.sambalmueslie.openevent.core.area.AreaCrudService
+import de.sambalmueslie.openevent.core.area.api.AreaChangeRequest
+import de.sambalmueslie.openevent.core.channel.api.ChannelChangeRequest
+import de.sambalmueslie.openevent.core.channel.api.ChannelType
+import de.sambalmueslie.openevent.core.event.EventCrudService
+import de.sambalmueslie.openevent.core.event.api.EventStatus
+import de.sambalmueslie.openevent.core.group.api.GroupAvailability
+import de.sambalmueslie.openevent.core.group.api.GroupChangeRequest
+import de.sambalmueslie.openevent.core.group.api.GroupStatus
+import de.sambalmueslie.openevent.core.group.api.GroupType
+import de.sambalmueslie.openevent.core.member.api.MemberJoinRequest
+import de.sambalmueslie.openevent.core.member.api.MemberRole
+import de.sambalmueslie.openevent.core.member.api.MemberStatus
+import de.sambalmueslie.openevent.core.reference.ReferenceCrudService
+import de.sambalmueslie.openevent.core.reference.api.Reference
+import de.sambalmueslie.openevent.core.reference.api.ReferenceChangeRequest
+import de.sambalmueslie.openevent.core.responsibility.api.ResponsibilityChangeRequest
+import de.sambalmueslie.openevent.core.schedule.api.ScheduleChangeRequest
+import de.sambalmueslie.openevent.core.schedule.api.ScheduleFrequency
+import de.sambalmueslie.openevent.error.IllegalAccessException
+import de.sambalmueslie.openevent.error.InsufficientPermissionsException
+import de.sambalmueslie.openevent.error.InvalidRequestException
+import de.sambalmueslie.openevent.gateway.backoffice.responsibility.ResponsibilityGuardService
+import de.sambalmueslie.openevent.gateway.portal.group.GroupGuardService
+import de.sambalmueslie.openevent.gateway.portal.group.GroupMailInfo
+import de.sambalmueslie.openevent.integration.getAuthentication
+import de.sambalmueslie.openevent.testdata.EventTestData
+import io.micronaut.data.model.Pageable
+import io.micronaut.test.extensions.junit5.annotation.MicronautTest
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import java.time.LocalDate
+import io.micronaut.security.authentication.Authentication
+import de.sambalmueslie.openevent.core.member.api.MemberSharingRequest
+
+@MicronautTest
+class GroupGuardServiceTest : TimeBasedTest() {
+
+    @Inject
+    lateinit var accountStorage: AccountStorage
+
+    @Inject
+    lateinit var profileStorage: ProfileStorage
+
+    @Inject
+    lateinit var areaService: AreaCrudService
+
+    @Inject
+    lateinit var addressService: AddressCrudService
+
+    @Inject
+    lateinit var announcementService: AnnouncementCrudService
+
+    @Inject
+    lateinit var activityService: ActivityCrudService
+
+    @Inject
+    lateinit var eventService: EventCrudService
+
+    @Inject
+    lateinit var referenceService: ReferenceCrudService
+
+    @Inject
+    lateinit var responsibilityGuard: ResponsibilityGuardService
+
+    @Inject
+    lateinit var guard: GroupGuardService
+
+    private val leader = getAuthentication("leader@test.de", "leader-id", true, "group.read")
+    private val user = getAuthentication("user@test.de", "user-id", true, "group.read")
+
+    private fun createAccount(externalId: String): Account = accountStorage.create(AccountChangeRequest(externalId, "", externalId))
+
+    private fun request(status: GroupStatus): GroupChangeRequest {
+        val area = areaService.create(accountStorage.findByExternalId("leader-id")!!, AreaChangeRequest("Weststadt", 49.0, 8.4, 1500), emptyMap())
+        return GroupChangeRequest(GroupType.HOME, "title", "short", "long", status, area.id, emptySet(), emptySet(), emptyMap())
+    }
+
+    private fun setup() {
+        createAccount("leader-id")
+        createAccount("user-id")
+    }
+
+    @Test
+    fun permissionIsRequired() {
+        assertThrows<InsufficientPermissionsException> { guard.getAll(getAuthentication("x@test.de", "event.read"), Pageable.from(0)) }
+    }
+
+    @Test
+    fun draftIsOnlyVisibleForModerators() {
+        setup()
+        val draft = guard.create(leader, request(GroupStatus.DRAFT))
+        val active = guard.create(leader, request(GroupStatus.ACTIVE))
+
+        assertEquals(listOf(active), guard.getAll(user, Pageable.from(0)).content.map { it.group })
+        assertEquals(setOf(draft, active), guard.getOwn(leader).map { it.group }.toSet())
+        assertNull(guard.get(user, draft.id))
+        assertNull(guard.join(user, draft.id, MemberJoinRequest("", false, false)))
+        assertTrue(guard.get(leader, draft.id)!!.canEdit)
+        assertFalse(guard.get(user, active.id)!!.canEdit)
+    }
+
+    @Test
+    fun onlyModeratorsCanChange() {
+        setup()
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val schedule = ScheduleChangeRequest(timestamp, timestamp.plusHours(2), ScheduleFrequency.WEEKLY)
+        val channel = ChannelChangeRequest(ChannelType.SIGNAL, "chat", "https://signal.group/#abc")
+
+        assertThrows<IllegalAccessException> { guard.update(user, group.id, request(GroupStatus.ENDED)) }
+        assertThrows<IllegalAccessException> { guard.delete(user, group.id) }
+        assertThrows<IllegalAccessException> { guard.addSchedule(user, group.id, schedule) }
+        assertThrows<IllegalAccessException> { guard.addChannel(user, group.id, channel) }
+
+        val other = guard.create(user, request(GroupStatus.ACTIVE))
+        val created = guard.addSchedule(leader, group.id, schedule)!!
+        assertEquals(listOf(created), guard.get(user, group.id)!!.schedules)
+        assertNull(guard.updateSchedule(user, other.id, created.id, schedule))
+        assertNull(guard.removeSchedule(user, other.id, created.id))
+        assertFalse(guard.get(user, group.id)!!.hasChannels)
+        val chat = guard.addChannel(leader, group.id, channel)!!
+        assertTrue(guard.get(user, group.id)!!.hasChannels)
+        assertThrows<IllegalAccessException> { guard.getChannels(user, group.id) }
+        assertNull(guard.updateChannel(user, other.id, chat.id, channel))
+        assertNull(guard.removeChannel(user, other.id, chat.id))
+        assertEquals(listOf(chat), guard.getChannels(leader, group.id))
+    }
+
+    @Test
+    fun memberDataIsOnlyVisibleAsShared() {
+        setup()
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        assertThrows<IllegalAccessException> { guard.getMembers(user, group.id) }
+
+        val member = guard.join(user, group.id, MemberJoinRequest("secret", false, false))!!
+        assertEquals(MemberStatus.REQUESTED, member.status)
+        assertThrows<IllegalAccessException> { guard.getMembers(user, group.id) }
+        assertThrows<IllegalAccessException> { guard.confirmMember(user, group.id, member.id) }
+        assertEquals("secret", guard.getMembers(leader, group.id).first { it.id == member.id }.note)
+
+        guard.confirmMember(leader, group.id, member.id)
+        assertEquals(2, guard.get(user, group.id)!!.memberCount)
+        assertEquals(2, guard.getMembers(user, group.id).size)
+        assertTrue(guard.getMembers(user, group.id).filter { it.id != member.id }.all { it.account.email.isEmpty() && it.phone.isEmpty() })
+
+        assertThrows<InvalidRequestException> { guard.leave(leader, group.id) }
+        guard.leave(user, group.id)
+        assertEquals(1, guard.get(user, group.id)!!.memberCount)
+    }
+
+    @Test
+    fun everyMemberCanOfferTheOwnAddressAsMeetingPlace() {
+        setup()
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val account = accountStorage.findByExternalId("user-id")!!
+        val address = addressService.create(account, account, AddressChangeRequest("Lindenstraße", "5", "70173", "Stuttgart", "Deutschland", "", 48.7, 9.1))
+        val member = guard.join(user, group.id, MemberJoinRequest("", false, false, address.id))!!
+        assertNull(guard.getMembers(leader, group.id).first { it.id == member.id }.meetingPlace)
+
+        guard.confirmMember(leader, group.id, member.id)
+        assertEquals("Lindenstraße", guard.getMembers(leader, group.id).first { it.id == member.id }.meetingPlace?.street)
+
+        assertThrows<InvalidRequestException> { guard.setAddress(leader, group.id, address.id) }
+
+        guard.setAddress(user, group.id, null)
+        assertNull(guard.getMembers(leader, group.id).first { it.id == member.id }.meetingPlace)
+
+        guard.setAddress(user, group.id, address.id)
+        addressService.delete(account, address.id)
+        assertNull(guard.getMembers(leader, group.id).first { it.id == member.id }.meetingPlace)
+    }
+
+    private fun unreadTypes(externalId: String) =
+        activityService.getUnreadInfosForAccount(accountStorage.findByExternalId(externalId)!!).map { it.activity.type }
+
+    @Test
+    fun requestsAndDecisionsAreReported() {
+        setup()
+        createAccount("third-id")
+        val third = getAuthentication("third@test.de", "third-id", true, "group.read")
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val join = MemberJoinRequest("hello", false, false)
+
+        val member = guard.join(user, group.id, join)!!
+        guard.join(user, group.id, join.copy(note = "changed"))
+        assertEquals(listOf("group.member.requested"), unreadTypes("leader-id"))
+        assertEquals(emptyList<String>(), unreadTypes("user-id"))
+        guard.confirmMember(leader, group.id, member.id)
+        assertEquals(listOf("group.member.confirmed"), unreadTypes("user-id"))
+
+        val rejected = guard.join(third, group.id, join)!!
+        assertEquals(2, unreadTypes("leader-id").size)
+        assertEquals(1, unreadTypes("user-id").size)
+        guard.rejectMember(leader, group.id, rejected.id)
+        assertEquals(listOf("group.member.rejected"), unreadTypes("third-id"))
+
+        guard.join(third, group.id, join)
+        guard.leave(third, group.id)
+        guard.delete(leader, group.id)
+        assertEquals(1, unreadTypes("third-id").size)
+        assertEquals(1, unreadTypes("user-id").size)
+    }
+
+    @Test
+    fun announcementsReachOnlyTheMembers() {
+        setup()
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val other = guard.create(user, request(GroupStatus.ACTIVE))
+        val news = AnnouncementChangeRequest("news", "content")
+        val account = accountStorage.findByExternalId("user-id")!!
+        val member = guard.join(user, group.id, MemberJoinRequest("", false, false))!!
+
+        guard.addAnnouncement(leader, group.id, AnnouncementChangeRequest("before", ""))
+        assertThrows<IllegalAccessException> { guard.getAnnouncements(user, group.id, Pageable.from(0)) }
+        assertEquals(0, activityService.countUnreadForAccount(account))
+
+        guard.confirmMember(leader, group.id, member.id)
+        assertThrows<IllegalAccessException> { guard.addAnnouncement(user, group.id, news) }
+        guard.setMemberRole(leader, group.id, member.id, MemberRole.HOST)
+        assertThrows<IllegalAccessException> { guard.addAnnouncement(user, group.id, news) }
+        assertEquals(listOf(false, true), listOf(user, leader).map { guard.get(it, group.id)!!.canWriteAnnouncements })
+        val created = guard.addAnnouncement(leader, group.id, news)!!
+
+        assertEquals(listOf("news", "before"), guard.getAnnouncements(user, group.id, Pageable.from(0)).content.map { it.subject })
+        val activity = activityService.getUnreadInfosForAccount(account).map { it.activity }.single { it.type == "group.announcement.added" }
+        assertEquals(group.id, activity.referenceId)
+        assertEquals(listOf("group.member.requested"), unreadTypes("leader-id"))
+
+        assertNull(guard.removeAnnouncement(user, other.id, created.id))
+        assertThrows<IllegalAccessException> { guard.removeAnnouncement(user, group.id, created.id) }
+        guard.removeAnnouncement(leader, group.id, created.id)
+        val remaining = guard.getAnnouncements(leader, group.id, Pageable.from(0)).content.single()
+        assertEquals("before", remaining.subject)
+
+        guard.delete(leader, group.id)
+        assertNull(announcementService.get(remaining.id))
+    }
+
+    @Test
+    fun membersSeeTheUpcomingEventsOfTheMembers() {
+        setup()
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val account = accountStorage.findByExternalId("user-id")!!
+        val start = timestamp.plusDays(1)
+        fun create(title: String, days: Long, status: EventStatus = EventStatus.ACTIVE, published: Boolean = true) = eventService.create(
+            account,
+            EventTestData.createRequest(start.plusDays(days), start.plusDays(days).plusHours(2), title, status = status, published = published, location = null)
+        )
+        create("second", 5)
+        create("first", 1)
+        create("past", -10)
+        create("hidden", 2, published = false)
+        create("canceled", 2, status = EventStatus.CANCELED)
+
+        val member = guard.join(user, group.id, MemberJoinRequest("", false, false))!!
+        assertTrue(guard.getEvents(leader, group.id, Pageable.from(0)).content.isEmpty())
+        assertThrows<IllegalAccessException> { guard.getEvents(user, group.id, Pageable.from(0)) }
+
+        guard.confirmMember(leader, group.id, member.id)
+        assertEquals(listOf("first", "second"), guard.getEvents(leader, group.id, Pageable.from(0)).content.map { it.title })
+        val page = guard.getEvents(leader, group.id, Pageable.from(0, 1))
+        assertEquals(listOf("first"), page.content.map { it.title })
+        assertEquals(2, page.totalSize)
+
+        guard.leave(user, group.id)
+        assertTrue(guard.getEvents(leader, group.id, Pageable.from(0)).content.isEmpty())
+    }
+
+    @Test
+    fun requestsDependOnTheAvailability() {
+        setup()
+        createAccount("third-id")
+        val third = getAuthentication("third@test.de", "third-id", true, "group.read")
+        val join = MemberJoinRequest("", false, false)
+        val unlimited = request(GroupStatus.ACTIVE)
+        assertThrows<InvalidRequestException> { guard.create(leader, unlimited.copy(maxMembers = 0)) }
+
+        val group = guard.create(leader, unlimited)
+        assertEquals(GroupAvailability.OPEN, guard.get(user, group.id)!!.availability)
+        assertNull(guard.get(user, group.id)!!.freeSeats)
+
+        guard.update(leader, group.id, unlimited.copy(openForRequests = false))
+        assertEquals(GroupAvailability.CLOSED, guard.get(user, group.id)!!.availability)
+        assertThrows<InvalidRequestException> { guard.join(user, group.id, join) }
+
+        guard.update(leader, group.id, unlimited.copy(maxMembers = 2))
+        assertEquals(1, guard.get(user, group.id)!!.freeSeats)
+        val member = guard.join(user, group.id, join)!!
+        val waiting = guard.join(third, group.id, join)!!
+        guard.confirmMember(leader, group.id, member.id)
+        assertEquals(GroupAvailability.FULL, guard.get(third, group.id)!!.availability)
+        assertEquals("still interested", guard.join(third, group.id, join.copy(note = "still interested"))!!.note)
+
+        guard.leave(third, group.id)
+        assertThrows<InvalidRequestException> { guard.join(third, group.id, join) }
+        assertThrows<InvalidRequestException> { guard.confirmMember(leader, group.id, waiting.id) }
+
+        guard.leave(user, group.id)
+        assertEquals(GroupAvailability.OPEN, guard.get(third, group.id)!!.availability)
+    }
+
+    @Test
+    fun leadersAssignRoles() {
+        setup()
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val member = guard.join(user, group.id, MemberJoinRequest("", false, false))!!
+        val own = guard.get(leader, group.id)!!.membership!!
+        assertThrows<InvalidRequestException> { guard.setMemberRole(leader, group.id, member.id, MemberRole.HOST) }
+        guard.confirmMember(leader, group.id, member.id)
+
+        val info = guard.get(leader, group.id)!!
+        assertEquals(listOf(true, true, false, false), listOf(info.canEdit, info.canDelete, info.canJoin, info.canLeave))
+        assertEquals(mapOf(own.id to false, member.id to true), guard.getMembers(leader, group.id).associate { it.id to it.canChangeRole })
+        assertEquals(listOf(false, false), guard.getMembers(user, group.id).map { it.canChangeRole })
+        assertThrows<InvalidRequestException> { guard.setMemberRole(leader, group.id, own.id, MemberRole.MEMBER) }
+        assertThrows<IllegalAccessException> { guard.setMemberRole(user, group.id, member.id, MemberRole.LEADER) }
+
+        guard.setMemberRole(leader, group.id, member.id, MemberRole.HOST)
+        assertThrows<IllegalAccessException> { guard.setMemberRole(user, group.id, member.id, MemberRole.LEADER) }
+        val hostInfo = guard.get(user, group.id)!!
+        assertEquals(listOf(true, false, false, true), listOf(hostInfo.canEdit, hostInfo.canDelete, hostInfo.canJoin, hostInfo.canLeave))
+        assertEquals(listOf(false, false), guard.getMembers(user, group.id).map { it.canChangeRole })
+
+        guard.setMemberRole(leader, group.id, member.id, MemberRole.LEADER)
+        guard.setMemberRole(user, group.id, own.id, MemberRole.MEMBER)
+        val handedOver = guard.get(leader, group.id)!!
+        assertEquals(listOf(false, false, false, true), listOf(handedOver.canEdit, handedOver.canDelete, handedOver.canJoin, handedOver.canLeave))
+    }
+
+    @Test
+    fun responsibilitiesAreManagedInTheBackofficeAndAssignedInTheGroup() {
+        setup()
+        createAccount("admin-id")
+        val admin = getAuthentication("admin@test.de", "admin-id", true, "group.admin")
+        assertThrows<InsufficientPermissionsException> { responsibilityGuard.create(leader, ResponsibilityChangeRequest("worship")) }
+        assertThrows<InvalidRequestException> { responsibilityGuard.create(admin, ResponsibilityChangeRequest(" ")) }
+        val worship = responsibilityGuard.create(admin, ResponsibilityChangeRequest("worship"))
+        val food = responsibilityGuard.create(admin, ResponsibilityChangeRequest("food"))
+
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val member = guard.join(user, group.id, MemberJoinRequest("", false, false))!!
+        guard.confirmMember(leader, group.id, member.id)
+        assertThrows<IllegalAccessException> { guard.setMemberResponsibilities(user, group.id, member.id, setOf(worship.id)) }
+        assertThrows<InvalidRequestException> { guard.setMemberResponsibilities(leader, group.id, member.id, setOf(-1)) }
+
+        fun assigned() = guard.getMembers(user, group.id).single { it.id == member.id }.responsibilities.map { it.name }
+        guard.setMemberResponsibilities(leader, group.id, member.id, setOf(worship.id, food.id))
+        assertEquals(listOf("food", "worship"), assigned())
+        assertEquals(listOf(false, false), guard.getMembers(user, group.id).map { it.canChangeResponsibilities })
+
+        guard.setMemberRole(leader, group.id, member.id, MemberRole.HOST)
+        assertEquals(listOf(true, true), guard.getMembers(user, group.id).map { it.canChangeResponsibilities })
+        guard.setMemberResponsibilities(user, group.id, member.id, setOf(worship.id))
+        assertEquals(listOf("worship"), assigned())
+
+        responsibilityGuard.delete(admin, worship.id)
+        assertEquals(emptyList<String>(), assigned())
+        guard.setMemberResponsibilities(user, group.id, member.id, setOf(food.id))
+        guard.leave(user, group.id)
+        responsibilityGuard.delete(admin, food.id)
+    }
+
+    @Test
+    fun leadersMailOnlySharedAddresses() {
+        setup()
+        createAccount("third-id")
+        val third = getAuthentication("third@test.de", "third-id", true, "group.read")
+        listOf("leader-id", "user-id", "third-id").forEach {
+            profileStorage.create(ProfileChangeRequest(email = "$it+x&cc=y@test.de", firstName = "", lastName = "", language = "de"), accountStorage.findByExternalId(it)!!)
+        }
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        assertEquals(GroupMailInfo(null, 0, 0), guard.getMailInfo(leader, group.id))
+
+        val shared = guard.join(user, group.id, MemberJoinRequest("", false, true))!!
+        val hidden = guard.join(third, group.id, MemberJoinRequest("", false, false))!!
+        assertEquals(0, guard.getMailInfo(leader, group.id)!!.recipientAmount)
+        guard.confirmMember(leader, group.id, shared.id)
+        guard.confirmMember(leader, group.id, hidden.id)
+        assertEquals(GroupMailInfo("mailto:?bcc=user-id%2Bx%26cc%3Dy@test.de", 1, 2), guard.getMailInfo(leader, group.id))
+
+        guard.setMemberRole(leader, group.id, shared.id, MemberRole.HOST)
+        assertThrows<IllegalAccessException> { guard.getMailInfo(user, group.id) }
+        assertEquals(listOf(false, true), listOf(user, leader).map { guard.get(it, group.id)!!.canMailMembers })
+    }
+
+    @Test
+    fun leadersChangeReferencesForTheMembers() {
+        setup()
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val other = guard.create(leader, request(GroupStatus.ACTIVE))
+        val plan = ReferenceChangeRequest("plan", "https://example.com/plan")
+        val reference = guard.addReference(leader, group.id, plan)!!
+        val member = guard.join(user, group.id, MemberJoinRequest("", false, false))!!
+        assertThrows<IllegalAccessException> { guard.getReferences(user, group.id) }
+
+        guard.confirmMember(leader, group.id, member.id)
+        guard.setMemberRole(leader, group.id, member.id, MemberRole.HOST)
+        assertEquals(listOf(reference), guard.getReferences(user, group.id))
+        assertThrows<IllegalAccessException> { guard.addReference(user, group.id, plan) }
+        assertThrows<IllegalAccessException> { guard.updateReference(user, group.id, reference.id, plan) }
+        assertThrows<IllegalAccessException> { guard.removeReference(user, group.id, reference.id) }
+        assertEquals(listOf(false, true), listOf(user, leader).map { guard.get(it, group.id)!!.canChangeReferences })
+
+        assertNull(guard.updateReference(leader, other.id, reference.id, plan))
+        assertNull(guard.removeReference(leader, other.id, reference.id))
+        guard.updateReference(leader, group.id, reference.id, plan.copy(title = "new"))
+        assertEquals(listOf("new"), guard.getReferences(user, group.id).map { it.title })
+        guard.removeReference(leader, group.id, reference.id)
+        assertEquals(emptyList<Reference>(), guard.getReferences(user, group.id))
+
+        val remaining = guard.addReference(leader, group.id, plan)!!
+        guard.delete(leader, group.id)
+        assertNull(referenceService.get(remaining.id))
+    }
+
+    @Test
+    fun birthdayIsOnlyVisibleWhenShared() {
+        setup()
+        val account = accountStorage.findByExternalId("user-id")!!
+        profileStorage.create(ProfileChangeRequest(phone = "123", firstName = "", lastName = "", dateOfBirth = LocalDate.of(1984, 2, 29), language = "de"), account)
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val member = guard.join(user, group.id, MemberJoinRequest("", false, false))!!
+        guard.confirmMember(leader, group.id, member.id)
+
+        fun info(auth: Authentication) = guard.getMembers(auth, group.id).single { it.id == member.id }
+        assertNull(info(leader).birthday)
+        assertEquals(LocalDate.of(2000, 2, 29), info(user).birthday)
+        assertEquals(member.created, info(leader).joined)
+
+        guard.updateSharing(user, group.id, MemberSharingRequest(false, false, true))
+        assertEquals(LocalDate.of(2000, 2, 29), info(leader).birthday)
+        assertEquals("", info(leader).phone)
+        guard.setMemberRole(leader, group.id, member.id, MemberRole.HOST)
+        assertEquals(LocalDate.of(2000, 2, 29), info(leader).birthday)
+    }
+}

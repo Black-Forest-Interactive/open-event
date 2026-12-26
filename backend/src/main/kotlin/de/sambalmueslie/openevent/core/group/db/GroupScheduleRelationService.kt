@@ -25,6 +25,10 @@ class GroupScheduleRelationService(
         return storage.getByIds(scheduleIds)
     }
 
+    fun getGroupIds(schedule: Schedule): Set<Long> {
+        return repository.findByScheduleId(schedule.id).map { it.groupId }.toSet()
+    }
+
     fun delete(data: GroupData) {
         repository.deleteByGroupId(data.id)
     }

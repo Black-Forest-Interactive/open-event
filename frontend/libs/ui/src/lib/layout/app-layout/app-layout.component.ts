@@ -1,23 +1,25 @@
 import { Component, computed, effect, inject, input, output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router'
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout'
+import { BreakpointObserver } from '@angular/cdk/layout'
 import { filter } from 'rxjs'
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav'
-import { NavGroup } from '../nav.api'
+import { NavGroup, NavItem } from '../nav.api'
 import { AppToolbarComponent } from '../app-toolbar/app-toolbar.component'
 import { AppSidenavComponent } from '../app-sidenav/app-sidenav.component'
 import { AppFooterComponent } from '../app-footer/app-footer.component'
+import { AppTabsComponent } from '../app-tabs/app-tabs.component'
 
 @Component({
   selector: 'lib-app-layout',
   templateUrl: './app-layout.component.html',
   styleUrl: './app-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterOutlet, MatSidenavContainer, MatSidenav, MatSidenavContent, AppToolbarComponent, AppSidenavComponent, AppFooterComponent]
+  imports: [RouterOutlet, MatSidenavContainer, MatSidenav, MatSidenavContent, AppToolbarComponent, AppSidenavComponent, AppFooterComponent, AppTabsComponent]
 })
 export class AppLayoutComponent {
   navGroups = input<NavGroup[]>([])
+  tabs = input<NavItem[]>([])
   title = input<string>('')
   version = input<string>('')
   footerInfo = input<string>('')
@@ -26,13 +28,13 @@ export class AppLayoutComponent {
   readonly sidenavCollapsed = signal(false)
   readonly sidenavOpen = signal(true)
   readonly sidenavMode = computed<'over' | 'side'>(() => (this.isHandset() ? 'over' : 'side'))
-  readonly sidenavWidth = computed(() => (this.sidenavCollapsed() ? '4rem' : '16rem'))
-  // horizontal space the sidenav takes from the content; fixed-positioned elements (e.g. bottom navbars) read it via --app-sidenav-offset
-  readonly sidenavOffset = computed(() => (this.sidenavMode() === 'side' && this.sidenavOpen() ? this.sidenavWidth() : '0px'))
+  readonly sidenavWidth = computed(() => (this.showTabs() ? '100%' : this.sidenavCollapsed() ? '64px' : '232px'))
   private readonly breakpointObserver = inject(BreakpointObserver)
   private readonly router = inject(Router)
-  private readonly breakpointResult = toSignal(this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.TabletPortrait]))
+  private readonly breakpointResult = toSignal(this.breakpointObserver.observe('(max-width: 767.98px)'))
   readonly isHandset = computed(() => this.breakpointResult()?.matches ?? false)
+  readonly showTabs = computed(() => this.isHandset() && this.tabs().length > 0)
+  readonly showMenuToggle = computed(() => this.isHandset() && !this.showTabs())
   private readonly navigationEnd = toSignal(this.router.events.pipe(filter((e) => e instanceof NavigationEnd)))
 
   constructor() {

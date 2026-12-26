@@ -11,6 +11,7 @@ Automatisierte E2E-QS für portal-app, admin-app und external-app gegen die Dev-
 ```
 test/
   run-test.sh            Gesamtlauf
+  run-local.sh           Playwright gegen einen kompletten lokalen Stack, siehe unten
   setup-agents.sh        legt die 3 Agenten einmalig per API an
   podman-compose.yml     paperclip (dauerhaft) + playwright (on demand via run-test.sh)
   paperclip/agents/*.md  Instruktionen der Agenten (hier anpassen, dann ./setup-agents.sh --update)
@@ -77,6 +78,34 @@ Beim Umstellen auf OpenCode löst `setup-agents.sh` die Claude-Abo-Bindung des A
 Tests nach Ursache gruppiert, Flakes, Konsolenfehler, Requests, a11y. Kleine Modelle lesen sonst nur den Anfang der
 mehrere MB großen JSON-Dateien. Einschätzung mit `gemma4:e4b` (8B): Reviewer und Prompt Generator brauchbar mit Nacharbeit,
 Visual Inspector (viele Bilder, Kacheln, Tickets) besser bei Claude lassen.
+
+## Lokaler Stack (ohne Dev-System)
+
+`./run-local.sh` baut Backend und Frontends aus dem Arbeitsstand, startet alles in Containern und lässt Playwright dagegen laufen:
+Postgres 18, OpenSearch, Keycloak, Mailpit, Backend, Portal (mit external-app) und Backoffice. `test/.env` wird dabei nicht gelesen.
+
+```bash
+./run-local.sh                                     # bauen, mit leeren Daten starten, alle Tests
+VIEWPORTS=desktop-fhd ./run-local.sh test          # nur die Tests, gegen den laufenden Stack
+./run-local.sh up                                  # nur bauen und starten, zum Ausprobieren
+./run-local.sh down                                # stoppen und Daten löschen
+```
+
+| Dienst | Adresse | Zugang |
+|---|---|---|
+| Portal | http://localhost:8090 | `testuser` / `visitoruser`, Passwort wie Name |
+| Backoffice | http://localhost:8091 | `adminuser` |
+| Mailpit | http://localhost:8026 | – |
+| Keycloak | http://localhost:8081 | `admin` |
+| Postgres / OpenSearch / Backend | 5433 / 9201 / 8092 | `postgres` |
+
+- `podman-compose.local.yml` beschreibt den Stack (in Portainer sichtbar als `open-event-local`), `local/realm.json` Rollen und Benutzer, `local/seed.py` Suchindizes, Einstellungen, Stammdaten und Mailvorlagen.
+- Jeder Start (`up`) beginnt mit leeren Daten. Flyway läuft damit jedes Mal komplett durch.
+- Die Mailvorlagen kommen aus `templates/` (nicht im Git); was dort fehlt, bekommt einen kurzen Ersatztext.
+- Anders als auf Dev bricht ein Fehler beim Anlegen der Testdaten den Lauf ab (`STRICT_SEED=1`).
+- **Hauskreise:** Das Login-Setup spielt den ganzen Ablauf durch (anlegen, finden, anfragen, aufnehmen, Neuigkeit, Link, Rolle, Zuständigkeit, Sicht des Mitglieds, Mails in Mailpit), siehe `playwright/tests/group-flows.ts`. Das passiert nur auf leeren Daten; weitere Läufe nehmen die vorhandenen Hauskreise (gesucht über den Titel) und legen keine neuen an.
+- **Karte:** Der Karten-Key kommt aus der Umgebungsvariable `MAPS_API_KEY` beim Start (`MAPS_API_KEY=… ./run-local.sh up`). Ohne sie bleibt er leer. Er gehört nicht ins Git.
+- Port 8081 muss frei sein: Die `local`-Konfiguration der Frontends erwartet Keycloak dort.
 
 ## Hinweise
 

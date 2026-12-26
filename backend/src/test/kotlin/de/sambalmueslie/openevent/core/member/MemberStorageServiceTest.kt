@@ -25,7 +25,7 @@ class MemberStorageServiceTest {
 
     private val now = LocalDateTime.of(2026, 1, 1, 0, 0)
     private val repository = mockk<MemberRepository>()
-    private val service = MemberStorageService(repository, MemberConverter(), CacheService(), { now })
+    private val service = MemberStorageService(repository, MemberConverter(), CacheService(), { now }, mockk())
 
     private val group = Group(1, GroupType.TEAM, "title", "", "", GroupStatus.ACTIVE, 5)
     private val account = Account(20, null, "account", "", now, null, false, false)

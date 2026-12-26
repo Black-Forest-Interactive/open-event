@@ -7,7 +7,7 @@ import { Component, computed, input, ChangeDetectionStrategy } from '@angular/co
 })
 export class AvatarComponent {
   name = input.required<string>()
-  size = input<'sm' | 'md' | 'lg'>('md')
+  size = input<'sm' | 'md' | 'lg' | 'xl'>('md')
 
   readonly initials = computed(() => {
     const parts = this.name().trim().split(/\s+/).filter((p) => p.length > 0)

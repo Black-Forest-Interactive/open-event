@@ -32,11 +32,12 @@
 
                                     <button
                                             (click)="reset(entry)"
+                                            [attr.aria-label]="'cache.action.clear' | translate"
                                             [disabled]="reloading()"
                                             class="!flex-shrink-0"
                                             color="primary"
                                             mat-icon-button
-                                            matTooltip="Clear cache"
+                                            [matTooltip]="'cache.action.clear' | translate"
                                             matTooltipPosition="left">
                                         <mat-icon>layers_clear</mat-icon>
                                     </button>

@@ -1,26 +1,22 @@
-<h1 mat-dialog-title>{{ "address.dialog.delete.title" | translate }}
-
-</h1>
-<div mat-dialog-content>
-    <div class="flex flex-col gap-3">
-        <div>{{ "address.dialog.delete.question" | translate }}</div>
-        @if (data) {
-            <div class="ps-3">
-                <p>{{ data.street }} {{ data.streetNumber }}</p>
-                <p>{{ data.zip }} {{ data.city }}</p>
-            </div>
-        }
+<div class="dialog-body">
+    <div class="dialog-head">
+        <h2 mat-dialog-title>{{ 'address.dialog.delete.title' | translate }}</h2>
+        <button [aria-label]="'action.close' | translate" mat-dialog-close matIconButton type="button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+    @if (data) {
+        <div class="p-3 rounded-lg bg-surface-container-low">
+            <strong class="block font-medium text-on-surface">{{ data.street }} {{ data.streetNumber }}</strong>
+            {{ data.zip }} {{ data.city }}
+        </div>
+    }
+    <p>{{ 'address.dialog.delete.question' | translate }}</p>
+    <div class="dialog-actions">
+        <button mat-dialog-close matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+        <button [mat-dialog-close]="true" class="btn-danger" matButton="filled" type="button">
+            <mat-icon>delete</mat-icon>
+            {{ 'action.delete' | translate }}
+        </button>
     </div>
 </div>
-<mat-dialog-actions align="end">
-    <div class="flex flex-row gap-2">
-        <button color="warn" mat-dialog-close matButton="outlined">
-            <mat-icon>cancel</mat-icon>
-            {{ "action.no" | translate }}
-        </button>
-        <button [mat-dialog-close]="true" cdkFocusInitial color="primary" matButton="outlined">
-            <mat-icon>check</mat-icon>
-            {{ "action.yes" | translate }}
-        </button>
-    </div>
-</mat-dialog-actions>

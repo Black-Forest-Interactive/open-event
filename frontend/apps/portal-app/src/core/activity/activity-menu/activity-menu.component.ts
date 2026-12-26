@@ -1,45 +1,41 @@
-import { Component, effect, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core'
+import { Component, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core'
 
+import { RouterLink } from '@angular/router'
 import { MatButton } from '@angular/material/button'
-import { MatIcon } from '@angular/material/icon'
-import { MatMenu, MatMenuTrigger } from '@angular/material/menu'
 import { TranslatePipe } from '@ngx-translate/core'
 import { ActivityListComponent } from '../activity-list/activity-list.component'
 import { ActivityService } from '@open-event/portal'
 import { MatProgressBar } from '@angular/material/progress-bar'
 import { ActivityInfo } from '@open-event/core'
+import { PopoverComponent } from '@open-event/ui'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { switchMap } from 'rxjs'
 
 @Component({
   selector: 'portal-activity-menu',
-  imports: [MatButton, MatIcon, MatMenu, TranslatePipe, ActivityListComponent, MatProgressBar],
+  imports: [RouterLink, MatButton, PopoverComponent, TranslatePipe, ActivityListComponent, MatProgressBar],
   templateUrl: './activity-menu.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './activity-menu.component.scss'
 })
 export class ActivityMenuComponent {
-  menuTrigger = new MatMenuTrigger()
   readonly data = signal<ActivityInfo[]>([])
   readonly reloading = signal(false)
   private service = inject(ActivityService)
   private toast = inject(HotToastService)
-  private menuRef = viewChild<MatMenu>('menu')
+  private popover = viewChild.required(PopoverComponent)
 
-  constructor() {
-    effect(() => {
-      const menu = this.menuRef()
-      if (menu) this.menuTrigger.menu = menu
-    })
-  }
-
-  trigger() {
-    if (this.menuTrigger.menuOpen) return
-    this.menuTrigger.openMenu()
+  trigger(origin: HTMLElement) {
+    this.popover().open(origin)
     this.loadData()
   }
 
+  close() {
+    this.popover().close()
+  }
+
   handleMarkReadAll() {
+    this.close()
     this.reloading.set(true)
     this.service
       .markReadAll()
@@ -51,6 +47,7 @@ export class ActivityMenuComponent {
   }
 
   handleMarkReadSingle(info: ActivityInfo) {
+    this.close()
     if (info.read) return
     this.reloading.set(true)
     this.service

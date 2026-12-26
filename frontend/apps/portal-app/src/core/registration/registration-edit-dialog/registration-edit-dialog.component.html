@@ -1,22 +1,22 @@
-<h2 mat-dialog-title>{{ "registration.dialog.edit.title" | translate }}</h2>
-<mat-dialog-content>
-    <form [formGroup]="fg">
-        <div class="flex flex-col gap-2">
-            <p>{{ "registration.dialog.edit.question" | translate }}</p>
-            <mat-form-field class="dense-1">
-                <mat-label>{{ "registration.peopleAmount" | translate }}</mat-label>
-                <input formControlName="size" matInput min="1" required type="number">
-            </mat-form-field>
+<form (ngSubmit)="submit()" [formGroup]="fg" class="dialog-body">
+    <div class="dialog-head">
+        <div>
+            <h2 mat-dialog-title>{{ 'registration.dialog.edit.title' | translate }}</h2>
+            <p>{{ participant?.author?.name }}</p>
         </div>
-    </form>
-</mat-dialog-content>
-<mat-dialog-actions align="end">
-    <button (click)="submit()" color="primary" matButton="filled">
-        <mat-icon>check</mat-icon>
-        {{ "action.submit" | translate }}
-    </button>
-    <button color="warn" mat-dialog-close matButton="filled">
-        <mat-icon>cancel</mat-icon>
-        {{ "action.cancel" | translate }}
-    </button>
-</mat-dialog-actions>
+        <button [aria-label]="'action.close' | translate" mat-dialog-close matIconButton type="button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+    <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'registration.peopleAmount' | translate }}</mat-label>
+        <input formControlName="size" matInput min="1" required type="number">
+    </mat-form-field>
+    <div class="dialog-actions">
+        <button mat-dialog-close matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+        <button matButton="filled" type="submit">
+            <mat-icon>check</mat-icon>
+            {{ 'action.submit' | translate }}
+        </button>
+    </div>
+</form>

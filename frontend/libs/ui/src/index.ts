@@ -13,6 +13,7 @@ export { EventCardListComponent } from './lib/board/event-card-list/event-card-l
 export { AppFooterComponent } from './lib/layout/app-footer/app-footer.component'
 export { AppToolbarComponent } from './lib/layout/app-toolbar/app-toolbar.component'
 export { AppSidenavComponent } from './lib/layout/app-sidenav/app-sidenav.component'
+export { AppTabsComponent } from './lib/layout/app-tabs/app-tabs.component'
 export { AppLayoutComponent } from './lib/layout/app-layout/app-layout.component'
 
 // activity
@@ -27,6 +28,9 @@ export { AccountDisplayNamePipe } from './lib/account/account-display-name.pipe'
 
 // address
 export { AddressChangeComponent } from './lib/address/address-change/address-change.component'
+
+// area
+export { AreaMapComponent } from './lib/area/area-map/area-map.component'
 
 // category
 export { CategoryChangeComponent } from './lib/category/category-change/category-change.component'
@@ -57,6 +61,9 @@ export { errorInterceptor } from './lib/issue/error.interceptor'
 // location
 export { LocationMapComponent } from './lib/location/location-map/location-map.component'
 
+// popover
+export { PopoverComponent } from './lib/popover/popover.component'
+
 // profile
 export { ProfileChangeComponent } from './lib/profile/profile-change/profile-change.component'
 
@@ -65,3 +72,7 @@ export { RegistrationStatusComponent } from './lib/registration/registration-sta
 
 // stepper-input
 export { StepperInputComponent } from './lib/stepper-input/stepper-input.component'
+export { EventGroup, groupEventsByPeriod } from './lib/board/event-group'
+export { EventGroupHeaderComponent } from './lib/board/event-group-header/event-group-header.component'
+export { EventDateTileComponent } from './lib/board/event-date-tile/event-date-tile.component'
+export * from './lib/board/event-strip/event-strip.component'

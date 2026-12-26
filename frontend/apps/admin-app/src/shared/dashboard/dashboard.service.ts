@@ -24,6 +24,14 @@ export class DashboardService {
       ]
     },
     {
+      title: 'nav.group.community',
+      items: [
+        new NavItem('/area', 'area.type', 'map', [Roles.GROUP_ADMIN]),
+        new NavItem('/property', 'property.type', 'tune', [Roles.GROUP_ADMIN]),
+        new NavItem('/responsibility', 'responsibility.type', 'assignment_ind', [Roles.GROUP_ADMIN])
+      ]
+    },
+    {
       title: 'nav.group.communication',
       items: [
         new NavItem('/activity', 'activity.title', 'notifications', [Roles.ACTIVITY_ADMIN]),

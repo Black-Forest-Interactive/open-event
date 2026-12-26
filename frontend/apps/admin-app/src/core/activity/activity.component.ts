@@ -13,10 +13,11 @@ import { ActivityTableComponent } from './activity-table/activity-table.componen
 import { MatDialog } from '@angular/material/dialog'
 import { ActivityCleanupDialogComponent } from './activity-cleanup-dialog/activity-cleanup-dialog.component'
 import { BoardComponent, BoardToolbarActions } from '../../shared/board/board.component'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'admin-activity',
-  imports: [MatCard, MatIcon, MatTableModule, ActivityTableComponent, BoardComponent, BoardToolbarActions, MatButton],
+  imports: [MatCard, MatIcon, MatTableModule, ActivityTableComponent, BoardComponent, BoardToolbarActions, MatButton, TranslatePipe],
   templateUrl: './activity.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './activity.component.scss'

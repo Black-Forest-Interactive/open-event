@@ -5,4 +5,5 @@ data class MemberJoinRequest(
     val sharePhone: Boolean,
     val shareEmail: Boolean,
     val addressId: Long? = null,
+    val shareBirthday: Boolean = false,
 )

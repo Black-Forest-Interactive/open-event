@@ -1,27 +1,25 @@
-<section class="border-t border-outline-variant p-4">
-    <h2 class="text-lg font-medium mb-3">{{ 'event.detail.host' | translate }}</h2>
-    <div class="flex items-center gap-3">
-        <lib-avatar [name]="owner() | accountDisplayName" size="lg"></lib-avatar>
-        <div class="flex flex-col min-w-0">
-            <span class="text-sm font-semibold truncate">{{ owner() | accountDisplayName }}</span>
-            <span class="text-xs text-on-surface-variant">{{ 'event.detail.host' | translate }}</span>
-        </div>
+<h2>{{ 'event.detail.host' | translate }}</h2>
+<div class="flex items-center gap-3 text-sm">
+    <lib-avatar [name]="owner() | accountDisplayName"></lib-avatar>
+    <div class="min-w-0">
+        <div class="font-medium truncate">{{ owner() | accountDisplayName }}</div>
+        <div class="text-[13px] text-on-surface-variant">{{ 'event.detail.host' | translate }}</div>
     </div>
-    @if (phone() || mobile()) {
-        <div class="flex flex-col gap-1 mt-3 text-sm">
-            @if (phone()) {
-                <a [href]="'tel:' + phone()" class="flex items-center gap-2 text-primary">
-                    <mat-icon style="font-size:18px; width:18px; height:18px">call</mat-icon>
-                    <span>{{ 'event.contact.phone' | translate }}: {{ phone() }}</span>
-                </a>
-            }
-            @if (mobile()) {
-                <a [href]="'tel:' + mobile()" class="flex items-center gap-2 text-primary">
-                    <mat-icon style="font-size:18px; width:18px; height:18px">smartphone</mat-icon>
-                    <span>{{ 'event.contact.mobile' | translate }}: {{ mobile() }}</span>
-                </a>
-            }
-            <span class="text-xs text-on-surface-variant">{{ 'event.contact.visibility' | translate }}</span>
-        </div>
-    }
-</section>
+</div>
+@if (phone() || mobile()) {
+    <div class="flex flex-col gap-1 mt-3 text-sm">
+        @if (phone()) {
+            <a [href]="'tel:' + phone()" class="flex items-center gap-2 hover:underline">
+                <mat-icon style="font-size: 18px; width: 18px; height: 18px">call</mat-icon>
+                {{ 'event.contact.phone' | translate }}: {{ phone() }}
+            </a>
+        }
+        @if (mobile()) {
+            <a [href]="'tel:' + mobile()" class="flex items-center gap-2 hover:underline">
+                <mat-icon style="font-size: 18px; width: 18px; height: 18px">smartphone</mat-icon>
+                {{ 'event.contact.mobile' | translate }}: {{ mobile() }}
+            </a>
+        }
+        <span class="text-[13px] text-on-surface-variant">{{ 'event.contact.visibility' | translate }}</span>
+    </div>
+}

@@ -27,7 +27,7 @@ class MemberCrudServiceTest {
     private val storage = mockk<MemberStorage>()
     private val listener = mockk<MemberChangeListener>(relaxed = true)
     private val addressService = mockk<AddressCrudService>()
-    private val service = MemberCrudService(storage, addressService).also { it.register(listener) }
+    private val service = MemberCrudService(storage, addressService, mockk()).also { it.register(listener) }
 
     private val group = Group(1, GroupType.TEAM, "title", "", "", GroupStatus.ACTIVE, 5)
     private val moderator = account(10)
@@ -36,10 +36,10 @@ class MemberCrudServiceTest {
     private val requestedChange = MemberChangeRequest(MemberRole.MEMBER, MemberStatus.REQUESTED, "note", true, false, null)
 
     private fun account(id: Long) = Account(id, null, "account-$id", "", LocalDateTime.of(2026, 1, 1, 0, 0), null, false, false)
-    private fun member(status: MemberStatus) = Member(200, user.id, group.id, MemberRole.MEMBER, status, "note", true, false, null)
+    private fun member(status: MemberStatus) = Member(200, user.id, group.id, MemberRole.MEMBER, status, "note", true, false, null, false, LocalDateTime.of(2026, 1, 1, 0, 0))
 
     private fun mockModerator(role: MemberRole = MemberRole.LEADER, status: MemberStatus = MemberStatus.ACTIVE) {
-        every { storage.findByAccount(group, moderator) } returns Member(100, moderator.id, group.id, role, status, "", false, false, null)
+        every { storage.findByAccount(group, moderator) } returns Member(100, moderator.id, group.id, role, status, "", false, false, null, false, LocalDateTime.of(2026, 1, 1, 0, 0))
     }
 
     @Test
@@ -128,12 +128,12 @@ class MemberCrudServiceTest {
     @Test
     fun updateSharingChangesOnlySharing() {
         val existing = member(MemberStatus.ACTIVE).copy(role = MemberRole.HOST)
-        val updated = existing.copy(sharePhone = false, shareEmail = true)
+        val updated = existing.copy(sharePhone = false, shareEmail = true, shareBirthday = true)
         every { storage.findByAccount(group, user) } returns existing
         every { storage.get(200) } returns existing
-        every { storage.update(200, MemberChangeRequest(MemberRole.HOST, MemberStatus.ACTIVE, "note", false, true, null)) } returns updated
+        every { storage.update(200, MemberChangeRequest(MemberRole.HOST, MemberStatus.ACTIVE, "note", false, true, null, true)) } returns updated
 
-        assertEquals(updated, service.updateSharing(user, group, MemberSharingRequest(sharePhone = false, shareEmail = true)))
+        assertEquals(updated, service.updateSharing(user, group, MemberSharingRequest(sharePhone = false, shareEmail = true, shareBirthday = true)))
         verify(exactly = 1) { listener.handleUpdated(user, updated) }
     }
 

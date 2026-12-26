@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  flex: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 46px;
+  border-radius: 8px;
+  background: var(--tl);
+  color: var(--t);
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 500;
+
+  strong {
+    font-size: 20px;
+    line-height: 22px;
+    font-weight: 700;
+  }
+}
+
+.tile--md {
+  width: 56px;
+  height: auto;
+  padding: 6px 0;
+
+  strong {
+    font-size: 24px;
+    line-height: 28px;
+  }
+}
+
+.tile--lg {
+  width: 68px;
+  height: auto;
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 16px;
+
+  strong {
+    font-size: 28px;
+    line-height: 32px;
+  }
+}

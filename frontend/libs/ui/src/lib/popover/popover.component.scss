@@ -1,0 +1,8 @@
+.popover {
+  max-width: 100%;
+  overflow: auto;
+  border-radius: var(--mat-sys-corner-extra-small);
+  background: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface);
+  box-shadow: var(--mat-sys-level2);
+}

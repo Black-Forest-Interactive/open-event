@@ -1,95 +1,260 @@
+@use 'sass:list';
 @use '@angular/material' as mat;
 
 $theme: mat.define-theme((
-        color: (theme-type: light, primary: mat.$green-palette, tertiary: mat.$green-palette),
+        color: (theme-type: light, primary: mat.$green-palette, tertiary: mat.$green-palette, use-system-variables: true),
         typography: (use-system-variables: true),
         density: (scale: 0),
 ));
 
-$theme-dark: mat.define-theme((
-        color: (theme-type: dark, primary: mat.$green-palette, tertiary: mat.$green-palette),
-        typography: (use-system-variables: true),
-        density: (scale: 0),
-));
+$categories-light: (
+        sport: (#7b3e3d, #fceceb),
+        cafe: (#794228, #fbede6),
+        kulinarik: (#724717, #f9eee4),
+        familie: (#61510c, #f4f0e3),
+        touren: (#435c26, #ecf3e6),
+        glaube: (#006152, #e4f4f0),
+        bildung: (#005e70, #e3f4f8),
+        spiele: (#24577e, #e7f2fc),
+        film: (#404f81, #ebf0fd),
+        musik: (#54497d, #f0eefc),
+        kreativ: (#6a416c, #f7ecf7),
+        gemeinschaft: (#763d55, #fbebf1),
+);
+
+$categories-dark: (
+        sport: (#f5b9b6, #462e2d),
+        cafe: (#f2bda5, #453026),
+        kulinarik: (#ebc29b, #423222),
+        familie: (#d9cb97, #3b3520),
+        touren: (#bcd4a4, #2f3926),
+        glaube: (#98daca, #203b35),
+        bildung: (#95d7e7, #1f3a41),
+        spiele: (#a5d0f6, #263746),
+        film: (#b9c9f9, #2e3548),
+        musik: (#cbc3f5, #363246),
+        kreativ: (#e3bbe4, #3f2f3f),
+        gemeinschaft: (#f1b8cd, #442e36),
+);
+
+@mixin category-tokens($categories) {
+  @each $name, $colors in $categories {
+    --cat-#{$name}: #{list.nth($colors, 1)};
+    --cat-#{$name}-tint: #{list.nth($colors, 2)};
+  }
+}
 
 html {
+  color-scheme: light;
+  @include mat.system-level-typography($theme);
+  @include mat.system-level-elevation($theme);
   @include mat.all-component-themes($theme);
+  @include category-tokens($categories-light);
 
-  // Surfaces – zinc-tinted light
-  --mat-sys-surface: #fafafa;
+  // Surfaces
+  --mat-sys-background: #ecece8;
+  --mat-sys-on-background: #1d1d1b;
+  --mat-sys-surface: #ecece8;
+  --mat-sys-surface-dim: #d9d9d4;
+  --mat-sys-surface-bright: #ffffff;
   --mat-sys-surface-container-lowest: #ffffff;
-  --mat-sys-surface-container-low: #f4f4f5;
-  --mat-sys-surface-container: #e4e4e7;
-  --mat-sys-surface-container-high: #d4d4d8;
-  --mat-sys-surface-container-highest: #c4c4c8;
-  --mat-sys-on-surface: #18181b;
-  --mat-sys-on-surface-variant: #71717a;
-  --mat-sys-outline: #a1a1aa;
-  --mat-sys-outline-variant: #e4e4e7;
+  --mat-sys-surface-container-low: #fafaf8;
+  --mat-sys-surface-container: #e6e6e1;
+  --mat-sys-surface-container-high: #e3e3df;
+  --mat-sys-surface-container-highest: #d9d9d4;
+  --mat-sys-surface-variant: #e6e6e1;
+  --mat-sys-surface-tint: transparent;
+  --mat-sys-on-surface: #1d1d1b;
+  --mat-sys-on-surface-variant: #55554f;
+  --mat-sys-outline: #c2c2bd;
+  --mat-sys-outline-variant: #e3e3df;
+  --mat-sys-inverse-surface: #262628;
+  --mat-sys-inverse-on-surface: #ffffff;
+  --mat-sys-inverse-primary: #86cf9c;
+  --mat-sys-neutral-variant20: #262628;
+  --mat-sys-neutral10: #1d1d1b;
+  --mat-sys-shadow: #000000;
+  --mat-sys-scrim: #0f0f0c;
 
-  // Primary – zinc
-  --mat-sys-primary: #27272a;
+  // Primary
+  --mat-sys-primary: #026e2f;
   --mat-sys-on-primary: #ffffff;
-  --mat-sys-primary-container: #e4e4e7;
-  --mat-sys-on-primary-container: #27272a;
+  --mat-sys-primary-container: #e6e6e1;
+  --mat-sys-on-primary-container: #1d1d1b;
 
-  // Secondary – green
-  --mat-sys-secondary: #059669;
+  // Secondary
+  --mat-sys-secondary: #026e2f;
   --mat-sys-on-secondary: #ffffff;
-  --mat-sys-secondary-container: #d1fae5;
-  --mat-sys-on-secondary-container: #064e3b;
+  --mat-sys-secondary-container: #e6e6e1;
+  --mat-sys-on-secondary-container: #1d1d1b;
+
+  // Tertiary
+  --mat-sys-tertiary: #026e2f;
+  --mat-sys-on-tertiary: #ffffff;
+  --mat-sys-tertiary-container: #e4f2e8;
+  --mat-sys-on-tertiary-container: #14532d;
 
   // Error
-  --mat-sys-error: #dc2626;
+  --mat-sys-error: #a3271d;
   --mat-sys-on-error: #ffffff;
-  --mat-sys-error-container: #fee2e2;
-  --mat-sys-on-error-container: #7f1d1d;
+  --mat-sys-error-container: #fbe9e7;
+  --mat-sys-on-error-container: #a3271d;
 
-  // Availability semantics (event capacity status bar)
-  --ev-ok: oklch(0.52 0.09 153);
-  --ev-mid: oklch(0.62 0.10 130);
-  --ev-warn: oklch(0.66 0.13 70);
-  --ev-danger: oklch(0.55 0.17 27);
-  --ev-on-danger: oklch(0.98 0.01 27);
+  // App tokens
+  --ev-bar: #262628;
+  --ev-line: #d9d9d4;
+  --ev-raise: #ffffff;
+  --ev-lift: 0 1px 2px rgba(20, 20, 15, .07), 0 2px 8px rgba(20, 20, 15, .04);
+  --ev-filled: #026e2f;
+  --ev-filled-hover: #01652b;
+  --ev-ok: #1d1d1b;
+  --ev-mid: #1d1d1b;
+  --ev-warn: #a35d00;
+  --ev-danger: #a3271d;
+  --ev-on-danger: #ffffff;
+  --ev-notice: #fbf1de;
+  --ev-on-notice: #6b4a00;
 }
 
 html.dark {
-  @include mat.all-component-themes($theme-dark);
+  color-scheme: dark;
+  @include category-tokens($categories-dark);
 
-  // Surfaces – slate-900 based dark
-  --mat-sys-surface: #0f172a;
-  --mat-sys-surface-container-lowest: #020617;
-  --mat-sys-surface-container-low: #1e293b;
-  --mat-sys-surface-container: #243044;
-  --mat-sys-surface-container-high: #2d3a50;
-  --mat-sys-surface-container-highest: #37435a;
-  --mat-sys-on-surface: #f1f5f9;
-  --mat-sys-on-surface-variant: #94a3b8;
-  --mat-sys-outline: #475569;
-  --mat-sys-outline-variant: #1e293b;
+  // Surfaces
+  --mat-sys-background: #151615;
+  --mat-sys-on-background: #ecedea;
+  --mat-sys-surface: #151615;
+  --mat-sys-surface-dim: #0e0f0e;
+  --mat-sys-surface-bright: #4b4f4c;
+  --mat-sys-surface-container-lowest: #222423;
+  --mat-sys-surface-container-low: #1c1e1d;
+  --mat-sys-surface-container: #323533;
+  --mat-sys-surface-container-high: #3a3d3b;
+  --mat-sys-surface-container-highest: #4b4f4c;
+  --mat-sys-surface-variant: #323533;
+  --mat-sys-on-surface: #ecedea;
+  --mat-sys-on-surface-variant: #b7bab5;
+  --mat-sys-outline: #5c605d;
+  --mat-sys-outline-variant: #313432;
+  --mat-sys-inverse-surface: #ecedea;
+  --mat-sys-inverse-on-surface: #1d1d1b;
+  --mat-sys-inverse-primary: #026e2f;
 
-  // Primary – lighter zinc for dark surfaces
-  --mat-sys-primary: #a1a1aa;
-  --mat-sys-on-primary: #27272a;
-  --mat-sys-primary-container: #3f3f46;
-  --mat-sys-on-primary-container: #f4f4f5;
+  // Primary
+  --mat-sys-primary: #86cf9c;
+  --mat-sys-on-primary: #0d1f13;
+  --mat-sys-primary-container: #323533;
+  --mat-sys-on-primary-container: #ecedea;
 
-  // Secondary – lighter green
-  --mat-sys-secondary: #6ee7b7;
-  --mat-sys-on-secondary: #064e3b;
-  --mat-sys-secondary-container: #065f46;
-  --mat-sys-on-secondary-container: #d1fae5;
+  // Secondary
+  --mat-sys-secondary: #86cf9c;
+  --mat-sys-on-secondary: #0d1f13;
+  --mat-sys-secondary-container: #323533;
+  --mat-sys-on-secondary-container: #ecedea;
+
+  // Tertiary
+  --mat-sys-tertiary: #86cf9c;
+  --mat-sys-on-tertiary: #0d1f13;
+  --mat-sys-tertiary-container: #1f3a29;
+  --mat-sys-on-tertiary-container: #bfe6c9;
 
   // Error
-  --mat-sys-error: #f87171;
-  --mat-sys-on-error: #450a0a;
-  --mat-sys-error-container: #7f1d1d;
-  --mat-sys-on-error-container: #fee2e2;
+  --mat-sys-error: #f0a8a0;
+  --mat-sys-on-error: #3b0f0a;
+  --mat-sys-error-container: #442a28;
+  --mat-sys-on-error-container: #f0a8a0;
 
-  // Availability semantics (event capacity status bar)
-  --ev-ok: oklch(0.52 0.09 153);
-  --ev-mid: oklch(0.62 0.10 130);
-  --ev-warn: oklch(0.66 0.13 70);
-  --ev-danger: oklch(0.55 0.17 27);
-  --ev-on-danger: oklch(0.98 0.01 27);
+  // App tokens
+  --ev-bar: #0e0f0e;
+  --ev-line: #313432;
+  --ev-raise: #4b4f4c;
+  --ev-lift: 0 1px 2px rgba(0, 0, 0, .4);
+  --ev-filled: #2b7d49;
+  --ev-filled-hover: #33904f;
+  --ev-ok: #ecedea;
+  --ev-mid: #ecedea;
+  --ev-warn: #ffb870;
+  --ev-danger: #f0a8a0;
+  --ev-on-danger: #3b0f0a;
+  --ev-notice: #3b3220;
+  --ev-on-notice: #ead2a0;
+}
+
+html, html.dark {
+  @include mat.button-overrides((
+          filled-container-height: 36px,
+          filled-container-color: var(--ev-filled),
+          filled-label-text-color: #ffffff,
+          filled-state-layer-color: #ffffff,
+          filled-horizontal-padding: 18px,
+          outlined-container-height: 36px,
+          outlined-label-text-color: var(--mat-sys-on-surface),
+          outlined-outline-color: var(--mat-sys-outline),
+          outlined-state-layer-color: var(--mat-sys-on-surface),
+          outlined-horizontal-padding: 16px,
+          text-container-height: 36px,
+          text-label-text-color: var(--mat-sys-on-surface),
+          text-state-layer-color: var(--mat-sys-on-surface),
+          text-horizontal-padding: 14px,
+          tonal-container-height: 36px,
+          tonal-horizontal-padding: 16px,
+          tonal-container-color: var(--mat-sys-surface-container),
+          tonal-label-text-color: var(--mat-sys-on-surface),
+          tonal-state-layer-color: var(--mat-sys-on-surface)
+  ));
+  @include mat.card-overrides((
+          elevated-container-color: var(--mat-sys-surface-container-lowest),
+          elevated-container-elevation: var(--ev-lift),
+          elevated-container-shape: 12px,
+          outlined-container-color: var(--mat-sys-surface-container-lowest),
+          outlined-outline-color: transparent,
+          outlined-container-elevation: var(--ev-lift),
+          outlined-container-shape: 12px,
+          filled-container-color: var(--mat-sys-surface-container-lowest),
+          filled-container-shape: 12px
+  ));
+  @include mat.dialog-overrides((
+          container-color: var(--mat-sys-surface-container-lowest),
+          container-shape: 12px,
+          subhead-color: var(--mat-sys-on-surface),
+          subhead-size: 20px,
+          subhead-line-height: 26px,
+          subhead-weight: 700,
+          supporting-text-color: var(--mat-sys-on-surface-variant)
+  ));
+  @include mat.bottom-sheet-overrides((container-background-color: var(--mat-sys-surface-container-lowest), container-shape: 16px));
+  @include mat.menu-overrides((container-color: var(--mat-sys-surface-container-lowest), container-shape: 12px));
+  @include mat.select-overrides((panel-background-color: var(--mat-sys-surface-container-lowest)));
+  @include mat.autocomplete-overrides((background-color: var(--mat-sys-surface-container-lowest)));
+  @include mat.datepicker-overrides((calendar-container-background-color: var(--mat-sys-surface-container-lowest), calendar-container-shape: 12px));
+  @include mat.table-overrides((background-color: var(--mat-sys-surface-container-lowest)));
+  @include mat.paginator-overrides((container-background-color: var(--mat-sys-surface-container-lowest)));
+  @include mat.expansion-overrides((container-background-color: var(--mat-sys-surface-container-lowest)));
+  @include mat.form-field-overrides((
+          outlined-container-shape: 8px,
+          outlined-outline-color: var(--mat-sys-outline),
+          outlined-hover-outline-color: var(--mat-sys-on-surface-variant)
+  ));
+  @include mat.slide-toggle-overrides((
+          selected-track-color: var(--ev-filled),
+          selected-hover-track-color: var(--ev-filled-hover),
+          selected-focus-track-color: var(--ev-filled),
+          selected-pressed-track-color: var(--ev-filled),
+          selected-handle-color: #ffffff,
+          selected-hover-handle-color: #ffffff,
+          selected-focus-handle-color: #ffffff,
+          selected-pressed-handle-color: #ffffff
+  ));
+  @include mat.button-toggle-overrides((
+          height: 34px,
+          shape: 999px,
+          divider-color: transparent,
+          background-color: transparent,
+          text-color: var(--mat-sys-on-surface-variant),
+          selected-state-background-color: var(--ev-raise),
+          selected-state-text-color: var(--mat-sys-on-surface)
+  ));
+  @include mat.badge-overrides((background-color: #e8b04a, text-color: #1d1d1b));
+  @include mat.sidenav-overrides((container-background-color: var(--mat-sys-surface-container-low), content-background-color: var(--mat-sys-surface), container-shape: 0));
+  @include mat.divider-overrides((color: var(--mat-sys-outline-variant)));
 }

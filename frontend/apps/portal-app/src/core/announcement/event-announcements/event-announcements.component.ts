@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, resource, ChangeDetectionStrategy } from '@angular/core'
-import { MatDivider } from '@angular/material/divider'
 import { DatePipe } from '@angular/common'
 import { TranslatePipe } from '@ngx-translate/core'
 import { AnnouncementService } from '@open-event/portal'
@@ -8,7 +7,7 @@ import { LoadingBarComponent, toPromise } from '@open-event/shared'
 @Component({
   selector: 'portal-event-announcements',
   templateUrl: './event-announcements.component.html',
-  imports: [MatDivider, DatePipe, TranslatePipe, LoadingBarComponent],
+  imports: [DatePipe, TranslatePipe, LoadingBarComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventAnnouncementsComponent {

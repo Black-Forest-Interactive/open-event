@@ -12,10 +12,11 @@ import { MatCardModule } from '@angular/material/card'
 import { MatListModule } from '@angular/material/list'
 import { MatDividerModule } from '@angular/material/divider'
 import { MatTooltipModule } from '@angular/material/tooltip'
+import { TranslatePipe } from '@ngx-translate/core'
 
 @Component({
   selector: 'admin-cache',
-  imports: [MatTableModule, MatIconModule, MatButtonModule, MatCardModule, MatListModule, MatDividerModule, MatTooltipModule, NgxEchartsDirective, BoardComponent, LoadingBarComponent],
+  imports: [MatTableModule, MatIconModule, MatButtonModule, MatCardModule, MatListModule, MatDividerModule, MatTooltipModule, NgxEchartsDirective, BoardComponent, LoadingBarComponent, TranslatePipe],
   templateUrl: './cache.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cache.component.scss'

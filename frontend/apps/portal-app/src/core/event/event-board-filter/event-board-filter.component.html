@@ -1,26 +1,17 @@
 <lib-event-board-date-filter (filterReset)="resetFilter.emit()" (rangeChanged)="dateRangeChanged.emit($event)">
-    <div class="flex flex-col gap-4 px-4 py-2">
-        <div class="flex flex-col gap-2">
-            <button (click)="toggleHistory.emit()" [matButton]="showHistory() ? 'filled' : 'outlined'" color="accent" type="button">
-                <mat-icon>history</mat-icon>
-                {{ 'event.filter.history' | translate }}
-            </button>
+    <button (click)="toggleHistory.emit()" [attr.aria-pressed]="showHistory()" class="filter-option" filterOption type="button">
+        <mat-icon style="font-size: 22px; width: 22px; height: 22px">history</mat-icon>
+        {{ 'event.filter.history' | translate }}
+    </button>
+
+    <portal-category-filter (toggled)="toggleCategory.emit($event)" [state]="categoryFilter()" class="border-t border-outline-variant pt-3"></portal-category-filter>
+
+    <portal-audience-filter (toggled)="toggleAudience.emit($event)" [state]="audienceFilter()" class="border-t border-outline-variant pt-3"></portal-audience-filter>
+
+    @if (isDiscover()) {
+        <div class="flex flex-col gap-3">
+            <mat-slide-toggle (change)="toggleAvailable.emit()" [checked]="showAvailableOnly()" class="filter-switch" labelPosition="before">{{ 'event.filter.onlyAvailable' | translate }}</mat-slide-toggle>
+            <mat-slide-toggle (change)="toggleCancelled.emit()" [checked]="showCancelled()" class="filter-switch" labelPosition="before">{{ 'event.filter.cancelled' | translate }}</mat-slide-toggle>
         </div>
-
-        <portal-category-filter [state]="categoryFilter()" (toggled)="toggleCategory.emit($event)"></portal-category-filter>
-
-        <portal-audience-filter [state]="audienceFilter()" (toggled)="toggleAudience.emit($event)"></portal-audience-filter>
-
-        @if (isDiscover()) {
-            <div class="flex items-center justify-between">
-                <span class="text-sm font-medium">{{ 'event.filter.onlyAvailable' | translate }}</span>
-                <mat-slide-toggle (change)="toggleAvailable.emit()" [checked]="showAvailableOnly()"></mat-slide-toggle>
-            </div>
-
-            <div class="flex items-center justify-between">
-                <span class="text-sm font-medium">{{ 'event.filter.cancelled' | translate }}</span>
-                <mat-slide-toggle (change)="toggleCancelled.emit()" [checked]="showCancelled()"></mat-slide-toggle>
-            </div>
-        }
-    </div>
+    }
 </lib-event-board-date-filter>

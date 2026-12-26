@@ -4,7 +4,7 @@ const eventCreateTour: TourDefinition = {
   id: 'event-create',
   steps: [
     { title: 'tour.eventCreate.welcome.title', description: 'tour.eventCreate.welcome.description' },
-    { element: '.wizard-stepper .mat-horizontal-stepper-header-container', title: 'tour.eventCreate.steps.title', description: 'tour.eventCreate.steps.description' },
+    { element: '[data-tour="create-steps"]', title: 'tour.eventCreate.steps.title', description: 'tour.eventCreate.steps.description' },
     { element: '[data-tour="create-title"]', title: 'tour.eventCreate.title.title', description: 'tour.eventCreate.title.description' },
     { element: '[data-tour="create-short-text"]', title: 'tour.eventCreate.shortText.title', description: 'tour.eventCreate.shortText.description' },
     { element: '[data-tour="create-long-text"]', title: 'tour.eventCreate.longText.title', description: 'tour.eventCreate.longText.description' },

@@ -1,0 +1,18 @@
+<h2>{{ 'group.channel.title' | translate }}</h2>
+<div class="flex flex-col gap-2">
+    @for (channel of channels(); track channel.id) {
+        <a [href]="channel.url" class="flex items-center gap-3 p-3 rounded-lg bg-tertiary-container text-on-tertiary-container" rel="noopener noreferrer" target="_blank">
+            <mat-icon class="flex-none">{{ channel.type === 'MAIL' ? 'mail' : 'chat' }}</mat-icon>
+            <span class="flex-1 min-w-0">
+                <strong class="block font-medium truncate">{{ channel.name }}</strong>
+                <small class="text-xs">{{ 'group.channel.type.' + channel.type | translate }}</small>
+            </span>
+            <mat-icon class="flex-none">open_in_new</mat-icon>
+        </a>
+    } @empty {
+        @if (!loading()) {
+            <p class="text-sm text-on-surface-variant">{{ 'group.channel.empty' | translate }}</p>
+        }
+    }
+</div>
+<p class="mt-2 text-[13px] leading-[18px] text-on-surface-variant">{{ 'group.channel.hint' | translate }}</p>

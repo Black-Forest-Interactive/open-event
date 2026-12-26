@@ -4,8 +4,6 @@ import { Location } from '@angular/common'
 import { MatDialog } from '@angular/material/dialog'
 import { MatBottomSheet } from '@angular/material/bottom-sheet'
 import { BreakpointObserver } from '@angular/cdk/layout'
-import { MatButton } from '@angular/material/button'
-import { MatIcon } from '@angular/material/icon'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { EventDetailsInfoComponent } from '../event-details-info/event-details-info.component'
@@ -22,14 +20,14 @@ import { EventBroadcastSheetComponent } from '../../announcement/event-broadcast
 import { EventAnnouncementsComponent } from '../../announcement/event-announcements/event-announcements.component'
 import { EventCancelDialogComponent } from '../event-cancel-dialog/event-cancel-dialog.component'
 import { EventDeleteDialogComponent } from '../event-delete-dialog/event-delete-dialog.component'
+import { EventDialogData } from '../event-dialog-data'
 import { EventNavigationService } from '../event-navigation.service'
 import { EventService, RegistrationService } from '@open-event/portal'
 import { AuthService, LoadingBarComponent, toPromise, TourService } from '@open-event/shared'
 import { eventDetailsTour } from './event-details.tour'
-import { ParticipantCancelRequest, ParticipateRequest, ParticipateResponse } from '@open-event/core'
+import { EventInfo, ParticipantCancelRequest, ParticipateRequest, ParticipateResponse } from '@open-event/core'
 import { EventDetailsBannerComponent } from '../event-details-banner/event-details-banner.component'
 import { ShareSettingsComponent } from '../../share/share-settings/share-settings.component'
-import { MatCard } from '@angular/material/card'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { map } from 'rxjs/operators'
 
@@ -49,9 +47,6 @@ import { map } from 'rxjs/operators'
     EventDetailsBannerComponent,
     ShareSettingsComponent,
     EventAnnouncementsComponent,
-    MatCard,
-    MatButton,
-    MatIcon,
     TranslatePipe
   ],
   changeDetection: ChangeDetectionStrategy.Eager
@@ -90,11 +85,13 @@ export class EventDetailsComponent {
   })
   readonly info = computed(() => this.infoResource.value())
   readonly reloading = this.infoResource.isLoading
+  readonly longText = computed(() => this.info()?.event.longText ?? '')
   readonly isBookmarked = computed(() => this.info()?.bookmarked ?? false)
   readonly userParticipant = computed(() => {
     const email = this.authService.getPrincipal()?.email.toLowerCase()
     return this.registration()?.participants.find((p) => p.author.email.toLowerCase() === email)
   })
+  readonly canParticipate = computed(() => !!this.registration() && !this.canEdit() && !this.readOnly() && !this.userParticipant())
   readonly canViewAnnouncements = computed(() => this.canEdit() || !!this.userParticipant())
   private contactParams = computed(() => (this.canViewAnnouncements() ? this.eventId() : undefined))
   private contactResource = resource({
@@ -158,8 +155,8 @@ export class EventDetailsComponent {
     const info = this.info()
     if (!info) return
     this.dialog.open(EventCancelDialogComponent, {
-      width: '400px',
-      data: { event: info.event }
+      width: '480px',
+      data: { event: info.event, category: info.categories[0]?.name }
     })
   }
 
@@ -167,7 +164,7 @@ export class EventDetailsComponent {
     const info = this.info()
     if (!info) return
     this.dialog
-      .open(EventDeleteDialogComponent, { width: '350px', data: info.event })
+      .open(EventDeleteDialogComponent, { width: '480px', data: this.dialogData(info) })
       .afterClosed()
       .subscribe((result) => {
         if (result) this.service.deleteEvent(info.event.id).subscribe(() => EventNavigationService.navigateToEventShow(this.router))
@@ -224,10 +221,15 @@ export class EventDetailsComponent {
 
   cancelSelf() {
     if (this.registrationReloading()) return
-    const dialogRef = this.dialog.open(RegistrationCancelDialogComponent, { data: { withMessage: true } })
+    const info = this.info()
+    const dialogRef = this.dialog.open(RegistrationCancelDialogComponent, { width: '480px', data: { withMessage: true, event: info ? this.dialogData(info) : undefined } })
     dialogRef.afterClosed().subscribe((request) => {
       if (request instanceof ParticipantCancelRequest) this.requestCancelSelf(request)
     })
+  }
+
+  private dialogData(info: EventInfo): EventDialogData {
+    return { title: info.event.title, start: info.event.start, finish: info.event.finish, category: info.categories[0]?.name }
   }
 
   private requestCancelSelf(request: ParticipantCancelRequest) {

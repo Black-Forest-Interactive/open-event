@@ -3,8 +3,9 @@ import { toSignal } from '@angular/core/rxjs-interop'
 import { DatePipe } from '@angular/common'
 import { ActivatedRoute, Router } from '@angular/router'
 import { MatBottomSheet } from '@angular/material/bottom-sheet'
-import { MatButton } from '@angular/material/button'
+import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { CreateHotToastRef, HotToastService } from '@ngxpert/hot-toast'
 import { forkJoin, map, Observable } from 'rxjs'
@@ -12,7 +13,6 @@ import { EventSearchEntry, FinderAnswer, ParticipateRequest, ParticipateResponse
 import { EventService, FinderService, RegistrationService } from '@open-event/portal'
 import { LoadingBarComponent, toPromise } from '@open-event/shared'
 import { getCategoryStyle } from '@open-event/ui'
-import { EventBoardNavbarComponent } from '../../event/event-board-navbar/event-board-navbar.component'
 import { EventNavigationService } from '../../event/event-navigation.service'
 import { RegistrationParticipateSheetComponent } from '../../registration/registration-participate-sheet/registration-participate-sheet.component'
 import { FinderCriteriaChipsComponent } from '../finder-criteria-chips/finder-criteria-chips.component'
@@ -34,7 +34,7 @@ interface RatingStep {
   selector: 'portal-finder-session',
   templateUrl: './finder-session.component.html',
   styleUrls: ['../finder-shared.scss', './finder-session.component.scss'],
-  imports: [DatePipe, MatButton, MatIcon, TranslatePipe, LoadingBarComponent, EventBoardNavbarComponent, FinderCriteriaChipsComponent, FinderSwipeCardComponent, FinderRatedListComponent],
+  imports: [DatePipe, MatButton, MatIconButton, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, TranslatePipe, LoadingBarComponent, FinderCriteriaChipsComponent, FinderSwipeCardComponent, FinderRatedListComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   host: { '(window:keydown)': 'handleKey($event)' }
 })
@@ -117,9 +117,9 @@ export class FinderSessionComponent {
     return this.entries().filter((e) => !ratings[e.id])
   })
   readonly current = computed(() => this.queue()[0])
-  readonly peekHue = computed(() => {
+  readonly peekTint = computed(() => {
     const next = this.queue()[1]
-    return next ? getCategoryStyle(next.categories[0] ?? '').hue : undefined
+    return next ? getCategoryStyle(next.categories[0] ?? '').tint : undefined
   })
   readonly listEntries = computed(() => {
     const tab = this.tab()

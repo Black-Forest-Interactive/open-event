@@ -7,15 +7,13 @@
 .fcard {
   min-width: 0;
   cursor: pointer;
-  transition: box-shadow 150ms ease, border-color 150ms ease;
 
   &:hover {
-    border-color: var(--mat-sys-primary);
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+    background: var(--ev-raise);
   }
 
   &:focus-visible {
-    outline: 3px solid var(--mat-sys-secondary);
+    outline: 2px solid var(--mat-sys-on-surface);
     outline-offset: 2px;
   }
 }
@@ -30,7 +28,7 @@
   border-top: 1px solid var(--mat-sys-outline-variant);
 }
 
-@media (max-width: 759.98px) {
+@media (max-width: 767.98px) {
   .fcard__action {
     width: 100%;
   }

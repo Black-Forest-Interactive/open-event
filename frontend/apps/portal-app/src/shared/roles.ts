@@ -44,5 +44,7 @@ export class Roles {
 
   public static FEEDBACK_WRITE = 'feedback.write'
 
+  public static GROUP_READ = 'group.read'
+
   public static EXPORT_ADMIN = 'export.admin'
 }

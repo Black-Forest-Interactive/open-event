@@ -1,10 +1,10 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core'
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms'
-import { MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog'
+import { MatDialogClose, MatDialogRef, MatDialogTitle } from '@angular/material/dialog'
 import { TranslatePipe } from '@ngx-translate/core'
 import { ParticipantAddRequest } from '@open-event/core'
 import { MatFormField, MatInput } from '@angular/material/input'
-import { MatButton } from '@angular/material/button'
+import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
 import { MatLabel } from '@angular/material/form-field'
 
@@ -12,7 +12,7 @@ import { MatLabel } from '@angular/material/form-field'
   selector: 'portal-registration-participate-manual-dialog',
   templateUrl: './registration-participate-manual-dialog.component.html',
   styleUrls: ['./registration-participate-manual-dialog.component.scss'],
-  imports: [MatDialogTitle, TranslatePipe, MatDialogContent, ReactiveFormsModule, MatInput, MatFormField, MatButton, MatDialogClose, MatDialogActions, MatIcon, MatLabel],
+  imports: [MatDialogTitle, TranslatePipe, ReactiveFormsModule, MatInput, MatFormField, MatButton, MatIconButton, MatDialogClose, MatIcon, MatLabel],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RegistrationParticipateManualDialogComponent {

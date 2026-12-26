@@ -1,39 +1,12 @@
-@if (registration()) {
-    <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 flex items-center gap-3 bg-surface-container border-t border-outline-variant p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        @if (canEdit()) {
-            <div class="flex flex-col leading-tight shrink-0">
-                <b class="text-lg font-medium">{{ taken() }}/{{ capacity() }}</b>
-                <span class="text-xs text-on-surface-variant">{{ 'registration.count' | translate }}</span>
-            </div>
-            <div class="flex-auto"></div>
-            @if (!readOnly()) {
-                <button [routerLink]="'/event/edit/' + event().id" matButton="filled">
-                    <mat-icon>edit</mat-icon>{{ 'event.action.edit' | translate }}
-                </button>
-            }
-        } @else {
-            @if (userParticipant()?.waitingList) {
-                <div class="flex items-center gap-1.5 rounded-full bg-tertiary-container text-on-tertiary-container px-3 py-1.5 text-xs font-semibold flex-1 min-w-0">
-                    <mat-icon inline>hourglass_top</mat-icon>
-                    <span class="truncate">{{ 'registration.message.waitlistPosition' | translate: { position: waitlistPosition() } }}</span>
-                </div>
-            } @else {
-                <lib-registration-status [compact]="true" [data]="registration()" class="flex-1 min-w-0"></lib-registration-status>
-            }
-            @if (!readOnly()) {
-                @if (userParticipant()) {
-                    <button (click)="edit.emit()" [disabled]="reloading()" matButton="outlined">
-                        <mat-icon>manage_accounts</mat-icon>{{ 'registration.action.edit' | translate }}
-                    </button>
-                    <button (click)="cancelParticipation.emit()" [disabled]="reloading()" matButton="outlined">
-                        <mat-icon>person_remove</mat-icon>{{ 'registration.action.cancel' | translate }}
-                    </button>
-                } @else {
-                    <button (click)="participate.emit()" [disabled]="reloading()" matButton="filled">
-                        <mat-icon>confirmation_number</mat-icon>{{ (isFull() ? 'registration.action.joinWaitlist' : 'registration.action.participate') | translate }}
-                    </button>
-                }
-            }
-        }
-    </div>
-}
+<div class="text-sm font-medium">
+    @if (remaining() > 0) {
+        {{ remaining() }} {{ (remaining() === 1 ? 'registration.availability.spotFree' : 'registration.availability.spotsFree') | translate }}
+    } @else {
+        {{ 'registration.availability.soldOut' | translate }}
+    }
+    <div class="text-xs font-normal text-on-surface-variant">{{ 'registration.free' | translate }}</div>
+</div>
+<button (click)="participate.emit()" [disabled]="reloading()" matButton="filled" type="button">
+    <mat-icon>confirmation_number</mat-icon>
+    {{ (remaining() > 0 ? 'registration.action.participate' : 'registration.action.joinWaitlist') | translate }}
+</button>

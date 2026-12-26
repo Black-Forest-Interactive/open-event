@@ -1,21 +1,20 @@
-import { Component, effect, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core'
+import { Component, computed, effect, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core'
 import { ProfileChangeRequest } from '@open-event/core'
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { MatIcon } from '@angular/material/icon'
-import { MatCard } from '@angular/material/card'
 import { MatInput } from '@angular/material/input'
 import { MatFormField, MatLabel } from '@angular/material/form-field'
 import { MatOption, MatSelect } from '@angular/material/select'
-import { MatButton, MatIconButton } from '@angular/material/button'
+import { MatButton } from '@angular/material/button'
 import { LoadingBarComponent, toPromise } from '@open-event/shared'
 import { AccountService } from '@open-event/portal'
 import { AvatarComponent } from '@open-event/ui'
 
 @Component({
   selector: 'portal-account-profile',
-  imports: [TranslatePipe, MatIcon, MatCard, ReactiveFormsModule, MatInput, MatFormField, MatLabel, MatSelect, MatOption, MatButton, MatIconButton, LoadingBarComponent, AvatarComponent],
+  imports: [TranslatePipe, MatIcon, ReactiveFormsModule, MatInput, MatFormField, MatLabel, MatSelect, MatOption, MatButton, LoadingBarComponent, AvatarComponent],
   templateUrl: './account-profile.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './account-profile.component.scss'
@@ -43,6 +42,17 @@ export class AccountProfileComponent {
   })
   readonly profile = this.profileResource.value
   readonly loading = this.profileResource.isLoading
+  readonly details = computed(() => {
+    const d = this.profile()
+    return [
+      { label: 'profile.phone', value: d?.phone },
+      { label: 'profile.mobile', value: d?.mobile },
+      { label: 'profile.dateOfBirth', value: d?.dateOfBirth },
+      { label: 'profile.gender', value: d?.gender },
+      { label: 'profile.profilePicture', value: d?.profilePicture },
+      { label: 'profile.website', value: d?.website }
+    ]
+  })
 
   constructor() {
     effect(() => {

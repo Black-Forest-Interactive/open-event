@@ -22,7 +22,11 @@
     "toggleTheme": "Toggle theme",
     "userMenu": "User menu",
     "decrease": "Decrease",
-    "increase": "Increase"
+    "increase": "Increase",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "menu": "Menu",
+    "reload": "Reload"
   },
   "event": {
     "type": "Event",
@@ -100,7 +104,8 @@
       "imageUrl": "Image URL",
       "interestedAllowed": "Allow interested",
       "ticketsEnabled": "Enable tickets",
-      "audiences": "Audiences"
+      "audiences": "Audiences",
+      "categories": "Categories"
     },
     "dialog": {
       "create": {
@@ -172,7 +177,8 @@
       "venue": "Venue",
       "registration": "Registration",
       "history": "History",
-      "announcements": "Announcements"
+      "announcements": "Announcements",
+      "capacity": "Capacity"
     },
     "message": {
       "create": {
@@ -348,7 +354,10 @@
     }
   },
   "cache": {
-    "type": "Cache"
+    "type": "Cache",
+    "action": {
+      "clear": "Clear cache"
+    }
   },
   "user": {
     "logout": {
@@ -601,7 +610,8 @@
       "content": "Content",
       "communication": "Communication",
       "system": "System",
-      "monitoring": "Monitoring"
+      "monitoring": "Monitoring",
+      "community": "Community"
     }
   },
   "lang": {
@@ -638,6 +648,16 @@
           "accepted": "Participant added",
           "declined": "Participant declined",
           "changed": "Participant changed"
+        }
+      },
+      "group": {
+        "announcement": {
+          "added": "News in the home group"
+        },
+        "member": {
+          "requested": "New request in the home group",
+          "confirmed": "Home group request accepted",
+          "rejected": "Home group request declined"
         }
       }
     },
@@ -746,7 +766,9 @@
     "filter": {
       "period": "Period",
       "today": "Today",
-      "reset": "Reset"
+      "reset": "Reset",
+      "previousYear": "Previous year",
+      "nextYear": "Next year"
     },
     "kpi": {
       "totalViews": "Total views",
@@ -856,5 +878,114 @@
     "title": "Access denied",
     "text": "You do not have permission to open this page.",
     "home": "Go to home"
+  },
+  "area": {
+    "type": "Areas",
+    "title": "Areas",
+    "create": "Add area",
+    "edit": "Edit area",
+    "radius": "Radius {{radius}} m",
+    "form": {
+      "name": "Name",
+      "radius": "Radius in metres",
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "hint": {
+        "place": "Click on the map to set the centre."
+      },
+      "error": {
+        "name": "Please enter a name",
+        "radius": "Please enter whole metres from 1",
+        "lat": "Enter a value from -90 to 90",
+        "lon": "Enter a value from -180 to 180"
+      }
+    },
+    "dialog": {
+      "delete": {
+        "title": "Delete area",
+        "question": "Do you really want to delete this area?"
+      }
+    },
+    "message": {
+      "empty": "No area yet. Without an area no home group can be created.",
+      "loadFailed": "Areas could not be loaded",
+      "saved": "Area saved",
+      "saveFailed": "Area could not be saved",
+      "deleted": "Area deleted",
+      "deleteFailed": "Area could not be deleted. Areas used by a group cannot be deleted."
+    }
+  },
+  "property": {
+    "type": "Properties",
+    "title": "Properties",
+    "create": "Add property",
+    "edit": "Edit property",
+    "range": "{{min}} to {{max}}",
+    "hint": "Properties describe a home group, for example “Community” from 1 to 5 or “Open to newcomers” with yes/no.",
+    "types": {
+      "NUMBER": "Number",
+      "BOOLEAN": "Yes/No",
+      "TEXT": "Text"
+    },
+    "form": {
+      "name": "Name",
+      "type": "Type",
+      "minValue": "Minimum",
+      "maxValue": "Maximum",
+      "hint": {
+        "NUMBER": "From 1 to at most 10 it is shown as a scale",
+        "BOOLEAN": "Also shown as a filter in the portal",
+        "TEXT": "Free text up to 255 characters",
+        "description": "Explains the meaning in the portal, for example “1 = short impulse, 5 = in-depth Bible study”"
+      },
+      "error": {
+        "name": "Please enter a name",
+        "minValue": "Please enter a whole number",
+        "maxValue": "Please enter a whole number",
+        "range": "The minimum must not exceed the maximum"
+      },
+      "description": "Description"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Delete property",
+        "question": "Do you really want to delete this property? It will also be removed from all groups."
+      }
+    },
+    "message": {
+      "empty": "No property yet.",
+      "loadFailed": "Properties could not be loaded",
+      "saved": "Property saved",
+      "saveFailed": "Property could not be saved. The type cannot be changed once a group uses it.",
+      "deleted": "Property deleted",
+      "deleteFailed": "Property could not be deleted"
+    }
+  },
+  "responsibility": {
+    "type": "Responsibilities",
+    "title": "Responsibilities",
+    "create": "Add responsibility",
+    "edit": "Edit responsibility",
+    "hint": "Leaders and hosts assign responsibilities such as “Worship” or “Food” to the members of their home group. They do not grant any permissions.",
+    "form": {
+      "name": "Name",
+      "error": {
+        "name": "Please enter a name"
+      }
+    },
+    "dialog": {
+      "delete": {
+        "title": "Delete responsibility",
+        "question": "Do you really want to delete this responsibility? It will also be removed from all members."
+      }
+    },
+    "message": {
+      "empty": "No responsibility yet.",
+      "loadFailed": "Responsibilities could not be loaded",
+      "saved": "Responsibility saved",
+      "saveFailed": "Responsibility could not be saved",
+      "deleted": "Responsibility deleted",
+      "deleteFailed": "Responsibility could not be deleted"
+    }
   }
 }

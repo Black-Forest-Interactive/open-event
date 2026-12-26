@@ -16,10 +16,11 @@ const PHONE_PATTERN = /^[0-9+()/\-. ]*$/
   imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatIconModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <div [formGroup]="fg" class="flex flex-col gap-2">
-      <p class="text-sm text-on-surface-variant m-0">{{ 'event.contact.hint' | translate }}</p>
-      <div class="flex flex-col sm:flex-row gap-3">
-        <mat-form-field class="flex-1">
+    <div [formGroup]="fg" class="panel">
+      <h2 class="!text-sm !font-medium !mb-0">{{ 'event.contact.title' | translate }}</h2>
+      <p class="mb-3 text-[13px] text-on-surface-variant">{{ 'event.contact.hint' | translate }}</p>
+      <div class="flex flex-col gap-1">
+        <mat-form-field>
           <mat-label>{{ 'event.contact.phone' | translate }}</mat-label>
           <mat-icon matPrefix>call</mat-icon>
           <input formControlName="phone" matInput type="tel" autocomplete="tel" />
@@ -27,7 +28,7 @@ const PHONE_PATTERN = /^[0-9+()/\-. ]*$/
             <mat-error>{{ 'event.contact.invalid' | translate }}</mat-error>
           }
         </mat-form-field>
-        <mat-form-field class="flex-1">
+        <mat-form-field>
           <mat-label>{{ 'event.contact.mobile' | translate }}</mat-label>
           <mat-icon matPrefix>smartphone</mat-icon>
           <input formControlName="mobile" matInput type="tel" autocomplete="tel" />

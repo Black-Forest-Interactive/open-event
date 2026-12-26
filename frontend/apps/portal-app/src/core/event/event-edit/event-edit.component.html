@@ -1,29 +1,13 @@
-<mat-toolbar>
-    <div class="flex items-center gap-2 max-w-[680px] mx-auto w-full">
-        <button (click)="cancel()" [attr.aria-label]="'action.back' | translate" [matTooltip]="'action.back' | translate" matIconButton>
-            <mat-icon>arrow_back</mat-icon>
-        </button>
-        <span class="ps-2 font-medium truncate">
-          @if (event()) {
-              {{ "event.change.update" | translate:{event: event()!.title} }}
-          } @else {
-              {{ "event.change.update" | translate }}
-          }
-        </span>
+<header class="page-head">
+    <button (click)="cancel()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'event.action.edit' | translate }}</h1>
+        <p class="truncate">{{ event()?.title }}</p>
     </div>
-</mat-toolbar>
+</header>
 <lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
-@if (event()) {
-    <div class="max-w-[680px] mx-auto w-full">
-        <lib-event-change
-                (cancelled)="cancel()"
-                (request)="handleRequest($event)"
-                [addressReadAPI]="this"
-                [audienceReadAPI]="this"
-                [categoryReadAPI]="this"
-                [eventReadAPI]="this"
-                [event]="event()!"
-                submitLabel="event.action.saveChanges"
-        ></lib-event-change>
-    </div>
+@if (event(); as event) {
+    <lib-event-change (cancelled)="cancel()" (request)="handleRequest($event)" [addressReadAPI]="this" [audienceReadAPI]="this" [categoryReadAPI]="this" [eventReadAPI]="this" [event]="event" submitLabel="event.action.saveChanges"></lib-event-change>
 }

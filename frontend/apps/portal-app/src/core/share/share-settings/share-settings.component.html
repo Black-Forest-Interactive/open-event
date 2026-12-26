@@ -1,12 +1,9 @@
-<div class="p-3 font-medium">{{ 'share.title' | translate }}</div>
-<mat-divider></mat-divider>
-<div class="flex flex-col gap-3 p-3">
-    <div class="flex items-center justify-between gap-3">
-        <span class="text-sm">{{ (active() ? 'share.action.disable' : 'share.action.enable') | translate }}</span>
-        <mat-slide-toggle [checked]="active()" [disabled]="reloading()" (change)="toggle()"></mat-slide-toggle>
-    </div>
-    <p class="text-xs text-on-surface-variant text-justify hyphens-auto">
-        <span class="font-medium">{{ 'share.info.disclaimer.title' | translate }}:</span>
-        {{ 'share.info.disclaimer.content' | translate }}
-    </p>
+<h2>{{ 'share.title' | translate }}</h2>
+<div class="flex items-center justify-between gap-3 mb-2 text-sm">
+    <span id="share-toggle-label">{{ (active() ? 'share.action.disable' : 'share.action.enable') | translate }}</span>
+    <mat-slide-toggle (change)="toggle()" [checked]="active()" [disabled]="reloading()" aria-labelledby="share-toggle-label"></mat-slide-toggle>
 </div>
+<p class="text-[13px] leading-[18px] text-on-surface-variant">
+    <span class="font-medium">{{ 'share.info.disclaimer.title' | translate }}:</span>
+    {{ 'share.info.disclaimer.content' | translate }}
+</p>

@@ -4,7 +4,6 @@ import { AccountDisplayNamePipe, AvatarComponent } from '@open-event/ui'
 import { TranslatePipe } from '@ngx-translate/core'
 import { MatIcon } from '@angular/material/icon'
 
-const STACK_HUES = [153, 205, 30, 268, 350, 45]
 const STACK_LIMIT = 6
 
 @Component({
@@ -23,10 +22,7 @@ export class EventParticipantsStackComponent {
 
   readonly capacity = computed(() => this.registration()?.registration.maxGuestAmount ?? 0)
   readonly totalPersons = computed(() => this.accepted().reduce((sum, p) => sum + p.size, 0))
-  readonly stackHues = computed(() => {
-    const n = Math.min(this.totalPersons(), STACK_LIMIT)
-    return Array.from({ length: n }, (_, i) => STACK_HUES[i % STACK_HUES.length])
-  })
+  readonly stack = computed(() => Array.from({ length: Math.min(this.totalPersons(), STACK_LIMIT) }, (_, i) => i))
   readonly overflow = computed(() => Math.max(0, this.totalPersons() - STACK_LIMIT))
   readonly waitlistPosition = computed(() => {
     const participant = this.userParticipant()

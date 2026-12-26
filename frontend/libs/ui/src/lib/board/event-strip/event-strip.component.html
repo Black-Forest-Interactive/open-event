@@ -1,0 +1,7 @@
+<div class="flex items-center gap-3 p-2.5 rounded-lg bg-surface-container-low">
+    <lib-event-date-tile [category]="category()" [date]="start()"></lib-event-date-tile>
+    <div class="min-w-0 text-sm text-on-surface-variant">
+        <strong class="block truncate font-medium text-on-surface">{{ title() }}</strong>
+        {{ start() | date: 'longDate' }} · {{ start() | date: 'shortTime' }} – {{ finish() | date: 'shortTime' }}
+    </div>
+</div>

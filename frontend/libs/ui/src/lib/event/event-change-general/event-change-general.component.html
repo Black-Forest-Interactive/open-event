@@ -1,8 +1,10 @@
 <form [formGroup]="fg">
-    <div class="flex flex-col gap-4 align-items-stretch flex-auto pt-2">
+    <div class="@container">
+    <div class="grid gap-3 @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-start">
+        <div class="panel flex flex-col gap-4">
         <!-- title-->
         @if (isVisible('title')) {
-            <mat-form-field class="dense-1" data-tour="create-title" hintLabel="{{'event.form.hint.Title' | translate}}">
+            <mat-form-field subscriptSizing="dynamic" class="dense-1" data-tour="create-title" hintLabel="{{'event.form.hint.Title' | translate}}">
                 <mat-label>{{ 'event.form.title' | translate }}</mat-label>
                 <input #titleInput formControlName="title" matInput maxlength="40">
                 <mat-hint align="end">{{ titleInput.value.length || 0 }}/40</mat-hint>
@@ -15,7 +17,7 @@
         }
         <!-- shortText-->
         @if (isVisible('shortText')) {
-            <mat-form-field class="dense-1" data-tour="create-short-text">
+            <mat-form-field subscriptSizing="dynamic" class="dense-1" data-tour="create-short-text">
                 <mat-label>{{ 'event.form.shortText' | translate }}</mat-label>
                 <input formControlName="shortText" matInput>
                 <mat-hint align="start">{{ 'event.form.hint.shortText'| translate }}</mat-hint>
@@ -28,9 +30,9 @@
         }
         <!-- longText-->
         @if (isVisible('longText')) {
-            <mat-form-field class="dense-1" data-tour="create-long-text">
-                <textarea formControlName="longText" matInput
-                          placeholder="{{'event.form.longText' | translate}}"></textarea>
+            <mat-form-field subscriptSizing="dynamic" class="dense-1" data-tour="create-long-text">
+                <mat-label>{{ 'event.form.longText' | translate }}</mat-label>
+                <textarea formControlName="longText" matInput rows="5"></textarea>
                 <mat-hint align="start">{{ 'event.form.hint.LongDescr' | translate }}</mat-hint>
                 @if (!longText?.valid && longText?.touched) {
                     <mat-error class="ps-3">
@@ -41,7 +43,7 @@
         }
         <!-- imageUrl-->
         @if (isVisible('imageUrl')) {
-            <mat-form-field class="dense-1">
+            <mat-form-field subscriptSizing="dynamic" class="dense-1">
                 <mat-label>{{ 'event.form.imageUrl' | translate }}</mat-label>
                 <input formControlName="imageUrl" matInput>
                 <mat-hint align="start">{{ 'event.form.hint.imageUrl'| translate }}</mat-hint>
@@ -49,14 +51,16 @@
         }
         <!-- iconUrl-->
         @if (isVisible('iconUrl')) {
-            <mat-form-field class="dense-1">
+            <mat-form-field subscriptSizing="dynamic" class="dense-1">
                 <mat-label>{{ 'event.form.iconUrl' | translate }}</mat-label>
                 <input formControlName="iconUrl" matInput>
                 <mat-hint align="start">{{ 'event.form.hint.iconUrl'| translate }}</mat-hint>
             </mat-form-field>
         }
 
-        <div class="grid grid-cols-2 items-start gap-3">
+        </div>
+        <div class="panel flex flex-col gap-4">
+        <div class="grid items-start gap-4">
             <!-- startDate-->
             @if (isVisible('startDate')) {
                 <mat-form-field class="dense-1" subscriptSizing="dynamic" data-tour="create-date">
@@ -96,6 +100,7 @@
                 </mat-form-field>
             }
         </div>
-
+        </div>
+    </div>
     </div>
 </form>

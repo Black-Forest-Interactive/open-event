@@ -4,5 +4,7 @@ enum class ChannelType {
     WHATSAPP,
     SIGNAL,
     TELEGRAM,
+    THREEMA,
     MAIL,
+    OTHER,
 }

@@ -1,6 +1,7 @@
 package de.sambalmueslie.openevent.core.member.api
 
 import de.sambalmueslie.openevent.common.BusinessObject
+import java.time.LocalDateTime
 
 data class Member(
     override val id: Long,
@@ -12,4 +13,6 @@ data class Member(
     val sharePhone: Boolean,
     val shareEmail: Boolean,
     val addressId: Long?,
+    val shareBirthday: Boolean,
+    val created: LocalDateTime,
 ) : BusinessObject<Long>

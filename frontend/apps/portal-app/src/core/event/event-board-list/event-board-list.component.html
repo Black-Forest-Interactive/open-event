@@ -1,209 +1,204 @@
-@if (layout() === 'calendar') {
-    <lib-event-board-calendar [entries]="mapped()" [reloading]="reloading()"></lib-event-board-calendar>
-} @else if (navView() === 'own') {
+@if (navView() === 'own') {
     @if (entries().length === 0 && !reloading()) {
-        <div class="flex flex-col items-center justify-center gap-2 py-16 text-center text-on-surface-variant text-5xl">
-            <mat-icon inline>campaign</mat-icon>
-            <span class="text-lg font-semibold text-on-surface">{{ 'event.empty.title' | translate }}</span>
-            <span class="text-sm">{{ 'event.empty.subtitle' | translate }}</span>
+        <div class="empty-state">
+            <mat-icon>campaign</mat-icon>
+            <h2>{{ 'event.empty.title' | translate }}</h2>
+            <p>{{ 'event.empty.subtitle' | translate }}</p>
+            <button (click)="resetFilter.emit()" matButton="outlined" type="button">
+                <mat-icon>restart_alt</mat-icon>
+                {{ 'event.filter.reset' | translate }}
+            </button>
         </div>
     } @else {
-        <div class="flex flex-col gap-3 pb-4">
-            @for (entry of entries(); track entry.id; let first = $first) {
-
-                <!-- Category picker overlay -->
-                <mat-menu #catMenu class="cat-picker-panel">
-                    <div (click)="$event.stopPropagation()" class="p-3 flex flex-col gap-3">
-                        <p class="text-xs text-on-surface-variant m-0">{{ 'event.own.picker.categoryHint' | translate }}</p>
-                        <lib-category-picker [categories]="allCategories()" [selectedIds]="pendingCatIds(entry)" (toggled)="togglePendingCategory(entry, $event)"></lib-category-picker>
-                        <div class="flex justify-end">
-                            <button matButton="filled" (click)="savePendingCats(entry)" [disabled]="savingCat()">{{ 'action.save' | translate }}</button>
-                        </div>
-                    </div>
-                </mat-menu>
-
-                <!-- Audience picker overlay -->
-                <mat-menu #audMenu class="aud-picker-panel">
-                    <div (click)="$event.stopPropagation()" class="p-3 flex flex-col gap-3">
-                        <p class="text-xs text-on-surface-variant m-0">{{ 'event.own.picker.audienceHint' | translate }}</p>
-                        <div class="flex flex-wrap gap-2">
-                            @for (aud of allAudiences(); track aud.id) {
-                                <button class="audopt" [class.audopt--selected]="isAudPendingSelected(entry, aud)" (click)="togglePendingAudience(entry, aud.id)" type="button">
-                                    <mat-icon>group</mat-icon>
-                                    <span>{{ aud.name }}</span>
-                                </button>
-                            }
-                        </div>
-                        <div class="flex justify-end">
-                            <button matButton="filled" (click)="savePendingAuds(entry)" [disabled]="savingAud()">{{ 'action.save' | translate }}</button>
-                        </div>
-                    </div>
-                </mat-menu>
-
-                <article [attr.data-tour]="first ? 'event-card' : null" class="offer bg-surface-container-low">
-
-                    <!-- THUMBNAIL -->
-                    <a class="offer__thumb offer-card__media flex items-center justify-center relative no-underline" [style.--h]="categoryStyle(entry).hue" [routerLink]="['/event/details', entry.id]">
-                        <div class="offer-card__pattern absolute inset-0"></div>
-                        <mat-icon class="offer-card__glyph relative z-[1]" inline>{{ categoryStyle(entry).icon }}</mat-icon>
-                    </a>
-
-                    <!-- CONTENT -->
-                    <div class="flex flex-col gap-1 min-w-0 py-1 overflow-hidden">
-
-                        <!-- Chip row with quick-edit triggers -->
-                        <div class="flex flex-wrap gap-1 items-center" data-tour="own-chips">
-                            @if (isReadOnly(entry)) {
-                                <span class="flex items-center gap-0.5">
-                                    @for (cat of entryCats(entry); track cat) {
-                                        <lib-category-chip [name]="cat" size="sm"></lib-category-chip>
-                                    }
-                                </span>
-                                <span class="flex items-center gap-0.5">
-                                    @if (isGhostAud(entry)) {
-                                        <span class="text-xs text-on-surface-variant italic">{{ 'event.own.chips.audiences' | translate }}</span>
-                                    } @else if (isAllAud(entry)) {
-                                        <span class="offer__aud-chip">{{ 'event.own.chips.allAudiences' | translate }}</span>
-                                    } @else {
-                                        <span class="offer__aud-chip">{{ audLabel(entry) }}</span>
-                                    }
-                                </span>
-                            } @else {
-                                <span class="flex items-center gap-0.5 cursor-pointer hover:opacity-75 transition-opacity"
-                                      [matMenuTriggerFor]="catMenu" #catTrigger="matMenuTrigger"
-                                      (menuOpened)="initPendingCats(entry, catTrigger)">
-                                    @for (cat of entryCats(entry); track cat) {
-                                        <lib-category-chip [name]="cat" size="sm"></lib-category-chip>
-                                    }
-                                    <mat-icon class="!text-base !leading-none text-on-surface-variant">expand_more</mat-icon>
-                                </span>
-
-                                <span class="flex items-center gap-0.5 cursor-pointer hover:opacity-75 transition-opacity"
-                                      [matMenuTriggerFor]="audMenu" #audTrigger="matMenuTrigger"
-                                      (menuOpened)="initPendingAuds(entry, audTrigger)">
-                                    @if (isGhostAud(entry)) {
-                                        <span class="text-xs text-on-surface-variant italic">{{ 'event.own.chips.audiences' | translate }}</span>
-                                    } @else if (isAllAud(entry)) {
-                                        <span class="offer__aud-chip">{{ 'event.own.chips.allAudiences' | translate }}</span>
-                                    } @else {
-                                        <span class="offer__aud-chip">{{ audLabel(entry) }}</span>
-                                    }
-                                    <mat-icon class="!text-base !leading-none text-on-surface-variant">expand_more</mat-icon>
-                                </span>
-                            }
-
-                            @if (entry.status === 'CANCELED') {
-                                <span class="flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full bg-error text-on-error font-medium">
-                                    <mat-icon inline class="!text-sm">event_busy</mat-icon>
-                                    {{ 'event.status.CANCELED' | translate }}
-                                </span>
-                            } @else if (entry.status === 'ENDED') {
-                                <span class="flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full bg-surface-variant text-on-surface-variant font-medium">
-                                    <mat-icon inline class="!text-sm">history</mat-icon>
-                                    {{ 'event.status.ENDED' | translate }}
-                                </span>
-                            }
-                            @if (entry.featured) {
-                                <span class="text-xs px-1.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container font-medium">{{ 'event.board.featured' | translate }}</span>
-                            }
-                        </div>
-
-                        <!-- Title + shortText + pencil -->
-                        <div class="flex items-start gap-0.5">
-                            <div class="flex flex-col gap-0.5 flex-auto min-w-0">
-                                <a class="font-semibold text-sm leading-snug" [routerLink]="['/event/details', entry.id]">{{ entry.title }}</a>
-                                @if (entry.shortText) {
-                                    <p class="text-xs text-on-surface-variant leading-snug line-clamp-2 m-0">{{ entry.shortText }}</p>
-                                }
+        <div class="flex flex-col gap-3.5">
+            <lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
+            @for (group of groups(); track group.key; let firstGroup = $first) {
+                <section>
+                    <lib-event-group-header [group]="group"></lib-event-group-header>
+                    <div class="panel-list">
+                        @for (entry of group.entries; track entry.id; let first = $first) {
+                        <lib-popover #catPopover [label]="'event.filter.category' | translate">
+                            <div class="w-[280px] p-3 flex flex-col gap-3">
+                                <p class="text-xs text-on-surface-variant m-0">{{ 'event.own.picker.categoryHint' | translate }}</p>
+                                <lib-category-picker [categories]="allCategories()" [selectedIds]="pendingCatIds(entry)" (toggled)="togglePendingCategory(entry, $event)"></lib-category-picker>
+                                <div class="flex justify-end">
+                                    <button matButton="filled" (click)="savePendingCats(entry)" [disabled]="savingCat()">{{ 'action.save' | translate }}</button>
+                                </div>
                             </div>
-                            @if (!isReadOnly(entry)) {
-                                <button matIconButton class="shrink-0 !text-on-surface-variant" data-tour="own-text" (click)="openTextEdit(entry)" [title]="'event.action.editText' | translate">
-                                    <mat-icon>edit</mat-icon>
-                                </button>
-                            }
-                        </div>
+                        </lib-popover>
 
-                        <!-- Meta row -->
-                        <div class="flex flex-wrap gap-x-2 text-xs text-on-surface-variant">
-                            <span class="flex items-center gap-0.5"><mat-icon inline>calendar_today</mat-icon>{{ entry.start | date:'d. MMM' }}</span>
-                            <span class="flex items-center gap-0.5"><mat-icon inline>schedule</mat-icon>{{ entry.start | date:'HH:mm' }}</span>
-                            @if (entry.city) {
-                                <span class="flex items-center gap-0.5"><mat-icon inline>place</mat-icon>{{ entry.city }}</span>
-                            }
-                        </div>
-
-                        <!-- Stat line + progress bar -->
-                        @if (entry.maxGuestAmount > 0) {
-                            <div class="offer__statline mt-0.5" data-tour="own-stats">
-                                <span><b>{{ entry.amountAccepted }}/{{ entry.maxGuestAmount }}</b> {{ 'event.own.stats.registrations' | translate }}</span>
-                                <span class="sep"></span>
-                                <span><b>{{ entry.maxGuestAmount - entry.amountAccepted }}</b> {{ 'event.own.stats.free' | translate }}</span>
-                                @if (entry.amountOnWaitingList > 0) {
-                                    <span class="sep"></span>
-                                    <span><b>{{ entry.amountOnWaitingList }}</b> {{ 'event.own.stats.waitlist' | translate }}</span>
-                                }
+                        <lib-popover #audPopover [label]="'event.filter.audience' | translate">
+                            <div class="w-[280px] p-3 flex flex-col gap-3">
+                                <p class="text-xs text-on-surface-variant m-0">{{ 'event.own.picker.audienceHint' | translate }}</p>
+                                <div class="flex flex-wrap gap-2">
+                                    @for (aud of allAudiences(); track aud.id) {
+                                        <button [attr.aria-pressed]="isAudPendingSelected(entry, aud)" class="audopt" [class.is-selected]="isAudPendingSelected(entry, aud)" (click)="togglePendingAudience(entry, aud.id)" type="button">
+                                            <mat-icon>group</mat-icon>
+                                            <span>{{ aud.name }}</span>
+                                        </button>
+                                    }
+                                </div>
+                                <div class="flex justify-end">
+                                    <button matButton="filled" (click)="savePendingAuds(entry)" [disabled]="savingAud()">{{ 'action.save' | translate }}</button>
+                                </div>
                             </div>
-                            <mat-progress-bar mode="determinate" [value]="fillPct(entry)" class="rounded"></mat-progress-bar>
-                        }
-                    </div>
+                        </lib-popover>
 
-                    <!-- ACTIONS CLUSTER -->
-                    <div class="offer__acts p-2">
-                        <a [routerLink]="['/event/admin', entry.id]" data-tour="own-action-manage" matButton="filled" class="wide justify-center">
-                            <mat-icon>settings</mat-icon>
-                            {{ 'event.own.action.manage' | translate }}
-                        </a>
-                        @if (!isReadOnly(entry)) {
-                            <button matButton="outlined" data-tour="own-action-edit" (click)="edit(entry)">
-                                <mat-icon>edit</mat-icon>
-                                {{ 'event.own.action.edit' | translate }}
-                            </button>
-                        }
-                        <button matButton="outlined" data-tour="own-action-message" (click)="openBroadcast(entry)">
-                            <mat-icon>campaign</mat-icon>
-                            {{ 'event.own.action.message' | translate }}
-                        </button>
-                        @if (!isReadOnly(entry)) {
-                            <button matButton="outlined" data-tour="own-action-promote" [disabled]="!entry.shared" [matTooltip]="!entry.shared ? ('event.own.action.promoteDisabled' | translate) : ''" (click)="openShare(entry)">
-                                <mat-icon>share</mat-icon>
-                                {{ 'event.own.action.promote' | translate }}
-                            </button>
-                            <button matButton="outlined" data-tour="own-action-cancel" class="!text-error" (click)="openCancel(entry)">
-                                <mat-icon>event_busy</mat-icon>
-                                {{ 'event.own.action.cancel' | translate }}
-                            </button>
+                            <mat-menu #moreMenu="matMenu">
+                                @if (!isReadOnly(entry)) {
+                                    <button (click)="edit(entry)" mat-menu-item>
+                                        <mat-icon>edit</mat-icon>
+                                        {{ 'event.own.action.edit' | translate }}
+                                    </button>
+                                    <button (click)="openTextEdit(entry)" mat-menu-item>
+                                        <mat-icon>notes</mat-icon>
+                                        {{ 'event.action.editText' | translate }}
+                                    </button>
+                                }
+                                <button (click)="openBroadcast(entry)" mat-menu-item>
+                                    <mat-icon>campaign</mat-icon>
+                                    {{ 'event.own.action.message' | translate }}
+                                </button>
+                                <button (click)="openCopy(entry)" mat-menu-item>
+                                    <mat-icon>content_copy</mat-icon>
+                                    {{ 'event.own.action.copy' | translate }}
+                                </button>
+                                @if (!isReadOnly(entry)) {
+                                    <button (click)="openShare(entry)" [disabled]="!entry.shared" mat-menu-item>
+                                        <mat-icon>share</mat-icon>
+                                        {{ 'event.own.action.promote' | translate }}
+                                    </button>
+                                    <button (click)="openCancel(entry)" mat-menu-item>
+                                        <mat-icon>event_busy</mat-icon>
+                                        {{ 'event.own.action.cancel' | translate }}
+                                    </button>
+                                }
+                                <button (click)="openDelete(entry)" mat-menu-item>
+                                    <mat-icon>delete</mat-icon>
+                                    {{ 'event.own.action.delete' | translate }}
+                                </button>
+                            </mat-menu>
+
+                            <div class="offer-host">
+                                <article [attr.data-tour]="firstGroup && first ? 'event-card' : null" [class.offer--canceled]="entry.status === 'CANCELED'" class="offer">
+                                    <lib-event-date-tile [category]="entryCats(entry)[0] ?? ''" [date]="entry.start" class="offer__date"></lib-event-date-tile>
+
+                                    <h3 class="offer__title">
+                                        <a [routerLink]="['/event/details', entry.id]" class="hover:underline">{{ entry.title }}</a>
+                                    </h3>
+                                    <div class="offer__when">
+                                        <span>{{ entry.start | date: 'HH:mm' }} – {{ entry.finish | date: 'HH:mm' }}</span>
+                                        <span class="truncate">{{ entry.city }}</span>
+                                    </div>
+
+                                    <div class="offer__chips" data-tour="own-chips">
+                                        <button #catButton (click)="openCategories(entry, catPopover, catButton)" [attr.aria-expanded]="!!catPopover.origin()" [disabled]="isReadOnly(entry)" [style.color]="categoryStyle(entry).color" class="offer__dropdown font-medium" aria-haspopup="dialog" type="button">
+                                            <mat-icon style="font-size: 16px; width: 16px; height: 16px">{{ categoryStyle(entry).icon }}</mat-icon>
+                                            <span class="truncate">{{ entryCats(entry).join(', ') }}</span>
+                                            @if (!isReadOnly(entry)) {
+                                                <mat-icon style="font-size: 16px; width: 16px; height: 16px">expand_more</mat-icon>
+                                            }
+                                        </button>
+                                        <button #audButton (click)="openAudiences(entry, audPopover, audButton)" [attr.aria-expanded]="!!audPopover.origin()" [disabled]="isReadOnly(entry)" class="offer__dropdown" aria-haspopup="dialog" type="button">
+                                            <span class="truncate">{{ entryAuds(entry).join(', ') || ('event.own.chips.audiences' | translate) }}</span>
+                                            @if (!isReadOnly(entry)) {
+                                                <mat-icon style="font-size: 16px; width: 16px; height: 16px">expand_more</mat-icon>
+                                            }
+                                        </button>
+                                    </div>
+
+                                    <div class="offer__fill" data-tour="own-stats">
+                                        @if (entry.status === 'CANCELED') {
+                                            <span class="font-medium text-error">{{ 'event.status.CANCELED' | translate }}</span>
+                                        } @else if (entry.status === 'ENDED') {
+                                            <span>{{ 'event.status.ENDED' | translate }}</span>
+                                        } @else if (!entry.published) {
+                                            <span>{{ 'event.own.draft' | translate }}</span>
+                                        }
+                                        @if (entry.maxGuestAmount > 0) {
+                                            <div class="flex flex-wrap justify-between gap-x-2.5">
+                                                <span><b class="font-medium text-on-surface">{{ entry.amountAccepted }}/{{ entry.maxGuestAmount }}</b> {{ 'event.own.stats.registrations' | translate }}</span>
+                                                @if (entry.amountOnWaitingList > 0) {
+                                                    <span>{{ entry.amountOnWaitingList }} {{ 'event.own.stats.waitlist' | translate }}</span>
+                                                } @else {
+                                                    <span>{{ entry.remainingSpace }} {{ 'event.own.stats.free' | translate }}</span>
+                                                }
+                                            </div>
+                                            <div class="offer__meter"><span [style.width.%]="fillPct(entry)"></span></div>
+                                        }
+                                    </div>
+
+                                    <div class="offer__tools">
+                                        @if (!isReadOnly(entry)) {
+                                            <button (click)="edit(entry)" [attr.aria-label]="'event.own.action.edit' | translate" [matTooltip]="'event.own.action.edit' | translate" data-tour="own-action-edit" matIconButton type="button">
+                                                <mat-icon>edit</mat-icon>
+                                            </button>
+                                        }
+                                        <button (click)="openBroadcast(entry)" [attr.aria-label]="'event.own.action.message' | translate" [matTooltip]="'event.own.action.message' | translate" data-tour="own-action-message" matIconButton type="button">
+                                            <mat-icon>campaign</mat-icon>
+                                        </button>
+                                        @if (!isReadOnly(entry)) {
+                                            <button (click)="openShare(entry)" [attr.aria-label]="'event.own.action.promote' | translate" [disabled]="!entry.shared" [matTooltip]="(entry.shared ? 'event.own.action.promote' : 'event.own.action.promoteDisabled') | translate" data-tour="own-action-promote" disabledInteractive matIconButton type="button">
+                                                <mat-icon>share</mat-icon>
+                                            </button>
+                                            <button (click)="openCancel(entry)" [attr.aria-label]="'event.own.action.cancel' | translate" [matTooltip]="'event.own.action.cancel' | translate" class="!text-error" data-tour="own-action-cancel" matIconButton type="button">
+                                                <mat-icon>event_busy</mat-icon>
+                                            </button>
+                                        }
+                                    </div>
+
+                                    <button [attr.aria-label]="'action.more' | translate" [matMenuTriggerFor]="moreMenu" class="offer__more" data-tour="own-text" matIconButton type="button">
+                                        <mat-icon>more_vert</mat-icon>
+                                    </button>
+
+                                    @if (entry.published || isReadOnly(entry)) {
+                                        <a [routerLink]="['/event/admin', entry.id]" class="offer__act" data-tour="own-action-manage" matButton="tonal">{{ 'event.own.action.manage' | translate }}</a>
+                                    } @else {
+                                        <button (click)="publish(entry)" [disabled]="publishing()" class="offer__act" data-tour="own-action-manage" matButton="filled" type="button">{{ 'event.own.action.publish' | translate }}</button>
+                                    }
+                                </article>
+                            </div>
                         }
                     </div>
-                </article>
+                </section>
+            }
+
+            @if (hasMoreElements() && !reloading()) {
+                <button (click)="nearEnd.emit()" class="self-center" matButton="outlined" type="button">{{ 'action.loadMore' | translate }}</button>
             }
         </div>
     }
 } @else {
-    <lib-event-board-list [entries]="mapped()" [reloading]="reloading()" [layout]="listLayout()" [hasMoreElements]="hasMoreElements()" [removable]="navView() === 'saved'" (entryRemove)="removeBookmark($event)" (nearEnd)="nearEnd.emit()">
-        <ng-container emptyState>
+    <lib-event-board-list (bookmarkToggle)="toggleBookmark($event)" (nearEnd)="nearEnd.emit()" [bookmarkable]="true" [entries]="mapped()" [hasMoreElements]="hasMoreElements()" [layout]="listLayout()" [reloading]="reloading()">
+        <div class="empty-state" emptyState>
             @switch (navView()) {
                 @case ('saved') {
-                    <div class="flex flex-col items-center justify-center gap-2 py-16 text-center text-on-surface-variant text-5xl">
-                        <mat-icon inline>bookmark_border</mat-icon>
-                        <span class="text-lg font-semibold text-on-surface">{{ 'event.empty.savedTitle' | translate }}</span>
-                        <span class="text-sm">{{ 'event.empty.savedSubtitle' | translate }}</span>
-                    </div>
+                    <mat-icon>bookmark</mat-icon>
+                    <h2>{{ 'event.empty.savedTitle' | translate }}</h2>
+                    <p>{{ 'event.empty.savedSubtitle' | translate }}</p>
                 }
                 @case ('regs') {
-                    <div class="flex flex-col items-center justify-center gap-2 py-16 text-center text-on-surface-variant text-5xl">
-                        <mat-icon inline>how_to_reg</mat-icon>
-                        <span class="text-lg font-semibold text-on-surface">{{ 'event.empty.regsTitle' | translate }}</span>
-                        <span class="text-sm">{{ 'event.empty.regsSubtitle' | translate }}</span>
-                    </div>
+                    <mat-icon>event_available</mat-icon>
+                    <h2>{{ 'event.empty.regsTitle' | translate }}</h2>
+                    <p>{{ 'event.empty.regsSubtitle' | translate }}</p>
                 }
                 @default {
-                    <div class="flex flex-col items-center justify-center gap-2 py-16 text-center text-on-surface-variant text-5xl">
-                        <mat-icon inline>search_off</mat-icon>
-                        <span class="text-lg font-semibold text-on-surface">{{ 'event.empty.title' | translate }}</span>
-                        <span class="text-sm">{{ 'event.empty.subtitle' | translate }}</span>
-                    </div>
+                    <mat-icon>search_off</mat-icon>
+                    <h2>{{ 'event.empty.title' | translate }}</h2>
+                    <p>{{ 'event.empty.subtitle' | translate }}</p>
                 }
             }
-        </ng-container>
+            @if (navView() === 'all') {
+                <button (click)="resetFilter.emit()" matButton="outlined" type="button">
+                    <mat-icon>restart_alt</mat-icon>
+                    {{ 'event.filter.reset' | translate }}
+                </button>
+            } @else {
+                <a matButton="outlined" routerLink="/event">
+                    <mat-icon>explore</mat-icon>
+                    {{ 'event.board.explore' | translate }}
+                </a>
+            }
+        </div>
     </lib-event-board-list>
 }

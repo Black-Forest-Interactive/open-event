@@ -1,0 +1,65 @@
+<div class="flex items-start gap-3">
+    <span class="flex flex-col items-center justify-center flex-none w-[52px] h-[52px] rounded-xl bg-[var(--cat-musik-tint)] text-[var(--cat-musik)] text-xs font-medium">
+        @if (first(); as schedule) {
+            <b class="text-base leading-5">{{ schedule.start | date: 'EEEEEE' }}</b>
+            {{ schedule.start | date: 'HH:mm' }}
+        } @else {
+            <mat-icon>diversity_3</mat-icon>
+        }
+    </span>
+    <div class="flex-1 min-w-0">
+        <h3 class="text-base leading-[22px] font-bold text-on-surface">
+            <a (click)="$event.stopPropagation()" [routerLink]="'/group/details/' + data().id" class="underline decoration-outline underline-offset-[3px] hover:decoration-current">{{ data().title }}</a>
+        </h3>
+        @for (schedule of schedules(); track schedule.id) {
+            <p class="text-[13px] leading-[18px]">{{ schedule.start | date: 'EEEE, HH:mm' }} · {{ 'group.frequency.' + schedule.frequency | translate }}</p>
+        }
+    </div>
+    @if (data().status !== 'ACTIVE') {
+        <span class="flex-none px-2 py-[3px] rounded-full bg-surface-container text-xs font-medium">{{ 'group.status.' + data().status | translate }}</span>
+    } @else if (data().member) {
+        <span class="flex-none px-2 py-[3px] rounded-full bg-tertiary-container text-on-tertiary-container text-xs font-medium">{{ 'group.membership.active' | translate }}</span>
+    } @else if (data().requested) {
+        <span class="flex-none px-2 py-[3px] rounded-full bg-notice text-on-notice text-xs font-medium">{{ 'group.membership.requested' | translate }}</span>
+    } @else {
+        <span [class]="data().availability === 'OPEN' ? 'bg-tertiary-container text-on-tertiary-container' : 'bg-surface-container'" class="flex-none px-2 py-[3px] rounded-full text-xs font-medium">{{ 'group.availability.' + data().availability | translate }}</span>
+    }
+</div>
+<div class="flex flex-col gap-2 mt-2 md:ml-16">
+    <p class="text-sm">{{ data().shortText }}</p>
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+        <span class="flex items-center gap-1">
+            <mat-icon style="font-size: 16px; width: 16px; height: 16px">location_on</mat-icon>
+            {{ data().areaName }}
+        </span>
+        <span class="flex items-center gap-1">
+            <mat-icon style="font-size: 16px; width: 16px; height: 16px">group</mat-icon>
+            {{ (data().memberAmount === 1 ? 'group.memberOne' : 'group.memberAmount') | translate: { count: data().memberAmount } }}
+            @if (data().availability === 'OPEN' && data().freeSeats) {
+                · {{ 'group.freeSeats' | translate: { count: data().freeSeats } }}
+            }
+        </span>
+        @if (data().requestAmount > 0) {
+            <span class="flex items-center gap-1 font-medium text-on-surface">
+                <mat-icon style="font-size: 16px; width: 16px; height: 16px">person_add</mat-icon>
+                {{ (data().requestAmount === 1 ? 'group.requestOne' : 'group.requestAmount') | translate: { count: data().requestAmount } }}
+            </span>
+        }
+    </div>
+    @if (labels().length > 0) {
+        <div class="flex flex-wrap gap-1.5">
+            @for (label of labels(); track label) {
+                <span class="px-2 py-[3px] rounded-full bg-surface-container text-xs text-on-surface">{{ label }}</span>
+            }
+        </div>
+    }
+    <portal-group-properties [compact]="true" [values]="values()" class="empty:hidden"></portal-group-properties>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+        @for (leader of data().leaders; track leader.id) {
+            <span class="flex items-center gap-1.5">
+                <lib-avatar [name]="leader | accountDisplayName" size="sm"></lib-avatar>
+                {{ leader | accountDisplayName }}
+            </span>
+        }
+    </div>
+</div>

@@ -1,6 +1,6 @@
 <mat-toolbar>
     <div class="flex items-center gap-2 max-w-[680px] mx-auto w-full">
-        <button (click)="cancel()" mat-mini-fab>
+        <button [attr.aria-label]="'action.back' | translate" (click)="cancel()" mat-mini-fab>
             <mat-icon>arrow_back</mat-icon>
         </button>
         <span class="ps-2 font-medium">{{ "event.change.create" | translate }}</span>

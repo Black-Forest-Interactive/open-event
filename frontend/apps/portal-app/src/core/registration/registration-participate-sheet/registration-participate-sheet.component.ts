@@ -3,10 +3,10 @@ import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bott
 import { Observable } from 'rxjs'
 import { EventInfo, Participant, ParticipateRequest, ParticipateResponse } from '@open-event/core'
 import { downloadIcs } from '@open-event/shared'
+import { EventStripComponent, StepperInputComponent } from '@open-event/ui'
 import { TranslatePipe } from '@ngx-translate/core'
 import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
-import { DatePipe } from '@angular/common'
 import { MatFormField, MatLabel } from '@angular/material/form-field'
 import { MatInput } from '@angular/material/input'
 
@@ -21,7 +21,7 @@ export interface RegistrationParticipateSheetData {
   selector: 'portal-registration-participate-sheet',
   templateUrl: './registration-participate-sheet.component.html',
   styleUrl: './registration-participate-sheet.component.scss',
-  imports: [TranslatePipe, MatButton, MatIconButton, MatIcon, DatePipe, MatFormField, MatLabel, MatInput],
+  imports: [TranslatePipe, MatButton, MatIconButton, MatIcon, MatFormField, MatLabel, MatInput, EventStripComponent, StepperInputComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RegistrationParticipateSheetComponent {
@@ -48,14 +48,6 @@ export class RegistrationParticipateSheetComponent {
   })
   readonly willWaitlist = computed(() => this.persons() > this.remaining())
   readonly maxPersons = computed(() => Math.max(1, this.data.info.registration?.registration.maxGuestAmount ?? 1))
-
-  increment() {
-    if (this.persons() < this.maxPersons()) this.persons.set(this.persons() + 1)
-  }
-
-  decrement() {
-    if (this.persons() > 1) this.persons.set(this.persons() - 1)
-  }
 
   submit() {
     if (this.submitting()) return

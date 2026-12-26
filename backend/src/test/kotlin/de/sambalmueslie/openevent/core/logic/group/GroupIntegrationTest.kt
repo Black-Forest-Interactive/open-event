@@ -138,7 +138,8 @@ class GroupIntegrationTest : TimeBasedTest() {
     fun properties() {
         val actor = AccountTestData.createActor(accountStorage)
         val area = createArea(actor)
-        val focus = propertyService.create(actor, PropertyChangeRequest("focus", PropertyType.NUMBER, 1, 5), emptyMap())
+        val focus = propertyService.create(actor, PropertyChangeRequest("focus", PropertyType.NUMBER, 1, 5, "1 = few, 5 = many"), emptyMap())
+        assertEquals("1 = few, 5 = many", propertyService.get(focus.id)!!.description)
         val childcare = propertyService.create(actor, PropertyChangeRequest("childcare", PropertyType.BOOLEAN), emptyMap())
 
         val request = groupRequest(area, properties = mapOf(childcare.id to "true", focus.id to "3"))

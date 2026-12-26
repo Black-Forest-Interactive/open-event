@@ -1,13 +1,10 @@
 import { Component, computed, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core'
 import { Address, AddressChangeRequest, AddressReadAPI, Audience, AudienceReadAPI, Category, CategoryReadAPI, Event, EventChangeRequest, EventContact, EventInfo, EventReadAPI } from '@open-event/core'
 import { EventChangeComponent } from '@open-event/ui'
-import { MatToolbar } from '@angular/material/toolbar'
 import { MatBottomSheet } from '@angular/material/bottom-sheet'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { MatIcon } from '@angular/material/icon'
 import { MatIconButton } from '@angular/material/button'
-import { MatTooltip } from '@angular/material/tooltip'
-import { MatCard } from '@angular/material/card'
 import { AddressService, AudienceService, CategoryService, EventService } from '@open-event/portal'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -20,7 +17,7 @@ import { EventBroadcastSheetComponent } from '../../announcement/event-broadcast
 
 @Component({
   selector: 'portal-event-edit',
-  imports: [EventChangeComponent, MatIcon, MatIconButton, MatTooltip, MatToolbar, TranslatePipe, LoadingBarComponent, MatCard],
+  imports: [EventChangeComponent, MatIcon, MatIconButton, TranslatePipe, LoadingBarComponent],
   templateUrl: './event-edit.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './event-edit.component.scss'

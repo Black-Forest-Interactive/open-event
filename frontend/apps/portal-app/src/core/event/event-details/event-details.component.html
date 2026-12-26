@@ -1,52 +1,43 @@
-<button (click)="goBack()" class="!text-on-surface-variant mx-3 mt-3 self-start" matButton="text">
-    <mat-icon>arrow_back</mat-icon>{{ 'action.back' | translate }}
-</button>
-<mat-card appearance="outlined" class="m-0 sm:!m-3 !pb-3 overflow-hidden">
-    <portal-event-details-banner [bookmarked]="isBookmarked()" [data]="info()" (toggleBookmark)="toggleBookmark()" (share)="shareEvent()"></portal-event-details-banner>
-    <lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
-    @if (info()) {
-        <div class="flex flex-col lg:flex-row gap-3 lg:justify-stretch px-3 pt-3 pb-20 lg:pb-3">
-            <div class="flex flex-col flex-auto min-w-0">
-                <portal-event-details-info [info]="info()!" data-tour="details-info"/>
-                <portal-event-host-block [contact]="contact()" [info]="info()!" data-tour="details-host"/>
+<portal-event-details-banner (back)="goBack()" (share)="shareEvent()" (toggleBookmark)="toggleBookmark()" [bookmarked]="isBookmarked()" [data]="info()"></portal-event-details-banner>
+<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
+@if (info(); as info) {
+    <div class="page-content flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_328px] lg:gap-4 lg:items-start">
+        <div class="contents lg:flex lg:flex-col lg:gap-4 lg:min-w-0">
+            <portal-event-details-info [info]="info" class="panel order-1" data-tour="details-info"/>
+            <article class="panel order-3 flex flex-col gap-4 *:not-first:border-t *:not-first:border-outline-variant *:not-first:pt-4">
+                @if (longText()) {
+                    <section>
+                        <h2>{{ 'event.detail.about' | translate }}</h2>
+                        <div [innerHTML]="longText()" class="prose prose-sm max-w-[68ch]"></div>
+                    </section>
+                }
+                <portal-event-host-block [contact]="contact()" [info]="info" class="block" data-tour="details-host"/>
                 @if (canEdit()) {
-                    <portal-event-guest-list [info]="info()!" data-tour="details-guests"/>
+                    <portal-event-guest-list [info]="info" class="block" data-tour="details-guests"/>
                 } @else if (registration()) {
-                    <portal-event-participants-stack [info]="info()!" [userParticipant]="userParticipant()"/>
+                    <portal-event-participants-stack [info]="info" [userParticipant]="userParticipant()" class="block"/>
                 }
-            </div>
-            <div class="flex flex-col gap-3 lg:w-80 lg:shrink-0 lg:self-start">
-                @if (registration()) {
-                    <mat-card appearance="outlined" data-tour="details-registration">
-                        <portal-registration-details (admin)="openAdmin()" (broadcast)="openBroadcast()"
-                                                      (cancelEvent)="cancelEvent()" (cancelParticipation)="cancelSelf()"
-                                                      (deleteEvent)="deleteEvent()" (duplicate)="copyEvent()" (edit)="editSelf()"
-                                                      (participate)="participateSelf()" (promote)="shareEvent()"
-                                                      (publish)="publishEvent()"
-                                                      [info]="info()!" [reloading]="registrationReloading()"
-                                                      [userParticipant]="userParticipant()"/>
-                    </mat-card>
-                }
-                @if (canViewAnnouncements()) {
-                    <mat-card appearance="outlined">
-                        <portal-event-announcements [eventId]="info()!.event.id"/>
-                    </mat-card>
-                }
-                @if (location()) {
-                    <mat-card appearance="outlined" data-tour="details-location">
-                        <portal-event-details-location [info]="info()!"/>
-                    </mat-card>
-                }
-                @if (canEdit() && !readOnly()) {
-                    <mat-card appearance="outlined" data-tour="details-share-settings">
-                        <portal-share-settings [info]="info()!" [reloading]="reloading()" (changed)="onSharingChanged($event)"/>
-                    </mat-card>
-                }
-            </div>
+            </article>
         </div>
+        <div class="contents lg:flex lg:flex-col lg:gap-4 lg:min-w-0">
+            @if (registration()) {
+                <portal-registration-details (admin)="openAdmin()" (broadcast)="openBroadcast()" (cancelEvent)="cancelEvent()" (cancelParticipation)="cancelSelf()"
+                                              (deleteEvent)="deleteEvent()" (duplicate)="copyEvent()" (edit)="editSelf()" (participate)="participateSelf()" (promote)="shareEvent()"
+                                              (publish)="publishEvent()" [info]="info" [reloading]="registrationReloading()" [userParticipant]="userParticipant()"
+                                              class="panel order-2" data-tour="details-registration"/>
+            }
+            @if (canViewAnnouncements()) {
+                <portal-event-announcements [eventId]="info.event.id" class="panel order-4"/>
+            }
+            @if (location()) {
+                <portal-event-details-location [info]="info" class="panel order-4" data-tour="details-location"/>
+            }
+            @if (canEdit() && !readOnly()) {
+                <portal-share-settings (changed)="onSharingChanged($event)" [info]="info" [reloading]="reloading()" class="panel order-4" data-tour="details-share-settings"/>
+            }
+        </div>
+    </div>
+    @if (canParticipate()) {
+        <portal-event-bookbar (participate)="participateSelf()" [info]="info" [reloading]="registrationReloading()" class="page-bar md:!hidden"/>
     }
-</mat-card>
-@if (info() && registration()) {
-    <portal-event-bookbar (cancelParticipation)="cancelSelf()" (edit)="editSelf()" (participate)="participateSelf()" [info]="info()!"
-                          [reloading]="registrationReloading()" [userParticipant]="userParticipant()"/>
 }

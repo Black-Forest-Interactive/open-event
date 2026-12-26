@@ -1,0 +1,244 @@
+<header class="page-head">
+    <button (click)="cancel()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ (routeId() ? 'group.edit.title' : 'group.create') | translate }}</h1>
+        <p class="truncate">{{ info()?.group?.title }}</p>
+    </div>
+    @if (canDelete()) {
+        <button (click)="delete()" [attr.aria-label]="'group.dialog.delete.title' | translate" [disabled]="saving()" matIconButton type="button">
+            <mat-icon>delete</mat-icon>
+        </button>
+    }
+</header>
+<lib-loading-bar [reloading]="reloading() || saving()"></lib-loading-bar>
+@if (ready() && options(); as options) {
+    <form (ngSubmit)="save()" [formGroup]="fg">
+        <div class="page-content grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-4 items-start text-sm text-on-surface-variant">
+            <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                <section class="panel flex flex-col gap-4">
+                    <h2 class="!mb-0">{{ 'group.edit.about' | translate }}</h2>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'group.form.title' | translate }}</mat-label>
+                        <input formControlName="title" matInput maxlength="255">
+                        <mat-error>{{ 'group.form.error.title' | translate }}</mat-error>
+                    </mat-form-field>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'group.form.shortText' | translate }}</mat-label>
+                        <textarea #shortText formControlName="shortText" matInput maxlength="255" rows="2"></textarea>
+                        <mat-hint>{{ 'group.form.hint.shortText' | translate }}</mat-hint>
+                        <mat-hint align="end">{{ shortText.value.length }}/255</mat-hint>
+                        <mat-error>{{ 'group.form.error.shortText' | translate }}</mat-error>
+                    </mat-form-field>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'group.form.longText' | translate }}</mat-label>
+                        <textarea formControlName="longText" matInput rows="5"></textarea>
+                    </mat-form-field>
+                </section>
+
+                <section class="panel flex flex-col gap-4">
+                    <h2 class="!mb-0">{{ 'group.edit.schedule' | translate }}</h2>
+                    @for (schedule of schedules.controls; track schedule) {
+                        <div [formGroup]="schedule" class="flex flex-col gap-3 not-first-of-type:border-t not-first-of-type:border-outline-variant not-first-of-type:pt-4">
+                            <div class="flex items-start gap-2">
+                                <mat-form-field class="dense-1 flex-1" subscriptSizing="dynamic">
+                                    <mat-label>{{ 'group.form.date' | translate }}</mat-label>
+                                    <input [matDatepicker]="picker" formControlName="date" matInput>
+                                    <mat-datepicker-toggle [for]="picker" matSuffix></mat-datepicker-toggle>
+                                    <mat-datepicker #picker></mat-datepicker>
+                                    <mat-hint>{{ 'group.form.hint.date' | translate }}</mat-hint>
+                                    <mat-error>{{ 'group.form.error.date' | translate }}</mat-error>
+                                </mat-form-field>
+                                <button (click)="removeSchedule($index)" [attr.aria-label]="'group.action.removeSchedule' | translate" matIconButton type="button">
+                                    <mat-icon>close</mat-icon>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                    <mat-label>{{ 'group.form.startTime' | translate }}</mat-label>
+                                    <input formControlName="startTime" matInput type="time">
+                                </mat-form-field>
+                                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                    <mat-label>{{ 'group.form.endTime' | translate }}</mat-label>
+                                    <input formControlName="endTime" matInput type="time">
+                                </mat-form-field>
+                            </div>
+                            @if (schedule.hasError('endBeforeStart')) {
+                                <p class="text-xs text-error">{{ 'group.form.error.endTime' | translate }}</p>
+                            }
+                            <mat-button-toggle-group [aria-label]="'group.form.frequency' | translate" [hideSingleSelectionIndicator]="true" class="self-start max-w-full" formControlName="frequency">
+                                @for (frequency of frequencies; track frequency) {
+                                    <mat-button-toggle [value]="frequency">{{ 'group.frequency.' + frequency | translate }}</mat-button-toggle>
+                                }
+                            </mat-button-toggle-group>
+                        </div>
+                    }
+                    <button (click)="addSchedule()" class="self-start" matButton="outlined" type="button">
+                        <mat-icon>add</mat-icon>
+                        {{ 'group.action.addSchedule' | translate }}
+                    </button>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'group.form.area' | translate }}</mat-label>
+                        <mat-select formControlName="areaId">
+                            @for (area of options.areas; track area.id) {
+                                <mat-option [value]="area.id">{{ area.name }}</mat-option>
+                            }
+                        </mat-select>
+                        <mat-hint>{{ (options.areas.length > 0 ? 'group.form.hint.area' : 'group.form.hint.noArea') | translate }}</mat-hint>
+                        <mat-error>{{ 'group.form.error.area' | translate }}</mat-error>
+                    </mat-form-field>
+                    @if (selectedAreas().length > 0) {
+                        <lib-area-map [areas]="selectedAreas()" [scrollWheelZoom]="false" class="h-[170px] rounded-lg"></lib-area-map>
+                    }
+                </section>
+            </div>
+
+            <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                <section class="panel flex flex-col gap-4">
+                    <h2 class="!mb-0">{{ 'group.edit.visibility' | translate }}</h2>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'group.form.status' | translate }}</mat-label>
+                        <mat-select formControlName="status">
+                            @for (status of statusOptions; track status) {
+                                <mat-option [value]="status">{{ 'group.status.' + status | translate }}</mat-option>
+                            }
+                        </mat-select>
+                        <mat-hint>{{ 'group.form.hint.status' | translate }}</mat-hint>
+                    </mat-form-field>
+                </section>
+
+                <section class="panel flex flex-col gap-4">
+                    <h2 class="!mb-0">{{ 'group.edit.members' | translate }}</h2>
+                    <mat-slide-toggle formControlName="openForRequests">{{ 'group.form.openForRequests' | translate }}</mat-slide-toggle>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'group.form.maxMembers' | translate }}</mat-label>
+                        <input formControlName="maxMembers" matInput min="1" type="number">
+                        <mat-hint>{{ 'group.form.hint.maxMembers' | translate }}</mat-hint>
+                        <mat-error>{{ 'group.form.error.maxMembers' | translate }}</mat-error>
+                    </mat-form-field>
+                </section>
+
+                @if (options.audiences.length > 0 || options.categories.length > 0) {
+                    <section class="panel flex flex-col gap-4">
+                        <h2 class="!mb-0">{{ 'group.edit.audience' | translate }}</h2>
+                        @if (options.audiences.length > 0) {
+                            <div>
+                                <h3 class="mb-2 font-medium text-on-surface">{{ 'group.form.audiences' | translate }}</h3>
+                                <div class="flex flex-wrap gap-1.5">
+                                    @for (audience of options.audiences; track audience.id) {
+                                        <button (click)="toggle(fg.controls.audienceIds, audience.id)" [attr.aria-pressed]="fg.controls.audienceIds.value.includes(audience.id)" class="choice-chip" type="button">{{ audience.name }}</button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        @if (options.categories.length > 0) {
+                            <div>
+                                <h3 class="mb-2 font-medium text-on-surface">{{ 'group.form.categories' | translate }}</h3>
+                                <div class="flex flex-wrap gap-1.5">
+                                    @for (category of options.categories; track category.id) {
+                                        <button (click)="toggle(fg.controls.categoryIds, category.id)" [attr.aria-pressed]="fg.controls.categoryIds.value.includes(category.id)" class="choice-chip" type="button">{{ category.name }}</button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </section>
+                }
+
+                @if (options.properties.length > 0) {
+                    <section [formGroup]="properties" class="panel flex flex-col gap-4">
+                        <h2 class="!mb-0">{{ 'group.detail.profile' | translate }}</h2>
+                        @for (property of options.properties; track property.id) {
+                            @let control = properties.controls[property.id];
+                            @if (isRating(property)) {
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h3 class="font-medium text-on-surface">{{ property.name }}</h3>
+                                        @if (control.value) {
+                                            <button (click)="control.setValue('')" class="text-xs underline cursor-pointer" type="button">{{ 'group.action.clear' | translate }}</button>
+                                        }
+                                    </div>
+                                    <div [attr.aria-label]="property.name" class="flex gap-1" role="group">
+                                        @for (step of toSteps(property); track step) {
+                                            <button (click)="control.setValue('' + step)" [attr.aria-pressed]="control.value === '' + step"
+                                                    [class]="control.value === '' + step ? 'bg-primary text-on-primary border-transparent' : step < +control.value ? 'bg-surface-container text-on-surface border-transparent' : 'border-outline-variant'"
+                                                    class="flex-1 h-9 rounded border text-[13px] cursor-pointer" type="button">{{ step }}</button>
+                                        }
+                                    </div>
+                                </div>
+                            } @else if (property.type === 'BOOLEAN') {
+                                <mat-slide-toggle (change)="control.setValue('' + $event.checked)" [checked]="control.value === 'true'">{{ property.name }}</mat-slide-toggle>
+                            } @else {
+                                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                    <mat-label>{{ property.name }}</mat-label>
+                                    <input [formControlName]="'' + property.id" [inputMode]="property.type === 'NUMBER' ? 'numeric' : 'text'" matInput>
+                                    @if (property.type === 'NUMBER' && property.minValue !== null && property.maxValue !== null) {
+                                        <mat-hint>{{ property.minValue }} – {{ property.maxValue }}</mat-hint>
+                                    }
+                                    <mat-error>{{ 'group.form.error.property' | translate }}</mat-error>
+                                </mat-form-field>
+                            }
+                            @if (property.description) {
+                                <p class="-mt-2 text-xs">{{ property.description }}</p>
+                            }
+                        }
+                    </section>
+                }
+
+                <section class="panel flex flex-col gap-4">
+                    <h2 class="!mb-0">{{ 'group.channel.title' | translate }}</h2>
+                    @for (channel of channels.controls; track channel) {
+                        <div [formGroup]="channel" class="flex flex-col gap-3">
+                            <div class="flex items-start gap-2">
+                                <mat-form-field class="dense-1 flex-1" subscriptSizing="dynamic">
+                                    <mat-label>{{ 'group.form.channelType' | translate }}</mat-label>
+                                    <mat-select formControlName="type">
+                                        @for (type of channelTypes; track type) {
+                                            <mat-option [value]="type">{{ 'group.channel.type.' + type | translate }}</mat-option>
+                                        }
+                                    </mat-select>
+                                </mat-form-field>
+                                <button (click)="removeChannel($index)" [attr.aria-label]="'group.action.removeChannel' | translate" matIconButton type="button">
+                                    <mat-icon>close</mat-icon>
+                                </button>
+                            </div>
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'group.form.channelName' | translate }}</mat-label>
+                                <input formControlName="name" matInput maxlength="255">
+                                <mat-error>{{ 'group.form.error.channelName' | translate }}</mat-error>
+                            </mat-form-field>
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ (channel.controls.type.value === 'MAIL' ? 'group.form.channelMail' : 'group.form.channelUrl') | translate }}</mat-label>
+                                <input formControlName="url" matInput maxlength="240">
+                                <mat-error>{{ 'group.form.error.channelUrl' | translate }}</mat-error>
+                            </mat-form-field>
+                            @if (channel.hasError('url') && channel.controls.url.touched) {
+                                <p class="text-xs text-error">{{ 'group.form.error.channelUrl' | translate }}</p>
+                            }
+                        </div>
+                    }
+                    <button (click)="addChannel()" class="self-start" matButton="outlined" type="button">
+                        <mat-icon>add</mat-icon>
+                        {{ 'group.action.addChannel' | translate }}
+                    </button>
+                    <p class="text-[13px] leading-[18px]">{{ 'group.channel.hint' | translate }}</p>
+                </section>
+            </div>
+        </div>
+        <div class="page-bar !justify-end">
+            <button (click)="cancel()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+            <button [disabled]="saving()" matButton="filled" type="submit">
+                <mat-icon>check</mat-icon>
+                {{ 'action.save' | translate }}
+            </button>
+        </div>
+    </form>
+} @else if (!reloading()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>lock</mat-icon>
+            <h2>{{ 'group.message.notEditable' | translate }}</h2>
+            <a matButton="outlined" routerLink="/group">{{ 'group.action.overview' | translate }}</a>
+        </div>
+    </div>
+}

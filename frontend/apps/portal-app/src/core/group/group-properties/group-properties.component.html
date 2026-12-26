@@ -1,0 +1,15 @@
+<div [class]="compact() ? 'flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-on-surface-variant' : 'grid gap-2 text-sm font-medium text-on-surface'">
+    @for (rating of ratings(); track rating.id) {
+        <div [class]="compact() ? 'flex items-center gap-1.5' : 'grid grid-cols-[minmax(0,170px)_auto] items-center justify-start gap-3.5'">
+            <span class="truncate">{{ rating.name }}</span>
+            <span [attr.aria-label]="'group.property.rating' | translate: { value: rating.value, max: rating.steps.length }" class="flex gap-[3px]" role="img">
+                @for (step of rating.steps; track step) {
+                    <i [class]="(compact() ? 'w-2.5 h-1.5' : 'w-[18px] h-2') + ' rounded-full ' + (step <= rating.value ? 'bg-primary' : 'bg-surface-container-high')"></i>
+                }
+            </span>
+            @if (!compact() && rating.description) {
+                <small class="col-span-2 -mt-1 text-xs font-normal text-on-surface-variant">{{ rating.description }}</small>
+            }
+        </div>
+    }
+</div>

@@ -1,5 +1,5 @@
 import { Component, computed, inject, resource, ChangeDetectionStrategy } from '@angular/core'
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog'
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle } from '@angular/material/dialog'
 import { MatIcon } from '@angular/material/icon'
 import { MatIconButton } from '@angular/material/button'
 import { TranslatePipe } from '@ngx-translate/core'
@@ -11,7 +11,7 @@ import { EventShareSheetData } from '../event-share-sheet/event-share-sheet.comp
 @Component({
   selector: 'portal-event-share-dialog',
   templateUrl: './event-share-dialog.component.html',
-  imports: [ShareDetailsComponent, MatIcon, MatIconButton, TranslatePipe, LoadingBarComponent],
+  imports: [MatDialogTitle, ShareDetailsComponent, MatIcon, MatIconButton, TranslatePipe, LoadingBarComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventShareDialogComponent {

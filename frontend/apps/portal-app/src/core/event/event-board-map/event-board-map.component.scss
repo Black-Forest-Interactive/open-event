@@ -1,6 +1,4 @@
 .map-container {
-  min-height: 750px;
-  width: 100%;
-  border-radius: inherit;
+  height: max(420px, calc(100dvh - 220px));
   overflow: hidden;
 }

@@ -1,0 +1,48 @@
+<h2>{{ 'group.reference.title' | translate }}</h2>
+<div class="flex flex-col">
+    @for (reference of references(); track reference.id) {
+        <div class="flex items-center">
+            <a [href]="reference.url" class="flex flex-1 min-w-0 items-center gap-3 py-2 text-on-surface" rel="noopener noreferrer" target="_blank">
+                <mat-icon class="flex-none">link</mat-icon>
+                <strong class="font-medium break-words min-w-0">{{ reference.title }}</strong>
+            </a>
+            @if (canChange()) {
+                <button (click)="edit(reference)" [attr.aria-label]="'group.reference.edit' | translate" [disabled]="saving()" matIconButton type="button">
+                    <mat-icon>edit</mat-icon>
+                </button>
+                <button (click)="remove(reference)" [attr.aria-label]="'group.dialog.reference.title' | translate" [disabled]="saving()" class="-ml-2.5" matIconButton type="button">
+                    <mat-icon>delete</mat-icon>
+                </button>
+            }
+        </div>
+    } @empty {
+        @if (error()) {
+            <p>{{ 'action.error' | translate }}</p>
+        } @else if (!loading()) {
+            <p>{{ 'group.reference.empty' | translate }}</p>
+        }
+    }
+</div>
+@if (editing()) {
+    <form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-3 mt-3">
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'group.reference.name' | translate }}</mat-label>
+            <input formControlName="title" matInput maxlength="255">
+            <mat-error>{{ 'group.reference.error.name' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'group.reference.url' | translate }}</mat-label>
+            <input formControlName="url" matInput maxlength="2000" placeholder="https://" type="url">
+            <mat-error>{{ 'group.reference.error.url' | translate }}</mat-error>
+        </mat-form-field>
+        <div class="flex justify-end gap-2">
+            <button (click)="close()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+            <button [disabled]="saving()" matButton="filled" type="submit">{{ 'action.save' | translate }}</button>
+        </div>
+    </form>
+} @else if (canChange()) {
+    <button (click)="create()" class="mt-2" matButton="outlined" type="button">
+        <mat-icon>add</mat-icon>
+        {{ 'group.reference.create' | translate }}
+    </button>
+}

@@ -15,7 +15,12 @@ class ChannelCrudServiceTest {
 
     @Test
     fun validRequests() {
-        listOf(chat, mail, chat.copy(type = ChannelType.SIGNAL, url = "https://signal.group/#abc")).forEach { service.isValid(it) }
+        listOf(
+            chat, mail,
+            chat.copy(type = ChannelType.SIGNAL, url = "https://signal.group/#abc"),
+            chat.copy(type = ChannelType.THREEMA, url = "https://threema.group/join#abc"),
+            chat.copy(type = ChannelType.OTHER, url = "https://chat.example.com/room"),
+        ).forEach { service.isValid(it) }
     }
 
     @Test
@@ -28,6 +33,7 @@ class ChannelCrudServiceTest {
             chat.copy(url = "https://"),
             chat.copy(url = mail.url),
             chat.copy(url = "https://example.com/" + "a".repeat(255)),
+            chat.copy(type = ChannelType.OTHER, url = "javascript:alert(1)"),
             mail.copy(url = chat.url),
             mail.copy(url = "mailto:group"),
         ).forEach { assertThrows(InvalidRequestException::class.java, { service.isValid(it) }, it.url) }

@@ -1,0 +1,206 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <p class="flex-1 !text-sm">{{ 'group.title' | translate }}</p>
+    @if (info()?.group?.status === 'ACTIVE') {
+        <button (click)="share()" [attr.aria-label]="'action.share' | translate" [matTooltip]="'action.share' | translate" matIconButton type="button">
+            <mat-icon>share</mat-icon>
+        </button>
+    }
+    @if (canEdit()) {
+        <a [attr.aria-label]="'action.edit' | translate" [matTooltip]="'action.edit' | translate" [routerLink]="'/group/edit/' + info()?.group?.id" matIconButton>
+            <mat-icon>edit</mat-icon>
+        </a>
+    }
+</header>
+<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
+@if (info(); as info) {
+    <div class="page-content flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_328px] lg:gap-4 lg:items-start text-sm text-on-surface-variant">
+        <div class="contents lg:flex lg:flex-col lg:gap-4 lg:min-w-0">
+            <article class="panel order-1">
+                <div class="flex items-start gap-4">
+                    <span class="grid place-items-center flex-none w-16 h-16 rounded-2xl bg-[var(--cat-musik-tint)] text-[var(--cat-musik)]">
+                        <mat-icon style="font-size: 34px; width: 34px; height: 34px">diversity_3</mat-icon>
+                    </span>
+                    <div class="min-w-0">
+                        @if (info.group.status !== 'ACTIVE') {
+                            <span class="inline-block mb-1.5 px-2 py-[3px] rounded-full bg-notice text-on-notice text-xs font-medium">{{ 'group.status.' + info.group.status | translate }}</span>
+                        } @else {
+                            <span [class]="info.availability === 'OPEN' ? 'bg-tertiary-container text-on-tertiary-container' : 'bg-surface-container'" class="inline-block mb-1.5 px-2 py-[3px] rounded-full text-xs font-medium">{{ 'group.availability.' + info.availability | translate }}</span>
+                        }
+                        <h1 class="text-2xl leading-8 font-bold text-on-surface">{{ info.group.title }}</h1>
+                        <p class="text-[15px]">{{ info.group.shortText }}</p>
+                    </div>
+                </div>
+                <div class="grid gap-4 mt-4 pt-4 border-t border-outline-variant sm:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
+                    @for (schedule of info.schedules; track schedule.id) {
+                        <div class="flex items-start gap-3">
+                            <mat-icon class="flex-none">event_repeat</mat-icon>
+                            <span>
+                                <strong class="block font-medium text-on-surface">{{ schedule.start | date: 'EEEE' }}, {{ schedule.start | date: 'HH:mm' }} – {{ schedule.finish | date: 'HH:mm' }}</strong>
+                                {{ 'group.frequency.' + schedule.frequency | translate }}
+                            </span>
+                        </div>
+                    }
+                    @if (info.area; as area) {
+                        <div class="flex items-start gap-3">
+                            <mat-icon class="flex-none">location_on</mat-icon>
+                            <span>
+                                <strong class="block font-medium text-on-surface">{{ area.name }}</strong>
+                                {{ 'group.detail.areaHint' | translate }}
+                            </span>
+                        </div>
+                    }
+                    <div class="flex items-start gap-3">
+                        <mat-icon class="flex-none">group</mat-icon>
+                        <span>
+                            <strong class="block font-medium text-on-surface">{{ (info.memberCount === 1 ? 'group.memberOne' : 'group.memberAmount') | translate: { count: info.memberCount } }}</strong>
+                            @if (info.availability === 'OPEN' && info.freeSeats) {
+                                {{ 'group.freeSeats' | translate: { count: info.freeSeats } }}
+                            }
+                        </span>
+                    </div>
+                </div>
+                @if (labels().length > 0) {
+                    <div class="flex flex-wrap gap-1.5 mt-4">
+                        @for (label of labels(); track label) {
+                            <span class="px-2 py-[3px] rounded-full bg-surface-container text-xs text-on-surface">{{ label }}</span>
+                        }
+                    </div>
+                }
+                @if (hasRatings()) {
+                    <section class="mt-4 pt-4 border-t border-outline-variant">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-3 mb-1">
+                            <h2>{{ 'group.detail.profile' | translate }}</h2>
+                            <small class="text-xs">{{ 'group.detail.profileHint' | translate }}</small>
+                        </div>
+                        <portal-group-properties [values]="properties()"></portal-group-properties>
+                    </section>
+                }
+            </article>
+            @if (info.group.longText || info.next.length > 0) {
+                <article class="panel order-3 flex flex-col gap-4 *:not-first:border-t *:not-first:border-outline-variant *:not-first:pt-4">
+                    @if (info.group.longText) {
+                        <section>
+                            <h2>{{ 'group.detail.about' | translate }}</h2>
+                            <p class="max-w-[68ch] whitespace-pre-line">{{ info.group.longText }}</p>
+                        </section>
+                    }
+                    @if (info.next.length > 0) {
+                        <section>
+                            <h2>{{ 'group.detail.next' | translate }}</h2>
+                            <div class="flex flex-col gap-2">
+                                @for (occurrence of info.next; track occurrence.start) {
+                                    <div class="flex items-center gap-3 p-2 rounded-lg bg-surface">
+                                        <lib-event-date-tile [date]="occurrence.start" category="Gemeinschaft"></lib-event-date-tile>
+                                        <div>
+                                            <strong class="block font-medium text-on-surface">{{ occurrence.start | date: 'EEEE, d. MMMM' }}</strong>
+                                            <span class="text-[13px]">{{ occurrence.start | date: 'HH:mm' }} – {{ occurrence.finish | date: 'HH:mm' }}</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </section>
+                    }
+                </article>
+            }
+            @if (active()) {
+                <portal-group-announcements [canWrite]="info.canWriteAnnouncements" [groupId]="info.group.id" class="panel block order-3"></portal-group-announcements>
+                <portal-group-events [groupId]="info.group.id" class="panel block order-3"></portal-group-events>
+            }
+        </div>
+        <div class="contents lg:flex lg:flex-col lg:gap-4 lg:min-w-0">
+            @if (active()) {
+                <section class="panel order-2">
+                    <h2>{{ 'group.detail.own' | translate }}</h2>
+                    @if (canEdit()) {
+                        <h3 class="flex items-center gap-2 mb-1.5 text-[13px] font-medium">
+                            {{ 'group.detail.requests' | translate }}
+                            <b class="px-[7px] rounded-full bg-surface-container text-on-surface font-medium">{{ requests().length }}</b>
+                        </h3>
+                        @for (request of requests(); track request.id) {
+                            <div class="flex items-center gap-2.5 py-1.5">
+                                <lib-avatar [name]="request.account | accountDisplayName" size="sm"></lib-avatar>
+                                <span class="flex-1 min-w-0">
+                                    <strong class="block font-medium text-on-surface">{{ request.account | accountDisplayName }}</strong>
+                                    <small class="block text-xs whitespace-pre-line break-words">{{ request.note }}</small>
+                                </span>
+                                <button (click)="confirm(request)" [attr.aria-label]="'group.action.confirm' | translate" [disabled]="processing()" [matTooltip]="'group.action.confirm' | translate" matIconButton type="button">
+                                    <mat-icon>check</mat-icon>
+                                </button>
+                                <button (click)="reject(request)" [attr.aria-label]="'group.action.reject' | translate" [disabled]="processing()" [matTooltip]="'group.action.reject' | translate" class="-ml-2.5" matIconButton type="button">
+                                    <mat-icon>close</mat-icon>
+                                </button>
+                            </div>
+                        } @empty {
+                            <p class="text-[13px]">{{ 'group.detail.noRequests' | translate }}</p>
+                        }
+                    }
+                    <h3 class="flex items-center gap-2 mt-3.5 mb-1.5 text-[13px] font-medium">
+                        {{ 'group.detail.members' | translate }}
+                        <b class="px-[7px] rounded-full bg-surface-container text-on-surface font-medium">{{ members().length }}</b>
+                    </h3>
+                    <div class="flex flex-wrap gap-1.5">
+                        @for (member of members(); track member.id) {
+                            <lib-avatar [matTooltip]="member.account | accountDisplayName" [name]="member.account | accountDisplayName" size="sm"></lib-avatar>
+                        }
+                    </div>
+                    <div class="flex flex-wrap gap-1 mt-2.5 -ml-3">
+                        <a [routerLink]="'/group/members/' + info.group.id" matButton="text">
+                            <mat-icon>list</mat-icon>
+                            {{ 'group.action.members' | translate }}
+                        </a>
+                        @if (canLeave()) {
+                            <button (click)="leave()" [disabled]="processing()" class="btn-danger" matButton="text" type="button">
+                                <mat-icon>logout</mat-icon>
+                                {{ 'group.action.leave' | translate }}
+                            </button>
+                        }
+                    </div>
+                </section>
+            } @else if (showJoin()) {
+                <portal-group-join (changed)="reload()" [info]="info" class="panel block order-2"></portal-group-join>
+                @if (info.hasChannels) {
+                    <section class="panel order-2">
+                        <h2>{{ 'group.channel.title' | translate }}</h2>
+                        <p>{{ 'group.channel.visitorHint' | translate }}</p>
+                    </section>
+                }
+            }
+            @if (info.leaders.length > 0) {
+                <section class="panel order-4">
+                    <h2>{{ 'group.detail.leaders' | translate }}</h2>
+                    <div class="flex flex-col gap-2.5">
+                        @for (leader of info.leaders; track leader.id) {
+                            <div class="flex items-center gap-2.5">
+                                <lib-avatar [name]="leader | accountDisplayName"></lib-avatar>
+                                <strong class="font-medium text-on-surface">{{ leader | accountDisplayName }}</strong>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            @if (active()) {
+                <portal-group-meeting-places (changed)="reload()" [info]="info" [members]="members()" class="panel block order-4"></portal-group-meeting-places>
+                <portal-group-channels [groupId]="info.group.id" class="panel block order-4"></portal-group-channels>
+                <portal-group-references [canChange]="info.canChangeReferences" [groupId]="info.group.id" class="panel block order-4"></portal-group-references>
+            }
+            @if (info.area; as area) {
+                <section class="panel order-4">
+                    <h2>{{ 'group.detail.area' | translate }}</h2>
+                    {{ area.name }}
+                    <lib-area-map [areas]="areas()" [scrollWheelZoom]="false" class="h-[170px] mt-2.5 rounded-lg"></lib-area-map>
+                </section>
+            }
+        </div>
+    </div>
+} @else if (!reloading()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>diversity_3</mat-icon>
+            <h2>{{ 'group.message.notFound' | translate }}</h2>
+            <a matButton="outlined" routerLink="/group">{{ 'group.action.overview' | translate }}</a>
+        </div>
+    </div>
+}

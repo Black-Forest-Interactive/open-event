@@ -6,6 +6,8 @@ export * from './lib/activity/activity.service'
 
 export * from './lib/address/address.service'
 
+export * from './lib/area/area.service'
+
 export * from './lib/audience/audience.service'
 
 export * from './lib/category/category.service'
@@ -16,9 +18,15 @@ export * from './lib/feedback/feedback.service'
 
 export * from './lib/finder/finder.service'
 
+export * from './lib/group/group.api'
+export * from './lib/group/group.service'
+
 export * from './lib/image/image-upload.service'
 
 export * from './lib/issue/issue.service'
+
+export * from './lib/property/property.service'
+export * from './lib/responsibility/responsibility.service'
 
 export * from './lib/registration/registration.service'
 

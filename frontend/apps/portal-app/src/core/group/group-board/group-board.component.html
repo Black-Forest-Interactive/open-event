@@ -1,0 +1,102 @@
+<header class="page-head">
+    <div class="shrink-0 md:mr-2 max-md:order-4 max-md:flex-1">
+        <h1 class="max-md:!text-[15px] max-md:!leading-5">{{ 'group.title' | translate }}</h1>
+        <p><b class="font-medium text-on-surface">{{ service.totalSize() }}</b> {{ 'group.board.results' | translate }}</p>
+    </div>
+    <lib-board-search (searchChange)="service.setQuery($event)" class="flex-[1_1_220px] max-w-[420px] max-md:max-w-none max-md:basis-[calc(100%-56px)]" placeholder="group.search"></lib-board-search>
+    <a class="md:ml-auto max-md:!hidden" matButton="filled" routerLink="/group/create">
+        <mat-icon>add</mat-icon>
+        {{ 'group.create' | translate }}
+    </a>
+    <a [attr.aria-label]="'group.create' | translate" class="md:!hidden !bg-[var(--ev-filled)] !text-white" matIconButton routerLink="/group/create">
+        <mat-icon>add</mat-icon>
+    </a>
+    @if (!wide()) {
+        <mat-button-toggle-group [hideSingleSelectionIndicator]="true" [value]="view()" class="shrink-0 max-md:order-5">
+            <mat-button-toggle (click)="view.set('list')" [aria-label]="'group.board.list' | translate" value="list">
+                <mat-icon style="font-size: 22px; width: 22px; height: 22px">view_list</mat-icon>
+            </mat-button-toggle>
+            <mat-button-toggle (click)="view.set('map')" [aria-label]="'group.board.map' | translate" value="map">
+                <mat-icon style="font-size: 22px; width: 22px; height: 22px">map</mat-icon>
+            </mat-button-toggle>
+        </mat-button-toggle-group>
+    }
+</header>
+<lib-loading-bar [reloading]="service.reloading()"></lib-loading-bar>
+
+<div class="page-content flex flex-col gap-3">
+    <div class="flex flex-wrap items-center gap-1.5 max-md:flex-nowrap max-md:overflow-x-auto max-md:*:shrink-0">
+        <button (click)="service.toggleOwn()" [attr.aria-pressed]="service.ownOnly()" class="choice-chip" type="button">{{ 'group.filter.own' | translate }}</button>
+        <button (click)="service.toggleOpen()" [attr.aria-pressed]="service.openOnly()" class="choice-chip" type="button">{{ 'group.availability.OPEN' | translate }}</button>
+        @for (audience of service.audiences(); track audience.id) {
+            <button (click)="service.toggleAudience(audience.name)" [attr.aria-pressed]="service.selectedAudiences().includes(audience.name)" class="choice-chip" type="button">{{ audience.name }}</button>
+        }
+        <span class="w-px h-6 mx-1 bg-outline"></span>
+        @for (day of days; track day) {
+            <button (click)="service.toggleDay(day)" [attr.aria-label]="'group.day.' + day | translate" [attr.aria-pressed]="service.days().includes(day)" class="choice-chip !px-2.5" type="button">{{ 'group.dayShort.' + day | translate }}</button>
+        }
+        <span class="w-px h-6 mx-1 bg-outline"></span>
+        @for (dayTime of dayTimes; track dayTime) {
+            <button (click)="service.toggleDayTime(dayTime)" [attr.aria-pressed]="service.dayTimes().includes(dayTime)" class="choice-chip" type="button">
+                <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ dayTimeIcons[dayTime] }}</mat-icon>
+                {{ 'group.dayTime.' + dayTime | translate }}
+            </button>
+        }
+        @for (property of service.booleanProperties(); track property.id) {
+            <button (click)="service.toggleProperty(property.id)" [attr.aria-pressed]="service.selectedProperties().includes(property.id)" class="choice-chip" type="button">{{ property.name }}</button>
+        }
+    </div>
+
+    <div class="grid gap-4 items-start xl:grid-cols-2">
+        @if (showList()) {
+            <div class="flex flex-col gap-2.5 min-w-0">
+                @for (entry of service.entries(); track entry.id) {
+                    <portal-group-card (click)="pick(entry)" [class.!border-on-surface]="wide() && entry.areaId === selectedArea()" [data]="entry" [properties]="service.properties()"
+                                       class="panel block !py-3.5 !px-4 border-[1.5px] border-transparent text-on-surface-variant cursor-pointer"></portal-group-card>
+                } @empty {
+                    @if (service.error()) {
+                        <div class="empty-state">
+                            <mat-icon>error_outline</mat-icon>
+                            <h2>{{ 'group.message.loadFailed' | translate }}</h2>
+                            <button (click)="service.reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+                        </div>
+                    } @else if (!service.reloading()) {
+                        <div class="empty-state">
+                            <mat-icon>diversity_3</mat-icon>
+                            <h2>{{ 'group.board.empty.title' | translate }}</h2>
+                            <p>{{ 'group.board.empty.subtitle' | translate }}</p>
+                            <button (click)="service.resetFilter()" matButton="outlined" type="button">
+                                <mat-icon>restart_alt</mat-icon>
+                                {{ 'group.filter.reset' | translate }}
+                            </button>
+                        </div>
+                    }
+                }
+                @if (service.hasMoreElements() && !service.reloading()) {
+                    <button (click)="service.loadMore()" class="self-center" matButton="outlined" type="button">{{ 'action.loadMore' | translate }}</button>
+                }
+            </div>
+        }
+        @if (showMap()) {
+            <div class="min-w-0 xl:sticky xl:top-[74px]">
+                <div class="panel !p-0 relative overflow-hidden">
+                    <lib-area-map (picked)="selectedArea.set($event)" [areas]="areas()" [selected]="selectedArea()" class="h-[max(380px,calc(100dvh-260px))]"></lib-area-map>
+                    @if (selectedEntries().length > 0) {
+                        <div class="absolute inset-x-4 bottom-4 max-h-[45%] overflow-y-auto rounded-lg bg-surface-container-lowest shadow-lg divide-y divide-outline-variant">
+                            @for (entry of selectedEntries(); track entry.id) {
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-3">
+                                    <div class="flex-1 min-w-0">
+                                        <strong class="block font-medium text-on-surface">{{ entry.title }}</strong>
+                                        <span class="text-[13px] text-on-surface-variant">{{ entry.areaName }}</span>
+                                    </div>
+                                    <a [routerLink]="'/group/details/' + entry.id" matButton="outlined">{{ 'group.action.show' | translate }}</a>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <p class="mt-2 text-xs text-on-surface-variant">{{ 'group.board.mapHint' | translate }}</p>
+            </div>
+        }
+    </div>
+</div>

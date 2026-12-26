@@ -20,6 +20,10 @@ class GroupChannelRelationService(
         repository.deleteByGroupIdAndChannelId(group.id, channel.id)
     }
 
+    fun exists(group: Group): Boolean {
+        return repository.existsByGroupId(group.id)
+    }
+
     fun get(group: Group): List<Channel> {
         val channelIds = repository.findByGroupId(group.id).map { it.channelId }.toSet()
         return storage.getByIds(channelIds).sortedBy { it.id }

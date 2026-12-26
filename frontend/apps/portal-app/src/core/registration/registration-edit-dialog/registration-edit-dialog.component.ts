@@ -1,8 +1,8 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core'
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog'
+import { MAT_DIALOG_DATA, MatDialogClose, MatDialogRef, MatDialogTitle } from '@angular/material/dialog'
 import { TranslatePipe } from '@ngx-translate/core'
-import { MatButton } from '@angular/material/button'
+import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
 import { MatFormField, MatLabel } from '@angular/material/form-field'
 import { MatInput } from '@angular/material/input'
@@ -12,7 +12,7 @@ import { Participant, ParticipateRequest } from '@open-event/core'
   selector: 'portal-registration-edit-dialog',
   templateUrl: './registration-edit-dialog.component.html',
   styleUrls: ['./registration-edit-dialog.component.scss'],
-  imports: [MatDialogTitle, MatDialogContent, TranslatePipe, MatDialogActions, MatButton, MatIcon, MatDialogClose, ReactiveFormsModule, MatFormField, MatInput, MatLabel],
+  imports: [MatDialogTitle, TranslatePipe, MatButton, MatIconButton, MatIcon, MatDialogClose, ReactiveFormsModule, MatFormField, MatInput, MatLabel],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RegistrationEditDialogComponent {

@@ -1,0 +1,12 @@
+<div class="flex items-baseline gap-2 px-1 pb-1.5">
+    <h2 class="text-sm font-bold text-on-surface">
+        @if (label(); as key) {
+            {{ key | translate }}
+        } @else {
+            {{ start() | date: 'LLLL yyyy' }}
+        }
+    </h2>
+    @if (end()) {
+        <span class="text-xs text-on-surface-variant">{{ start() | date: 'd. MMM' }} – {{ end() | date: 'd. MMM' }}</span>
+    }
+</div>

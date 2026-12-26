@@ -6,7 +6,6 @@ import { EventBoardMapPopupComponent } from '../event-board-map-popup/event-boar
 import { EventNavigationService } from '../event-navigation.service'
 import { Router } from '@angular/router'
 import { EventSearchEntry } from '@open-event/core'
-import { MatCard } from '@angular/material/card'
 import { MatIcon } from '@angular/material/icon'
 import { DatePipe } from '@angular/common'
 import { TranslatePipe } from '@ngx-translate/core'
@@ -40,7 +39,7 @@ Marker.prototype.options.icon = iconDefault
   selector: 'portal-event-board-map',
   templateUrl: './event-board-map.component.html',
   styleUrl: './event-board-map.component.scss',
-  imports: [MatCard, MatIcon, DatePipe, TranslatePipe, LoadingBarComponent],
+  imports: [MatIcon, DatePipe, TranslatePipe, LoadingBarComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventBoardMapComponent {

@@ -1,0 +1,47 @@
+<h2>{{ 'group.announcement.title' | translate }}</h2>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+@if (canWrite()) {
+    <div class="flex flex-col gap-3 mb-4">
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'group.announcement.subject' | translate }}</mat-label>
+            <input (ngModelChange)="subject.set($event)" [ngModel]="subject()" matInput maxlength="255">
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'group.announcement.content' | translate }}</mat-label>
+            <textarea (ngModelChange)="content.set($event)" [ngModel]="content()" matInput rows="2"></textarea>
+        </mat-form-field>
+        <button (click)="send()" [disabled]="saving() || !subject().trim()" class="self-end" matButton="filled" type="button">
+            <mat-icon>send</mat-icon>
+            {{ 'group.announcement.send' | translate }}
+        </button>
+    </div>
+}
+<div class="flex flex-col gap-4">
+    @for (entry of announcements(); track entry.id) {
+        <article>
+            <div class="flex items-center gap-2.5">
+                <lib-avatar [name]="entry.author | accountDisplayName" size="sm"></lib-avatar>
+                <span class="flex-1 min-w-0">
+                    <strong class="block font-medium text-on-surface">{{ entry.author | accountDisplayName }}</strong>
+                    <small class="block text-xs">{{ entry.timestamp | date: 'd. MMMM y, HH:mm' }}</small>
+                </span>
+                @if (canWrite()) {
+                    <button (click)="remove(entry)" [attr.aria-label]="'group.dialog.announcement.title' | translate" [disabled]="saving()" matIconButton type="button">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                }
+            </div>
+            <strong class="block mt-1.5 font-medium text-on-surface break-words">{{ entry.subject }}</strong>
+            <p class="max-w-[68ch] whitespace-pre-line break-words">{{ entry.content }}</p>
+        </article>
+    } @empty {
+        @if (error()) {
+            <p>{{ 'action.error' | translate }}</p>
+        } @else if (!loading()) {
+            <p>{{ 'group.announcement.empty' | translate }}</p>
+        }
+    }
+    @if (hasMore()) {
+        <button (click)="loadMore()" [disabled]="loading()" class="self-start" matButton="outlined" type="button">{{ 'action.loadMore' | translate }}</button>
+    }
+</div>

@@ -1,26 +1,20 @@
-<h1 mat-dialog-title class="!mb-1">
-    @if (data) {
-        {{ "address.dialog.change.title" | translate }}
-    } @else {
-        {{ "address.dialog.create.title" | translate }}
-    }
-</h1>
-<p class="px-6 -mt-2 mb-2 text-sm text-on-surface-variant">{{ 'address.subtitle' | translate }}</p>
-<div mat-dialog-content>
+<div class="dialog-body">
+    <div class="dialog-head">
+        <div>
+            <h2 mat-dialog-title>{{ (data ? 'address.dialog.change.title' : 'address.dialog.create.title') | translate }}</h2>
+            <p>{{ 'address.dialog.hint' | translate }}</p>
+        </div>
+        <button [aria-label]="'action.close' | translate" mat-dialog-close matIconButton type="button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
     <lib-address-change #change (request)="handleRequest($event)" [data]="data"></lib-address-change>
-    <div class="flex items-center gap-3 pt-2">
-        <mat-slide-toggle [checked]="makeDefault()" (change)="makeDefault.set($event.checked)">
-            {{ 'address.action.makeDefault' | translate }}
-        </mat-slide-toggle>
+    <mat-slide-toggle (change)="makeDefault.set($event.checked)" [checked]="makeDefault()">{{ 'address.action.makeDefault' | translate }}</mat-slide-toggle>
+    <div class="dialog-actions">
+        <button mat-dialog-close matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+        <button (click)="change.submit()" [disabled]="!change.fg.valid" matButton="filled" type="button">
+            <mat-icon>check</mat-icon>
+            {{ 'action.submit' | translate }}
+        </button>
     </div>
 </div>
-<mat-dialog-actions align="end">
-    <button (click)="change.submit()" [disabled]="!change.fg.valid" color="primary" matButton="filled">
-        <mat-icon>check</mat-icon>
-        {{ "action.submit" | translate }}
-    </button>
-    <button color="warn" mat-dialog-close matButton="outlined">
-        <mat-icon>cancel</mat-icon>
-        {{ "action.cancel" | translate }}
-    </button>
-</mat-dialog-actions>

@@ -632,3 +632,113 @@ Quelle: Claude-Design-Projekt „Open Event“ (`app/finder.jsx`, `app/finder.cs
 - **i18n**: `finder.*` komplett neu, `filter.tri.*` (DE/EN).
 - **Verifiziert**: `nx build portal-app` ✅, ESLint ohne neue Issues, Backend-Test ✅.
 - **Offen**: Live-Browser-QA (Wischen Touch/Maus, 375 px, Dark Mode) — Backend muss für die neuen Endpunkte neu gestartet werden.
+
+---
+
+### 28. UI-Redesign Portal + Gateway für Gruppen
+
+Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ein Backend gibt.
+
+- **Theme** (`libs/ui/src/lib/theme`): neue neutrale Farbwelt (hell/dunkel), Roboto 700 lokal, Bausteine `.panel`, `.panel-list`, `.page-head`,
+  `.page-bar`, `.empty-state`, `.dialog-head/-body/-actions`. Dialoge erscheinen mobil als Bottom-Sheet. Wirkt auch in Admin- und External-App.
+- **Layout**: Toolbar, einklappbare Seitenleiste, mobile Tab-Leiste (`lib-app-tabs`).
+- **Portal**: Entdecken, Merkliste, Anmeldungen, Angebote, Detailseite, Assistent, Bearbeiten/Kopieren, Teilnehmerverwaltung, Finder, Adressen,
+  Benachrichtigungen, Profil, Feedback, Datenschutz und alle Dialoge.
+- **Gateway Gruppen**: `gateway/backoffice/{area,property,group}` und `gateway/portal/{area,property,group}`, `GroupGuardServiceTest`.
+- **Playwright**: Selektoren in `test/playwright/tests` an das neue Markup angepasst (noch nicht gegen eine echte Umgebung gelaufen).
+- **Verifiziert**: Backend-Tests, Build und Lint aller drei Apps, Sichtprüfung im Browser mit nachgestellten API-Antworten (Desktop, mobil, dunkel).
+- **Offen**: Rollen `group.read`, `group.admin` in Keycloak anlegen; Test gegen das echte Backend; UI für Gruppen.
+- **Mangels Backend ausgelassen**: Tickets/Sitzplan/Einlass, Schwarzes Brett/Freigaben, Lobpreis, Kinder & Jugend, Adress-Bezeichnung,
+  Veranstalter-Auswahl beim Anlegen.
+
+---
+
+### 29. Suche für Gruppen und Mitglieder
+
+- **Grundsatz**: Der Index dient nur zum Suchen und darf private Daten enthalten. Was ausgeliefert wird, entscheiden Transfer-Objekte im Gateway.
+  Detailansichten lesen immer direkt aus der DB.
+- **Index** `core/search/group` und `core/search/member`: Termine und Eigenschaften sind `nested`, damit Wochentag und Tageszeit am selben Termin passen müssen.
+  Neu indiziert wird bei Änderungen an Gruppe, Mitgliedern, Terminen, Gebiet sowie (Mitglieder) Account und Profil.
+- **Endpunkte**: `POST /api/portal/group/search` (`GroupSearchTransfer`, fremde Entwürfe ausgeblendet, ohne Statusfilter nur aktive),
+  `POST /api/backoffice/group/search`, `POST /api/backoffice/member/search` (beide `group.admin`).
+- **Fix Events**: `EventSearchEntryData.geoPoint` war `[lat, lon]`, OpenSearch erwartet `[lon, lat]`.
+- **Offen**: Nach dem Deployment `group`, `member` und `event` über das Such-Setup im Backoffice neu aufbauen. Umbenannte Kategorien, Zielgruppen und
+  Eigenschaften stehen erst nach der nächsten Änderung der Gruppe oder einem Neuaufbau im Index.
+
+---
+
+### 30. Hauskreise im Portal (Frontend)
+
+- **Seiten** `apps/portal-app/src/core/group`: Übersicht mit Filtern, Liste und Karte, Details mit Anfragen/Mitmachen, Mitgliederliste, Gründen/Bearbeiten.
+  Menüpunkt „Gemeindeleben → Hauskreise“ mit `group.read`, Gründen darf jeder, bearbeiten nur Leitung und Gastgeber.
+- **Datenquelle**: Nur die Übersicht nutzt die Suche. Details, Mitglieder und Bearbeiten lesen aus der DB.
+- **Eigenschaften** sind generisch: Zahl 1 bis höchstens 10 wird als Skala gezeigt, Ja/Nein als Chip und Filter, alles andere als „Name: Wert“.
+- **Speichern**: erst Gruppe, dann Termine und Chats einzeln. Nach einem Teilfehler legt ein erneutes Speichern nichts doppelt an.
+- **Verifiziert**: Build und Lint Portal, Sichtprüfung im Browser mit nachgestellten API-Antworten (Desktop, mobil, dunkel), Backend-Suite 288 Tests.
+- **Offen**: Rollen in Keycloak; Test gegen das echte Backend. Gebiete, Eigenschaften und Treffpunkte siehe 31.
+- **Mangels Backend ausgelassen**: Neuigkeiten, Links & Material, eigene Veranstaltungen, E-Mail an alle, Export, Geburtstage, weitere Verantwortliche ernennen.
+
+---
+
+### 31. Verwaltung für Gebiete und Eigenschaften, Treffpunkte
+
+- **Admin-App** `core/area` und `core/property`: Menü „Gemeindeleben“ mit `group.admin`. Liste und Formular nebeneinander, Gebiete per Klick in die Karte.
+  Genutzte Gebiete lehnt das Backend beim Löschen ab; eine gelöschte Eigenschaft verschwindet bei allen Gruppen.
+- **Treffpunkt**: Jedes aktive Mitglied kann eine eigene Adresse anbieten (`PUT|DELETE /api/portal/group/{id}/member/address`).
+  Ausgeliefert wird sie als `GroupMeetingPlace` in `GET /{id}/member`, also nur an aktive Mitglieder und direkt aus der DB.
+- **Karte** der Gebiete liegt als `lib-area-map` in `libs/ui`, genutzt von Portal und Admin-App.
+- **Entschieden**: Bei wem ein einzelner Termin stattfindet, klärt die Gruppe im Gruppenchat, das wird bewusst nicht verwaltet.
+- **Offen**: Test gegen das echte Backend.
+
+---
+
+### 32. Neuigkeiten und Veranstaltungen im Hauskreis
+
+- **Neuigkeiten** nutzen die `Announcement` der Events über die Relation `group_announcement` (`V3__group-schema.sql`).
+  Lesen dürfen aktive Mitglieder, schreiben und löschen nur die Leitung (`canWriteAnnouncements`). Beim Löschen einer Gruppe verschwinden ihre Neuigkeiten.
+- **Benachrichtigung** bei neuer Neuigkeit wie bei den Events: Aktivität `group.announcement.added` in der App und Mail (Vorlage für den Typ im Backoffice anlegen).
+- **Veranstaltungen der Mitglieder**: `GET /api/portal/group/{id}/event` liefert kommende, veröffentlichte, aktive Events, die ein aktives Mitglied anbietet.
+  Direkt aus der DB, nur für aktive Mitglieder. `group` hängt von `event` ab, nicht umgekehrt.
+
+---
+
+### 33. Rechte und freie Plätze im Hauskreis
+
+- **Rechte**: `group.write` gibt es nicht mehr. Im Portal reicht `group.read`; wer gründet, wird Leitung, und ändern dürfen nur Leitung und Gastgeber der Gruppe
+  (wie der Owner bei Events). `group.admin` bleibt für die Admin-App.
+- **Freie Plätze** (`V3__group-schema.sql`): Schalter `openForRequests` und optional `maxMembers` (einschließlich Leitung). Daraus berechnet das Backend
+  `availability` (`OPEN`, `FULL`, `CLOSED`) und `freeSeats`. Neue Anfragen gehen nur bei `OPEN`; offene Anfragen darf die Leitung auch bei `FULL` annehmen.
+- **Suche**: Filter `openOnly`. Der Index `group` muss dafür neu aufgebaut werden.
+
+---
+
+### 34. Benachrichtigung bei Anfragen im Hauskreis
+
+- **App und Mail**: `group.member.requested` an Leitung und Gastgeber, `group.member.confirmed` und `group.member.rejected` an die anfragende Person.
+  Geänderte oder zurückgezogene Anfragen, Verlassen und das Löschen der Gruppe lösen nichts aus.
+- **Vorlagen** für die drei Mail-Typen im Backoffice anlegen. Verfügbar sind `group`, `name` und `note`.
+- **Flyway**: Alles zu den Gruppen steht in `V3__group-schema.sql`. Wo V3 schon gelaufen ist, passt die Prüfsumme nicht mehr.
+
+---
+
+### 35. Rollen und Zuständigkeiten im Hauskreis
+
+- **Rollen**: Die Leitung macht aktive Mitglieder im Portal zu Leitung, Gastgeber oder Mitglied (`PUT /api/portal/group/{id}/member/{memberId}/role`). Eine Leitung muss bleiben.
+- **Zuständigkeiten** (`core/responsibility`, Tabellen in `V3__group-schema.sql`): Stammdaten in der Admin-App mit `group.admin`, vergeben von Leitung und Gastgebern
+  (`PUT /api/portal/group/{id}/member/{memberId}/responsibility`). Sie bringen keine Rechte mit; sehen können sie aktive Mitglieder.
+- **Rechte** liefert das Backend als Boolean: `canEdit`, `canDelete`, `canJoin`, `canLeave` in `GroupInfo`, `canChangeRole` und `canChangeResponsibilities` je Mitglied.
+- **E-Mail an alle**: Nur für die Leitung (`canMailMembers`). `GET /api/portal/group/{id}/member/mail` liefert einen fertigen `mailto:`-Link per BCC an alle aktiven
+  Mitglieder, die ihre Adresse freigegeben haben. Alternative für alle: eine Neuigkeit.
+- **Links & Material** (`core/reference`, Gruppe über `GroupReferenceRelation`, Tabellen in `V3__group-schema.sql`): `GET|POST /api/portal/group/{id}/reference`,
+  `PUT|DELETE /{id}/reference/{referenceId}`.
+  Nur https-Links, keine Dateien. Lesen aktive Mitglieder, pflegen nur die Leitung (`canChangeReferences`).
+- **Mitgliederliste**: „Dabei seit“ ist das Anlagedatum der Mitgliedschaft (Tag der Anfrage). Den Geburtstag sehen Mitglieder nur mit `shareBirthday`;
+  das Backend liefert ihn ohne echtes Jahr (immer 2000). Export ist bewusst nicht vorgesehen.
+- **Chat-Dienste**: zusätzlich `THREEMA` und `OTHER` (beide nur https). Besucher sehen über `hasChannels` nur, dass es einen Chat gibt, nicht den Link.
+- **Erklärtexte**: `Property.description` (höchstens 500 Zeichen), gepflegt in der Admin-App, angezeigt an den Skalen im Hauskreis und beim Bearbeiten.
+- **Teilen-Knopf**: kopiert die Adresse der Detailseite, nur bei aktiven Hauskreisen. Es gibt keinen öffentlichen Freigabe-Link wie bei Events.
+
+## 36. E2E-Tests gegen einen lokalen Stack
+- `test/run-local.sh` startet Postgres 18, OpenSearch 3.10.1, Keycloak, Mailpit, Backend und Frontends per podman-compose und lässt Playwright dagegen laufen (Details in `test/README.md`).
+- Hauskreise sind im Login-Setup als kompletter Ablauf enthalten, dazu 8 Portal-Ansichten und 3 Backoffice-Seiten.
+- Dabei behobene Funde: fehlende Beschriftungen an Symbol-Knöpfen, `lib-popover` (`libs/ui`) statt `mat-menu` für Kategorie, Zielgruppe und Benachrichtigungen, Adressformular wird vor dem ersten Rendern befüllt.

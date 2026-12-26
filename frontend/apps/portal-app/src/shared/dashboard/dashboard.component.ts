@@ -25,6 +25,7 @@ export class DashboardComponent {
   private dashboardService = inject(DashboardService)
   title = this.dashboardService.title
   navGroups = this.dashboardService.accessibleNavGroups
+  tabs = this.dashboardService.accessibleTabs
 
   logout() {
     this.appService.logout()

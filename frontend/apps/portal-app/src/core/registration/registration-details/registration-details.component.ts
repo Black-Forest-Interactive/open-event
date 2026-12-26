@@ -6,13 +6,12 @@ import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu'
 import { RouterLink } from '@angular/router'
-import { EventActionExportComponent } from '../../event/event-action-export/event-action-export.component'
 
 @Component({
   selector: 'portal-registration-details',
   templateUrl: './registration-details.component.html',
   styleUrl: './registration-details.component.scss',
-  imports: [RegistrationStatusComponent, TranslatePipe, MatButton, MatIconButton, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, RouterLink, EventActionExportComponent],
+  imports: [RegistrationStatusComponent, TranslatePipe, MatButton, MatIconButton, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, RouterLink],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RegistrationDetailsComponent {
@@ -36,8 +35,8 @@ export class RegistrationDetailsComponent {
   readonly published = computed(() => this.event().published)
   readonly readOnly = computed(() => this.event().status === 'ENDED' || this.event().status === 'CANCELED')
   readonly registration = computed(() => this.info().registration)
-  readonly taken = computed(() => this.registration()?.participants.filter((p) => !p.waitingList).reduce((sum, p) => sum + p.size, 0) ?? 0)
-  readonly capacity = computed(() => this.registration()?.registration.maxGuestAmount ?? 0)
+  private taken = computed(() => this.registration()?.participants.filter((p) => !p.waitingList).reduce((sum, p) => sum + p.size, 0) ?? 0)
+  private capacity = computed(() => this.registration()?.registration.maxGuestAmount ?? 0)
   readonly isFull = computed(() => this.taken() >= this.capacity())
   readonly waitlistPosition = computed(() => {
     const participant = this.userParticipant()

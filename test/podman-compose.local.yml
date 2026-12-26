@@ -1,0 +1,134 @@
+# Complete local stack for the E2E tests, independent of the dev system and of test/.env.
+# Usage: ./run-local.sh (see README). Everything only listens on 127.0.0.1, all passwords are throwaway values.
+name: open-event-local
+
+services:
+  postgres:
+    image: docker.io/library/postgres:18.7-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+  opensearch:
+    image: docker.io/opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+      # otherwise the indices become read-only on a disk that is more than 95% full
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+    ports:
+      - "127.0.0.1:9201:9200"
+
+  mailpit:
+    image: docker.io/axllent/mailpit:v1.30
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "127.0.0.1:8026:8025"
+
+  # Port 8081 is fixed: the frontends' "local" configuration expects Keycloak there
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:8081
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./local/realm.json:/opt/keycloak/data/import/realm.json:ro
+
+  # The name is the upstream in frontend/nginx.conf
+  open-event-backend-service:
+    image: localhost/open-event-backend:e2e
+    environment:
+      datasources.default.url: jdbc:postgresql://postgres:5432/postgres
+      datasources.default.username: postgres
+      datasources.default.password: postgres
+      micronaut.security.token.jwt.signatures.jwks.keycloak.url: http://keycloak:8080/realms/open-church/protocol/openid-connect/certs
+      opensearch.host: opensearch
+      opensearch.prefix: oe.local
+      # required by the backend, ignored by OpenSearch without its security plugin
+      opensearch.user: local
+      opensearch.password: local
+      mail.enabled: "true"
+      mail.server: mailpit
+      mail.port: "1025"
+      mail.transport-strategy: SMTP
+      mail.username: mailpit
+      mail.password: mailpit
+      mail.from-address: open-event@example.org
+      mail.reply-to-address: support@example.org
+      telegram.enabled: "false"
+      metrics.visitor-tracking-enabled: "true"
+      TZ: Europe/Berlin
+    ports:
+      - "127.0.0.1:8092:8080"
+    volumes:
+      - upload-data:/opt/upload:U
+
+  portal:
+    image: docker.io/library/nginx:1.30-alpine
+    environment:
+      MAPS_API_KEY: ${MAPS_API_KEY:-}
+    ports:
+      - "127.0.0.1:8090:80"
+    volumes:
+      - ../frontend/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../frontend/docker-entrypoint.d/40-map-config.sh:/docker-entrypoint.d/40-map-config.sh:ro
+      - ../frontend/dist/local/portal-app/browser:/usr/share/nginx/html/app
+      - ../frontend/dist/local/external-app/browser:/usr/share/nginx/html/external:ro
+      - upload-data:/usr/share/nginx/html/upload:ro
+
+  admin:
+    image: docker.io/library/nginx:1.30-alpine
+    environment:
+      MAPS_API_KEY: ${MAPS_API_KEY:-}
+    ports:
+      - "127.0.0.1:8091:80"
+    volumes:
+      - ../frontend/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../frontend/docker-entrypoint.d/40-map-config.sh:/docker-entrypoint.d/40-map-config.sh:ro
+      - ../frontend/dist/local/admin-app/browser:/usr/share/nginx/html/app
+      - upload-data:/usr/share/nginx/html/upload:ro
+
+  # Host network, so "localhost" is the same for the browser and for Keycloak's redirects
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    network_mode: host
+    working_dir: /e2e
+    shm_size: 1gb
+    init: true
+    environment:
+      PORTAL_URL: http://localhost:8090/
+      ADMIN_URL: http://localhost:8091/
+      EXTERNAL_URL: http://localhost:8090/external/
+      MAILPIT_URL: http://localhost:8026
+      TEST_USER: testuser
+      TEST_PASSWORD: testuser
+      VISITOR_TEST_USER: visitoruser
+      VISITOR_TEST_PASSWORD: visitoruser
+      ADMIN_TEST_USER: adminuser
+      ADMIN_TEST_PASSWORD: adminuser
+      STRICT_SEED: "1"
+      RUN_DIR: "/artifacts/${RUN_ID:-local}"
+      APPS: "${APPS:-portal,external,admin}"
+      VIEWPORTS: "${VIEWPORTS:-}"
+      WORKERS: "${WORKERS:-6}"
+      CI: "1"
+    volumes:
+      - ./playwright:/e2e
+      - ./artifacts:/artifacts
+    command: sh scripts/run.sh
+
+volumes:
+  postgres-data:
+  upload-data:

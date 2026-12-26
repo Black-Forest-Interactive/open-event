@@ -1,25 +1,39 @@
-<div class="flex flex-col gap-4 p-4">
-    <div>
-        <h1 class="text-2xl font-normal leading-tight">{{ info().event.title }}</h1>
-        @if (info().event.shortText.length > 0) {
-            <p class="text-base text-on-surface-variant mt-2">{{ info().event.shortText }}</p>
+<div class="flex items-start gap-3 md:gap-4">
+    <lib-event-date-tile [category]="categories()[0]?.name ?? ''" [date]="info().event.start" size="lg"></lib-event-date-tile>
+    <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-on-surface-variant">
+            @if (canceled()) {
+                <span class="font-medium text-error">{{ 'event.status.CANCELED' | translate }}</span>
+            } @else if (ended()) {
+                <span class="font-medium">{{ 'event.status.ENDED' | translate }}</span>
+            } @else if (!info().event.published) {
+                <span class="font-medium">{{ 'event.own.draft' | translate }}</span>
+            }
+            @for (category of categories(); track category.name) {
+                <span [style.--t]="category.color" class="category-label">
+                    <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ category.icon }}</mat-icon>
+                    {{ category.name }}
+                </span>
+            }
+            @if (info().event.featured) {
+                <span class="category-label">
+                    <mat-icon style="font-size: 18px; width: 18px; height: 18px">star</mat-icon>
+                    {{ 'event.board.featured' | translate }}
+                </span>
+            }
+            <span>{{ audiences() }}</span>
+        </div>
+        <h1 class="text-xl md:text-[26px] md:leading-8 font-bold break-words">{{ info().event.title }}</h1>
+        <p class="text-[15px] text-on-surface-variant">{{ info().event.shortText }}</p>
+    </div>
+</div>
+
+<portal-event-fact-row [info]="info()"></portal-event-fact-row>
+
+@if (info().event.tags.length > 0) {
+    <div class="flex flex-wrap gap-2.5 mt-3.5 text-[13px] text-on-surface-variant">
+        @for (tag of info().event.tags; track tag) {
+            <span>#{{ tag }}</span>
         }
     </div>
-
-    <portal-event-fact-row [info]="info()"></portal-event-fact-row>
-
-    @if (info().event.tags.length > 0) {
-        <div class="flex flex-row flex-wrap gap-2">
-            @for (tag of info().event.tags; track tag) {
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs bg-surface-container-high text-on-surface-variant">#{{ tag }}</span>
-            }
-        </div>
-    }
-
-    @if (info().event.longText.length > 0) {
-        <section class="border-t border-outline-variant pt-4">
-            <h2 class="text-lg font-medium mb-3">{{ 'event.detail.about' | translate }}</h2>
-            <div [innerHTML]="info().event.longText" class="prose prose-sm max-w-none text-on-surface"></div>
-        </section>
-    }
-</div>
+}

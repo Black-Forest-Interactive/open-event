@@ -8,12 +8,14 @@ export interface EventBoardEntry {
   finish: string
   hasLocation: boolean
   city: string
+  street?: string
   categories: string[]
   audiences: string[]
   tags: string[]
   featured: boolean
   status: string | undefined
   isRegistered: boolean
+  bookmarked?: boolean
   maxGuestAmount: number
   remainingSpace: number
   hasSpaceLeft: boolean

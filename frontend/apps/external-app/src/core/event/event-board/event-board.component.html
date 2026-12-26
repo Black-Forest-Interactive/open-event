@@ -1,4 +1,4 @@
-<div class="sticky top-0 z-10 flex flex-col gap-2 px-3 py-2 sm:px-4 shrink-0 border-b bg-surface-container-lowest border-outline-variant">
+<div class="sticky top-0 z-10 flex flex-col gap-2 px-3 py-2.5 sm:px-5 shrink-0 border-b bg-surface-container-low border-line">
     <div class="flex items-center gap-2">
         <div class="flex flex-1 items-center gap-2 min-w-0">
             <lib-board-search (searchChange)="setQuery($event)" class="flex-auto max-w-lg" placeholder="event.search"></lib-board-search>
@@ -14,13 +14,13 @@
                 </button>
             }
             <mat-button-toggle-group [hideSingleSelectionIndicator]="true" class="shrink-0">
-                <mat-button-toggle (click)="setLayout('cards')" [attr.aria-label]="'event.board.cards' | translate" [checked]="layout() === 'cards'" value="cards">
+                <mat-button-toggle (click)="setLayout('cards')" [aria-label]="'event.board.cards' | translate" [checked]="layout() === 'cards'" value="cards">
                     <mat-icon>grid_view</mat-icon>
                 </mat-button-toggle>
-                <mat-button-toggle (click)="setLayout('rows')" [attr.aria-label]="'event.board.rows' | translate" [checked]="layout() === 'rows'" value="rows">
+                <mat-button-toggle (click)="setLayout('rows')" [aria-label]="'event.board.rows' | translate" [checked]="layout() === 'rows'" value="rows">
                     <mat-icon>view_list</mat-icon>
                 </mat-button-toggle>
-                <mat-button-toggle (click)="setLayout('calendar')" [attr.aria-label]="'event.board.calendar' | translate" [checked]="layout() === 'calendar'" value="calendar">
+                <mat-button-toggle (click)="setLayout('calendar')" [aria-label]="'event.board.calendar' | translate" [checked]="layout() === 'calendar'" value="calendar">
                     <mat-icon>calendar_month</mat-icon>
                 </mat-button-toggle>
             </mat-button-toggle-group>
@@ -44,7 +44,7 @@
                         <app-event-board-calendar [entries]="entries()"></app-event-board-calendar>
                     }
                     @case ('rows') {
-                        <div class="flex flex-col gap-2 pb-4">
+                        <div class="panel-list mb-4">
                             @for (event of entries(); track event.key) {
                                 <app-event-row [event]="event"></app-event-row>
                             }
@@ -71,7 +71,7 @@
     @if (!mobileView()) {
         <div class="basis-72 shrink-0">
             <lib-event-board-date-filter (filterReset)="handleReset()" (rangeChanged)="handleRangeChanged($event)">
-                <div class="flex flex-col gap-2 px-4 py-2">
+                <div class="flex flex-col gap-2">
                     @if (showAvailableOnly()) {
                         <button (click)="toggleAvailableEvents()" color="accent" matButton="filled">
                             <mat-icon>event_available</mat-icon>
@@ -104,7 +104,7 @@
     <button (click)="filterVisible.set(false)" aria-label="Close filter" class="fixed inset-0 z-30 bg-black/40 w-full border-0 cursor-default"></button>
     <div class="fixed right-0 top-0 h-full w-80 z-30 overflow-y-auto shadow-xl bg-surface-container-lowest">
         <lib-event-board-date-filter (filterReset)="handleReset()" (rangeChanged)="handleRangeChanged($event)">
-            <div class="flex flex-col gap-2 px-4 py-2">
+            <div class="flex flex-col gap-2">
                 @if (showAvailableOnly()) {
                     <button (click)="toggleAvailableEvents()" color="accent" matButton="filled">
                         <mat-icon>event_available</mat-icon>

@@ -7,7 +7,7 @@
                 }
             </div>
         }
-        <div class="text-sm font-semibold leading-snug">{{ title() }}</div>
+        <div class="text-sm font-medium leading-snug">{{ title() }}</div>
         <div class="flex flex-col gap-1 text-xs text-on-surface-variant">
             <div class="flex items-center gap-1.5">
                 <mat-icon inline>schedule</mat-icon>
@@ -21,18 +21,18 @@
             }
             @if (hasLocation()) {
                 <div class="flex items-center gap-1.5">
-                    <mat-icon inline>pin_drop</mat-icon>
+                    <mat-icon inline>location_on</mat-icon>
                     <span>{{ street() }} {{ streetNumber() }}, {{ zip() }} {{ city() }}</span>
                 </div>
             }
         </div>
         <lib-registration-status [compact]="true" [entry]="data()!"></lib-registration-status>
         <div class="flex items-center gap-2 pt-1">
-            <button (click)="close.next(true)" class="flex-auto" color="accent" matButton="filled">
+            <button (click)="close.next(true)" class="flex-auto" matButton="filled">
                 <mat-icon>read_more</mat-icon>
                 {{ 'action.details' | translate }}
             </button>
-            <button (click)="close.next(false)" matButton="outlined">
+            <button [attr.aria-label]="'action.close' | translate" (click)="close.next(false)" matButton="outlined">
                 <mat-icon>close</mat-icon>
             </button>
         </div>

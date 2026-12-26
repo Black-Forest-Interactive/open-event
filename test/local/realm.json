@@ -1,0 +1,355 @@
+{
+  "realm": "open-church",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 3600,
+  "ssoSessionIdleTimeout": 36000,
+  "roles": {
+    "realm": [
+      {
+        "name": "account.admin"
+      },
+      {
+        "name": "account.read"
+      },
+      {
+        "name": "account.write"
+      },
+      {
+        "name": "activity.admin"
+      },
+      {
+        "name": "activity.read"
+      },
+      {
+        "name": "activity.write"
+      },
+      {
+        "name": "address.admin"
+      },
+      {
+        "name": "address.read"
+      },
+      {
+        "name": "address.write"
+      },
+      {
+        "name": "audience.admin"
+      },
+      {
+        "name": "audience.read"
+      },
+      {
+        "name": "audience.write"
+      },
+      {
+        "name": "backoffice.access"
+      },
+      {
+        "name": "cache.admin"
+      },
+      {
+        "name": "cache.read"
+      },
+      {
+        "name": "cache.write"
+      },
+      {
+        "name": "category.admin"
+      },
+      {
+        "name": "category.read"
+      },
+      {
+        "name": "category.write"
+      },
+      {
+        "name": "event.admin"
+      },
+      {
+        "name": "event.mod"
+      },
+      {
+        "name": "event.read"
+      },
+      {
+        "name": "event.write"
+      },
+      {
+        "name": "export"
+      },
+      {
+        "name": "export.admin"
+      },
+      {
+        "name": "feedback.admin"
+      },
+      {
+        "name": "feedback.read"
+      },
+      {
+        "name": "feedback.write"
+      },
+      {
+        "name": "group.admin"
+      },
+      {
+        "name": "group.read"
+      },
+      {
+        "name": "history.admin"
+      },
+      {
+        "name": "history.read"
+      },
+      {
+        "name": "image.read"
+      },
+      {
+        "name": "image.write"
+      },
+      {
+        "name": "issue.admin"
+      },
+      {
+        "name": "issue.read"
+      },
+      {
+        "name": "issue.write"
+      },
+      {
+        "name": "mail.admin"
+      },
+      {
+        "name": "mail.read"
+      },
+      {
+        "name": "mail.write"
+      },
+      {
+        "name": "metrics.admin"
+      },
+      {
+        "name": "profile.admin"
+      },
+      {
+        "name": "profile.read"
+      },
+      {
+        "name": "profile.write"
+      },
+      {
+        "name": "registration.admin"
+      },
+      {
+        "name": "registration.manage"
+      },
+      {
+        "name": "registration.read"
+      },
+      {
+        "name": "registration.write"
+      },
+      {
+        "name": "search.admin"
+      },
+      {
+        "name": "settings.admin"
+      },
+      {
+        "name": "settings.read"
+      },
+      {
+        "name": "settings.write"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "open-church-frontend",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8090/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8090"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8090/*"
+      }
+    },
+    {
+      "clientId": "open-church-backoffice",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:8091/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8091"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8091/*"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "testuser",
+      "enabled": true,
+      "email": "testuser@example.org",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "User",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "testuser",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "account.read",
+        "account.write",
+        "activity.read",
+        "activity.write",
+        "address.read",
+        "address.write",
+        "audience.read",
+        "audience.write",
+        "category.read",
+        "category.write",
+        "event.read",
+        "event.write",
+        "feedback.read",
+        "feedback.write",
+        "group.read",
+        "image.read",
+        "image.write",
+        "issue.read",
+        "issue.write",
+        "profile.read",
+        "profile.write",
+        "registration.read",
+        "registration.write",
+        "settings.read",
+        "registration.manage"
+      ]
+    },
+    {
+      "username": "visitoruser",
+      "enabled": true,
+      "email": "visitoruser@example.org",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Besucher",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "visitoruser",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "account.read",
+        "account.write",
+        "activity.read",
+        "activity.write",
+        "address.read",
+        "address.write",
+        "audience.read",
+        "audience.write",
+        "category.read",
+        "category.write",
+        "event.read",
+        "event.write",
+        "feedback.read",
+        "feedback.write",
+        "group.read",
+        "image.read",
+        "image.write",
+        "issue.read",
+        "issue.write",
+        "profile.read",
+        "profile.write",
+        "registration.read",
+        "registration.write",
+        "settings.read"
+      ]
+    },
+    {
+      "username": "adminuser",
+      "enabled": true,
+      "email": "adminuser@example.org",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "adminuser",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "account.admin",
+        "account.read",
+        "account.write",
+        "activity.admin",
+        "activity.read",
+        "activity.write",
+        "address.admin",
+        "address.read",
+        "address.write",
+        "audience.admin",
+        "audience.read",
+        "audience.write",
+        "backoffice.access",
+        "cache.admin",
+        "cache.read",
+        "cache.write",
+        "category.admin",
+        "category.read",
+        "category.write",
+        "event.admin",
+        "event.mod",
+        "event.read",
+        "event.write",
+        "export",
+        "export.admin",
+        "feedback.admin",
+        "feedback.read",
+        "feedback.write",
+        "group.admin",
+        "group.read",
+        "history.admin",
+        "history.read",
+        "image.read",
+        "image.write",
+        "issue.admin",
+        "issue.read",
+        "issue.write",
+        "mail.admin",
+        "mail.read",
+        "mail.write",
+        "metrics.admin",
+        "profile.admin",
+        "profile.read",
+        "profile.write",
+        "registration.admin",
+        "registration.manage",
+        "registration.read",
+        "registration.write",
+        "search.admin",
+        "settings.admin",
+        "settings.read",
+        "settings.write"
+      ]
+    }
+  ]
+}

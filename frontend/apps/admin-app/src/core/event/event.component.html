@@ -3,7 +3,7 @@
              title="event.title">
     <div class="flex gap-6 items-start">
         <div class="flex-1 min-w-0">
-            <mat-card>
+            <mat-card class="overflow-x-auto">
                 <admin-event-table (deleteEvent)="delete($event)" (editEvent)="edit($event)"
                                    (pageEvent)="handlePageChange($event)" (sortEvent)="handleSortChange($event)"
                                    [data]="data"

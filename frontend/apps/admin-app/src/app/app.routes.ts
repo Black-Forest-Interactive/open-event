@@ -41,6 +41,24 @@ export const appRoutes: Route[] = [
     data: { roles: [Roles.CATEGORY_ADMIN] }
   },
   {
+    path: 'area',
+    loadChildren: () => import('../core/area/area.routes').then((m) => m.routes),
+    canActivate: [canActivateAuthRole],
+    data: { roles: [Roles.GROUP_ADMIN] }
+  },
+  {
+    path: 'property',
+    loadChildren: () => import('../core/property/property.routes').then((m) => m.routes),
+    canActivate: [canActivateAuthRole],
+    data: { roles: [Roles.GROUP_ADMIN] }
+  },
+  {
+    path: 'responsibility',
+    loadChildren: () => import('../core/responsibility/responsibility.routes').then((m) => m.routes),
+    canActivate: [canActivateAuthRole],
+    data: { roles: [Roles.GROUP_ADMIN] }
+  },
+  {
     path: 'settings',
     loadChildren: () => import('../core/settings/settings.routes').then((m) => m.routes),
     canActivate: [canActivateAuthRole],

@@ -1,18 +1,17 @@
-<form [formGroup]="fg" class="flex flex-col gap-4 pt-2">
+<form [formGroup]="fg" class="flex flex-col gap-3 max-w-[680px]">
     @if (addresses().length > 0) {
         <mat-button-toggle-group class="w-fit" data-tour="create-address-mode" formControlName="addressMode">
             <mat-button-toggle value="saved">{{ 'event.form.address.saved' | translate }}</mat-button-toggle>
             <mat-button-toggle value="new">{{ 'event.form.address.new' | translate }}</mat-button-toggle>
         </mat-button-toggle-group>
 
-        <mat-radio-group (change)="handleAddressSelected($event)" [class.hidden]="addressMode.value !== 'saved'" [value]="selectedAddress()" class="flex flex-col gap-2" data-tour="create-address-saved">
+        <mat-radio-group (change)="handleAddressSelected($event)" [class.hidden]="addressMode.value !== 'saved'" [value]="selectedAddress()" class="panel-list block" data-tour="create-address-saved">
             @for (a of addresses(); track a.id) {
-                <mat-radio-button [class.bg-surface-container]="selectedAddress() === a" [value]="a" class="block rounded-xl border border-outline-variant px-4 py-3">
+                <mat-radio-button [value]="a" class="block px-3 py-2">
                     <span class="flex items-center gap-2 font-medium">
                         {{ a.street }} {{ a.streetNumber }}
                         @if (a.standard) {
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary text-on-secondary text-xs font-medium">
-                                <mat-icon inline>check</mat-icon>
+                            <span class="px-2 rounded-full bg-surface-container text-xs font-medium">
                                 {{ 'address.action.default' | translate }}
                             </span>
                         }
@@ -23,7 +22,7 @@
         </mat-radio-group>
     }
 
-    <div [class.hidden]="addresses().length > 0 && addressMode.value === 'saved'" class="flex flex-col gap-4" data-tour="create-address-new">
+    <div [class.hidden]="addresses().length > 0 && addressMode.value === 'saved'" class="panel flex flex-col gap-4" data-tour="create-address-new">
         <div class="grid grid-cols-[1fr_100px] gap-3">
             <mat-form-field class="dense-1">
                 <mat-label>{{ 'event.form.street' | translate }}</mat-label>
@@ -53,11 +52,11 @@
             <input formControlName="additionalInfo" matInput>
         </mat-form-field>
 
-        <div class="flex items-start gap-3 bg-surface-container rounded-xl p-4">
+        <div class="flex items-start gap-1 -ml-2.5">
             <mat-checkbox [aria-label]="'event.form.address.save' | translate" formControlName="saveAddress"></mat-checkbox>
-            <div class="flex flex-col">
+            <div class="flex flex-col pt-2.5">
                 <span class="text-sm font-medium">{{ 'event.form.address.save' | translate }}</span>
-                <span class="text-xs text-on-surface-variant">{{ 'event.form.address.saveHint' | translate }}</span>
+                <span class="text-[13px] text-on-surface-variant">{{ 'event.form.address.saveHint' | translate }}</span>
             </div>
         </div>
     </div>

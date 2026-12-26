@@ -6,16 +6,15 @@ import { DateTime } from 'luxon'
 import { EventSearchEntry, EventSearchRequest } from '@open-event/core'
 import { EventService } from '@open-event/portal'
 import { BoardSearchComponent } from '@open-event/ui'
-import { LoadingBarComponent, restoreScrollOnBack, toPromise, TourService } from '@open-event/shared'
+import { restoreScrollOnBack, toPromise, TourService } from '@open-event/shared'
 import { TranslatePipe } from '@ngx-translate/core'
 import { EventBoardListComponent } from '../event-board-list/event-board-list.component'
-import { EventBoardNavbarComponent } from '../event-board-navbar/event-board-navbar.component'
 import { eventBoardSavedTour } from './event-board-saved.tour'
 
 @Component({
   selector: 'portal-event-board-saved',
   templateUrl: './event-board-saved.component.html',
-  imports: [EventBoardListComponent, EventBoardNavbarComponent, BoardSearchComponent, LoadingBarComponent, TranslatePipe],
+  imports: [EventBoardListComponent, BoardSearchComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventBoardSavedComponent {

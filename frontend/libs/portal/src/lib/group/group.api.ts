@@ -1,0 +1,139 @@
+import { AccountInfo, Area, Audience, Category, Group, GroupAvailability, GroupProperty, GroupStatus, GroupType, Member, MemberRole, MemberStatus, PropertyType, Responsibility, Schedule, ScheduleOccurrence } from '@open-event/core'
+import { Page } from '@open-event/shared'
+
+export interface GroupInfo {
+  group: Group
+  area: Area | undefined
+  categories: Category[]
+  audiences: Audience[]
+  properties: GroupProperty[]
+  schedules: Schedule[]
+  next: ScheduleOccurrence[]
+  leaders: AccountInfo[]
+  memberCount: number
+  availability: GroupAvailability
+  freeSeats: number | null
+  membership: Member | undefined
+  hasChannels: boolean
+  canEdit: boolean
+  canDelete: boolean
+  canJoin: boolean
+  canLeave: boolean
+  canWriteAnnouncements: boolean
+  canMailMembers: boolean
+  canChangeReferences: boolean
+}
+
+export interface GroupMeetingPlace {
+  street: string
+  streetNumber: string
+  zip: string
+  city: string
+  additionalInfo: string
+}
+
+export interface GroupMemberInfo {
+  id: number
+  account: AccountInfo
+  role: MemberRole
+  status: MemberStatus
+  note: string
+  phone: string
+  mobile: string
+  joined: string
+  birthday: string | undefined
+  meetingPlace: GroupMeetingPlace | undefined
+  responsibilities: Responsibility[]
+  canChangeRole: boolean
+  canChangeResponsibilities: boolean
+}
+
+export interface GroupMailInfo {
+  link: string | undefined
+  recipientAmount: number
+  memberAmount: number
+}
+
+export interface GroupAnnouncementInfo {
+  id: number
+  subject: string
+  content: string
+  author: AccountInfo
+  timestamp: string
+}
+
+export interface GroupEventInfo {
+  id: number
+  title: string
+  shortText: string
+  start: string
+  finish: string
+  owner: AccountInfo
+}
+
+export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
+export type DayTime = 'MORNING' | 'AFTERNOON' | 'EVENING'
+
+export const DAYS_OF_WEEK: DayOfWeek[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
+export const DAY_TIMES: DayTime[] = ['MORNING', 'AFTERNOON', 'EVENING']
+
+export class GroupPropertyFilter {
+  constructor(
+    public propertyId: number,
+    public value: string
+  ) {}
+}
+
+export class GroupSearchRequest {
+  constructor(
+    public fullTextSearch: string,
+    public types: GroupType[],
+    public daysOfWeek: DayOfWeek[],
+    public dayTimes: DayTime[],
+    public audiences: string[],
+    public properties: GroupPropertyFilter[],
+    public ownGroups: boolean,
+    public openOnly: boolean
+  ) {}
+}
+
+export interface GroupSearchEntryProperty {
+  id: number
+  name: string
+  type: PropertyType
+  value: string
+}
+
+export interface GroupSearchEntry {
+  id: string
+  type: GroupType
+  title: string
+  shortText: string
+  status: GroupStatus
+
+  areaId: number
+  areaName: string
+  areaRadius: number
+  lat: number
+  lon: number
+
+  schedules: Schedule[]
+  next: ScheduleOccurrence | undefined
+  properties: GroupSearchEntryProperty[]
+  categories: string[]
+  audiences: string[]
+
+  leaders: AccountInfo[]
+  memberAmount: number
+  requestAmount: number
+  availability: GroupAvailability
+  freeSeats: number | null
+
+  member: boolean
+  requested: boolean
+  canEdit: boolean
+}
+
+export interface GroupSearchResponse {
+  result: Page<GroupSearchEntry>
+}

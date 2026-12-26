@@ -94,7 +94,7 @@ data class EventSearchEntryData(
                 l?.zip,
                 l?.city,
                 l?.country,
-                l?.let { listOf(it.lat, it.lon) } ?: emptyList(),
+                l?.let { listOf(it.lon, it.lat) } ?: emptyList(),
                 l?.lat,
                 l?.lon,
 

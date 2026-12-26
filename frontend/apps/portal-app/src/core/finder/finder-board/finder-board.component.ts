@@ -2,14 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, resource } from '
 import { DatePipe } from '@angular/common'
 import { Router } from '@angular/router'
 import { MatButton } from '@angular/material/button'
-import { MatCard } from '@angular/material/card'
 import { MatIcon } from '@angular/material/icon'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { FinderInfo } from '@open-event/core'
 import { FinderService } from '@open-event/portal'
 import { LoadingBarComponent, toPromise } from '@open-event/shared'
-import { EventBoardNavbarComponent } from '../../event/event-board-navbar/event-board-navbar.component'
 import { FinderCriteriaChipsComponent } from '../finder-criteria-chips/finder-criteria-chips.component'
 import { FinderEditorLauncher } from '../finder-editor-sheet/finder-editor-launcher'
 import { finderInfoStats, FinderStats, progressPercent } from '../finder.util'
@@ -18,7 +16,7 @@ import { finderInfoStats, FinderStats, progressPercent } from '../finder.util'
   selector: 'portal-finder-board',
   templateUrl: './finder-board.component.html',
   styleUrls: ['../finder-shared.scss', './finder-board.component.scss'],
-  imports: [EventBoardNavbarComponent, MatButton, MatCard, MatIcon, DatePipe, TranslatePipe, LoadingBarComponent, FinderCriteriaChipsComponent],
+  imports: [MatButton, MatIcon, DatePipe, TranslatePipe, LoadingBarComponent, FinderCriteriaChipsComponent],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class FinderBoardComponent {

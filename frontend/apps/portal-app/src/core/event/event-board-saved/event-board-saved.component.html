@@ -1,21 +1,11 @@
-<div class="px-3 sm:px-4 pt-4 pb-1">
-    <h1 class="text-2xl font-semibold text-on-surface">{{ 'event.board.intro.savedTitle' | translate }}</h1>
-    <p class="text-sm text-on-surface-variant">{{ 'event.board.intro.savedSubtitle' | translate }}</p>
-</div>
-
-<div class="sticky top-0 z-10 flex flex-col gap-2 px-3 py-2 sm:px-4 border-b bg-surface-container-lowest border-outline-variant">
-    <div class="flex items-center gap-2">
-        <lib-board-search (searchChange)="setQuery($event)" class="flex-auto max-w-lg" data-tour="event-search" placeholder="event.search"></lib-board-search>
-        <span class="hidden lg:inline text-sm text-on-surface-variant whitespace-nowrap">
-            <b>{{ totalSize() }}</b> {{ 'event.board.results' | translate }}
-        </span>
+<header class="page-head">
+    <div class="shrink-0 md:mr-2 max-md:order-4 max-md:flex-1">
+        <h1 class="max-md:!text-[15px] max-md:!leading-5">{{ 'event.board.intro.savedTitle' | translate }}</h1>
+        <p><b class="font-medium text-on-surface">{{ totalSize() }}</b> {{ 'event.board.results' | translate }}</p>
     </div>
+    <lib-board-search (searchChange)="setQuery($event)" class="flex-[1_1_220px] max-w-[420px] max-md:max-w-none " data-tour="event-search" placeholder="event.search"></lib-board-search>
+</header>
+
+<div class="page-content">
+    <portal-event-board-list (nearEnd)="onScroll()" (refresh)="reload()" [entries]="entries()" [hasMoreElements]="hasMoreElements()" [reloading]="reloading()" layout="rows" navView="saved"></portal-event-board-list>
 </div>
-
-<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
-
-<div class="p-4 pb-20 xl:pb-4">
-    <portal-event-board-list [entries]="entries()" [reloading]="reloading()" layout="rows" navView="saved" [hasMoreElements]="hasMoreElements()" (nearEnd)="onScroll()" (refresh)="reload()"></portal-event-board-list>
-</div>
-
-<portal-event-board-navbar></portal-event-board-navbar>

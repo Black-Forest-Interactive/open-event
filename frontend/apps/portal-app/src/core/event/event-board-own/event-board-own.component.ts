@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, inject, resource, signal, TemplateRef, viewChild, ChangeDetectionStrategy } from '@angular/core'
+import { Component, computed, DestroyRef, effect, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core'
 import { BreakpointObserver } from '@angular/cdk/layout'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { map } from 'rxjs'
@@ -6,15 +6,13 @@ import { DateTime } from 'luxon'
 import { EventSearchEntry, EventSearchRequest, TriFilter, triCount, triExcluded, triIncluded, triToggle } from '@open-event/core'
 import { EventService } from '@open-event/portal'
 import { BoardSearchComponent, EventBoardDateRange } from '@open-event/ui'
-import { LoadingBarComponent, restoreScrollOnBack, toPromise, TourService } from '@open-event/shared'
-import { MatBottomSheet } from '@angular/material/bottom-sheet'
+import { restoreScrollOnBack, toPromise, TourService } from '@open-event/shared'
 import { MatIcon } from '@angular/material/icon'
 import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatBadge } from '@angular/material/badge'
 import { TranslatePipe } from '@ngx-translate/core'
 import { RouterLink } from '@angular/router'
 import { EventBoardListComponent } from '../event-board-list/event-board-list.component'
-import { EventBoardNavbarComponent } from '../event-board-navbar/event-board-navbar.component'
 import { EventBoardFilterComponent } from '../event-board-filter/event-board-filter.component'
 import { eventBoardOwnTour } from './event-board-own.tour'
 
@@ -23,10 +21,8 @@ import { eventBoardOwnTour } from './event-board-own.tour'
   templateUrl: './event-board-own.component.html',
   imports: [
     EventBoardListComponent,
-    EventBoardNavbarComponent,
     EventBoardFilterComponent,
     BoardSearchComponent,
-    LoadingBarComponent,
     MatIcon,
     MatButton,
     MatIconButton,
@@ -39,12 +35,9 @@ import { eventBoardOwnTour } from './event-board-own.tour'
 export class EventBoardOwnComponent {
   private eventService = inject(EventService)
   private responsive = inject(BreakpointObserver)
-  private bottomSheet = inject(MatBottomSheet)
   private tourService = inject(TourService)
   private destroyRef = inject(DestroyRef)
-  private filterSheet = viewChild<TemplateRef<unknown>>('filterSheet')
 
-  readonly mobileView = toSignal(this.responsive.observe(['(min-width: 1280px)']).pipe(map((s) => !s.matches)), { initialValue: false })
 
   private query = signal('')
   private fromDate = signal<string | undefined>(DateTime.now().startOf('day').toISODate() ?? undefined)
@@ -58,6 +51,9 @@ export class EventBoardOwnComponent {
   readonly categoryFilter = this.categoryFilterSignal.asReadonly()
   private audienceFilterSignal = signal<TriFilter>({})
   readonly audienceFilter = this.audienceFilterSignal.asReadonly()
+  readonly filterCollapsed = toSignal(this.responsive.observe('(max-width: 1339.98px)').pipe(map((s) => s.matches)), { initialValue: false })
+  readonly filterOpen = signal(false)
+
   readonly activeFilterCount = computed(() => triCount(this.categoryFilterSignal()) + triCount(this.audienceFilterSignal()))
 
   private criteria = computed(() => ({
@@ -85,6 +81,7 @@ export class EventBoardOwnComponent {
     loader: (p) => toPromise(this.eventService.search(p.params.request, p.params.page, p.params.size), p.abortSignal)
   })
   readonly reloading = this.searchResource.isLoading
+  readonly totalSize = computed(() => this.searchResource.value()?.result.totalSize ?? 0)
   readonly hasMoreElements = computed(() => {
     const result = this.searchResource.value()?.result
     if (!result) return false
@@ -106,7 +103,7 @@ export class EventBoardOwnComponent {
       }
     })
     effect(() => {
-      this.infiniteScrollMode.set(this.mobileView())
+      this.infiniteScrollMode.set(this.filterCollapsed())
     })
     this.tourService.register(eventBoardOwnTour, () => !this.reloading())
     this.destroyRef.onDestroy(() => this.tourService.unregister(eventBoardOwnTour.id))
@@ -150,11 +147,6 @@ export class EventBoardOwnComponent {
     this.fromDate.set(DateTime.now().startOf('day').toISODate() ?? undefined)
     this.toDate.set(undefined)
     this.page.set(0)
-  }
-
-  openFilter() {
-    const sheet = this.filterSheet()
-    if (sheet) this.bottomSheet.open(sheet)
   }
 
   onScroll() {

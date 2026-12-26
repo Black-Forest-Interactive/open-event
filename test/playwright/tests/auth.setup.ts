@@ -4,7 +4,8 @@ import path from 'node:path'
 import { AUTH_DIR } from '../playwright.config'
 import { IDS_FILE, VISITOR_STATE } from '../fixtures/seed-files'
 import { initPage } from '../fixtures/test-fixture'
-import { bookmark, createEvent, createFinder, ensureAddress, GAMES_NIGHT, participate, SUMMER_PARTY } from './portal-flows'
+import { assignRole, createGroup, expectMails, expectMemberView, expectOnBoard, findOwnGroup, GROUP, leadGroup, OPEN_GROUP, requestToJoin } from './group-flows'
+import { bookmark, createEvent, createFinder, ensureAddress, GAMES_NIGHT, participate, shareEvent, SUMMER_PARTY } from './portal-flows'
 
 /**
  * Logs the test user in through the Keycloak login page once per app and stores the
@@ -23,16 +24,30 @@ setup('login', async ({ page, browser }, testInfo) => {
 
   fs.mkdirSync(AUTH_DIR, { recursive: true })
   await login(page, baseURL, user, password)
-  await page.context().storageState({ path: path.join(AUTH_DIR, `${app}.json`) })
+  await saveState(page, path.join(AUTH_DIR, `${app}.json`))
 
   if (app !== 'portal') return
   // Test data is a bonus: if it fails, the screenshots still run, only the detail routes without an id are skipped
+  // (STRICT_SEED=1, used by the local stack: there it has to work, so a failure stops the run)
   await preparePortalData(page, browser, baseURL).catch((e) => {
+    if (process.env['STRICT_SEED'] === '1') throw e
     const message = `could not prepare the portal test data, event detail screenshots are skipped: ${e}`
     console.warn(message)
     testInfo.annotations.push({ type: 'warning', description: message })
   })
 })
+
+/**
+ * Keycloak marks its cookies as secure. Chromium sends those to http://localhost as well, WebKit (iPhone, iPad)
+ * does not and would end up on the login page, so the flag is dropped for a target without https.
+ */
+async function saveState(page: Page, file: string) {
+  const state = await page.context().storageState()
+  if (new URL(page.url()).protocol === 'http:') {
+    state.cookies = state.cookies.map((c) => ({ ...c, secure: false, sameSite: 'Lax' }))
+  }
+  fs.writeFileSync(file, JSON.stringify(state, null, 2))
+}
 
 async function login(page: Page, baseURL: string, user: string, password: string) {
   // onboarding tours would cover the wizard / detail pages used for seeding
@@ -83,13 +98,14 @@ async function preparePortalData(page: Page, browser: Browser, baseURL: string) 
   fs.rmSync(IDS_FILE, { force: true })
 
   // default for the visitor routes; replaced by the visitor's session once that login worked
-  await page.context().storageState({ path: VISITOR_STATE })
+  await saveState(page, VISITOR_STATE)
   const ids: Record<string, string> = hasVisitor ? {} : await discoverEventIds(page)
   try {
     if (process.env['SEED_EVENTS'] === '0') return
 
     const registered = await createEvent(page, SUMMER_PARTY)
     ids['OWN_EVENT_ID'] = registered
+    ids['EXTERNAL_EVENT_ID'] = await shareEvent(page, registered)
     if (!hasVisitor) return await prepareLists(page, registered, ids)
     const open = await createEvent(page, GAMES_NIGHT)
 
@@ -97,11 +113,12 @@ async function preparePortalData(page: Page, browser: Browser, baseURL: string) 
     try {
       const visitor = await context.newPage()
       await login(visitor, baseURL, visitorUser!, visitorPassword!)
-      await context.storageState({ path: VISITOR_STATE })
+      await saveState(visitor, VISITOR_STATE)
       ids['VISITOR_EVENT_ID'] = open
       await participate(visitor, registered)
       ids['PARTICIPANT_EVENT_ID'] = registered
       await prepareLists(visitor, registered, ids)
+      await prepareGroups(page, visitor, ids)
     } finally {
       await context.close()
     }
@@ -109,6 +126,27 @@ async function preparePortalData(page: Page, browser: Browser, baseURL: string) 
     // whatever is known so far, so a partial failure still yields the roles that worked
     writeIds(ids)
   }
+}
+
+/**
+ * Two home groups of the test user: the visitor becomes a member of the first one, the second one stays open.
+ * They are created once with the whole flow; later runs on the same data use them again.
+ */
+async function prepareGroups(leader: Page, visitor: Page, ids: Record<string, string>) {
+  ids['OPEN_GROUP_ID'] = (await findOwnGroup(leader, OPEN_GROUP.title)) ?? (await createGroup(leader, OPEN_GROUP))
+  const existing = await findOwnGroup(leader, GROUP.title)
+  if (existing) {
+    ids['GROUP_ID'] = existing
+    return
+  }
+  const id = await createGroup(leader, GROUP)
+  await expectOnBoard(visitor, GROUP.title)
+  await requestToJoin(visitor, id)
+  await leadGroup(leader, id)
+  await assignRole(leader, id)
+  await expectMemberView(visitor, id)
+  ids['GROUP_ID'] = id
+  await expectMails(leader, [`Neue Anfrage für ${GROUP.title}`, `Willkommen bei ${GROUP.title}`, `Neuigkeit aus ${GROUP.title}`])
 }
 
 /** Fills the pages that would be empty otherwise: saved list, addresses and finder. */

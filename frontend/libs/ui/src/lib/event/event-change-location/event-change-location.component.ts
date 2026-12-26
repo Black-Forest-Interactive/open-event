@@ -8,7 +8,6 @@ import { TranslatePipe } from '@ngx-translate/core'
 import { MatButtonToggleModule } from '@angular/material/button-toggle'
 import { MatRadioChange, MatRadioModule } from '@angular/material/radio'
 import { MatCheckboxModule } from '@angular/material/checkbox'
-import { MatIcon } from '@angular/material/icon'
 import { toPromise } from '@open-event/shared'
 
 function norm(s: string | null | undefined): string {
@@ -17,7 +16,7 @@ function norm(s: string | null | undefined): string {
 
 @Component({
   selector: 'lib-event-change-location',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, TranslatePipe, MatButtonToggleModule, MatRadioModule, MatCheckboxModule, MatIcon],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, TranslatePipe, MatButtonToggleModule, MatRadioModule, MatCheckboxModule],
   templateUrl: './event-change-location.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './event-change-location.component.scss'

@@ -85,17 +85,17 @@
         </th>
         <td *matCellDef="let entry" mat-cell>
             <div class="flex flex-row gap-2 justify-end">
-                <button (click)="createEvent.emit(entry); $event.stopPropagation()" color="accent" mat-icon-button>
+                <button [attr.aria-label]="'event.action.create' | translate" (click)="createEvent.emit(entry); $event.stopPropagation()" color="accent" mat-icon-button>
                     <mat-icon>event</mat-icon>
                 </button>
-                <button (click)="editEvent.emit(entry); $event.stopPropagation()" color="primary" mat-icon-button>
+                <button [attr.aria-label]="'action.edit' | translate" (click)="editEvent.emit(entry); $event.stopPropagation()" color="primary" mat-icon-button>
                     <mat-icon>edit</mat-icon>
                 </button>
-                <button (click)="deleteEvent.emit(entry); $event.stopPropagation()" color="warn" mat-icon-button>
+                <button [attr.aria-label]="'action.delete' | translate" (click)="deleteEvent.emit(entry); $event.stopPropagation()" color="warn" mat-icon-button>
                     <mat-icon>delete</mat-icon>
                 </button>
 
-                <a color="accent" mat-icon-button routerLink="./details/{{entry.id}}">
+                <a [attr.aria-label]="'action.details' | translate" color="accent" mat-icon-button routerLink="./details/{{entry.id}}">
                     <mat-icon>arrow_circle_right</mat-icon>
                 </a>
             </div>

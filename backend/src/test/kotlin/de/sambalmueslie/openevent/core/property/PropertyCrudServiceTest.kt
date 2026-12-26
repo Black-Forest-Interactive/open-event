@@ -20,10 +20,10 @@ class PropertyCrudServiceTest {
     private val service = PropertyCrudService(storage, groupStorage)
 
     private val actor = mockk<Account>()
-    private val number = Property(1, "focus", PropertyType.NUMBER, 1, 5)
-    private val flag = Property(2, "childcare", PropertyType.BOOLEAN, null, null)
-    private val text = Property(3, "motto", PropertyType.TEXT, null, null)
-    private val unlimited = Property(4, "capacity", PropertyType.NUMBER, null, null)
+    private val number = Property(1, "focus", PropertyType.NUMBER, 1, 5, "")
+    private val flag = Property(2, "childcare", PropertyType.BOOLEAN, null, null, "")
+    private val text = Property(3, "motto", PropertyType.TEXT, null, null, "")
+    private val unlimited = Property(4, "capacity", PropertyType.NUMBER, null, null, "")
 
     init {
         every { storage.getByIds(any()) } answers {
@@ -56,6 +56,8 @@ class PropertyCrudServiceTest {
     fun definitionIsValidated() {
         service.isValid(PropertyChangeRequest("focus", PropertyType.NUMBER, 1, 5))
         service.isValid(PropertyChangeRequest("motto", PropertyType.TEXT))
+        service.isValid(PropertyChangeRequest("motto", PropertyType.TEXT, description = "a".repeat(500)))
+        assertInvalid { service.isValid(PropertyChangeRequest("motto", PropertyType.TEXT, description = "a".repeat(501))) }
         assertInvalid { service.isValid(PropertyChangeRequest(" ", PropertyType.TEXT)) }
         assertInvalid { service.isValid(PropertyChangeRequest("focus", PropertyType.NUMBER, 5, 1)) }
         assertInvalid { service.isValid(PropertyChangeRequest("childcare", PropertyType.BOOLEAN, 0, 1)) }

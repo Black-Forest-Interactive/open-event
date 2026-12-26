@@ -12,4 +12,6 @@ data class GroupChangeRequest(
     val categoryIds: Set<Long>,
     val audienceIds: Set<Long>,
     val properties: Map<Long, String>,
+    val openForRequests: Boolean = true,
+    val maxMembers: Int? = null,
 ) : BusinessObjectChangeRequest
