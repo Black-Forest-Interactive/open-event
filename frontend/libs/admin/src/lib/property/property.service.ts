@@ -9,7 +9,7 @@ import { Observable } from 'rxjs'
 })
 export class PropertyService extends BaseService {
   constructor() {
-    super('backoffice/property')
+    super('backoffice/group/property')
     this.retryCount = 0
   }
 

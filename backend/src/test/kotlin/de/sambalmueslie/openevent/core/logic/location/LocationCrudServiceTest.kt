@@ -38,7 +38,7 @@ class LocationCrudServiceTest : TimeBasedTest() {
     fun geoResolver() = geoResolver
 
     init {
-        every { geoResolver.get(any<LocationChangeRequest>()) } returns null
+        every { geoResolver.get(any(), any(), any(), any(), any()) } returns null
     }
 
     private fun createEvent(actor: Account, location: LocationChangeRequest? = null): Event =

@@ -4,8 +4,8 @@ import de.sambalmueslie.openevent.core.account.AccountCrudService
 import de.sambalmueslie.openevent.core.audience.AudienceCrudService
 import de.sambalmueslie.openevent.core.audience.api.AudienceChangeRequest
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.search.SearchService
 import de.sambalmueslie.openevent.core.search.api.AudienceSearchRequest
+import de.sambalmueslie.openevent.core.search.audience.AudienceSearchOperator
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication
@@ -14,7 +14,7 @@ import jakarta.inject.Singleton
 @Singleton
 class AudienceGuardService(
     private val service: AudienceCrudService,
-    private val searchService: SearchService,
+    private val searchOperator: AudienceSearchOperator,
     private val accountService: AccountCrudService,
     audit: AuditService,
 ) {
@@ -34,7 +34,7 @@ class AudienceGuardService(
 
     fun searchAudiences(auth: Authentication, request: AudienceSearchRequest, pageable: Pageable) =
         auth.checkPermission(PERMISSION_READ,PERMISSION_ADMIN) {
-            searchService.searchAudiences(
+            searchOperator.search(
                 accountService.find(auth),
                 request,
                 pageable

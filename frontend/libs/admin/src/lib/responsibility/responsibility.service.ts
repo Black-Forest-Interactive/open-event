@@ -9,7 +9,7 @@ import { Observable } from 'rxjs'
 })
 export class ResponsibilityService extends BaseService {
   constructor() {
-    super('backoffice/responsibility')
+    super('backoffice/group/responsibility')
     this.retryCount = 0
   }
 

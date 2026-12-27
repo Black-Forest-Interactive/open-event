@@ -5,8 +5,8 @@ import de.sambalmueslie.openevent.common.PageableSequence
 import de.sambalmueslie.openevent.core.account.ProfileCrudService
 import de.sambalmueslie.openevent.core.account.api.Account
 import de.sambalmueslie.openevent.core.event.EventCrudService
-import de.sambalmueslie.openevent.core.search.SearchService
 import de.sambalmueslie.openevent.core.search.api.EventSearchRequest
+import de.sambalmueslie.openevent.core.search.event.EventSearchOperator
 import de.sambalmueslie.openevent.infrastructure.mail.api.Attachment
 import de.sambalmueslie.openevent.infrastructure.mail.api.Mail
 import de.sambalmueslie.openevent.infrastructure.mail.api.MailParticipant
@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 @Singleton
 open class ExportService(
     private val eventService: EventCrudService,
-    private val searchService: SearchService,
+    private val searchOperator: EventSearchOperator,
     private val profileService: ProfileCrudService,
     private val excelExporter: EventExcelExporter,
     private val pdfExporter: EventOpenPdfExporter,
@@ -89,7 +89,7 @@ open class ExportService(
     private fun exportEvents(account: Account, request: EventSearchRequest, exporter: EventExporter): SystemFile? {
         return exporter.exportEvents {
             PageableSequence {
-                val result = searchService.searchEvents(account, request, it)
+                val result = searchOperator.search(account, request, it)
                 val eventIds = result.result.content.mapNotNull { e -> e.id.toLongOrNull() }.toSet()
                 val infos = eventService.getInfoByIds(eventIds)
                 Page.of(infos, result.result.pageable, result.result.totalSize)

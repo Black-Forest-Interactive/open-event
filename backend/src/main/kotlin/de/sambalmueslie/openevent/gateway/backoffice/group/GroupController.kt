@@ -1,6 +1,9 @@
 package de.sambalmueslie.openevent.gateway.backoffice.group
 
+import de.sambalmueslie.openevent.core.area.api.AreaChangeRequest
 import de.sambalmueslie.openevent.core.group.api.GroupChangeRequest
+import de.sambalmueslie.openevent.core.property.api.PropertyChangeRequest
+import de.sambalmueslie.openevent.core.responsibility.api.ResponsibilityChangeRequest
 import de.sambalmueslie.openevent.core.search.api.GroupSearchRequest
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*
@@ -31,4 +34,49 @@ class GroupController(private val service: GroupGuardService) {
 
     @Delete("/{id}")
     fun delete(auth: Authentication, id: Long) = service.delete(auth, id)
+
+    @Get("/area")
+    fun getAreas(auth: Authentication, pageable: Pageable) = service.getAreas(auth, pageable)
+
+    @Get("/area/{areaId}")
+    fun getArea(auth: Authentication, areaId: Long) = service.getArea(auth, areaId)
+
+    @Post("/area")
+    fun createArea(auth: Authentication, @Body request: AreaChangeRequest) = service.createArea(auth, request)
+
+    @Put("/area/{areaId}")
+    fun updateArea(auth: Authentication, areaId: Long, @Body request: AreaChangeRequest) = service.updateArea(auth, areaId, request)
+
+    @Delete("/area/{areaId}")
+    fun deleteArea(auth: Authentication, areaId: Long) = service.deleteArea(auth, areaId)
+
+    @Get("/property")
+    fun getProperties(auth: Authentication, pageable: Pageable) = service.getProperties(auth, pageable)
+
+    @Get("/property/{propertyId}")
+    fun getProperty(auth: Authentication, propertyId: Long) = service.getProperty(auth, propertyId)
+
+    @Post("/property")
+    fun createProperty(auth: Authentication, @Body request: PropertyChangeRequest) = service.createProperty(auth, request)
+
+    @Put("/property/{propertyId}")
+    fun updateProperty(auth: Authentication, propertyId: Long, @Body request: PropertyChangeRequest) = service.updateProperty(auth, propertyId, request)
+
+    @Delete("/property/{propertyId}")
+    fun deleteProperty(auth: Authentication, propertyId: Long) = service.deleteProperty(auth, propertyId)
+
+    @Get("/responsibility")
+    fun getResponsibilities(auth: Authentication, pageable: Pageable) = service.getResponsibilities(auth, pageable)
+
+    @Get("/responsibility/{responsibilityId}")
+    fun getResponsibility(auth: Authentication, responsibilityId: Long) = service.getResponsibility(auth, responsibilityId)
+
+    @Post("/responsibility")
+    fun createResponsibility(auth: Authentication, @Body request: ResponsibilityChangeRequest) = service.createResponsibility(auth, request)
+
+    @Put("/responsibility/{responsibilityId}")
+    fun updateResponsibility(auth: Authentication, responsibilityId: Long, @Body request: ResponsibilityChangeRequest) = service.updateResponsibility(auth, responsibilityId, request)
+
+    @Delete("/responsibility/{responsibilityId}")
+    fun deleteResponsibility(auth: Authentication, responsibilityId: Long) = service.deleteResponsibility(auth, responsibilityId)
 }

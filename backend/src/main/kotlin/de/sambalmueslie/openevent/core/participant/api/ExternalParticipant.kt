@@ -1,7 +1,7 @@
 package de.sambalmueslie.openevent.core.participant.api
 
-import de.sambalmueslie.openevent.gateway.external.account.PublicAccount
-import de.sambalmueslie.openevent.gateway.external.account.toPublicAccount
+import de.sambalmueslie.openevent.core.account.api.PublicAccount
+import de.sambalmueslie.openevent.core.account.api.toPublicAccount
 import java.time.LocalDateTime
 
 data class ExternalParticipant(

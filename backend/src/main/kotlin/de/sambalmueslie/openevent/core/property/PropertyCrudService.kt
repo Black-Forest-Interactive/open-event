@@ -1,8 +1,6 @@
 package de.sambalmueslie.openevent.core.property
 
 import de.sambalmueslie.openevent.common.BaseCrudService
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.group.db.GroupStorage
 import de.sambalmueslie.openevent.core.property.api.Property
 import de.sambalmueslie.openevent.core.property.api.PropertyChangeRequest
 import de.sambalmueslie.openevent.core.property.api.PropertyType
@@ -14,22 +12,13 @@ import org.slf4j.LoggerFactory
 
 @Singleton
 class PropertyCrudService(
-    private val storage: PropertyStorage,
-    private val groupStorage: GroupStorage,
+    storage: PropertyStorage,
 ) : BaseCrudService<Long, Property, PropertyChangeRequest, PropertyChangeListener>(storage) {
 
     companion object {
         private val logger: Logger = LoggerFactory.getLogger(PropertyCrudService::class.java)
         private const val MAX_VALUE_LENGTH = 255
         private const val MAX_DESCRIPTION_LENGTH = 500
-    }
-
-    override fun update(actor: Account, id: Long, request: PropertyChangeRequest): Property {
-        val existing = storage.get(id)
-        if (existing != null && existing.type != request.type && groupStorage.existsByProperty(id)) {
-            throw InvalidRequestException("Type of property $id cannot be changed cause it is used by a group")
-        }
-        return super.update(actor, id, request)
     }
 
     override fun isValid(request: PropertyChangeRequest) {

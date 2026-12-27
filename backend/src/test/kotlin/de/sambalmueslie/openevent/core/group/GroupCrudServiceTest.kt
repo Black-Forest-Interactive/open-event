@@ -1,8 +1,8 @@
 package de.sambalmueslie.openevent.core.group
 
 import de.sambalmueslie.openevent.core.account.api.Account
+import de.sambalmueslie.openevent.core.area.AreaCrudService
 import de.sambalmueslie.openevent.core.area.api.Area
-import de.sambalmueslie.openevent.core.area.db.AreaStorage
 import de.sambalmueslie.openevent.core.audience.AudienceCrudService
 import de.sambalmueslie.openevent.core.audience.api.Audience
 import de.sambalmueslie.openevent.core.category.CategoryCrudService
@@ -17,6 +17,9 @@ import de.sambalmueslie.openevent.core.member.api.MemberChangeRequest
 import de.sambalmueslie.openevent.core.member.api.MemberRole
 import de.sambalmueslie.openevent.core.member.api.MemberStatus
 import de.sambalmueslie.openevent.core.property.PropertyCrudService
+import de.sambalmueslie.openevent.core.property.api.Property
+import de.sambalmueslie.openevent.core.property.api.PropertyChangeRequest
+import de.sambalmueslie.openevent.core.property.api.PropertyType
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import io.mockk.every
 import io.mockk.just
@@ -30,13 +33,13 @@ import org.junit.jupiter.api.Test
 
 class GroupCrudServiceTest {
 
-    private val areaStorage = mockk<AreaStorage>()
+    private val areaService = mockk<AreaCrudService>()
     private val storage = mockk<GroupStorage>()
     private val memberService = mockk<MemberCrudService>()
     private val categoryService = mockk<CategoryCrudService>()
     private val audienceService = mockk<AudienceCrudService>()
     private val propertyService = mockk<PropertyCrudService>(relaxed = true)
-    private val service = GroupCrudService(storage, areaStorage, memberService, categoryService, audienceService, propertyService, mockk(), mockk())
+    private val service = GroupCrudService(storage, areaService, memberService, categoryService, audienceService, propertyService, mockk(), mockk(), mockk())
     private val request = GroupChangeRequest(GroupType.HOME, "title", "", "", GroupStatus.DRAFT, 5, setOf(10), setOf(20), mapOf(30L to "3"))
 
     @Test
@@ -45,7 +48,7 @@ class GroupCrudServiceTest {
         val group = Group(1, GroupType.HOME, "title", "", "", GroupStatus.DRAFT, 5)
         val categories = listOf(mockk<Category>())
         val audiences = listOf(mockk<Audience>())
-        every { areaStorage.get(5) } returns Area(5, "Weststadt", 49.0, 8.4, 1500)
+        every { areaService.get(5) } returns Area(5, "Weststadt", 49.0, 8.4, 1500)
         every { categoryService.getByIds(setOf(10)) } returns categories
         every { audienceService.getByIds(setOf(20)) } returns audiences
         every { storage.create(request, any()) } returns group
@@ -84,10 +87,44 @@ class GroupCrudServiceTest {
 
     @Test
     fun areaHasToExist() {
-        every { areaStorage.get(5) } returns Area(5, "Weststadt", 49.0, 8.4, 1500)
+        every { areaService.get(5) } returns Area(5, "Weststadt", 49.0, 8.4, 1500)
         service.isValid(request)
 
-        every { areaStorage.get(5) } returns null
+        every { areaService.get(5) } returns null
         assertThrows(InvalidRequestException::class.java) { service.isValid(request) }
+    }
+
+    @Test
+    fun usedAreaCannotBeDeleted() {
+        val actor = mockk<Account>()
+        val area = Area(5, "Weststadt", 49.0, 8.4, 1500)
+        every { areaService.delete(actor, 5) } returns area
+
+        every { storage.existsByArea(5) } returns true
+        assertThrows(InvalidRequestException::class.java) { service.deleteArea(actor, 5) }
+        verify(exactly = 0) { areaService.delete(any(), any()) }
+
+        every { storage.existsByArea(5) } returns false
+        assertEquals(area, service.deleteArea(actor, 5))
+    }
+
+    @Test
+    fun typeOfUsedPropertyCannotBeChanged() {
+        val actor = mockk<Account>()
+        val number = Property(1, "focus", PropertyType.NUMBER, 1, 5, "")
+        val changeType = PropertyChangeRequest("focus", PropertyType.TEXT)
+        val rename = PropertyChangeRequest("new", PropertyType.NUMBER, 1, 5)
+        val renamed = number.copy(name = "new")
+        val changed = number.copy(type = PropertyType.TEXT)
+        every { propertyService.get(1) } returns number
+        every { propertyService.update(actor, 1, rename) } returns renamed
+        every { propertyService.update(actor, 1, changeType) } returns changed
+
+        every { storage.existsByProperty(1) } returns true
+        assertThrows(InvalidRequestException::class.java) { service.updateProperty(actor, 1, changeType) }
+        assertEquals(renamed, service.updateProperty(actor, 1, rename))
+
+        every { storage.existsByProperty(1) } returns false
+        assertEquals(changed, service.updateProperty(actor, 1, changeType))
     }
 }

@@ -10,7 +10,7 @@ import de.sambalmueslie.openevent.core.event.EventCrudService
 import de.sambalmueslie.openevent.core.event.api.*
 import de.sambalmueslie.openevent.core.event.contact.EventContact
 import de.sambalmueslie.openevent.core.export.ExportService
-import de.sambalmueslie.openevent.core.search.SearchService
+import de.sambalmueslie.openevent.core.search.event.EventSearchOperator
 import de.sambalmueslie.openevent.gateway.portal.registration.redactFor
 import de.sambalmueslie.openevent.core.search.api.EventSearchRequest
 import de.sambalmueslie.openevent.core.search.api.EventSearchResponse
@@ -28,7 +28,7 @@ import jakarta.inject.Singleton
 class EventGuardService(
     private val service: EventCrudService,
     private val exportService: ExportService,
-    private val searchService: SearchService,
+    private val searchOperator: EventSearchOperator,
     private val accountService: AccountCrudService,
     metrics: MetricsService
 ) {
@@ -43,7 +43,7 @@ class EventGuardService(
     fun search(auth: Authentication, request: EventSearchRequest, pageable: Pageable): EventSearchResponse {
         return auth.checkPermission(PERMISSION_READ) {
             val account = accountService.find(auth)
-            searchService.searchEvents(account, request.copy(restrictToVisible = true), pageable).redactOwnerFor(account)
+            searchOperator.search(account, request.copy(restrictToVisible = true), pageable).redactOwnerFor(account)
         }
     }
 

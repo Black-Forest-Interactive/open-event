@@ -6,9 +6,9 @@ import de.sambalmueslie.openevent.core.event.EventCrudService
 import de.sambalmueslie.openevent.core.event.api.EventStatus
 import de.sambalmueslie.openevent.core.finder.api.*
 import de.sambalmueslie.openevent.core.finder.db.FinderStorage
-import de.sambalmueslie.openevent.core.search.SearchService
 import de.sambalmueslie.openevent.core.search.api.EventSearchEntry
 import de.sambalmueslie.openevent.core.search.api.EventSearchRequest
+import de.sambalmueslie.openevent.core.search.event.EventSearchOperator
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory
 class FinderCrudService(
     private val storage: FinderStorage,
     private val eventService: EventCrudService,
-    private val searchService: SearchService,
+    private val searchOperator: EventSearchOperator,
 ) : BaseCrudService<Long, Finder, FinderChangeRequest, FinderChangeListener>(storage) {
 
     companion object {
@@ -136,7 +136,7 @@ class FinderCrudService(
             includeIds = include,
             excludeIds = exclude,
         )
-        return searchService.searchEvents(actor, request, pageable).result
+        return searchOperator.search(actor, request, pageable).result
     }
 
 }

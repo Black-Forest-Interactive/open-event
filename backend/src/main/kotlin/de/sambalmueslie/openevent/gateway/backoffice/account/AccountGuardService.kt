@@ -9,7 +9,8 @@ import de.sambalmueslie.openevent.core.checkPermission
 import de.sambalmueslie.openevent.core.event.EventCrudService
 import de.sambalmueslie.openevent.core.event.api.Event
 import de.sambalmueslie.openevent.core.event.api.EventChangeRequest
-import de.sambalmueslie.openevent.core.search.SearchService
+import de.sambalmueslie.openevent.core.location.LocationImportService
+import de.sambalmueslie.openevent.core.search.account.AccountSearchOperator
 import de.sambalmueslie.openevent.core.search.api.AccountSearchRequest
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.data.model.Page
@@ -21,8 +22,9 @@ import jakarta.inject.Singleton
 class AccountGuardService(
     private val service: AccountCrudService,
     private val addressCrudService: AddressCrudService,
+    private val locationImportService: LocationImportService,
     private val eventCrudService: EventCrudService,
-    private val searchService: SearchService,
+    private val searchOperator: AccountSearchOperator,
     audit: AuditService,
 ) {
     companion object {
@@ -66,7 +68,7 @@ class AccountGuardService(
     fun importLocations(auth: Authentication, id: Long): Page<Address> =
         auth.checkPermission(PERMISSION_ADMIN) {
             val account = service.get(id) ?: return@checkPermission Page.empty()
-            addressCrudService.importLocations(account)
+            locationImportService.importLocations(account)
         }
 
     fun getEvent(auth: Authentication, id: Long, pageable: Pageable): Page<Event>? =
@@ -86,7 +88,7 @@ class AccountGuardService(
     fun search(auth: Authentication, request: AccountSearchRequest, pageable: Pageable) =
         auth.checkPermission(PERMISSION_ADMIN) {
             val system = service.getSystemAccount()
-            searchService.searchAccounts(system, request, pageable)
+            searchOperator.search(system, request, pageable)
         }
 
     fun create(auth: Authentication, request: AccountChangeRequest) =

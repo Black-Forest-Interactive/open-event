@@ -4,7 +4,6 @@ import de.sambalmueslie.openevent.TimeBasedTest
 import de.sambalmueslie.openevent.core.account.AccountStorage
 import de.sambalmueslie.openevent.core.address.AddressChangeListener
 import de.sambalmueslie.openevent.core.address.AddressCrudService
-import de.sambalmueslie.openevent.core.address.api.AddressChangeRequest
 import de.sambalmueslie.openevent.infrastructure.geo.GeoLocationResolver
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.AddressTestData
@@ -31,7 +30,7 @@ class AddressCrudServiceTest : TimeBasedTest() {
     fun geoResolver() = geoResolver
 
     init {
-        every { geoResolver.get(any<AddressChangeRequest>()) } returns null
+        every { geoResolver.get(any(), any(), any(), any(), any()) } returns null
     }
 
     private fun registerListener(): AddressChangeListener {

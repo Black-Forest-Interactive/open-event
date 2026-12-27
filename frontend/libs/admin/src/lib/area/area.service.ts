@@ -9,7 +9,7 @@ import { Observable } from 'rxjs'
 })
 export class AreaService extends BaseService {
   constructor() {
-    super('backoffice/area')
+    super('backoffice/group/area')
     this.retryCount = 0
   }
 

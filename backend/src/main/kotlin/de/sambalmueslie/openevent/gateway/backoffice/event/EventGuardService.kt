@@ -15,8 +15,8 @@ import de.sambalmueslie.openevent.core.history.HistoryCrudService
 import de.sambalmueslie.openevent.core.history.api.HistoryEntry
 import de.sambalmueslie.openevent.core.location.api.Location
 import de.sambalmueslie.openevent.core.registration.api.Registration
-import de.sambalmueslie.openevent.core.search.SearchService
 import de.sambalmueslie.openevent.core.search.api.EventSearchRequest
+import de.sambalmueslie.openevent.core.search.event.EventSearchOperator
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import de.sambalmueslie.openevent.infrastructure.audit.api.AuditAction
 import io.micronaut.data.model.Page
@@ -29,7 +29,7 @@ class EventGuardService(
     private val service: EventCrudService,
     private val historyService: HistoryCrudService,
     private val accountService: AccountCrudService,
-    private val searchService: SearchService,
+    private val searchOperator: EventSearchOperator,
     audit: AuditService,
 ) {
     companion object {
@@ -51,7 +51,7 @@ class EventGuardService(
     fun search(auth: Authentication, request: EventSearchRequest, pageable: Pageable) =
         auth.checkPermission(PERMISSION_ADMIN) {
             val system = accountService.getSystemAccount()
-            searchService.searchEvents(system, request, pageable)
+            searchOperator.search(system, request, pageable)
         }
 
     fun getLocation(auth: Authentication, id: Long) = auth.checkPermission(PERMISSION_ADMIN) { service.getLocation(id) }

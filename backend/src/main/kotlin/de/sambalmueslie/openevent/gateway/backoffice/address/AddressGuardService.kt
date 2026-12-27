@@ -5,6 +5,7 @@ import de.sambalmueslie.openevent.core.address.AddressCrudService
 import de.sambalmueslie.openevent.core.address.api.Address
 import de.sambalmueslie.openevent.core.address.api.AddressChangeRequest
 import de.sambalmueslie.openevent.core.checkPermission
+import de.sambalmueslie.openevent.core.location.LocationImportService
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
@@ -14,6 +15,7 @@ import jakarta.inject.Singleton
 @Singleton
 class AddressGuardService(
     private val service: AddressCrudService,
+    private val locationImportService: LocationImportService,
     private val accountService: AccountCrudService,
     audit: AuditService,
 ) {
@@ -50,6 +52,6 @@ class AddressGuardService(
     fun importLocations(auth: Authentication): Page<Address> =
         auth.checkPermission(PERMISSION_ADMIN) {
             val account = accountService.get(auth) ?: return@checkPermission Page.empty()
-            service.importLocations(account)
+            locationImportService.importLocations(account)
         }
 }

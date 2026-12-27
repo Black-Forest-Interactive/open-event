@@ -4,7 +4,6 @@ import de.sambalmueslie.openevent.TimeBasedTest
 import de.sambalmueslie.openevent.core.account.AccountStorage
 import de.sambalmueslie.openevent.core.account.api.Account
 import de.sambalmueslie.openevent.core.address.AddressCrudService
-import de.sambalmueslie.openevent.core.address.api.AddressChangeRequest
 import de.sambalmueslie.openevent.core.area.AreaCrudService
 import de.sambalmueslie.openevent.core.area.api.Area
 import de.sambalmueslie.openevent.core.area.api.AreaChangeRequest
@@ -93,7 +92,7 @@ class GroupIntegrationTest : TimeBasedTest() {
     fun geoResolver() = geoResolver
 
     init {
-        every { geoResolver.get(any<AddressChangeRequest>()) } returns null
+        every { geoResolver.get(any(), any(), any(), any(), any()) } returns null
     }
 
     private fun createArea(actor: Account) = areaService.create(actor, AreaChangeRequest("Weststadt", 49.0, 8.4, 1500), emptyMap())
@@ -150,13 +149,13 @@ class GroupIntegrationTest : TimeBasedTest() {
             groupService.update(actor, group.id, groupRequest(area, properties = mapOf(focus.id to "6")))
         }
         assertThrows(InvalidRequestException::class.java) {
-            propertyService.update(actor, focus.id, PropertyChangeRequest("focus", PropertyType.TEXT))
+            groupService.updateProperty(actor, focus.id, PropertyChangeRequest("focus", PropertyType.TEXT))
         }
 
         groupService.update(actor, group.id, groupRequest(area, properties = mapOf(focus.id to "4")))
         assertEquals(listOf(GroupProperty(focus, "4")), groupService.getProperties(group))
 
-        propertyService.delete(actor, focus.id)
+        groupService.deleteProperty(actor, focus.id)
         assertTrue(groupService.getProperties(group).isEmpty())
 
         groupService.update(actor, group.id, groupRequest(area, properties = mapOf(childcare.id to "false")))
@@ -227,13 +226,13 @@ class GroupIntegrationTest : TimeBasedTest() {
         val area = createArea(actor)
         val group = groupService.create(actor, groupRequest(area, setOf(category.id)), emptyMap())
         memberService.request(actor, group, MemberJoinRequest("", false, false))
-        assertThrows(InvalidRequestException::class.java) { areaService.delete(actor, area.id) }
+        assertThrows(InvalidRequestException::class.java) { groupService.deleteArea(actor, area.id) }
 
         assertEquals(group, groupService.delete(actor, group.id))
 
         assertNull(groupService.get(group.id))
         assertTrue(groupService.getMembers(group).isEmpty())
-        assertEquals(area, areaService.delete(actor, area.id))
+        assertEquals(area, groupService.deleteArea(actor, area.id))
     }
 
     @Test

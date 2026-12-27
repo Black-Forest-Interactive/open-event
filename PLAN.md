@@ -742,3 +742,13 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 - `test/run-local.sh` startet Postgres 18, OpenSearch 3.10.1, Keycloak, Mailpit, Backend und Frontends per podman-compose und lässt Playwright dagegen laufen (Details in `test/README.md`).
 - Hauskreise sind im Login-Setup als kompletter Ablauf enthalten, dazu 8 Portal-Ansichten und 3 Backoffice-Seiten.
 - Dabei behobene Funde: fehlende Beschriftungen an Symbol-Knöpfen, `lib-popover` (`libs/ui`) statt `mat-menu` für Kategorie, Zielgruppe und Benachrichtigungen, Adressformular wird vor dem ersten Rendern befüllt.
+
+---
+
+## 37. Core in Schichten, schaltbare Module, Menü aus dem Backend
+- **Ziel**: `core/platform`, `core/base` und `core/module` (event, group, venue); Module im Backoffice schaltbar; das Backend liefert das Menü nach Rechten und aktiven Modulen.
+- **Schritt 1 erledigt** (Entkoppeln): Gebiete, Eigenschaften und Zuständigkeiten verwaltet `GroupCrudService` (`/api/backoffice/group/area`, `/property` und `/responsibility`), ihre eigenen Services kennen keine Nutzer mehr; `LocationImportService`, `PublicAccount` im Core, `SearchService` nur noch für Info und Setup,
+  `GeoLocationResolver` ohne Fachobjekte. Unbenutzte `api/*API.kt` und `core/message` gelöscht.
+- **Offen**: 2 Pakete verschieben und Schichten-Test, 3 Modulstatus und API-Sperre, 4 Menü im Backend, 5 Portal und Admin-App, 6 Seite „Module & Menü“.
+- **Entschieden**: Ein ausgeschaltetes Modul bleibt im Backoffice erreichbar („inaktiv“). Die Menü-Tabellen kommen in `V1__initial-schema.sql`;
+  wo V1 schon gelaufen ist, müssen sie von Hand angelegt und die Prüfsumme repariert werden.

@@ -5,8 +5,9 @@ import de.sambalmueslie.openevent.core.account.api.Account
 import de.sambalmueslie.openevent.core.announcement.AnnouncementCrudService
 import de.sambalmueslie.openevent.core.announcement.api.Announcement
 import de.sambalmueslie.openevent.core.announcement.api.AnnouncementChangeRequest
+import de.sambalmueslie.openevent.core.area.AreaCrudService
 import de.sambalmueslie.openevent.core.area.api.Area
-import de.sambalmueslie.openevent.core.area.db.AreaStorage
+import de.sambalmueslie.openevent.core.area.api.AreaChangeRequest
 import de.sambalmueslie.openevent.core.audience.AudienceCrudService
 import de.sambalmueslie.openevent.core.audience.api.Audience
 import de.sambalmueslie.openevent.core.category.CategoryCrudService
@@ -25,7 +26,12 @@ import de.sambalmueslie.openevent.core.member.api.MemberChangeRequest
 import de.sambalmueslie.openevent.core.member.api.MemberRole
 import de.sambalmueslie.openevent.core.member.api.MemberStatus
 import de.sambalmueslie.openevent.core.property.PropertyCrudService
+import de.sambalmueslie.openevent.core.property.api.Property
+import de.sambalmueslie.openevent.core.property.api.PropertyChangeRequest
 import de.sambalmueslie.openevent.core.reference.api.Reference
+import de.sambalmueslie.openevent.core.responsibility.ResponsibilityCrudService
+import de.sambalmueslie.openevent.core.responsibility.api.Responsibility
+import de.sambalmueslie.openevent.core.responsibility.api.ResponsibilityChangeRequest
 import de.sambalmueslie.openevent.core.schedule.api.Schedule
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.error.InvalidRequestException
@@ -38,13 +44,14 @@ import org.slf4j.LoggerFactory
 @Singleton
 class GroupCrudService(
     private val storage: GroupStorage,
-    private val areaStorage: AreaStorage,
+    private val areaService: AreaCrudService,
     private val memberService: MemberCrudService,
     private val categoryService: CategoryCrudService,
     private val audienceService: AudienceCrudService,
     private val propertyService: PropertyCrudService,
     private val announcementService: AnnouncementCrudService,
     private val eventService: EventCrudService,
+    private val responsibilityService: ResponsibilityCrudService,
 ) : BaseCrudService<Long, Group, GroupChangeRequest, GroupChangeListener>(storage) {
 
     companion object {
@@ -176,6 +183,71 @@ class GroupCrudService(
         return eventService.getUpcoming(ownerIds, pageable)
     }
 
+    fun getArea(id: Long): Area? {
+        return areaService.get(id)
+    }
+
+    fun getAreas(pageable: Pageable): Page<Area> {
+        return areaService.getAll(pageable)
+    }
+
+    fun createArea(actor: Account, request: AreaChangeRequest): Area {
+        return areaService.create(actor, request)
+    }
+
+    fun updateArea(actor: Account, id: Long, request: AreaChangeRequest): Area {
+        return areaService.update(actor, id, request)
+    }
+
+    fun deleteArea(actor: Account, id: Long): Area? {
+        if (storage.existsByArea(id)) throw InvalidRequestException("Area $id is still used by a group")
+        return areaService.delete(actor, id)
+    }
+
+    fun getProperty(id: Long): Property? {
+        return propertyService.get(id)
+    }
+
+    fun getProperties(pageable: Pageable): Page<Property> {
+        return propertyService.getAll(pageable)
+    }
+
+    fun createProperty(actor: Account, request: PropertyChangeRequest): Property {
+        return propertyService.create(actor, request)
+    }
+
+    fun updateProperty(actor: Account, id: Long, request: PropertyChangeRequest): Property {
+        val existing = propertyService.get(id)
+        if (existing != null && existing.type != request.type && storage.existsByProperty(id)) {
+            throw InvalidRequestException("Type of property $id cannot be changed cause it is used by a group")
+        }
+        return propertyService.update(actor, id, request)
+    }
+
+    fun deleteProperty(actor: Account, id: Long): Property? {
+        return propertyService.delete(actor, id)
+    }
+
+    fun getResponsibility(id: Long): Responsibility? {
+        return responsibilityService.get(id)
+    }
+
+    fun getResponsibilities(pageable: Pageable): Page<Responsibility> {
+        return responsibilityService.getAll(pageable)
+    }
+
+    fun createResponsibility(actor: Account, request: ResponsibilityChangeRequest): Responsibility {
+        return responsibilityService.create(actor, request)
+    }
+
+    fun updateResponsibility(actor: Account, id: Long, request: ResponsibilityChangeRequest): Responsibility {
+        return responsibilityService.update(actor, id, request)
+    }
+
+    fun deleteResponsibility(actor: Account, id: Long): Responsibility? {
+        return responsibilityService.delete(actor, id)
+    }
+
     override fun delete(actor: Account, id: Long): Group? {
         val group = storage.get(id) ?: return null
         memberService.deleteByGroup(actor, group)
@@ -185,7 +257,7 @@ class GroupCrudService(
     override fun isValid(request: GroupChangeRequest) {
         if (request.title.isBlank()) throw InvalidRequestException("Title cannot be blank")
         if (request.maxMembers != null && request.maxMembers < 1) throw InvalidRequestException("Max members must be positive")
-        if (areaStorage.get(request.areaId) == null) throw InvalidRequestException("Cannot find area ${request.areaId}")
+        if (areaService.get(request.areaId) == null) throw InvalidRequestException("Cannot find area ${request.areaId}")
         propertyService.validateValues(request.properties)
     }
 }

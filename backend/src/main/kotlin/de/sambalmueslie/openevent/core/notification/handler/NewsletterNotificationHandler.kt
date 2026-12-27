@@ -13,9 +13,9 @@ import de.sambalmueslie.openevent.core.notification.NotificationService
 import de.sambalmueslie.openevent.core.notification.NotificationSettingCrudService
 import de.sambalmueslie.openevent.core.notification.api.NotificationSettingChangeRequest
 import de.sambalmueslie.openevent.core.notification.api.NotificationTypeChangeRequest
-import de.sambalmueslie.openevent.core.search.SearchService
 import de.sambalmueslie.openevent.core.search.api.EventCreatedSearchRequest
 import de.sambalmueslie.openevent.core.search.api.EventSearchResponse
+import de.sambalmueslie.openevent.core.search.event.EventSearchOperator
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
@@ -31,7 +31,7 @@ import kotlin.system.measureTimeMillis
 
 @Singleton
 class NewsletterNotificationHandler(
-    private val searchService: SearchService,
+    private val searchOperator: EventSearchOperator,
     private val accountService: AccountCrudService,
     private val profilesService: ProfileCrudService,
     private val preferencesService: PreferencesCrudService,
@@ -76,7 +76,7 @@ class NewsletterNotificationHandler(
                 val request = EventCreatedSearchRequest(
                     timestamp.atStartOfDay(), timestamp.plusDays(1).atStartOfDay(), true, true
                 )
-                val result = searchService.searchEvents(actor, request, Pageable.from(0, MAX_RESULT))
+                val result = searchOperator.searchCreated(actor, request, Pageable.from(0, MAX_RESULT))
                 if (result.result.isEmpty) {
                     logger.info("No events found for request $request, skipping creation")
                     return@measureTimeMillis

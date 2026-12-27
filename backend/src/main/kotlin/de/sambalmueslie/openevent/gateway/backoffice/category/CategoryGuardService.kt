@@ -4,8 +4,8 @@ import de.sambalmueslie.openevent.core.account.AccountCrudService
 import de.sambalmueslie.openevent.core.category.CategoryCrudService
 import de.sambalmueslie.openevent.core.category.api.CategoryChangeRequest
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.search.SearchService
 import de.sambalmueslie.openevent.core.search.api.CategorySearchRequest
+import de.sambalmueslie.openevent.core.search.category.CategorySearchOperator
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication
@@ -14,7 +14,7 @@ import jakarta.inject.Singleton
 @Singleton
 class CategoryGuardService(
     private val service: CategoryCrudService,
-    private val searchService: SearchService,
+    private val searchOperator: CategorySearchOperator,
     private val accountService: AccountCrudService,
     audit: AuditService,
 ) {
@@ -34,7 +34,7 @@ class CategoryGuardService(
 
     fun searchCategories(auth: Authentication, request: CategorySearchRequest, pageable: Pageable) =
         auth.checkPermission(PERMISSION_READ, PERMISSION_ADMIN) {
-            searchService.searchCategories(
+            searchOperator.search(
                 accountService.find(auth),
                 request,
                 pageable

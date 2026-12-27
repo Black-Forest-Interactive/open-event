@@ -24,8 +24,8 @@ import de.sambalmueslie.openevent.core.reference.api.ReferenceChangeRequest
 import de.sambalmueslie.openevent.core.schedule.ScheduleCrudService
 import de.sambalmueslie.openevent.core.schedule.api.Schedule
 import de.sambalmueslie.openevent.core.schedule.api.ScheduleChangeRequest
-import de.sambalmueslie.openevent.core.search.SearchService
 import de.sambalmueslie.openevent.core.search.api.GroupSearchRequest
+import de.sambalmueslie.openevent.core.search.group.GroupSearchOperator
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
@@ -44,7 +44,7 @@ class GroupGuardService(
     private val channelService: ChannelCrudService,
     private val referenceService: ReferenceCrudService,
     private val accountService: AccountCrudService,
-    private val searchService: SearchService,
+    private val searchOperator: GroupSearchOperator,
     audit: AuditService,
 ) {
     companion object {
@@ -63,7 +63,7 @@ class GroupGuardService(
         auth.checkPermission(PERMISSION_READ) {
             val status = if (request.status.isEmpty() && !request.ownGroups) setOf(GroupStatus.ACTIVE) else request.status
             val account = accountService.find(auth)
-            val response = searchService.searchGroups(account, request.copy(status = status, restrictToVisible = true), pageable)
+            val response = searchOperator.search(account, request.copy(status = status, restrictToVisible = true), pageable)
             GroupSearchResponseTransfer.create(account, response)
         }
 

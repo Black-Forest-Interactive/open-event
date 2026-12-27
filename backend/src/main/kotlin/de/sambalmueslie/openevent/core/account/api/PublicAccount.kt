@@ -1,6 +1,5 @@
-package de.sambalmueslie.openevent.gateway.external.account
+package de.sambalmueslie.openevent.core.account.api
 
-import de.sambalmueslie.openevent.core.account.api.AccountInfo
 import io.micronaut.serde.annotation.Serdeable
 
 @Serdeable

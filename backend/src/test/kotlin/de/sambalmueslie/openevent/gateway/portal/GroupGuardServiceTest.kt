@@ -33,7 +33,7 @@ import de.sambalmueslie.openevent.core.schedule.api.ScheduleFrequency
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.error.InsufficientPermissionsException
 import de.sambalmueslie.openevent.error.InvalidRequestException
-import de.sambalmueslie.openevent.gateway.backoffice.responsibility.ResponsibilityGuardService
+import de.sambalmueslie.openevent.gateway.backoffice.group.GroupGuardService as BackofficeGroupGuardService
 import de.sambalmueslie.openevent.gateway.portal.group.GroupGuardService
 import de.sambalmueslie.openevent.gateway.portal.group.GroupMailInfo
 import de.sambalmueslie.openevent.integration.getAuthentication
@@ -79,7 +79,7 @@ class GroupGuardServiceTest : TimeBasedTest() {
     lateinit var referenceService: ReferenceCrudService
 
     @Inject
-    lateinit var responsibilityGuard: ResponsibilityGuardService
+    lateinit var backofficeGuard: BackofficeGroupGuardService
 
     @Inject
     lateinit var guard: GroupGuardService
@@ -350,10 +350,10 @@ class GroupGuardServiceTest : TimeBasedTest() {
         setup()
         createAccount("admin-id")
         val admin = getAuthentication("admin@test.de", "admin-id", true, "group.admin")
-        assertThrows<InsufficientPermissionsException> { responsibilityGuard.create(leader, ResponsibilityChangeRequest("worship")) }
-        assertThrows<InvalidRequestException> { responsibilityGuard.create(admin, ResponsibilityChangeRequest(" ")) }
-        val worship = responsibilityGuard.create(admin, ResponsibilityChangeRequest("worship"))
-        val food = responsibilityGuard.create(admin, ResponsibilityChangeRequest("food"))
+        assertThrows<InsufficientPermissionsException> { backofficeGuard.createResponsibility(leader, ResponsibilityChangeRequest("worship")) }
+        assertThrows<InvalidRequestException> { backofficeGuard.createResponsibility(admin, ResponsibilityChangeRequest(" ")) }
+        val worship = backofficeGuard.createResponsibility(admin, ResponsibilityChangeRequest("worship"))
+        val food = backofficeGuard.createResponsibility(admin, ResponsibilityChangeRequest("food"))
 
         val group = guard.create(leader, request(GroupStatus.ACTIVE))
         val member = guard.join(user, group.id, MemberJoinRequest("", false, false))!!
@@ -371,11 +371,11 @@ class GroupGuardServiceTest : TimeBasedTest() {
         guard.setMemberResponsibilities(user, group.id, member.id, setOf(worship.id))
         assertEquals(listOf("worship"), assigned())
 
-        responsibilityGuard.delete(admin, worship.id)
+        backofficeGuard.deleteResponsibility(admin, worship.id)
         assertEquals(emptyList<String>(), assigned())
         guard.setMemberResponsibilities(user, group.id, member.id, setOf(food.id))
         guard.leave(user, group.id)
-        responsibilityGuard.delete(admin, food.id)
+        backofficeGuard.deleteResponsibility(admin, food.id)
     }
 
     @Test

@@ -46,7 +46,7 @@ class LocationCrudService(
     }
 
     private fun resolveGeoLocation(request: LocationChangeRequest): LocationChangeRequest {
-        val geoLocation = geoLocationResolver.get(request) ?: return request
+        val geoLocation = geoLocationResolver.get(request.country, request.zip, request.street, request.streetNumber, request.city) ?: return request
 
         return LocationChangeRequest(
             request.street,

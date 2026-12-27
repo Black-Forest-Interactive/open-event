@@ -7,12 +7,12 @@ import de.sambalmueslie.openevent.core.event.api.EventInfo
 import de.sambalmueslie.openevent.core.link.LinkCrudService
 import de.sambalmueslie.openevent.core.participant.ExternalParticipantService
 import de.sambalmueslie.openevent.core.participant.api.*
-import de.sambalmueslie.openevent.core.search.SearchService
 import de.sambalmueslie.openevent.core.search.api.EventSearchRequest
 import de.sambalmueslie.openevent.core.search.event.EventSearchEntryData
+import de.sambalmueslie.openevent.core.search.event.EventSearchOperator
 import de.sambalmueslie.openevent.core.share.ShareCrudService
 import de.sambalmueslie.openevent.core.share.api.Share
-import de.sambalmueslie.openevent.gateway.external.account.toPublicAccount
+import de.sambalmueslie.openevent.core.account.api.toPublicAccount
 import de.sambalmueslie.openevent.infrastructure.metrics.MetricsService
 import de.sambalmueslie.openevent.infrastructure.metrics.api.MetricsSource
 import de.sambalmueslie.openevent.infrastructure.settings.SettingsService
@@ -30,7 +30,7 @@ class ExternalEventService(
     private val service: EventCrudService,
     private val shareService: ShareCrudService,
     private val linkService: LinkCrudService,
-    private val searchService: SearchService,
+    private val searchOperator: EventSearchOperator,
     private val participantService: ExternalParticipantService,
     private val settingsService: SettingsService,
     private val accountService: AccountCrudService,
@@ -87,7 +87,7 @@ class ExternalEventService(
         val link = linkService.findByKey(settingsService.getPublicEventListKey()) ?: return Page.empty()
         if (link.id != key) return Page.empty()
         val systemAccount = accountService.getSystemAccount()
-        val response = searchService.searchEvents(systemAccount, request.convert(), pageable)
+        val response = searchOperator.search(systemAccount, request.convert(), pageable)
         val eventIds = response.result.mapNotNull { it.id.toLongOrNull() }.toSet()
 
         val shares = shareService.findByEventIds(eventIds).filter { it.enabled }.associateBy { it.eventId }

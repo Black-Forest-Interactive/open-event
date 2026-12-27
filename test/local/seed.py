@@ -102,9 +102,9 @@ for name in CATEGORIES:
 for name in AUDIENCES:
     call("POST", "audience", {"name": name, "iconUrl": ""})
 for name, lat, lon, radius in AREAS:
-    call("POST", "area", {"name": name, "lat": lat, "lon": lon, "radius": radius})
+    call("POST", "group/area", {"name": name, "lat": lat, "lon": lon, "radius": radius})
 for entry in PROPERTIES:
-    call("POST", "property", entry)
+    call("POST", "group/property", entry)
 for name in RESPONSIBILITIES:
-    call("POST", "responsibility", {"name": name})
+    call("POST", "group/responsibility", {"name": name})
 print(f"  ✔ Grunddaten: {len(indices)} Suchindizes, {len(create_templates())} Mailvorlagen, Stammdaten")

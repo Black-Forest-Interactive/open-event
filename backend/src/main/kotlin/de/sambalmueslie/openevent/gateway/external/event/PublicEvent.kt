@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.external.event
 
-import de.sambalmueslie.openevent.gateway.external.account.PublicAccount
+import de.sambalmueslie.openevent.core.account.api.PublicAccount
 import io.micronaut.serde.annotation.Serdeable
 import java.time.LocalDateTime
 
