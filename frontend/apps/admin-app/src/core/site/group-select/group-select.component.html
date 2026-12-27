@@ -1,0 +1,9 @@
+<mat-form-field class="dense-1 w-full">
+    <mat-label>{{ 'site.permission.selectGroup' | translate }}</mat-label>
+    <input #input (input)="query$.next(input.value)" [matAutocomplete]="auto" matInput type="text">
+    <mat-autocomplete #auto="matAutocomplete">
+        @for (entry of entries(); track entry.id) {
+            <mat-option (onSelectionChange)="$event.isUserInput && selectionChanged.emit(entry)" [value]="entry.title">{{ entry.title }}</mat-option>
+        }
+    </mat-autocomplete>
+</mat-form-field>

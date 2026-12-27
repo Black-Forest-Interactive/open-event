@@ -21,11 +21,11 @@ export class AppComponent {
   private titleResource = resource({
     loader: (p) => toPromise(this.settings.getTitle(), p.abortSignal)
   })
-  readonly title = computed(() => this.titleResource.value()?.text ?? '')
+  readonly title = computed(() => (this.titleResource.hasValue() ? this.titleResource.value().text : ''))
   private portalUrlResource = resource({
     loader: (p) => toPromise(this.settings.getPortalUrl(), p.abortSignal)
   })
-  readonly portalUrl = computed(() => this.portalUrlResource.value()?.url ?? '')
+  readonly portalUrl = computed(() => (this.portalUrlResource.hasValue() ? this.portalUrlResource.value().url : ''))
 
   setLang(lang: string) {
     this.translate.use(lang)

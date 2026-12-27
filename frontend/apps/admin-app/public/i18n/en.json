@@ -1003,18 +1003,21 @@
     },
     "name": {
       "event": "Events",
-      "group": "Home groups"
+      "group": "Home groups",
+      "site": "Sites"
     },
     "description": {
       "event": "Events, finder, registrations and share links",
-      "group": "Home groups with members, areas, properties and responsibilities"
+      "group": "Home groups with members, areas, properties and responsibilities",
+      "site": "Locations with address and permissions"
     },
     "disable": {
       "title": "Turn off “{{ name }}”?",
       "confirm": "Turn off",
       "text": {
         "event": "All event pages in the portal are locked immediately. Share links that were already sent stop working too. Reminders, newsletters and event emails are not sent.",
-        "group": "All home group pages in the portal are locked immediately. Emails and notifications about home groups are not sent."
+        "group": "All home group pages in the portal are locked immediately. Emails and notifications about home groups are not sent.",
+        "site": "There are no site pages in the portal yet. Sites stay available in the backoffice."
       }
     },
     "message": {
@@ -1096,6 +1099,77 @@
       },
       "imprint": {
         "title": "Imprint"
+      }
+    }
+  },
+  "site": {
+    "type": "Sites",
+    "title": "Sites",
+    "create": "Create site",
+    "edit": "Edit site",
+    "hint": "A site is a location with its own address. Select a site on the left to edit it and manage its permissions.",
+    "status": {
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived"
+    },
+    "form": {
+      "name": "Name",
+      "status": "Status",
+      "description": "Description",
+      "imageUrl": "Image address (URL)",
+      "address": "Address",
+      "error": {
+        "name": "Please enter a name"
+      }
+    },
+    "delete": {
+      "title": "Delete “{{ name }}”?",
+      "text": "The address and all permissions of this site will be deleted as well."
+    },
+    "message": {
+      "empty": "No site created yet.",
+      "loadFailed": "Sites could not be loaded",
+      "addressFailed": "The address could not be loaded",
+      "saved": "Site saved",
+      "saveFailed": "Site could not be saved",
+      "deleted": "Site deleted",
+      "deleteFailed": "Site could not be deleted",
+      "invalid": "The input was not accepted. Please check your entries."
+    },
+    "role": {
+      "group": {
+        "read": "View groups",
+        "manage": "Manage groups"
+      }
+    },
+    "permission": {
+      "title": "Permissions",
+      "hint": "A permission set bundles roles for this site. Everyone assigned to it gets all of its roles.",
+      "create": "Create set",
+      "noRoles": "No roles",
+      "form": {
+        "name": "Name",
+        "description": "Description",
+        "roles": "Roles"
+      },
+      "deleteText": "All assigned people and groups lose the roles of this set.",
+      "groups": "Groups",
+      "accounts": "People",
+      "selectGroup": "Add group",
+      "noGroups": "No group assigned.",
+      "noAccounts": "Nobody assigned.",
+      "inactiveGroup": "Not active, grants no permissions",
+      "viaGroup": "Via {{ name }}",
+      "remove": "Remove {{ name }}",
+      "message": {
+        "empty": "No set created yet.",
+        "loadFailed": "Permissions could not be loaded.",
+        "assignmentLoadFailed": "The assignments could not be loaded.",
+        "saved": "Set saved",
+        "saveFailed": "Set could not be saved",
+        "deleted": "Set deleted",
+        "deleteFailed": "Set could not be deleted",
+        "assignFailed": "The assignment could not be changed"
       }
     }
   }

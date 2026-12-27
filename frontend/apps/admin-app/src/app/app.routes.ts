@@ -60,6 +60,12 @@ export const appRoutes: Route[] = [
     data: { roles: [Roles.GROUP_ADMIN] }
   },
   {
+    path: 'site',
+    loadChildren: () => import('../core/site/site.routes').then((m) => m.routes),
+    canActivate: [canActivateAuthRole],
+    data: { roles: [Roles.SITE_ADMIN] }
+  },
+  {
     path: 'settings',
     loadChildren: () => import('../core/settings/settings.routes').then((m) => m.routes),
     canActivate: [canActivateAuthRole],

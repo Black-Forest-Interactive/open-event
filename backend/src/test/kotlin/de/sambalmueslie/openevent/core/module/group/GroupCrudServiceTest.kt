@@ -39,7 +39,10 @@ class GroupCrudServiceTest {
     private val categoryService = mockk<CategoryCrudService>()
     private val audienceService = mockk<AudienceCrudService>()
     private val propertyService = mockk<PropertyCrudService>(relaxed = true)
-    private val service = GroupCrudService(storage, areaService, memberService, categoryService, audienceService, propertyService, mockk(), mockk(), mockk())
+    private val permissionService = mockk<GroupPermissionService> {
+        every { syncAfter(any(), any<() -> Any?>()) } answers { secondArg<() -> Any?>().invoke() }
+    }
+    private val service = GroupCrudService(storage, areaService, memberService, categoryService, audienceService, propertyService, mockk(), mockk(), mockk(), permissionService)
     private val request = GroupChangeRequest(GroupType.HOME, "title", "", "", GroupStatus.DRAFT, 5, setOf(10), setOf(20), mapOf(30L to "3"))
 
     @Test

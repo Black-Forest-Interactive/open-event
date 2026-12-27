@@ -20,6 +20,7 @@ class MenuServiceTest : TimeBasedTest() {
     companion object {
         private val PORTAL_ROLES = setOf("event.read", "group.read", "account.read", "address.read", "activity.read", "feedback.write")
         private val BACKOFFICE_ROLES = setOf(
+            "site.admin",
             "event.admin", "account.admin", "category.admin", "audience.admin", "group.admin", "activity.admin", "mail.admin", "feedback.admin",
             "settings.admin", "cache.admin", "search.admin", "history.admin", "issue.admin", "metrics.admin"
         )
@@ -66,7 +67,7 @@ class MenuServiceTest : TimeBasedTest() {
             ), menu.urls()
         )
         assertEquals(listOf("nav.item.discover", "nav.item.finder", "nav.item.saved", "event.board.regs"), menu.tabs.map { it.text })
-        assertEquals(listOf("event", "group"), menu.modules)
+        assertEquals(listOf("event", "group", "site"), menu.modules)
     }
 
     @Test
@@ -76,7 +77,7 @@ class MenuServiceTest : TimeBasedTest() {
         assertEquals(
             listOf(
                 "nav.group.content" to listOf("/event", "/account", "/category", "/audience"),
-                "nav.group.community" to listOf("/area", "/property", "/responsibility"),
+                "nav.group.community" to listOf("/area", "/property", "/responsibility", "/site"),
                 "nav.group.communication" to listOf("/activity", "/mail", "/newsletter", "/notification", "/feedback"),
                 "nav.group.system" to listOf("/settings", "/module", "/cache", "/search"),
                 "nav.group.monitoring" to listOf("/history", "/issue", "/metrics"),
@@ -109,7 +110,7 @@ class MenuServiceTest : TimeBasedTest() {
         val menu = service.getMenu(PORTAL, PORTAL_ROLES)
         assertEquals(listOf("group", "account", "address", "activity", "feedback", "imprint"), menu.keys())
         assertTrue(menu.tabs.isEmpty())
-        assertEquals(listOf("group"), menu.modules)
+        assertEquals(listOf("group", "site"), menu.modules)
     }
 
     @Test
@@ -120,7 +121,7 @@ class MenuServiceTest : TimeBasedTest() {
         val menu = service.getMenu(BACKOFFICE, BACKOFFICE_ROLES)
         assertEquals(before.keys(), menu.keys())
         assertEquals(listOf("area", "property", "responsibility"), menu.groups.flatMap { it.items }.filter { !it.active }.map { it.key })
-        assertEquals(listOf("event"), menu.modules)
+        assertEquals(listOf("event", "site"), menu.modules)
     }
 
     @Test

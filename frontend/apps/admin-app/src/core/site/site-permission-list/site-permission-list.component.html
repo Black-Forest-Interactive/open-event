@@ -1,0 +1,42 @@
+<div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="!mb-0">{{ 'site.permission.title' | translate }}</h2>
+    <button (click)="opened.set('new')" [disabled]="failed() || loading()" matButton="text" type="button">
+        <mat-icon>add</mat-icon>
+        {{ 'site.permission.create' | translate }}
+    </button>
+</div>
+<p>{{ 'site.permission.hint' | translate }}</p>
+@if (failed()) {
+    <div class="py-3 flex flex-wrap items-center gap-2">
+        {{ 'site.permission.message.loadFailed' | translate }}
+        <button (click)="retry()" matButton="text" type="button">{{ 'action.reload' | translate }}</button>
+    </div>
+} @else {
+    <div class="mt-2 divide-y divide-outline-variant">
+        @for (entry of entries(); track entry.id) {
+            <div class="py-1">
+                <button (click)="toggle(entry.id)" [attr.aria-expanded]="opened() === entry.id" class="flex w-full items-center gap-2 px-2 py-2 text-left cursor-pointer" type="button">
+                    <span class="flex-1 min-w-0">
+                        <strong class="block font-medium text-on-surface break-words">{{ entry.name }}</strong>
+                        @for (role of entry.roles; track role) {
+                            {{ 'site.role.' + role | translate }}{{ $last ? '' : ', ' }}
+                        } @empty {
+                            {{ 'site.permission.noRoles' | translate }}
+                        }
+                    </span>
+                    <mat-icon>{{ opened() === entry.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+                </button>
+                @if (opened() === entry.id) {
+                    <admin-site-permission-set (closed)="opened.set(undefined)" (deleted)="handleDeleted($event)" (saved)="handleSaved($event)" [permissionSet]="entry" [roles]="roles()" [siteId]="siteId()" class="block px-2 pb-3"></admin-site-permission-set>
+                }
+            </div>
+        } @empty {
+            @if (!loading() && opened() !== 'new') {
+                <p class="py-3">{{ 'site.permission.message.empty' | translate }}</p>
+            }
+        }
+        @if (opened() === 'new') {
+            <admin-site-permission-set (closed)="opened.set(undefined)" (saved)="handleSaved($event)" [roles]="roles()" [siteId]="siteId()" class="block px-2 py-3"></admin-site-permission-set>
+        }
+    </div>
+}

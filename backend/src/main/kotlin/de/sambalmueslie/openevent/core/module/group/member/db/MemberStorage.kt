@@ -8,6 +8,7 @@ import de.sambalmueslie.openevent.core.module.group.member.api.MemberChangeReque
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 
 interface MemberStorage : Storage<Long, Member, MemberChangeRequest> {
+    fun resetCache()
     fun create(request: MemberChangeRequest, account: Account, group: Group): Member
     fun get(group: Group): List<Member>
     fun getByAccount(account: Account): List<Member>

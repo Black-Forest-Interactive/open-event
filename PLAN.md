@@ -759,3 +759,13 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 - **Schritt 6 erledigt** (Seite „Module & Menü“, `apps/admin-app/src/core/module`): Module schalten mit Rückfrage, Menü von Portal und Backoffice per Ziehen oder Pfeiltasten anordnen, Einträge ausblenden, untere Leiste auf dem Handy, Standard wiederherstellen.
 - **Entschieden**: Ein ausgeschaltetes Modul bleibt im Backoffice erreichbar („inaktiv“). Die Menü-Tabellen kommen in `V1__initial-schema.sql`;
   wo V1 schon gelaufen ist, müssen sie von Hand angelegt und die Prüfsumme repariert werden.
+
+---
+
+## 38. Sites und Berechtigungen je Site
+- **Ziel**: Sites (Standorte) mit Räumen, Venues und Gruppen, Schritt für Schritt vom Datenmodell aus. Tabellen in `V4__site-schema.sql`.
+- **Erledigt** (Site): `core/module/site` mit Status, Bild und Adresse (gehört dem System-Account).
+- **Erledigt** (Berechtigungen): `PermissionSet` in `core/base/permission` ist allgemein, `SitePermissionSetRelation` bindet ein Set an eine Site, die Rollen gibt `SiteRole` vor (`group.read`, `group.manage`, keine schließt die andere ein). Geprüft wird über `SiteCrudService.hasRole`, nicht über Keycloak.
+- **Entschieden**: Die Zuordnung hängt immer an der Person. Hängt ein Set an einer Gruppe, pflegt `GroupPermissionService` die Zuordnung der aktiven Mitglieder mit; ein Austritt entzieht das Set auch dann, wenn es vorher persönlich vergeben war.
+- **Erledigt** (Backoffice): `/api/backoffice/site` (`site.admin`) und die Seite „Sites“ in der Admin-App. Ungültige Eingaben (`InvalidRequestException`) beantwortet das ganze Backend mit 400.
+- **Offen**: Rolle `site.admin` in Keycloak anlegen; `hasRole` an Endpunkten nutzen; Räume, Venues und Gruppen je Site.

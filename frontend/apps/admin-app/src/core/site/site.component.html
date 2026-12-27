@@ -1,0 +1,102 @@
+<admin-board (reload)="reload()" [reloading]="reloading() || processing()" [showSearch]="false" title="site.title">
+    <board-toolbar-actions>
+        <button (click)="create()" matButton="filled" type="button">
+            <mat-icon>add</mat-icon>
+            {{ 'site.create' | translate }}
+        </button>
+    </board-toolbar-actions>
+    <div class="grid gap-4 items-start lg:grid-cols-[1fr_2fr] text-sm text-on-surface-variant">
+        <div class="min-w-0">
+            <div class="panel divide-y divide-outline-variant">
+                @for (entry of entries(); track entry.id) {
+                    <button (click)="edit(entry)" [attr.aria-pressed]="entry.id === selected()?.id" [class.bg-surface-container]="entry.id === selected()?.id" class="block w-full px-2 py-2.5 rounded text-left cursor-pointer" type="button">
+                        <strong class="block font-medium text-on-surface break-words">{{ entry.name }}</strong>
+                        {{ 'site.status.' + entry.status | translate }}
+                    </button>
+                } @empty {
+                    @if (error()) {
+                        <p class="py-3">{{ 'site.message.loadFailed' | translate }}</p>
+                    } @else if (!reloading()) {
+                        <p class="py-3">{{ 'site.message.empty' | translate }}</p>
+                    }
+                }
+            </div>
+            @if (totalSize() > 10) {
+                <mat-paginator (page)="handlePageChange($event)" [disabled]="reloading()" [length]="totalSize()" [pageIndex]="pageIndex()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()" class="!bg-transparent" showFirstLastButtons></mat-paginator>
+            }
+        </div>
+        <div class="min-w-0 flex flex-col gap-4">
+            @if (editing()) {
+                <div class="panel flex flex-col gap-4">
+                    <h2 class="!mb-0">{{ (selected() ? 'site.edit' : 'site.create') | translate }}</h2>
+                    <form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-4" id="site-form">
+                        <div class="grid gap-3 sm:grid-cols-[2fr_1fr]">
+                            <mat-form-field subscriptSizing="dynamic">
+                                <mat-label>{{ 'site.form.name' | translate }}</mat-label>
+                                <input formControlName="name" matInput maxlength="255">
+                                <mat-error>{{ 'site.form.error.name' | translate }}</mat-error>
+                            </mat-form-field>
+                            <mat-form-field subscriptSizing="dynamic">
+                                <mat-label>{{ 'site.form.status' | translate }}</mat-label>
+                                <mat-select formControlName="status">
+                                    @for (status of statuses; track status) {
+                                        <mat-option [value]="status">{{ 'site.status.' + status | translate }}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                        <mat-form-field subscriptSizing="dynamic">
+                            <mat-label>{{ 'site.form.description' | translate }}</mat-label>
+                            <textarea formControlName="description" matInput rows="3"></textarea>
+                        </mat-form-field>
+                        <mat-form-field subscriptSizing="dynamic">
+                            <mat-label>{{ 'site.form.imageUrl' | translate }}</mat-label>
+                            <input formControlName="imageUrl" matInput maxlength="255">
+                        </mat-form-field>
+                    </form>
+                    <div>
+                        <h3 class="font-medium text-on-surface">{{ 'site.form.address' | translate }}</h3>
+                        @if (!selected()) {
+                            <lib-address-change></lib-address-change>
+                        } @else if (address(); as data) {
+                            @for (entry of [data]; track entry) {
+                                <lib-address-change [data]="entry"></lib-address-change>
+                            }
+                        } @else if (addressError()) {
+                            <p class="py-3">{{ 'site.message.addressFailed' | translate }}</p>
+                        }
+                    </div>
+                    @if (confirming() && selected(); as site) {
+                        <div class="p-4 rounded-lg bg-surface-container text-on-surface" role="alert">
+                            <strong class="block font-medium">{{ 'site.delete.title' | translate: { name: site.name } }}</strong>
+                            <p class="mt-1">{{ 'site.delete.text' | translate }}</p>
+                            <div class="mt-3 flex flex-wrap justify-end gap-2">
+                                <button (click)="confirming.set(false)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                                <button (click)="delete(site)" [disabled]="processing()" matButton="filled" type="button">{{ 'action.delete' | translate }}</button>
+                            </div>
+                        </div>
+                    } @else {
+                        <div class="flex flex-wrap justify-end gap-2">
+                            @if (selected()) {
+                                <button (click)="confirming.set(true)" [disabled]="processing()" class="mr-auto" matButton="text" type="button">
+                                    <mat-icon>delete</mat-icon>
+                                    {{ 'action.delete' | translate }}
+                                </button>
+                            }
+                            <button (click)="close()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                            <button [disabled]="processing() || (selected() && !address())" form="site-form" matButton="filled" type="submit">
+                                <mat-icon>check</mat-icon>
+                                {{ 'action.save' | translate }}
+                            </button>
+                        </div>
+                    }
+                </div>
+                @if (selected(); as site) {
+                    <admin-site-permission-list [siteId]="site.id" class="panel"></admin-site-permission-list>
+                }
+            } @else {
+                <p class="panel">{{ 'site.hint' | translate }}</p>
+            }
+        </div>
+    </div>
+</admin-board>

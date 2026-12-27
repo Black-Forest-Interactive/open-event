@@ -12,6 +12,7 @@ import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-
 import { MatIcon } from '@angular/material/icon'
 import { TranslatePipe } from '@ngx-translate/core'
 import { EventCardComponent } from '../event-card/event-card.component'
+import { EventLoadErrorComponent } from '../event-load-error/event-load-error.component'
 import { EventRowComponent } from '../event-row/event-row.component'
 import { EventBoardCalendarComponent } from '../event-board-calendar/event-board-calendar.component'
 
@@ -27,6 +28,7 @@ type BoardLayout = 'cards' | 'rows' | 'calendar'
     EventCardComponent,
     EventRowComponent,
     EventBoardCalendarComponent,
+    EventLoadErrorComponent,
     LoadingBarComponent,
     ScrollNearEndDirective,
     MatButton,
@@ -63,20 +65,22 @@ export class EventBoardComponent {
     params: this.criteria,
     loader: (p) => toPromise(this.service.search(p.params.key, p.params.request, p.params.page, p.params.size), p.abortSignal)
   })
+  private result = computed(() => (this.searchResource.hasValue() ? this.searchResource.value() : undefined))
   readonly reloading = this.searchResource.isLoading
-  readonly totalSize = computed(() => this.searchResource.value()?.totalSize ?? 0)
+  readonly error = this.searchResource.error
+  readonly totalSize = computed(() => this.result()?.totalSize ?? 0)
   readonly hasMoreElements = computed(() => {
-    const result = this.searchResource.value()
+    const result = this.result()
     if (!result) return false
     return result.content.length !== 0 && result.pageable.number !== result.totalPages - 1
   })
 
-  private pageIndex = computed(() => this.searchResource.value()?.pageable.number ?? 0)
+  private pageIndex = computed(() => this.result()?.pageable.number ?? 0)
 
   constructor() {
     this.applyDefaultRange()
     effect(() => {
-      const result = this.searchResource.value()
+      const result = this.result()
       if (!result) return
       const page = result.pageable.number
       if (this.infiniteScrollMode() && page > 0) {
@@ -122,6 +126,10 @@ export class EventBoardComponent {
     this.showHistory.set(false)
     this.applyDefaultRange()
     this.page.set(0)
+  }
+
+  reload() {
+    this.searchResource.reload()
   }
 
   onScroll() {

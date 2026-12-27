@@ -16,5 +16,7 @@
                 </mat-card>
             </div>
         </div>
+    } @else if (error()) {
+        <app-event-load-error (retry)="reload()" [notFound]="notFound()"></app-event-load-error>
     }
 </div>

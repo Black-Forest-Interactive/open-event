@@ -32,7 +32,9 @@
 
 <div class="flex flex-row gap-4 p-4">
     <div class="flex-auto min-w-0">
-        @if (entries().length === 0 && !reloading()) {
+        @if (error()) {
+            <app-event-load-error (retry)="reload()"></app-event-load-error>
+        } @else if (entries().length === 0 && !reloading()) {
             <div class="flex flex-col items-center justify-center gap-2 py-16 text-center text-on-surface-variant text-5xl">
                 <mat-icon inline>search_off</mat-icon>
                 <span class="text-sm">{{ 'event.empty' | translate }}</span>

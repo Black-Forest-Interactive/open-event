@@ -82,6 +82,14 @@
     "status": {
       "CANCELED": "Abgesagt",
       "ENDED": "Beendet"
+    },
+    "unavailable": {
+      "title": "Diese Veranstaltung ist nicht verfügbar",
+      "text": "Der Link ist ungültig oder die Veranstaltung wird nicht mehr angeboten. Bitte wende dich an die Person, die dir den Link geschickt hat."
+    },
+    "loadFailed": {
+      "title": "Laden fehlgeschlagen",
+      "retry": "Erneut versuchen"
     }
   },
   "registration": {

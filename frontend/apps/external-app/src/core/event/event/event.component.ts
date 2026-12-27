@@ -11,6 +11,7 @@ import { toSignal } from '@angular/core/rxjs-interop'
 import { map } from 'rxjs'
 import { RequestParticipationDialogComponent } from '../../participant/request-participation-dialog/request-participation-dialog.component'
 import { RequestParticipationResponseDialogComponent } from '../../participant/request-participation-response-dialog/request-participation-response-dialog.component'
+import { EventLoadErrorComponent, isNotFound } from '../event-load-error/event-load-error.component'
 import { EventActionComponent } from '../event-action/event-action.component'
 import { MatCard } from '@angular/material/card'
 import { TranslatePipe } from '@ngx-translate/core'
@@ -18,7 +19,7 @@ import { RegistrationStatusComponent } from '@open-event/ui'
 
 @Component({
   selector: 'app-event',
-  imports: [LoadingBarComponent, EventInfoComponent, EventActionComponent, MatCard, TranslatePipe, RegistrationStatusComponent],
+  imports: [LoadingBarComponent, EventLoadErrorComponent, EventInfoComponent, EventActionComponent, MatCard, TranslatePipe, RegistrationStatusComponent],
   templateUrl: './event.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './event.component.scss'
@@ -40,9 +41,10 @@ export class EventComponent {
     loader: (p) => (p.params ? toPromise(this.service.getEvent(p.params), p.abortSignal) : Promise.resolve(undefined))
   })
 
-  readonly event = computed(() => this.eventResource.value())
+  readonly event = computed(() => (this.eventResource.hasValue() ? this.eventResource.value() : undefined))
   readonly loading = this.eventResource.isLoading
   readonly error = this.eventResource.error
+  readonly notFound = computed(() => isNotFound(this.error()))
 
   constructor() {
     this.translate.setFallbackLang('de')
@@ -50,11 +52,6 @@ export class EventComponent {
     effect(() => {
       const lang = this.lang()
       if (lang) this.translate.use(lang)
-    })
-
-    effect(() => {
-      if (!this.error()) return
-      this.translate.get('event.message.error').subscribe((t) => this.hotToast.error(t))
     })
 
     effect(() => {
@@ -73,6 +70,10 @@ export class EventComponent {
         if (status) this.status.set(status)
       }
     })
+  }
+
+  reload() {
+    this.eventResource.reload()
   }
 
   participate() {

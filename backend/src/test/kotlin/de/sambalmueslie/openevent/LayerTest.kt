@@ -19,6 +19,7 @@ class LayerTest {
         private const val EVENT = "$ROOT.core.module.event.."
         private const val GROUP = "$ROOT.core.module.group.."
         private const val VENUE = "$ROOT.core.module.venue.."
+        private const val SITE = "$ROOT.core.module.site.."
         private const val BASE = "$ROOT.core.base.."
         private const val PLATFORM = "$ROOT.core.platform.."
         private const val COMMON = "$ROOT.common.."
@@ -44,6 +45,9 @@ class LayerTest {
 
     @Test
     fun venueDoesNotKnowOtherModules() = forbid(VENUE, EVENT, GROUP)
+
+    @Test
+    fun siteDoesNotKnowOtherModules() = forbid(SITE, EVENT, GROUP, VENUE)
 
     @Test
     fun technicalPackagesDoNotKnowTheCore() {

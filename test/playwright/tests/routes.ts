@@ -121,6 +121,7 @@ export const adminRoutes: RouteDef[] = [
   'area',
   'property',
   'responsibility',
+  'site',
   'settings',
   'module',
   'cache',

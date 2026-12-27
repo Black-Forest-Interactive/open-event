@@ -62,7 +62,7 @@ class MenuControllerTest : TimeBasedTest() {
         assertEquals(HttpStatus.OK, status)
         assertEquals(
             """{"groups":[{"title":"nav.group.community","items":[{"key":"group","url":"/group","text":"group.title","icon":"diversity_3","active":true}]},""" +
-                """{"title":"nav.group.info","items":[{"key":"imprint","url":"/imprint","text":"imprint.title","icon":"policy","active":true}]}],"tabs":[],"modules":["event","group"]}""", portal
+                """{"title":"nav.group.info","items":[{"key":"imprint","url":"/imprint","text":"imprint.title","icon":"policy","active":true}]}],"tabs":[],"modules":["event","group","site"]}""", portal
         )
         val (_, backoffice) = execute(HttpRequest.GET<Any>("/api/backoffice/menu"))
         assertTrue(backoffice.contains("/settings") && backoffice.contains("/module") && !backoffice.contains("/cache"))

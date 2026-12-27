@@ -53,6 +53,8 @@ export class Roles {
 
   public static GROUP_ADMIN = 'group.admin'
 
+  public static SITE_ADMIN = 'site.admin'
+
   public static SEARCH_ADMIN = 'search.admin'
 
   public static ISSUE_ADMIN = 'issue.admin'

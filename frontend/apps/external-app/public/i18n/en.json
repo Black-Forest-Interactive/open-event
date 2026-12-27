@@ -82,6 +82,14 @@
     "status": {
       "CANCELED": "Canceled",
       "ENDED": "Ended"
+    },
+    "unavailable": {
+      "title": "This event is not available",
+      "text": "The link is invalid or the event is no longer offered. Please contact the person who sent you the link."
+    },
+    "loadFailed": {
+      "title": "Loading failed",
+      "retry": "Try again"
     }
   },
   "registration": {

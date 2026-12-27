@@ -1,0 +1,56 @@
+@if (failed()) {
+    <p class="sm:col-span-2">{{ 'site.permission.message.assignmentLoadFailed' | translate }}</p>
+} @else {
+    <section class="min-w-0">
+        <h3 class="mb-2 font-medium text-on-surface">{{ 'site.permission.groups' | translate }}</h3>
+        @for (key of groupInput(); track key) {
+            <admin-group-select (selectionChanged)="assignGroup($event.id)"></admin-group-select>
+        }
+        <ul class="divide-y divide-outline-variant">
+            @for (group of groups(); track group.id) {
+                <li class="flex items-center gap-2 py-1">
+                    <span class="flex-1 min-w-0 break-words">
+                        <span class="block text-on-surface">{{ group.title }}</span>
+                        @if (group.status !== 'ACTIVE') {
+                            {{ 'site.permission.inactiveGroup' | translate }}
+                        }
+                    </span>
+                    <button (click)="revokeGroup(group.id)" [attr.aria-label]="'site.permission.remove' | translate: { name: group.title }" [disabled]="processing()" matIconButton type="button">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                </li>
+            } @empty {
+                @if (groups()) {
+                    <li class="py-2">{{ 'site.permission.noGroups' | translate }}</li>
+                }
+            }
+        </ul>
+    </section>
+    <section class="min-w-0">
+        <h3 class="mb-2 font-medium text-on-surface">{{ 'site.permission.accounts' | translate }}</h3>
+        @for (key of accountInput(); track key) {
+            <admin-account-select (selectionChanged)="assignAccount($event.id)"></admin-account-select>
+        }
+        <ul class="divide-y divide-outline-variant">
+            @for (entry of accounts(); track entry.account.id) {
+                <li class="flex items-center gap-2 py-1 min-h-12">
+                    <span class="flex-1 min-w-0 break-words">
+                        <span class="block text-on-surface">{{ getName(entry.account) }}</span>
+                        @if (entry.groups.length) {
+                            {{ 'site.permission.viaGroup' | translate: { name: getGroupNames(entry) } }}
+                        }
+                    </span>
+                    @if (!entry.groups.length) {
+                        <button (click)="revokeAccount(entry.account.id)" [attr.aria-label]="'site.permission.remove' | translate: { name: getName(entry.account) }" [disabled]="processing()" matIconButton type="button">
+                            <mat-icon>close</mat-icon>
+                        </button>
+                    }
+                </li>
+            } @empty {
+                @if (accounts()) {
+                    <li class="py-2">{{ 'site.permission.noAccounts' | translate }}</li>
+                }
+            }
+        </ul>
+    </section>
+}

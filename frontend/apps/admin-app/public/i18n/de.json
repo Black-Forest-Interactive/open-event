@@ -1003,18 +1003,21 @@
     },
     "name": {
       "event": "Veranstaltungen",
-      "group": "Hauskreise"
+      "group": "Hauskreise",
+      "site": "Sites"
     },
     "description": {
       "event": "Veranstaltungen, Finder, Anmeldungen und Freigabe-Links",
-      "group": "Hauskreise mit Mitgliedern, Gebieten, Eigenschaften und Zuständigkeiten"
+      "group": "Hauskreise mit Mitgliedern, Gebieten, Eigenschaften und Zuständigkeiten",
+      "site": "Standorte mit Adresse und Berechtigungen"
     },
     "disable": {
       "title": "„{{ name }}“ ausschalten?",
       "confirm": "Ausschalten",
       "text": {
         "event": "Alle Seiten rund um Veranstaltungen sind im Portal sofort gesperrt. Auch bereits verschickte Freigabe-Links funktionieren nicht mehr. Erinnerungen, Newsletter und Mails zu Veranstaltungen werden nicht verschickt.",
-        "group": "Alle Seiten rund um Hauskreise sind im Portal sofort gesperrt. Mails und Benachrichtigungen zu Hauskreisen werden nicht verschickt."
+        "group": "Alle Seiten rund um Hauskreise sind im Portal sofort gesperrt. Mails und Benachrichtigungen zu Hauskreisen werden nicht verschickt.",
+        "site": "Im Portal gibt es noch keine Seiten zu Sites. Im Backoffice bleiben sie erreichbar."
       }
     },
     "message": {
@@ -1096,6 +1099,77 @@
       },
       "imprint": {
         "title": "Datenschutz"
+      }
+    }
+  },
+  "site": {
+    "type": "Sites",
+    "title": "Sites",
+    "create": "Site anlegen",
+    "edit": "Site bearbeiten",
+    "hint": "Eine Site ist ein Standort mit eigener Adresse. Wähle links eine Site aus, um sie zu bearbeiten und ihre Berechtigungen zu verwalten.",
+    "status": {
+      "ACTIVE": "Aktiv",
+      "ARCHIVED": "Archiviert"
+    },
+    "form": {
+      "name": "Name",
+      "status": "Status",
+      "description": "Beschreibung",
+      "imageUrl": "Bild-Adresse (URL)",
+      "address": "Adresse",
+      "error": {
+        "name": "Bitte einen Namen angeben"
+      }
+    },
+    "delete": {
+      "title": "„{{ name }}“ löschen?",
+      "text": "Die Adresse und alle Berechtigungen dieser Site werden mit gelöscht."
+    },
+    "message": {
+      "empty": "Noch keine Site angelegt.",
+      "loadFailed": "Sites konnten nicht geladen werden",
+      "addressFailed": "Die Adresse konnte nicht geladen werden",
+      "saved": "Site gespeichert",
+      "saveFailed": "Site konnte nicht gespeichert werden",
+      "deleted": "Site gelöscht",
+      "deleteFailed": "Site konnte nicht gelöscht werden",
+      "invalid": "Die Angaben wurden nicht angenommen. Bitte prüfe deine Eingaben."
+    },
+    "role": {
+      "group": {
+        "read": "Gruppen ansehen",
+        "manage": "Gruppen verwalten"
+      }
+    },
+    "permission": {
+      "title": "Berechtigungen",
+      "hint": "Ein Berechtigungs-Set bündelt Rollen für diese Site. Wer ihm zugeordnet ist, bekommt alle Rollen daraus.",
+      "create": "Set anlegen",
+      "noRoles": "Keine Rollen",
+      "form": {
+        "name": "Name",
+        "description": "Beschreibung",
+        "roles": "Rollen"
+      },
+      "deleteText": "Alle zugeordneten Personen und Gruppen verlieren die Rollen aus diesem Set.",
+      "groups": "Gruppen",
+      "accounts": "Personen",
+      "selectGroup": "Gruppe hinzufügen",
+      "noGroups": "Keine Gruppe zugeordnet.",
+      "noAccounts": "Keine Person zugeordnet.",
+      "inactiveGroup": "Nicht aktiv, gibt keine Rechte weiter",
+      "viaGroup": "Über {{ name }}",
+      "remove": "{{ name }} entfernen",
+      "message": {
+        "empty": "Noch kein Set angelegt.",
+        "loadFailed": "Berechtigungen konnten nicht geladen werden.",
+        "assignmentLoadFailed": "Die Zuordnungen konnten nicht geladen werden.",
+        "saved": "Set gespeichert",
+        "saveFailed": "Set konnte nicht gespeichert werden",
+        "deleted": "Set gelöscht",
+        "deleteFailed": "Set konnte nicht gelöscht werden",
+        "assignFailed": "Die Zuordnung konnte nicht geändert werden"
       }
     }
   }

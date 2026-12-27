@@ -4,6 +4,7 @@ import de.sambalmueslie.openevent.common.BaseCrudService
 import de.sambalmueslie.openevent.core.base.address.AddressCrudService
 import de.sambalmueslie.openevent.core.base.responsibility.ResponsibilityCrudService
 import de.sambalmueslie.openevent.core.base.responsibility.api.Responsibility
+import de.sambalmueslie.openevent.core.module.group.GroupPermissionService
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.member.api.Member
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberChangeRequest
@@ -24,6 +25,7 @@ class MemberCrudService(
     private val storage: MemberStorage,
     private val addressService: AddressCrudService,
     private val responsibilityService: ResponsibilityCrudService,
+    private val permissionService: GroupPermissionService,
 ) : BaseCrudService<Long, Member, MemberChangeRequest, MemberChangeListener>(storage) {
 
     companion object {
@@ -47,7 +49,7 @@ class MemberCrudService(
     fun create(actor: Account, group: Group, account: Account, request: MemberChangeRequest): Member {
         isValid(request)
         validateAddress(account.id, request.addressId)
-        val result = storage.create(request, account, group)
+        val result = permissionService.syncAfter(setOf(account.id)) { storage.create(request, account, group) }
         notifyCreated(actor, result)
         return result
     }
@@ -55,7 +57,17 @@ class MemberCrudService(
     override fun update(actor: Account, id: Long, request: MemberChangeRequest): Member {
         val member = storage.get(id) ?: throw InvalidRequestException("Cannot find member $id")
         if (request.addressId != member.addressId) validateAddress(member.accountId, request.addressId)
-        return super.update(actor, id, request)
+        isValid(request)
+        val result = permissionService.syncAfter(setOf(member.accountId)) { storage.update(id, request) }
+        notifyUpdated(actor, result)
+        return result
+    }
+
+    override fun delete(actor: Account, id: Long): Member? {
+        val member = storage.get(id) ?: return null
+        val result = permissionService.syncAfter(setOf(member.accountId)) { storage.delete(id) } ?: return null
+        notifyDeleted(actor, result)
+        return result
     }
 
     fun request(actor: Account, group: Group, request: MemberJoinRequest): Member {

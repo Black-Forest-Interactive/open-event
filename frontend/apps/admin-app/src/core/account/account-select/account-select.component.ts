@@ -29,7 +29,7 @@ export class AccountSelectComponent {
   })
   readonly loading = this.accountResource.isLoading
   readonly error = this.accountResource.error
-  private result = computed(() => this.accountResource.value()?.result ?? undefined)
+  private result = computed(() => (this.accountResource.hasValue() ? this.accountResource.value().result : undefined))
   readonly accounts = computed(() => this.result()?.content ?? [])
   readonly totalSize = computed(() => this.result()?.totalSize ?? 0)
 

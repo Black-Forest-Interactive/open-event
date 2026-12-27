@@ -12,6 +12,7 @@ import de.sambalmueslie.openevent.core.base.audience.api.Audience
 import de.sambalmueslie.openevent.core.base.category.CategoryCrudService
 import de.sambalmueslie.openevent.core.base.category.api.Category
 import de.sambalmueslie.openevent.core.base.channel.api.Channel
+import de.sambalmueslie.openevent.core.base.permission.api.PermissionSet
 import de.sambalmueslie.openevent.core.base.property.PropertyCrudService
 import de.sambalmueslie.openevent.core.base.property.api.Property
 import de.sambalmueslie.openevent.core.base.property.api.PropertyChangeRequest
@@ -52,6 +53,7 @@ class GroupCrudService(
     private val announcementService: AnnouncementCrudService,
     private val eventService: EventCrudService,
     private val responsibilityService: ResponsibilityCrudService,
+    private val permissionService: GroupPermissionService,
 ) : BaseCrudService<Long, Group, GroupChangeRequest, GroupChangeListener>(storage) {
 
     companion object {
@@ -69,9 +71,9 @@ class GroupCrudService(
     }
 
     override fun update(actor: Account, id: Long, request: GroupChangeRequest): Group {
-        if (storage.get(id) == null) return create(actor, request, emptyMap())
+        val existing = storage.get(id) ?: return create(actor, request, emptyMap())
         isValid(request)
-        val result = storage.update(id, request)
+        val result = if (existing.status == request.status) storage.update(id, request) else syncMembers(existing) { storage.update(id, request) }
         setRelations(result, request)
         notifyUpdated(actor, result)
         return result
@@ -153,6 +155,33 @@ class GroupCrudService(
             throw IllegalAccessException("Only active members can access the references of a group")
         }
         return storage.getReferences(group)
+    }
+
+    fun assign(group: Group, permissionSet: PermissionSet) {
+        syncMembers(group) { storage.assign(group, permissionSet) }
+    }
+
+    fun revoke(group: Group, permissionSet: PermissionSet) {
+        syncMembers(group) { storage.revoke(group, permissionSet) }
+    }
+
+    private fun <T> syncMembers(group: Group, change: () -> T): T {
+        return permissionService.syncAfter(getMembers(group).map { it.accountId }.toSet(), change)
+    }
+
+    fun getByPermissionSet(permissionSet: PermissionSet): List<Group> {
+        return storage.getByPermissionSet(permissionSet)
+    }
+
+    fun getProvidingGroups(permissionSet: PermissionSet): Map<Long, List<Group>> {
+        return storage.getByPermissionSet(permissionSet)
+            .filter { it.status == GroupStatus.ACTIVE }
+            .flatMap { group -> getMembers(group).filter { it.status == MemberStatus.ACTIVE }.map { it.accountId to group } }
+            .groupBy({ it.first }, { it.second })
+    }
+
+    fun getPermissionSets(group: Group): List<PermissionSet> {
+        return storage.getPermissionSets(listOf(group))
     }
 
     fun getMembers(group: Group): List<Member> {

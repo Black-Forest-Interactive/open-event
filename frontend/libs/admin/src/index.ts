@@ -18,6 +18,8 @@ export * from './lib/export/export.service'
 
 export * from './lib/feedback/feedback.service'
 
+export * from './lib/group/group.service'
+
 export * from './lib/history/history.service'
 
 export * from './lib/issue/issue.service'
@@ -42,3 +44,5 @@ export * from './lib/registration/registration.service'
 export * from './lib/search/search.service'
 
 export * from './lib/settings/settings.service'
+
+export * from './lib/site/site.service'

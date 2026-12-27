@@ -27,6 +27,10 @@ class MemberStorageService(
         private const val GROUP_REFERENCE = "group"
     }
 
+    override fun resetCache() {
+        invalidateAll()
+    }
+
     override fun create(request: MemberChangeRequest, account: Account, group: Group): Member {
         return create(
             request, mapOf(

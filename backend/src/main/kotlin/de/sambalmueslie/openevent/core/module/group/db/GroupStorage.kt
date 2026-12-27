@@ -5,6 +5,7 @@ import de.sambalmueslie.openevent.core.base.announcement.api.Announcement
 import de.sambalmueslie.openevent.core.base.audience.api.Audience
 import de.sambalmueslie.openevent.core.base.category.api.Category
 import de.sambalmueslie.openevent.core.base.channel.api.Channel
+import de.sambalmueslie.openevent.core.base.permission.api.PermissionSet
 import de.sambalmueslie.openevent.core.base.reference.api.Reference
 import de.sambalmueslie.openevent.core.base.schedule.api.Schedule
 import de.sambalmueslie.openevent.core.module.group.api.Group
@@ -15,6 +16,7 @@ import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
 
 interface GroupStorage : Storage<Long, Group, GroupChangeRequest> {
+    fun resetCache()
     fun getByStatus(status: GroupStatus, pageable: Pageable): Page<Group>
     fun getByArea(areaId: Long): List<Group>
     fun getBySchedule(schedule: Schedule): List<Group>
@@ -30,6 +32,10 @@ interface GroupStorage : Storage<Long, Group, GroupChangeRequest> {
     fun assign(group: Group, reference: Reference)
     fun revoke(group: Group, reference: Reference)
     fun getReferences(group: Group): List<Reference>
+    fun assign(group: Group, permissionSet: PermissionSet)
+    fun revoke(group: Group, permissionSet: PermissionSet)
+    fun getByPermissionSet(permissionSet: PermissionSet): List<Group>
+    fun getPermissionSets(groups: List<Group>): List<PermissionSet>
     fun add(group: Group, announcement: Announcement)
     fun remove(group: Group, announcement: Announcement)
     fun isAssigned(group: Group, announcement: Announcement): Boolean

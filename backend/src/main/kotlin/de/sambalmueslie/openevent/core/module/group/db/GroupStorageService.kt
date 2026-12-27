@@ -5,6 +5,7 @@ import de.sambalmueslie.openevent.core.base.announcement.api.Announcement
 import de.sambalmueslie.openevent.core.base.audience.api.Audience
 import de.sambalmueslie.openevent.core.base.category.api.Category
 import de.sambalmueslie.openevent.core.base.channel.api.Channel
+import de.sambalmueslie.openevent.core.base.permission.api.PermissionSet
 import de.sambalmueslie.openevent.core.base.reference.api.Reference
 import de.sambalmueslie.openevent.core.base.schedule.api.Schedule
 import de.sambalmueslie.openevent.core.module.group.api.Group
@@ -32,9 +33,14 @@ class GroupStorageService(
     private val referenceRelationService: GroupReferenceRelationService,
     private val propertyRelationService: GroupPropertyRelationService,
     private val announcementRelationService: GroupAnnouncementRelationService,
+    private val permissionSetRelationService: GroupPermissionSetRelationService,
 ) : BaseStorageService<Long, Group, GroupChangeRequest, GroupData>(repository, converter, cacheService, Group::class, logger), GroupStorage {
     companion object {
         private val logger: Logger = LoggerFactory.getLogger(GroupStorageService::class.java)
+    }
+
+    override fun resetCache() {
+        invalidateAll()
     }
 
     override fun createData(request: GroupChangeRequest, properties: Map<String, Any>): GroupData {
@@ -101,6 +107,22 @@ class GroupStorageService(
         return referenceRelationService.get(group)
     }
 
+    override fun assign(group: Group, permissionSet: PermissionSet) {
+        permissionSetRelationService.assign(group, permissionSet)
+    }
+
+    override fun revoke(group: Group, permissionSet: PermissionSet) {
+        permissionSetRelationService.revoke(group, permissionSet)
+    }
+
+    override fun getByPermissionSet(permissionSet: PermissionSet): List<Group> {
+        return getByIds(permissionSetRelationService.getGroupIds(permissionSet)).sortedBy { it.id }
+    }
+
+    override fun getPermissionSets(groups: List<Group>): List<PermissionSet> {
+        return permissionSetRelationService.get(groups)
+    }
+
     override fun add(group: Group, announcement: Announcement) {
         announcementRelationService.assign(group, announcement)
     }
@@ -153,5 +175,6 @@ class GroupStorageService(
         referenceRelationService.delete(data)
         propertyRelationService.delete(data)
         announcementRelationService.delete(data)
+        permissionSetRelationService.delete(data)
     }
 }

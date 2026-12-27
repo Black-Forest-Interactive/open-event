@@ -10,6 +10,8 @@ import de.sambalmueslie.openevent.core.base.category.CategoryCrudService
 import de.sambalmueslie.openevent.core.base.channel.ChannelCrudService
 import de.sambalmueslie.openevent.core.base.channel.api.ChannelChangeRequest
 import de.sambalmueslie.openevent.core.base.channel.api.ChannelType
+import de.sambalmueslie.openevent.core.base.permission.PermissionSetCrudService
+import de.sambalmueslie.openevent.core.base.permission.api.PermissionSetChangeRequest
 import de.sambalmueslie.openevent.core.base.property.PropertyCrudService
 import de.sambalmueslie.openevent.core.base.property.api.PropertyChangeRequest
 import de.sambalmueslie.openevent.core.base.property.api.PropertyType
@@ -79,6 +81,9 @@ class GroupIntegrationTest : TimeBasedTest() {
 
     @Inject
     lateinit var memberRepository: MemberRepository
+
+    @Inject
+    lateinit var permissionSetService: PermissionSetCrudService
 
     @Inject
     lateinit var propertyService: PropertyCrudService
@@ -244,5 +249,73 @@ class GroupIntegrationTest : TimeBasedTest() {
         assertThrows(DataAccessException::class.java) {
             memberRepository.save(MemberData.create(actor, group, request, timestamp))
         }
+    }
+
+    private val permissionSetRequest = PermissionSetChangeRequest("Leitung", "", setOf("group.read"))
+
+    @Test
+    fun permissionSetsFollowTheMembership() {
+        val actor = AccountTestData.createActor(accountStorage)
+        val visitor = accountStorage.create(AccountTestData.accountRequest(externalId = "visitor"))
+        val group = createGroup(actor)
+        val permissionSet = permissionSetService.create(actor, permissionSetRequest, emptyMap())
+        val accounts = { permissionSetService.getAccounts(permissionSet) }
+
+        repeat(2) { groupService.assign(group, permissionSet) }
+        assertEquals(listOf(permissionSet), groupService.getPermissionSets(group))
+        assertEquals(listOf(actor), accounts())
+
+        val member = memberService.request(visitor, group, MemberJoinRequest("", false, false, null))
+        assertEquals(listOf(actor), accounts())
+        memberService.confirm(actor, group, member.id)
+        assertEquals(listOf(actor, visitor), accounts())
+
+        groupService.update(actor, group.id, groupRequest(createArea(actor)).copy(status = GroupStatus.ENDED))
+        assertTrue(accounts().isEmpty())
+        groupService.update(actor, group.id, groupRequest(createArea(actor)))
+        assertEquals(listOf(actor, visitor), accounts())
+
+        memberService.update(actor, member.id, MemberChangeRequest(MemberRole.MEMBER, MemberStatus.INACTIVE, "", false, false, null))
+        assertEquals(listOf(actor), accounts())
+
+        groupService.revoke(group, permissionSet)
+        assertTrue(accounts().isEmpty())
+
+        groupService.assign(group, permissionSet)
+        assertEquals(listOf(actor), accounts())
+        groupService.delete(actor, group.id)
+        assertTrue(accounts().isEmpty())
+        assertEquals(permissionSet, permissionSetService.get(permissionSet.id))
+    }
+
+    @Test
+    fun leavingAlsoRevokesThePersonalAssignment() {
+        val actor = AccountTestData.createActor(accountStorage)
+        val visitor = accountStorage.create(AccountTestData.accountRequest(externalId = "visitor"))
+        val group = createGroup(actor)
+        val viaGroup = permissionSetService.create(actor, permissionSetRequest, emptyMap())
+        val personal = permissionSetService.create(actor, permissionSetRequest, emptyMap())
+        listOf(viaGroup, personal).forEach { permissionSetService.assign(it, visitor) }
+        groupService.assign(group, viaGroup)
+
+        val member = memberService.create(actor, group, visitor, MemberChangeRequest(MemberRole.MEMBER, MemberStatus.ACTIVE, "", false, false, null))
+        assertEquals(listOf(viaGroup, personal), permissionSetService.getByAccount(visitor))
+
+        memberService.delete(actor, member.id)
+        assertEquals(listOf(personal), permissionSetService.getByAccount(visitor))
+    }
+
+    @Test
+    fun permissionSetRemainsWhileAnotherGroupProvidesIt() {
+        val actor = AccountTestData.createActor(accountStorage)
+        val first = createGroup(actor)
+        val second = createGroup(actor)
+        val permissionSet = permissionSetService.create(actor, permissionSetRequest, emptyMap())
+        listOf(first, second).forEach { groupService.assign(it, permissionSet) }
+
+        groupService.delete(actor, first.id)
+        assertEquals(listOf(permissionSet), permissionSetService.getByAccount(actor))
+        groupService.delete(actor, second.id)
+        assertTrue(permissionSetService.getByAccount(actor).isEmpty())
     }
 }

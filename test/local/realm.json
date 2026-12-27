@@ -161,6 +161,9 @@
       },
       {
         "name": "settings.write"
+      },
+      {
+        "name": "site.admin"
       }
     ]
   },
@@ -348,7 +351,8 @@
         "search.admin",
         "settings.admin",
         "settings.read",
-        "settings.write"
+        "settings.write",
+        "site.admin"
       ]
     }
   ]

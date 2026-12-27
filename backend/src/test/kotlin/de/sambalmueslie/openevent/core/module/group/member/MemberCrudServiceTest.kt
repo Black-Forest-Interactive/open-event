@@ -1,6 +1,7 @@
 package de.sambalmueslie.openevent.core.module.group.member
 
 import de.sambalmueslie.openevent.core.base.address.AddressCrudService
+import de.sambalmueslie.openevent.core.module.group.GroupPermissionService
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.api.GroupType
@@ -27,7 +28,10 @@ class MemberCrudServiceTest {
     private val storage = mockk<MemberStorage>()
     private val listener = mockk<MemberChangeListener>(relaxed = true)
     private val addressService = mockk<AddressCrudService>()
-    private val service = MemberCrudService(storage, addressService, mockk()).also { it.register(listener) }
+    private val permissionService = mockk<GroupPermissionService> {
+        every { syncAfter(any(), any<() -> Any?>()) } answers { secondArg<() -> Any?>().invoke() }
+    }
+    private val service = MemberCrudService(storage, addressService, mockk(), permissionService).also { it.register(listener) }
 
     private val group = Group(1, GroupType.TEAM, "title", "", "", GroupStatus.ACTIVE, 5)
     private val moderator = account(10)
@@ -91,6 +95,8 @@ class MemberCrudServiceTest {
         val first = member(MemberStatus.ACTIVE)
         val second = first.copy(id = 201, accountId = 21)
         every { storage.get(group) } returns listOf(first, second)
+        every { storage.get(200) } returns first
+        every { storage.get(201) } returns second
         every { storage.delete(200) } returns first
         every { storage.delete(201) } returns second
 
@@ -119,6 +125,7 @@ class MemberCrudServiceTest {
         val requested = member(MemberStatus.REQUESTED)
         mockModerator()
         every { storage.get(group) } returns listOf(requested)
+        every { storage.get(200) } returns requested
         every { storage.delete(200) } returns requested
 
         assertEquals(requested, service.reject(moderator, group, 200))

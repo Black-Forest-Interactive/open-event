@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core'
 import { EventInfoComponent } from '../event-info/event-info.component'
+import { EventLoadErrorComponent, isNotFound } from '../event-load-error/event-load-error.component'
 import { ConfirmationCodeComponent, LoadingBarComponent, toPromise } from '@open-event/shared'
 import { MatCard } from '@angular/material/card'
 import { ActivatedRoute } from '@angular/router'
@@ -13,7 +14,7 @@ import { ConfirmParticipationResponseDialogComponent } from '../../participant/c
 
 @Component({
   selector: 'app-event-confirm',
-  imports: [EventInfoComponent, LoadingBarComponent, MatCard, TranslatePipe, ConfirmationCodeComponent],
+  imports: [EventInfoComponent, EventLoadErrorComponent, LoadingBarComponent, MatCard, TranslatePipe, ConfirmationCodeComponent],
   templateUrl: './event-confirm.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './event-confirm.component.scss'
@@ -39,13 +40,14 @@ export class EventConfirmComponent {
     params: this.eventId,
     loader: (p) => (p.params ? toPromise(this.service.getEvent(p.params), p.abortSignal) : Promise.resolve(undefined))
   })
-  readonly event = computed(() => this.eventResource.value())
+  readonly event = computed(() => (this.eventResource.hasValue() ? this.eventResource.value() : undefined))
   private settingsResource = resource({
     loader: (p) => toPromise(this.service.getSettings(), p.abortSignal)
   })
-  readonly settings = computed(() => this.settingsResource.value())
+  readonly settings = computed(() => (this.settingsResource.hasValue() ? this.settingsResource.value() : undefined))
   readonly loading = computed(() => this.eventResource.isLoading() || this.settingsResource.isLoading())
-  readonly error = computed(() => this.eventResource.error() || this.settingsResource.error())
+  readonly error = this.eventResource.error
+  readonly notFound = computed(() => isNotFound(this.error()))
 
   constructor() {
     this.translate.setFallbackLang('en')
@@ -53,11 +55,6 @@ export class EventConfirmComponent {
     effect(() => {
       const lang = this.lang()
       if (lang) this.translate.use(lang)
-    })
-
-    effect(() => {
-      if (!this.error()) return
-      this.translate.get('event.message.error').subscribe((t) => this.hotToast.error(t))
     })
 
     effect(() => {
@@ -74,6 +71,10 @@ export class EventConfirmComponent {
       if (!this.event() || !settings || !participantId) return
       if (!settings.requireValidateCode && this.confirmationPossible()) this.confirm('000000', participantId)
     })
+  }
+
+  reload() {
+    this.eventResource.reload()
   }
 
   onCodeComplete(code: string) {
