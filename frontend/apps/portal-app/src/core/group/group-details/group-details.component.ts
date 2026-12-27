@@ -13,6 +13,7 @@ import { map, Observable } from 'rxjs'
 import { GroupMemberInfo, GroupService } from '@open-event/portal'
 import { ConfirmDialogComponent, LoadingBarComponent, toPromise } from '@open-event/shared'
 import { AccountDisplayNamePipe, AreaMapComponent, AvatarComponent, EventDateTileComponent } from '@open-event/ui'
+import { DashboardService } from '../../../shared/dashboard/dashboard.service'
 import { GroupAnnouncementsComponent } from '../group-announcements/group-announcements.component'
 import { GroupChannelsComponent } from '../group-channels/group-channels.component'
 import { GroupEventsComponent } from '../group-events/group-events.component'
@@ -57,6 +58,9 @@ export class GroupDetailsComponent {
   private toast = inject(HotToastService)
   private translate = inject(TranslateService)
 
+  private dashboardService = inject(DashboardService)
+
+  readonly eventsActive = computed(() => this.dashboardService.isModuleActive('event'))
   readonly processing = signal(false)
 
   private groupId = toSignal(this.route.paramMap.pipe(map((p) => Number(p.get('id')) || undefined)))

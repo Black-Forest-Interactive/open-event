@@ -1,4 +1,4 @@
-<lib-app-layout (logoutClick)="logout()" [navGroups]="navGroups()" [tabs]="tabs()" [title]="title()" [version]="version">
+<lib-app-layout (logoutClick)="logout()" (menuRetry)="reloadMenu()" [menuFailed]="menuFailed()" [navGroups]="navGroups()" [tabs]="tabs()" [title]="title()" [version]="version">
     <ng-container toolbar-right>
         <portal-activity-button></portal-activity-button>
         @if (info(); as info) {

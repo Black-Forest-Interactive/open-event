@@ -107,7 +107,9 @@
             }
             @if (active()) {
                 <portal-group-announcements [canWrite]="info.canWriteAnnouncements" [groupId]="info.group.id" class="panel block order-3"></portal-group-announcements>
-                <portal-group-events [groupId]="info.group.id" class="panel block order-3"></portal-group-events>
+                @if (eventsActive()) {
+                    <portal-group-events [groupId]="info.group.id" class="panel block order-3"></portal-group-events>
+                }
             }
         </div>
         <div class="contents lg:flex lg:flex-col lg:gap-4 lg:min-w-0">

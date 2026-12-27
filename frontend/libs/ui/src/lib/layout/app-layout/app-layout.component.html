@@ -20,6 +20,12 @@
         </mat-sidenav>
 
         <mat-sidenav-content class="!flex flex-col overflow-y-auto overflow-x-hidden">
+            @if (menuFailed()) {
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 bg-error-container text-on-error-container text-sm" role="alert">
+                    <span class="flex-1 min-w-48">{{ 'nav.message.loadFailed' | translate }}</span>
+                    <button (click)="menuRetry.emit()" matButton="outlined" type="button">{{ 'nav.message.retry' | translate }}</button>
+                </div>
+            }
             <div class="flex-auto">
                 <router-outlet></router-outlet>
             </div>

@@ -1,4 +1,4 @@
-<lib-app-layout (logoutClick)="logout()" [navGroups]="navGroups()" [title]="title()">
+<lib-app-layout (logoutClick)="logout()" (menuRetry)="reloadMenu()" [menuFailed]="menuFailed()" [navGroups]="navGroups()" [tabs]="tabs()" [title]="title()">
     <ng-container toolbar-right>
         @if (newsletterState.accessible()) {
             <admin-newsletter-status-button class="mr-1"></admin-newsletter-status-button>

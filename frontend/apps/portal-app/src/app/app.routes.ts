@@ -1,25 +1,28 @@
 import { Route } from '@angular/router'
 import { canActivateAuthRole, ForbiddenComponent, PageNotFoundComponent } from '@open-event/shared'
+import { canActivateModule } from '../shared/dashboard/module.guard'
 import { Roles } from '../shared/roles'
+import { StartComponent } from '../shared/start/start.component'
 
 export const appRoutes: Route[] = [
-  { path: '', pathMatch: 'full', redirectTo: 'event' },
+  { path: '', pathMatch: 'full', component: StartComponent },
   {
     path: 'event',
     loadChildren: () => import('../core/event/event.routes').then((m) => m.routes),
-    canActivate: [canActivateAuthRole]
+    canActivate: [canActivateAuthRole, canActivateModule],
+    data: { module: 'event' }
   },
   {
     path: 'finder',
     loadChildren: () => import('../core/finder/finder.routes').then((m) => m.routes),
-    canActivate: [canActivateAuthRole],
-    data: { roles: [Roles.EVENT_READ] }
+    canActivate: [canActivateAuthRole, canActivateModule],
+    data: { roles: [Roles.EVENT_READ], module: 'event' }
   },
   {
     path: 'group',
     loadChildren: () => import('../core/group/group.routes').then((m) => m.routes),
-    canActivate: [canActivateAuthRole],
-    data: { roles: [Roles.GROUP_READ] }
+    canActivate: [canActivateAuthRole, canActivateModule],
+    data: { roles: [Roles.GROUP_READ], module: 'group' }
   },
   {
     path: 'account',

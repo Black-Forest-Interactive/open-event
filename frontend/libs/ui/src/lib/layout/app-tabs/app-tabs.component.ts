@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router'
 import { MatIcon } from '@angular/material/icon'
 import { TranslatePipe } from '@ngx-translate/core'
-import { NavItem } from '../nav.api'
+import { MenuEntry } from '@open-event/core'
 
 @Component({
   selector: 'lib-app-tabs',
@@ -12,7 +12,7 @@ import { NavItem } from '../nav.api'
   imports: [RouterLink, RouterLinkActive, MatIcon, TranslatePipe]
 })
 export class AppTabsComponent {
-  items = input.required<NavItem[]>()
+  items = input.required<MenuEntry[]>()
   menuOpen = input(false)
 
   menuClick = output<void>()

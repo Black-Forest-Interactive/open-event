@@ -134,6 +134,7 @@ export const adminRoutes: RouteDef[] = [
   'property',
   'responsibility',
   'settings',
+  'module',
   'cache',
   'mail',
   'newsletter',

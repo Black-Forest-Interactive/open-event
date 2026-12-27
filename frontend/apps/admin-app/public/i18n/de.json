@@ -724,6 +724,11 @@
       "system": "System",
       "monitoring": "Überwachung",
       "community": "Gemeindeleben"
+    },
+    "inactive": "Inaktiv",
+    "message": {
+      "loadFailed": "Das Menü konnte nicht geladen werden.",
+      "retry": "Erneut versuchen"
     }
   },
   "issue": {
@@ -986,6 +991,112 @@
       "saveFailed": "Zuständigkeit konnte nicht gespeichert werden",
       "deleted": "Zuständigkeit gelöscht",
       "deleteFailed": "Zuständigkeit konnte nicht gelöscht werden"
+    }
+  },
+  "module": {
+    "type": "Module & Menü",
+    "title": "Module & Menü",
+    "modules": {
+      "title": "Module",
+      "subtitle": "Ausgeschaltete Module verschwinden aus dem Portal. Im Backoffice bleiben sie erreichbar, Daten werden nie gelöscht.",
+      "empty": "Keine Module vorhanden."
+    },
+    "name": {
+      "event": "Veranstaltungen",
+      "group": "Hauskreise"
+    },
+    "description": {
+      "event": "Veranstaltungen, Finder, Anmeldungen und Freigabe-Links",
+      "group": "Hauskreise mit Mitgliedern, Gebieten, Eigenschaften und Zuständigkeiten"
+    },
+    "disable": {
+      "title": "„{{ name }}“ ausschalten?",
+      "confirm": "Ausschalten",
+      "text": {
+        "event": "Alle Seiten rund um Veranstaltungen sind im Portal sofort gesperrt. Auch bereits verschickte Freigabe-Links funktionieren nicht mehr. Erinnerungen, Newsletter und Mails zu Veranstaltungen werden nicht verschickt.",
+        "group": "Alle Seiten rund um Hauskreise sind im Portal sofort gesperrt. Mails und Benachrichtigungen zu Hauskreisen werden nicht verschickt."
+      }
+    },
+    "message": {
+      "enabled": "„{{ name }}“ ist eingeschaltet.",
+      "disabled": "„{{ name }}“ ist ausgeschaltet.",
+      "failed": "Das Modul konnte nicht geändert werden.",
+      "loadFailed": "Die Module konnten nicht geladen werden."
+    }
+  },
+  "menu": {
+    "title": "Menü",
+    "subtitle": "Ziehe Einträge und Gruppen an die gewünschte Stelle oder nutze die Pfeile. Ein Eintrag erscheint nur bei Personen mit dem passenden Recht.",
+    "app": {
+      "PORTAL": "Portal",
+      "BACKOFFICE": "Backoffice"
+    },
+    "group": {
+      "name": "Name der Gruppe",
+      "add": "Gruppe hinzufügen",
+      "new": "Neue Gruppe",
+      "empty": "Leere Gruppen erscheinen nicht im Menü.",
+      "delete": "Gruppe löschen",
+      "up": "Gruppe nach oben",
+      "down": "Gruppe nach unten"
+    },
+    "item": {
+      "drag": "Verschieben",
+      "up": "{{ name }} nach oben",
+      "down": "{{ name }} nach unten",
+      "show": "{{ name }} einblenden",
+      "hide": "{{ name }} ausblenden",
+      "required": "{{ name }} lässt sich nicht ausblenden",
+      "tab": "{{ name }} in der unteren Leiste auf dem Handy"
+    },
+    "tabs": "Untere Leiste auf dem Handy: {{ count }} von {{ max }} Einträgen",
+    "unsaved": "Nicht gespeicherte Änderungen",
+    "discard": "Verwerfen",
+    "reset": {
+      "action": "Standard wiederherstellen",
+      "text": "Die eigene Anordnung für „{{ app }}“ geht verloren.",
+      "confirm": "Wiederherstellen"
+    },
+    "message": {
+      "saved": "Menü gespeichert.",
+      "reset": "Standard wiederhergestellt.",
+      "failed": "Das Menü konnte nicht gespeichert werden.",
+      "loadFailed": "Das Menü konnte nicht geladen werden."
+    },
+    "portal": {
+      "nav": {
+        "group": {
+          "main": "Open House",
+          "community": "Gemeindeleben",
+          "account": "Mein Konto",
+          "info": "Hilfe & Rechtliches"
+        },
+        "item": {
+          "discover": "Entdecken",
+          "saved": "Merkliste",
+          "regs": "Meine Anmeldungen",
+          "own": "Meine Angebote",
+          "finder": "Finder"
+        }
+      },
+      "group": {
+        "title": "Hauskreise"
+      },
+      "account": {
+        "type": "Benutzerprofil"
+      },
+      "address": {
+        "title": "Adressen"
+      },
+      "activity": {
+        "title": "Benachrichtigungen"
+      },
+      "feedback": {
+        "title": "Feedback"
+      },
+      "imprint": {
+        "title": "Datenschutz"
+      }
     }
   }
 }

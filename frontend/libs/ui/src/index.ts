@@ -1,4 +1,4 @@
-export { NavItem, NavGroup } from './lib/layout/nav.api'
+export { NavLabelPipe } from './lib/layout/nav-label.pipe'
 export { BoardSearchComponent } from './lib/board/board-search/board-search.component'
 export { EventBoardEntry, FilterItem } from './lib/board/event-board.api'
 export { EventCardComponent } from './lib/board/event-card/event-card.component'

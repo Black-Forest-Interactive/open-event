@@ -24,7 +24,11 @@ export * from './lib/issue/issue.service'
 
 export * from './lib/mail/mail.service'
 
+export * from './lib/menu/menu.service'
+
 export * from './lib/metrics/metrics.service'
+
+export * from './lib/module/module.service'
 
 export * from './lib/notification/notification.model'
 export * from './lib/notification/notification.service'

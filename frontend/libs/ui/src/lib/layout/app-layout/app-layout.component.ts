@@ -4,7 +4,9 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router'
 import { BreakpointObserver } from '@angular/cdk/layout'
 import { filter } from 'rxjs'
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav'
-import { NavGroup, NavItem } from '../nav.api'
+import { MatButton } from '@angular/material/button'
+import { TranslatePipe } from '@ngx-translate/core'
+import { MenuEntry, MenuGroup } from '@open-event/core'
 import { AppToolbarComponent } from '../app-toolbar/app-toolbar.component'
 import { AppSidenavComponent } from '../app-sidenav/app-sidenav.component'
 import { AppFooterComponent } from '../app-footer/app-footer.component'
@@ -15,11 +17,13 @@ import { AppTabsComponent } from '../app-tabs/app-tabs.component'
   templateUrl: './app-layout.component.html',
   styleUrl: './app-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterOutlet, MatSidenavContainer, MatSidenav, MatSidenavContent, AppToolbarComponent, AppSidenavComponent, AppFooterComponent, AppTabsComponent]
+  imports: [RouterOutlet, MatButton, TranslatePipe, MatSidenavContainer, MatSidenav, MatSidenavContent, AppToolbarComponent, AppSidenavComponent, AppFooterComponent, AppTabsComponent]
 })
 export class AppLayoutComponent {
-  navGroups = input<NavGroup[]>([])
-  tabs = input<NavItem[]>([])
+  navGroups = input<MenuGroup[]>([])
+  tabs = input<MenuEntry[]>([])
+  menuFailed = input(false)
+  menuRetry = output<void>()
   title = input<string>('')
   version = input<string>('')
   footerInfo = input<string>('')

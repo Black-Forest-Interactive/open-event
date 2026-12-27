@@ -3,7 +3,7 @@
         <h1>{{ 'address.title' | translate }}</h1>
         <p>{{ 'address.subtitle' | translate }}</p>
     </div>
-    @if (address().length === 0) {
+    @if (importable() && address().length === 0) {
         <button (click)="import()" data-tour="address-import" matButton="outlined" type="button">
             <mat-icon>move_to_inbox</mat-icon>
             {{ 'address.action.import' | translate }}

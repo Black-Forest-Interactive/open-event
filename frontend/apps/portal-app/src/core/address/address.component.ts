@@ -8,6 +8,7 @@ import { HotToastService } from '@ngxpert/hot-toast'
 import { AddressService } from '@open-event/portal'
 import { MatDialog } from '@angular/material/dialog'
 import { Address } from '@open-event/core'
+import { DashboardService } from '../../shared/dashboard/dashboard.service'
 import { AddressChangeDialogComponent } from './address-change-dialog/address-change-dialog.component'
 import { AddressDeleteDialogComponent } from './address-delete-dialog/address-delete-dialog.component'
 import { addressTour } from './address.tour'
@@ -24,6 +25,8 @@ export class AddressComponent {
   private dialog = inject(MatDialog)
   private toast = inject(HotToastService)
   private translate = inject(TranslateService)
+  private dashboardService = inject(DashboardService)
+  readonly importable = computed(() => this.dashboardService.isModuleActive('event'))
   private page = signal(0)
   private size = signal(20)
 

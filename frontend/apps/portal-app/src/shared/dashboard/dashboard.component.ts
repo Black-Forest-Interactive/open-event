@@ -24,8 +24,13 @@ export class DashboardComponent {
   info = this.appService.info
   private dashboardService = inject(DashboardService)
   title = this.dashboardService.title
-  navGroups = this.dashboardService.accessibleNavGroups
-  tabs = this.dashboardService.accessibleTabs
+  navGroups = this.dashboardService.navGroups
+  tabs = this.dashboardService.tabs
+  menuFailed = this.dashboardService.menuFailed
+
+  reloadMenu() {
+    this.dashboardService.reloadMenu()
+  }
 
   logout() {
     this.appService.logout()

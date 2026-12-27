@@ -3,7 +3,8 @@ import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/rou
 import { MatIcon } from '@angular/material/icon'
 import { MatTooltip } from '@angular/material/tooltip'
 import { TranslatePipe } from '@ngx-translate/core'
-import { NavGroup } from '../nav.api'
+import { MenuGroup } from '@open-event/core'
+import { NavLabelPipe } from '../nav-label.pipe'
 
 @Component({
   selector: 'lib-app-sidenav',
@@ -11,10 +12,10 @@ import { NavGroup } from '../nav.api'
   styleUrl: './app-sidenav.component.scss',
   host: { class: 'flex flex-col h-full w-full overflow-hidden' },
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterLink, RouterLinkActive, MatIcon, MatTooltip, TranslatePipe]
+  imports: [RouterLink, RouterLinkActive, MatIcon, MatTooltip, TranslatePipe, NavLabelPipe]
 })
 export class AppSidenavComponent {
-  navGroups = input<NavGroup[]>([])
+  navGroups = input<MenuGroup[]>([])
   collapsed = input<boolean>(false)
   showCollapse = input<boolean>(false)
 

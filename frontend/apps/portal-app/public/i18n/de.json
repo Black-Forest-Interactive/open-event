@@ -681,6 +681,11 @@
       "regs": "Meine Anmeldungen",
       "own": "Meine Angebote",
       "finder": "Finder"
+    },
+    "inactive": "Inaktiv",
+    "message": {
+      "loadFailed": "Das Menü konnte nicht geladen werden.",
+      "retry": "Erneut versuchen"
     }
   },
   "lang": {

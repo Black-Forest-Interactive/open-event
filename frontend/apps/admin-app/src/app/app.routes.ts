@@ -1,9 +1,10 @@
 import { Route } from '@angular/router'
 import { canActivateAuthRole, ForbiddenComponent, PageNotFoundComponent } from '@open-event/shared'
 import { Roles } from '../shared/roles'
+import { StartComponent } from '../shared/start/start.component'
 
 export const appRoutes: Route[] = [
-  { path: '', pathMatch: 'full', redirectTo: 'event' },
+  { path: '', pathMatch: 'full', component: StartComponent },
   {
     path: 'event',
     loadChildren: () => import('../core/event/event.routes').then((m) => m.routes),
@@ -61,6 +62,12 @@ export const appRoutes: Route[] = [
   {
     path: 'settings',
     loadChildren: () => import('../core/settings/settings.routes').then((m) => m.routes),
+    canActivate: [canActivateAuthRole],
+    data: { roles: [Roles.SETTINGS_ADMIN] }
+  },
+  {
+    path: 'module',
+    loadChildren: () => import('../core/module/module.routes').then((m) => m.routes),
     canActivate: [canActivateAuthRole],
     data: { roles: [Roles.SETTINGS_ADMIN] }
   },

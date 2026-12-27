@@ -1,0 +1,31 @@
+<h2>{{ 'module.modules.title' | translate }}</h2>
+<p>{{ 'module.modules.subtitle' | translate }}</p>
+<div class="mt-2 divide-y divide-outline-variant">
+    @for (module of modules(); track module.key) {
+        <div class="py-3">
+            <div class="flex items-center gap-4">
+                <div class="flex-1 min-w-0">
+                    <strong class="block font-medium text-on-surface">{{ 'module.name.' + module.key | translate }}</strong>
+                    {{ 'module.description.' + module.key | translate }}
+                </div>
+                <mat-slide-toggle (change)="toggle(module, $event)" [aria-label]="'module.name.' + module.key | translate" [checked]="module.enabled" [disabled]="processing()"></mat-slide-toggle>
+            </div>
+            @if (module.enabled && confirming() === module.key) {
+                <div class="mt-3 p-4 rounded-lg bg-surface-container text-on-surface" role="alert">
+                    <strong class="block font-medium">{{ 'module.disable.title' | translate: { name: 'module.name.' + module.key | translate } }}</strong>
+                    <p class="mt-1">{{ 'module.disable.text.' + module.key | translate }}</p>
+                    <div class="mt-3 flex flex-wrap justify-end gap-2">
+                        <button (click)="confirming.set(undefined)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                        <button (click)="setEnabled(module, false)" [disabled]="processing()" matButton="filled" type="button">{{ 'module.disable.confirm' | translate }}</button>
+                    </div>
+                </div>
+            }
+        </div>
+    } @empty {
+        @if (failed()) {
+            <p class="py-3">{{ 'module.message.loadFailed' | translate }}</p>
+        } @else if (!loading()) {
+            <p class="py-3">{{ 'module.modules.empty' | translate }}</p>
+        }
+    }
+</div>

@@ -1,0 +1,111 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="!mb-0">{{ 'menu.title' | translate }}</h2>
+    <mat-button-toggle-group (change)="app.set($event.value)" [aria-label]="'menu.title' | translate" [disabled]="dirty() || processing()" [value]="app()" hideSingleSelectionIndicator>
+        @for (entry of apps; track entry) {
+            <mat-button-toggle [value]="entry">{{ 'menu.app.' + entry | translate }}</mat-button-toggle>
+        }
+    </mat-button-toggle-group>
+</div>
+<p class="mt-2">{{ 'menu.subtitle' | translate }}</p>
+<p class="mt-1">{{ 'menu.tabs' | translate: { count: tabCount(), max: maxTabs } }}</p>
+
+@if (failed()) {
+    <p class="py-3">{{ 'menu.message.loadFailed' | translate }}</p>
+}
+
+<div (cdkDropListDropped)="moveGroup($event.previousIndex, $event.currentIndex)" cdkDropList class="mt-4 flex flex-col gap-4">
+    @for (group of groups(); track group.uid; let groupIndex = $index; let firstGroup = $first; let lastGroup = $last) {
+        <section [cdkDragDisabled]="processing()" cdkDrag class="rounded-lg border border-outline-variant bg-surface-container-lowest">
+            <div class="flex flex-wrap items-center gap-1 p-2 bg-surface-container-low rounded-t-lg">
+                <mat-icon [matTooltip]="'menu.item.drag' | translate" cdkDragHandle class="drag-handle shrink-0">drag_indicator</mat-icon>
+                <mat-form-field class="flex-1 min-w-40" subscriptSizing="dynamic">
+                    <mat-label>{{ 'menu.group.name' | translate }}</mat-label>
+                    <input #title (input)="setTitle(group, title.value)" [disabled]="processing()" [value]="label(group.title)" matInput maxlength="255" required>
+                </mat-form-field>
+                <div class="flex ml-auto">
+                    <button (click)="moveGroup(groupIndex, groupIndex - 1)" [attr.aria-label]="'menu.group.up' | translate" [disabled]="firstGroup || processing()" matIconButton type="button">
+                        <mat-icon>arrow_upward</mat-icon>
+                    </button>
+                    <button (click)="moveGroup(groupIndex, groupIndex + 1)" [attr.aria-label]="'menu.group.down' | translate" [disabled]="lastGroup || processing()" matIconButton type="button">
+                        <mat-icon>arrow_downward</mat-icon>
+                    </button>
+                    <button (click)="deleteGroup(group)" [attr.aria-label]="'menu.group.delete' | translate" [disabled]="group.items.length > 0 || processing()" matIconButton type="button">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
+            </div>
+            <div (cdkDropListDropped)="dropItem($event)" [cdkDropListConnectedTo]="listIds()" [cdkDropListData]="groupIndex" [id]="group.uid" cdkDropList class="min-h-12">
+                @for (item of group.items; track item.key; let index = $index; let first = $first; let last = $last) {
+                    <div [cdkDragDisabled]="processing()" cdkDrag class="flex flex-wrap items-center gap-x-2 px-2 py-1">
+                        <div class="flex flex-1 basis-40 min-w-0 items-center gap-2">
+                            <mat-icon [matTooltip]="'menu.item.drag' | translate" cdkDragHandle class="drag-handle shrink-0">drag_indicator</mat-icon>
+                            <mat-icon class="shrink-0" style="font-size: 20px; width: 20px; height: 20px">{{ item.icon }}</mat-icon>
+                            <span [class.line-through]="!item.visible" [class.text-on-surface]="item.visible" class="min-w-0 break-words">{{ label(item.text) }}</span>
+                            @if (isInactive(item)) {
+                                <span class="shrink-0 rounded-full border border-outline-variant px-2 text-xs">{{ 'nav.inactive' | translate }}</span>
+                            }
+                        </div>
+                        <div class="flex ml-auto">
+                            <button (click)="toggleTab(item)"
+                                    [attr.aria-label]="'menu.item.tab' | translate: { name: label(item.text) }"
+                                    [attr.aria-pressed]="item.tab"
+                                    [class.!text-primary]="item.tab"
+                                    [disabled]="processing() || (!item.tab && tabCount() >= maxTabs)"
+                                    [matTooltip]="'menu.item.tab' | translate: { name: label(item.text) }"
+                                    matIconButton
+                                    type="button">
+                                <mat-icon>{{ item.tab ? 'smartphone' : 'mobile_off' }}</mat-icon>
+                            </button>
+                            <button (click)="toggleVisible(item)"
+                                    [attr.aria-label]="(!item.hideable ? 'menu.item.required' : item.visible ? 'menu.item.hide' : 'menu.item.show') | translate: { name: label(item.text) }"
+                                    [disabled]="processing() || !item.hideable"
+                                    [matTooltip]="(item.visible ? 'menu.item.hide' : 'menu.item.show') | translate: { name: label(item.text) }"
+                                    matIconButton
+                                    type="button">
+                                <mat-icon>{{ item.visible ? 'visibility' : 'visibility_off' }}</mat-icon>
+                            </button>
+                            <button (click)="stepItem(groupIndex, index, -1)" [attr.aria-label]="'menu.item.up' | translate: { name: label(item.text) }" [disabled]="(firstGroup && first) || processing()" matIconButton type="button">
+                                <mat-icon>arrow_upward</mat-icon>
+                            </button>
+                            <button (click)="stepItem(groupIndex, index, 1)" [attr.aria-label]="'menu.item.down' | translate: { name: label(item.text) }" [disabled]="(lastGroup && last) || processing()" matIconButton type="button">
+                                <mat-icon>arrow_downward</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+                } @empty {
+                    <p class="px-3 py-3">{{ 'menu.group.empty' | translate }}</p>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@if (confirmReset()) {
+    <div class="mt-4 p-4 rounded-lg bg-surface-container text-on-surface" role="alert">
+        <p>{{ 'menu.reset.text' | translate: { app: 'menu.app.' + app() | translate } }}</p>
+        <div class="mt-3 flex flex-wrap justify-end gap-2">
+            <button (click)="confirmReset.set(false)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+            <button (click)="reset()" [disabled]="processing()" matButton="filled" type="button">{{ 'menu.reset.confirm' | translate }}</button>
+        </div>
+    </div>
+}
+
+@if (!failed() && groups().length > 0) {
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+        <button (click)="addGroup()" [disabled]="processing()" matButton="outlined" type="button">
+            <mat-icon>add</mat-icon>
+            {{ 'menu.group.add' | translate }}
+        </button>
+        <button (click)="confirmReset.set(true)" [disabled]="processing() || confirmReset()" matButton="text" type="button">{{ 'menu.reset.action' | translate }}</button>
+        <div class="flex flex-wrap flex-1 items-center justify-end gap-2">
+            @if (dirty()) {
+                <span>{{ 'menu.unsaved' | translate }}</span>
+                <button (click)="discard()" [disabled]="processing()" matButton="text" type="button">{{ 'menu.discard' | translate }}</button>
+            }
+            <button (click)="save()" [disabled]="!dirty() || !valid() || processing()" matButton="filled" type="button">
+                <mat-icon>check</mat-icon>
+                {{ 'action.save' | translate }}
+            </button>
+        </div>
+    </div>
+}

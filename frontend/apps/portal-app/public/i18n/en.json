@@ -681,6 +681,11 @@
       "regs": "My registrations",
       "own": "My events",
       "finder": "Finder"
+    },
+    "inactive": "Inactive",
+    "message": {
+      "loadFailed": "The menu could not be loaded.",
+      "retry": "Try again"
     }
   },
   "lang": {

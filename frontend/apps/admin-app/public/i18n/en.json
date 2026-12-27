@@ -612,6 +612,11 @@
       "system": "System",
       "monitoring": "Monitoring",
       "community": "Community"
+    },
+    "inactive": "Inactive",
+    "message": {
+      "loadFailed": "The menu could not be loaded.",
+      "retry": "Try again"
     }
   },
   "lang": {
@@ -986,6 +991,112 @@
       "saveFailed": "Responsibility could not be saved",
       "deleted": "Responsibility deleted",
       "deleteFailed": "Responsibility could not be deleted"
+    }
+  },
+  "module": {
+    "type": "Modules & menu",
+    "title": "Modules & menu",
+    "modules": {
+      "title": "Modules",
+      "subtitle": "Disabled modules disappear from the portal. They stay available in the backoffice, and data is never deleted.",
+      "empty": "No modules available."
+    },
+    "name": {
+      "event": "Events",
+      "group": "Home groups"
+    },
+    "description": {
+      "event": "Events, finder, registrations and share links",
+      "group": "Home groups with members, areas, properties and responsibilities"
+    },
+    "disable": {
+      "title": "Turn off “{{ name }}”?",
+      "confirm": "Turn off",
+      "text": {
+        "event": "All event pages in the portal are locked immediately. Share links that were already sent stop working too. Reminders, newsletters and event emails are not sent.",
+        "group": "All home group pages in the portal are locked immediately. Emails and notifications about home groups are not sent."
+      }
+    },
+    "message": {
+      "enabled": "“{{ name }}” is turned on.",
+      "disabled": "“{{ name }}” is turned off.",
+      "failed": "The module could not be changed.",
+      "loadFailed": "The modules could not be loaded."
+    }
+  },
+  "menu": {
+    "title": "Menu",
+    "subtitle": "Drag entries and groups to where you want them, or use the arrows. An entry is only shown to people with the matching permission.",
+    "app": {
+      "PORTAL": "Portal",
+      "BACKOFFICE": "Backoffice"
+    },
+    "group": {
+      "name": "Group name",
+      "add": "Add group",
+      "new": "New group",
+      "empty": "Empty groups are not shown in the menu.",
+      "delete": "Delete group",
+      "up": "Move group up",
+      "down": "Move group down"
+    },
+    "item": {
+      "drag": "Move",
+      "up": "Move {{ name }} up",
+      "down": "Move {{ name }} down",
+      "show": "Show {{ name }}",
+      "hide": "Hide {{ name }}",
+      "required": "{{ name }} cannot be hidden",
+      "tab": "{{ name }} in the bottom bar on phones"
+    },
+    "tabs": "Bottom bar on phones: {{ count }} of {{ max }} entries",
+    "unsaved": "Unsaved changes",
+    "discard": "Discard",
+    "reset": {
+      "action": "Restore default",
+      "text": "Your own arrangement for “{{ app }}” will be lost.",
+      "confirm": "Restore"
+    },
+    "message": {
+      "saved": "Menu saved.",
+      "reset": "Default restored.",
+      "failed": "The menu could not be saved.",
+      "loadFailed": "The menu could not be loaded."
+    },
+    "portal": {
+      "nav": {
+        "group": {
+          "main": "Open House",
+          "community": "Community",
+          "account": "My account",
+          "info": "Help & legal"
+        },
+        "item": {
+          "discover": "Discover",
+          "saved": "Saved",
+          "regs": "My registrations",
+          "own": "My events",
+          "finder": "Finder"
+        }
+      },
+      "group": {
+        "title": "Home groups"
+      },
+      "account": {
+        "type": "Account"
+      },
+      "address": {
+        "title": "Address"
+      },
+      "activity": {
+        "title": "Notifications"
+      },
+      "feedback": {
+        "title": "Feedback"
+      },
+      "imprint": {
+        "title": "Imprint"
+      }
     }
   }
 }

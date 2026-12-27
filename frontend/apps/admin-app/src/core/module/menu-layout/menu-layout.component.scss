@@ -1,0 +1,18 @@
+.drag-handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.cdk-drag-preview {
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-high);
+  box-shadow: var(--mat-sys-level3);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.4;
+}
+
+.cdk-drop-list-dragging .cdk-drag {
+  transition: transform 200ms ease;
+}
