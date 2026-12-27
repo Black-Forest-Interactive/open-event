@@ -636,3 +636,36 @@ CREATE TABLE link
     created TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     updated TIMESTAMP WITHOUT TIME ZONE
 );
+
+-- menu
+CREATE SEQUENCE menu_group_seq;
+CREATE TABLE menu_group
+(
+    id       BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('menu_group_seq'::regclass),
+    app      VARCHAR(255) NOT NULL,
+    key      VARCHAR(255),
+    title    VARCHAR(255) NOT NULL,
+    position INT          NOT NULL,
+
+    created  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    updated  TIMESTAMP WITHOUT TIME ZONE,
+
+    UNIQUE (app, key)
+);
+
+CREATE SEQUENCE menu_item_seq;
+CREATE TABLE menu_item
+(
+    id       BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('menu_item_seq'::regclass),
+    app      VARCHAR(255) NOT NULL,
+    key      VARCHAR(255) NOT NULL,
+    group_id BIGINT       NOT NULL references menu_group (id),
+    position INT          NOT NULL,
+    visible  BOOLEAN      NOT NULL,
+    tab      BOOLEAN      NOT NULL,
+
+    created  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    updated  TIMESTAMP WITHOUT TIME ZONE,
+
+    UNIQUE (app, key)
+);

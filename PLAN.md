@@ -752,6 +752,8 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 - **Schritt 2 erledigt** (Verschieben): alle Pakete liegen in `core/platform`, `core/base` und `core/module`; `LayerTest` (ArchUnit) prüft die Abhängigkeiten.
 - **Schritt 3 erledigt** (Modulstatus): `BusinessModule` je Modul (`EventModule`, `GroupModule`), Status über `ModuleService` in der Tabelle `setting` (`module.<key>.enabled`, fehlt = aktiv), `GET /api/backoffice/module` und `PUT /api/backoffice/module/{key}/enabled` (`settings.admin`).
   `@RequiresModule` an Portal- und External-Controllern, ausgewertet im `ModuleFilter` (Modul aus: 404); `RequiresModuleTest` verlangt die Annotation. Mails, Telegram, neue Aktivitäten und Feed-Einträge des Moduls entfallen, Aufräum-Jobs, Suchindex und Backoffice laufen weiter.
-- **Offen**: 4 Menü im Backend, 5 Portal und Admin-App, 6 Seite „Module & Menü“.
+- **Schritt 4 erledigt** (Menü): Einträge stehen im Code (`BusinessModule.menuItems`, übrige in `MenuDefinitionService`), Anordnung in `menu_group` und `menu_item`; `MenuSetup` legt fehlende Einträge beim Start an. `GET /api/portal/menu` und `GET /api/backoffice/menu` liefern das Menü nach Rechten,
+  Modulen und Sichtbarkeit (ausgeschaltete Module: im Portal weg, im Backoffice `active: false`), `GET/PUT/DELETE /api/backoffice/menu/{app}/layout` (`settings.admin`) pflegt es. `/module` („Module & Menü“) ist schon im Menü, die Seite dazu fehlt noch.
+- **Offen**: 5 Portal und Admin-App, 6 Seite „Module & Menü“.
 - **Entschieden**: Ein ausgeschaltetes Modul bleibt im Backoffice erreichbar („inaktiv“). Die Menü-Tabellen kommen in `V1__initial-schema.sql`;
   wo V1 schon gelaufen ist, müssen sie von Hand angelegt und die Prüfsumme repariert werden.
