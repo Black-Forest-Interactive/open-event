@@ -31,6 +31,11 @@ SUBJECTS = {
     "group.member.requested": "Neue Anfrage für ${content.group.title}",
     "group.member.confirmed": "Willkommen bei ${content.group.title}",
     "group.member.rejected": "Deine Anfrage bei ${content.group.title}",
+    "room.booking.requested": "Neue Raumanfrage: ${content.room.name}",
+    "room.booking.confirmed": "Raumbuchung freigegeben: ${content.room.name}",
+    "room.booking.rejected": "Raumbuchung abgelehnt: ${content.room.name}",
+    "room.booking.expired": "Raumanfrage abgelaufen: ${content.room.name}",
+    "room.booking.canceled": "Raumbuchung storniert: ${content.room.name}",
 }
 
 

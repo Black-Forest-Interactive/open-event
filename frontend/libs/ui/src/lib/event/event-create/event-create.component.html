@@ -8,12 +8,14 @@
 </mat-toolbar>
 <div class="max-w-[680px] mx-auto w-full">
     <lib-event-change
+            #change
             (cancelled)="cancel()"
-            (request)="handleRequest($event)"
+            (request)="handleRequest($event, change)"
             [addressReadAPI]="this"
             [audienceReadAPI]="this"
             [categoryReadAPI]="this"
             [eventReadAPI]="this"
+            [venueReadAPI]="venueAPI()"
             submitLabel="event.action.publish"
     ></lib-event-change>
 </div>

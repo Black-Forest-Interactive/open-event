@@ -42,6 +42,11 @@ export class EventComponent {
   })
 
   readonly event = computed(() => (this.eventResource.hasValue() ? this.eventResource.value() : undefined))
+  private venueResource = resource({
+    params: () => (this.event()?.hasLocation ? this.eventId() : undefined),
+    loader: (p) => toPromise(this.service.getVenue(p.params), p.abortSignal)
+  })
+  readonly venue = computed(() => (this.venueResource.hasValue() ? this.venueResource.value() : undefined))
   readonly loading = this.eventResource.isLoading
   readonly error = this.eventResource.error
   readonly notFound = computed(() => isNotFound(this.error()))

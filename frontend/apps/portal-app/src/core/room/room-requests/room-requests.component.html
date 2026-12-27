@@ -1,0 +1,100 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div>
+        <h1>{{ 'room.request.title' | translate }}</h1>
+        <p>{{ 'room.request.subtitle' | translate }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="reloading() || processing()"></lib-loading-bar>
+
+<div class="page-content text-sm text-on-surface-variant">
+    <div class="grid gap-3 items-start lg:grid-cols-2 lg:gap-4">
+        @for (request of requests(); track request.bookingId) {
+            <article class="panel flex flex-col gap-3">
+                <div class="min-w-0">
+                    <h2 class="!mb-0 break-words">{{ request.title }}</h2>
+                    <a [routerLink]="'/room/details/' + request.roomId" class="underline decoration-outline underline-offset-[3px] hover:decoration-current break-words">{{ request.roomName }} · {{ request.siteName }}</a>
+                </div>
+                <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] leading-[18px]">
+                    <div class="min-w-0">
+                        <dt>{{ 'room.request.group' | translate }}</dt>
+                        <dd class="font-medium text-on-surface break-words">{{ request.group.title }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt>{{ 'room.request.by' | translate }}</dt>
+                        <dd class="font-medium text-on-surface break-words">{{ request.requestedBy }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt>{{ 'room.request.created' | translate }}</dt>
+                        <dd class="font-medium text-on-surface">{{ request.created | date: 'd. MMM yyyy' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt>{{ 'room.request.expires' | translate }}</dt>
+                        <dd class="font-medium text-on-surface">{{ request.expires | date: 'd. MMM yyyy' }}</dd>
+                    </div>
+                    @if (request.seriesId) {
+                        <div class="min-w-0">
+                            <dt>{{ 'room.occupancy.series' | translate }}</dt>
+                            <dd class="font-medium text-on-surface">{{ 'room.preview.summary' | translate: { free: countAvailable(request), count: request.occurrences.length } }}</dd>
+                        </div>
+                    }
+                </dl>
+                <ul class="max-h-56 overflow-y-auto divide-y divide-outline-variant rounded-lg bg-surface" tabindex="0">
+                    @for (occurrence of request.occurrences; track occurrence.start) {
+                        <li class="flex items-center justify-between gap-2 px-3 py-2">
+                            <span [class.line-through]="!occurrence.available">{{ occurrence.start | date: 'EE, d. MMM yyyy' }} · {{ occurrence.start | date: 'HH:mm' }} – {{ occurrence.finish | date: 'HH:mm' }}</span>
+                            <span [class.text-error]="!occurrence.available" class="text-xs font-medium">{{ (occurrence.available ? 'room.preview.dateFree' : 'room.preview.dateOccupied') | translate }}</span>
+                        </li>
+                    }
+                </ul>
+                @if (countAvailable(request) === 0) {
+                    <p class="text-xs">{{ 'room.request.occupied' | translate }}</p>
+                } @else if (countAvailable(request) < request.occurrences.length) {
+                    <p class="text-xs">{{ 'room.request.partlyOccupied' | translate }}</p>
+                }
+                @if (rejecting() === request.bookingId) {
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'room.request.reason' | translate }}</mat-label>
+                        <textarea [formControl]="reason" matInput maxlength="255" rows="2"></textarea>
+                        <mat-hint align="end">{{ reason.value.length }}/255</mat-hint>
+                        <mat-error>{{ 'room.request.reasonMissing' | translate }}</mat-error>
+                    </mat-form-field>
+                    <div class="flex flex-wrap justify-end gap-2">
+                        <button (click)="rejecting.set(undefined)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                        <button (click)="reject(request)" [disabled]="processing()" matButton="filled" type="button">
+                            <mat-icon>block</mat-icon>
+                            {{ 'room.action.reject' | translate }}
+                        </button>
+                    </div>
+                } @else {
+                    <div class="flex flex-wrap justify-end gap-2">
+                        <button (click)="ask(request)" [disabled]="processing()" matButton="outlined" type="button">
+                            <mat-icon>block</mat-icon>
+                            {{ 'room.action.reject' | translate }}
+                        </button>
+                        <button (click)="confirm(request)" [disabled]="processing() || countAvailable(request) === 0" matButton="filled" type="button">
+                            <mat-icon>check</mat-icon>
+                            {{ 'room.action.confirm' | translate }}
+                        </button>
+                    </div>
+                }
+            </article>
+        } @empty {
+            @if (failed()) {
+                <div class="empty-state lg:col-span-2">
+                    <mat-icon>error_outline</mat-icon>
+                    <h2>{{ 'room.request.loadFailed' | translate }}</h2>
+                    <button (click)="reload()" matButton="outlined" type="button">{{ 'room.action.retry' | translate }}</button>
+                </div>
+            } @else if (!reloading()) {
+                <div class="empty-state lg:col-span-2">
+                    <mat-icon>fact_check</mat-icon>
+                    <h2>{{ 'room.request.empty.title' | translate }}</h2>
+                    <p>{{ 'room.request.empty.subtitle' | translate }}</p>
+                </div>
+            }
+        }
+    </div>
+</div>

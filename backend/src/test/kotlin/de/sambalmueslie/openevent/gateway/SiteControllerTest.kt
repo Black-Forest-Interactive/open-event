@@ -50,6 +50,9 @@ class SiteControllerTest : TimeBasedTest() {
     private val path = "/api/backoffice/site"
     private val invalidSite =
         """{"name":" ","description":"","status":"ACTIVE","imageUrl":"","address":{"street":"a","streetNumber":"1","zip":"1","city":"b","country":"c","additionalInfo":"","lat":0,"lon":0}}"""
+    private val layout = """{"name":"Reihen","floorUrl":"","blocks":[]}"""
+    private val venue = """{"name":"Saal","description":"","status":"ACTIVE"}"""
+    private val room = """{"name":"Saal","label":"","type":"OTHER","status":"ACTIVE","confirmationRequired":true}"""
     private val permissionSet = """{"name":"Leitung","description":"","roles":["group.read"]}"""
 
     private fun <T : Any> execute(request: MutableHttpRequest<T>, roles: String?): Pair<HttpStatus, String> {
@@ -67,6 +70,27 @@ class SiteControllerTest : TimeBasedTest() {
             HttpRequest.GET<Any>("$path/-1"),
             HttpRequest.GET<Any>("$path/-1/address"),
             HttpRequest.DELETE<Any>("$path/-1"),
+            HttpRequest.GET<Any>("$path/-1/room"),
+            HttpRequest.POST("$path/-1/room", room),
+            HttpRequest.PUT("$path/-1/room/1", room),
+            HttpRequest.DELETE<Any>("$path/-1/room/1"),
+            HttpRequest.GET<Any>("$path/-1/room/1/group"),
+            HttpRequest.PUT("$path/-1/room/1/group/1", ""),
+            HttpRequest.DELETE<Any>("$path/-1/room/1/group/1"),
+            HttpRequest.GET<Any>("$path/-1/venue"),
+            HttpRequest.PUT("$path/-1/room/1/venue", venue),
+            HttpRequest.DELETE<Any>("$path/-1/room/1/venue"),
+            HttpRequest.GET<Any>("$path/-1/room/1/venue/group"),
+            HttpRequest.PUT("$path/-1/room/1/venue/group/1", ""),
+            HttpRequest.DELETE<Any>("$path/-1/room/1/venue/group/1"),
+            HttpRequest.DELETE<Any>("$path/-1/room/1/venue/group"),
+            HttpRequest.GET<Any>("$path/-1/room/1/venue/layout"),
+            HttpRequest.GET<Any>("$path/-1/room/1/venue/layout/1"),
+            HttpRequest.POST("$path/-1/room/1/venue/layout", layout),
+            HttpRequest.PUT("$path/-1/room/1/venue/layout/1", layout),
+            HttpRequest.PUT("$path/-1/room/1/venue/layout/1/default", ""),
+            HttpRequest.POST("$path/-1/room/1/venue/layout/1/copy", """{"name":"Kopie"}"""),
+            HttpRequest.DELETE<Any>("$path/-1/room/1/venue/layout/1"),
             HttpRequest.GET<Any>(permission),
             HttpRequest.POST(permission, permissionSet),
             HttpRequest.PUT("$permission/1", permissionSet),
@@ -82,7 +106,7 @@ class SiteControllerTest : TimeBasedTest() {
 
     @Test
     fun rolesAndSitesCanBeRead() {
-        assertEquals(Pair(HttpStatus.OK, """["group.read","group.manage"]"""), execute(HttpRequest.GET<Any>("$path/role"), "site.admin"))
+        assertEquals(Pair(HttpStatus.OK, """["group.read","group.manage","room.book","room.manage","venue.manage"]"""), execute(HttpRequest.GET<Any>("$path/role"), "site.admin"))
         assertEquals(HttpStatus.OK, execute(HttpRequest.GET<Any>(path), "site.admin").first)
     }
 

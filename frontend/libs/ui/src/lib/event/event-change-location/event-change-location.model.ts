@@ -1,0 +1,49 @@
+import { EventVenueChangeRequest, EventVenueInfo, EventVenueOption, LocationChangeRequest } from '@open-event/core'
+
+export type AddressMode = 'saved' | 'new' | 'venue'
+
+export interface EventLocationValue {
+  street: string
+  streetNumber: string
+  zip: string
+  city: string
+  country: string
+  additionalInfo: string
+  addressMode: AddressMode
+  saveAddress: boolean
+  venue: EventVenueOption | null
+  layoutId: number | null
+  groupId: number | null
+}
+
+export function toLocationChangeRequest(value: EventLocationValue): LocationChangeRequest {
+  const address = getVenue(value)?.address ?? value
+  return new LocationChangeRequest(address.street, address.streetNumber, address.zip, address.city, address.country, address.additionalInfo, 0.0, 0.0, -1)
+}
+
+export function toEventVenueChangeRequest(value: EventLocationValue): EventVenueChangeRequest | null {
+  const venue = getVenue(value)
+  return venue ? new EventVenueChangeRequest(venue.venue.id, value.layoutId, value.groupId ?? getDefaultGroupId(venue)) : null
+}
+
+export function mergeVenueOptions(options: EventVenueOption[], assigned: EventVenueInfo | null | undefined): EventVenueOption[] {
+  if (!assigned || options.some((o) => o.venue.id === assigned.venue.id)) return options
+  const { venue, room, site, address, layout } = assigned
+  return [{ venue, room, site, address, layouts: layout ? [layout] : [], groups: [] }, ...options]
+}
+
+export function getDefaultLayoutId(option: EventVenueOption): number | null {
+  return option.layouts.find((l) => l.defaultLayout)?.id ?? null
+}
+
+export function isGroupMissing(value: EventLocationValue): boolean {
+  return (getVenue(value)?.groups.length ?? 0) > 1 && value.groupId === null
+}
+
+function getDefaultGroupId(option: EventVenueOption): number | null {
+  return option.groups.length === 1 ? option.groups[0].id : null
+}
+
+function getVenue(value: EventLocationValue): EventVenueOption | null {
+  return value.addressMode === 'venue' ? value.venue : null
+}

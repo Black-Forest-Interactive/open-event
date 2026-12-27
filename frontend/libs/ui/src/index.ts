@@ -39,10 +39,13 @@ export { CategoryPickerComponent } from './lib/category/category-picker/category
 export { CategoryStyle, getCategoryStyle } from './lib/category/category-style'
 
 // event
+export { EventVenueChangeService, RoomOccupiedError } from './lib/event/event-venue-change.service'
+export { RoomBookingStatusComponent } from './lib/room/room-booking-status/room-booking-status.component'
 export { EventCreateComponent } from './lib/event/event-create/event-create.component'
 export { EventChangeComponent } from './lib/event/event-change/event-change.component'
 export { EventChangeGeneralComponent } from './lib/event/event-change-general/event-change-general.component'
 export { EventChangeLocationComponent } from './lib/event/event-change-location/event-change-location.component'
+export { EventLocationValue, toEventVenueChangeRequest, toLocationChangeRequest } from './lib/event/event-change-location/event-change-location.model'
 export { EventChangeRegistrationComponent } from './lib/event/event-change-registration/event-change-registration.component'
 export { EventChangeSingleComponent } from './lib/event/event-change-single/event-change-single.component'
 export { EventChangeContactComponent, toContactChangeRequest } from './lib/event/event-change-contact/event-change-contact.component'

@@ -37,7 +37,7 @@
                 </mat-step>
 
                 <mat-step [editable]="true" [stepControl]="location.fg" label="{{ 'event.step.location' | translate }}">
-                    <lib-event-change-location #location [addressReadAPI]="addressReadAPI" [parent]="fg"/>
+                    <lib-event-change-location #location [addressReadAPI]="addressReadAPI" [parent]="fg" [venueReadAPI]="venueService"/>
                 </mat-step>
 
                 <mat-step [editable]="true" [stepControl]="registration.fg" label="{{ 'event.step.registration' | translate }}">

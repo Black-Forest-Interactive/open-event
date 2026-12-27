@@ -5,8 +5,16 @@ import de.sambalmueslie.openevent.core.base.permission.api.PermissionSet
 import de.sambalmueslie.openevent.core.base.permission.api.PermissionSetChangeRequest
 import de.sambalmueslie.openevent.core.checkPermission
 import de.sambalmueslie.openevent.core.module.group.GroupCrudService
+import de.sambalmueslie.openevent.core.module.group.RoomAccessService
+import de.sambalmueslie.openevent.core.module.group.VenueAccessService
 import de.sambalmueslie.openevent.core.module.site.SiteCrudService
 import de.sambalmueslie.openevent.core.module.site.api.SiteChangeRequest
+import de.sambalmueslie.openevent.core.module.site.room.RoomCrudService
+import de.sambalmueslie.openevent.core.module.site.room.api.Room
+import de.sambalmueslie.openevent.core.module.site.room.api.RoomChangeRequest
+import de.sambalmueslie.openevent.core.module.site.venue.VenueCrudService
+import de.sambalmueslie.openevent.core.module.site.venue.api.Venue
+import de.sambalmueslie.openevent.core.module.site.venue.api.VenueChangeRequest
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
@@ -18,6 +26,10 @@ import jakarta.inject.Singleton
 @Singleton
 class SiteGuardService(
     private val service: SiteCrudService,
+    private val roomService: RoomCrudService,
+    private val roomAccessService: RoomAccessService,
+    private val venueService: VenueCrudService,
+    private val venueAccessService: VenueAccessService,
     private val permissionSetService: PermissionSetCrudService,
     private val groupService: GroupCrudService,
     private val accountService: AccountCrudService,
@@ -50,6 +62,106 @@ class SiteGuardService(
     fun delete(auth: Authentication, id: Long) =
         auth.checkPermission(PERMISSION_ADMIN) {
             logger.traceDelete(auth) { service.delete(accountService.find(auth), id) }
+        }
+
+    fun getRooms(auth: Authentication, id: Long) = auth.checkPermission(PERMISSION_ADMIN) { service.get(id)?.let { roomService.get(it) } }
+
+    fun createRoom(auth: Authentication, id: Long, request: RoomChangeRequest) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val site = service.get(id) ?: return@checkPermission null
+            logger.traceCreate(auth, request) { roomService.create(accountService.find(auth), site, request) }
+        }
+
+    fun updateRoom(auth: Authentication, id: Long, roomId: Long, request: RoomChangeRequest) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val room = findRoom(id, roomId) ?: return@checkPermission null
+            logger.traceUpdate(auth, request) { roomService.update(accountService.find(auth), room.id, request) }
+        }
+
+    fun deleteRoom(auth: Authentication, id: Long, roomId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val room = findRoom(id, roomId) ?: return@checkPermission null
+            logger.traceDelete(auth) { roomService.delete(accountService.find(auth), room.id) }
+        }
+
+    fun getRoomGroups(auth: Authentication, id: Long, roomId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) { findRoom(id, roomId)?.let { roomAccessService.getGroups(it) } }
+
+    fun assignRoomGroup(auth: Authentication, id: Long, roomId: Long, groupId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val room = findRoom(id, roomId) ?: return@checkPermission null
+            val group = groupService.get(groupId) ?: return@checkPermission null
+            logger.traceAction(auth, AuditAction.SITE_ROOM_GROUP_ADDED, roomId.toString(), groupId) {
+                roomAccessService.assign(room, group)
+                room
+            }
+            roomAccessService.getGroups(room)
+        }
+
+    fun revokeRoomGroup(auth: Authentication, id: Long, roomId: Long, groupId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val room = findRoom(id, roomId) ?: return@checkPermission null
+            val group = groupService.get(groupId) ?: return@checkPermission null
+            logger.traceAction(auth, AuditAction.SITE_ROOM_GROUP_REMOVED, roomId.toString(), groupId) {
+                roomAccessService.revoke(room, group)
+                room
+            }
+            roomAccessService.getGroups(room)
+        }
+
+    fun getVenues(auth: Authentication, id: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) { service.get(id)?.let { venueService.getByRooms(roomService.get(it)) } }
+
+    fun updateVenue(auth: Authentication, id: Long, roomId: Long, request: VenueChangeRequest) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val room = findRoom(id, roomId) ?: return@checkPermission null
+            val venue = venueService.findByRoom(room)
+            if (venue == null) {
+                logger.traceCreate(auth, request) { venueService.create(accountService.find(auth), room, request) }
+            } else {
+                logger.traceUpdate(auth, request) { venueService.update(accountService.find(auth), venue.id, request) }
+            }
+        }
+
+    fun deleteVenue(auth: Authentication, id: Long, roomId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val venue = findVenue(id, roomId) ?: return@checkPermission null
+            logger.traceDelete(auth) { venueService.delete(accountService.find(auth), venue.id) }
+        }
+
+    fun getVenueGroups(auth: Authentication, id: Long, roomId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) { findVenue(id, roomId)?.let { venueAccessService.getAccess(it) } }
+
+    fun openVenue(auth: Authentication, id: Long, roomId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val venue = findVenue(id, roomId) ?: return@checkPermission null
+            logger.traceAction(auth, AuditAction.SITE_VENUE_OPENED, venue.id.toString()) {
+                venueAccessService.open(venue)
+                venue
+            }
+            venueAccessService.getAccess(venue)
+        }
+
+    fun assignVenueGroup(auth: Authentication, id: Long, roomId: Long, groupId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val venue = findVenue(id, roomId) ?: return@checkPermission null
+            val group = groupService.get(groupId) ?: return@checkPermission null
+            logger.traceAction(auth, AuditAction.SITE_VENUE_GROUP_ADDED, venue.id.toString(), groupId) {
+                venueAccessService.assign(venue, group)
+                venue
+            }
+            venueAccessService.getAccess(venue)
+        }
+
+    fun revokeVenueGroup(auth: Authentication, id: Long, roomId: Long, groupId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val venue = findVenue(id, roomId) ?: return@checkPermission null
+            val group = groupService.get(groupId) ?: return@checkPermission null
+            logger.traceAction(auth, AuditAction.SITE_VENUE_GROUP_REMOVED, venue.id.toString(), groupId) {
+                venueAccessService.revoke(venue, group)
+                venue
+            }
+            venueAccessService.getAccess(venue)
         }
 
     fun getPermissionSets(auth: Authentication, id: Long) = auth.checkPermission(PERMISSION_ADMIN) { service.get(id)?.let { service.getPermissionSets(it) } }
@@ -125,6 +237,14 @@ class SiteGuardService(
             }
             groupService.getByPermissionSet(permissionSet)
         }
+
+    private fun findRoom(id: Long, roomId: Long): Room? {
+        return roomService.get(roomId)?.takeIf { it.siteId == id }
+    }
+
+    private fun findVenue(id: Long, roomId: Long): Venue? {
+        return findRoom(id, roomId)?.let { venueService.findByRoom(it) }
+    }
 
     private fun findPermissionSet(id: Long, permissionSetId: Long): PermissionSet? {
         val site = service.get(id) ?: return null

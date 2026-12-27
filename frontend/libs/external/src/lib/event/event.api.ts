@@ -30,6 +30,13 @@ export interface PublicEvent {
   tags: string[]
 }
 
+export interface PublicEventVenue {
+  name: string
+  site: string
+  room: string
+  roomLabel: string
+}
+
 export interface EventParticipationSettings {
   requireValidateCode: boolean
 }

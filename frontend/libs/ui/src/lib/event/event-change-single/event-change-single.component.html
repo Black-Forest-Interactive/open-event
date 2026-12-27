@@ -5,7 +5,7 @@
     </section>
     <section>
         <h2 class="px-1 pb-2 text-base font-bold">{{ 'event.step.location' | translate }}</h2>
-        <lib-event-change-location [addressReadAPI]="addressReadAPI()" [data]="info()" [hiddenFields]="hiddenFields()" [parent]="fg()"></lib-event-change-location>
+        <lib-event-change-location [addressReadAPI]="addressReadAPI()" [assignedVenue]="assignedVenue()" [data]="info()" [hiddenFields]="hiddenFields()" [parent]="fg()" [venueReadAPI]="venueReadAPI()"></lib-event-change-location>
     </section>
     <section>
         <h2 class="px-1 pb-2 text-base font-bold">{{ 'event.step.registration' | translate }}</h2>

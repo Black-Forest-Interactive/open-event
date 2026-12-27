@@ -1,6 +1,7 @@
 package de.sambalmueslie.openevent.core.module.site
 
 import de.sambalmueslie.openevent.common.BaseCrudService
+import de.sambalmueslie.openevent.common.PageableSequence
 import de.sambalmueslie.openevent.core.base.address.AddressCrudService
 import de.sambalmueslie.openevent.core.base.address.api.Address
 import de.sambalmueslie.openevent.core.base.permission.PermissionSetCrudService
@@ -9,7 +10,9 @@ import de.sambalmueslie.openevent.core.base.permission.api.PermissionSetChangeRe
 import de.sambalmueslie.openevent.core.module.site.api.Site
 import de.sambalmueslie.openevent.core.module.site.api.SiteChangeRequest
 import de.sambalmueslie.openevent.core.module.site.api.SiteRole
+import de.sambalmueslie.openevent.core.module.site.api.SiteStatus
 import de.sambalmueslie.openevent.core.module.site.db.SiteStorage
+import de.sambalmueslie.openevent.core.module.site.room.RoomCrudService
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.error.InvalidRequestException
@@ -23,6 +26,7 @@ class SiteCrudService(
     private val addressService: AddressCrudService,
     private val accountService: AccountCrudService,
     private val permissionSetService: PermissionSetCrudService,
+    private val roomService: RoomCrudService,
 ) : BaseCrudService<Long, Site, SiteChangeRequest, SiteChangeListener>(storage) {
 
     companion object {
@@ -48,6 +52,8 @@ class SiteCrudService(
     }
 
     override fun delete(actor: Account, id: Long): Site? {
+        val site = storage.get(id) ?: return null
+        roomService.deleteBySite(actor, site)
         val result = super.delete(actor, id) ?: return null
         addressService.delete(actor, result.addressId)
         return result
@@ -67,8 +73,17 @@ class SiteCrudService(
         return SiteRole.entries.filter { it.key in keys }.toSet()
     }
 
+    fun getActiveSites(account: Account): Map<Site, Set<SiteRole>> {
+        if (permissionSetService.getByAccount(account).isEmpty()) return emptyMap()
+        return PageableSequence { storage.getAll(it) }.filter { it.status == SiteStatus.ACTIVE }.associateWith { getRoles(it, account) }.filterValues { it.isNotEmpty() }
+    }
+
     fun hasRole(site: Site, account: Account, role: SiteRole): Boolean {
         return role in getRoles(site, account)
+    }
+
+    fun getAccounts(site: Site, role: SiteRole): List<Account> {
+        return storage.getPermissionSets(site).filter { role.key in it.roles }.flatMap { permissionSetService.getAccounts(it) }.distinctBy { it.id }
     }
 
     fun getPermissionSets(site: Site): List<PermissionSet> {

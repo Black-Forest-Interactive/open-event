@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core'
 import { Account, AccountSearchEntry, EventChangeRequest } from '@open-event/core'
-import { AccountService, AddressService, AudienceService, CategoryService, EventService } from '@open-event/admin'
+import { AccountService, AddressService, AudienceService, CategoryService, EventService, EventVenueService } from '@open-event/admin'
 import { MAT_DIALOG_DATA, MatDialogContent, MatDialogRef } from '@angular/material/dialog'
 import { TranslatePipe } from '@ngx-translate/core'
 import { EventCreateComponent } from '@open-event/ui'
@@ -20,6 +20,8 @@ export class EventCreateDialogComponent {
   private addressService = inject(AddressService)
   private categoryService = inject(CategoryService)
   private audienceService = inject(AudienceService)
+
+  readonly venueAPI = inject(EventVenueService).forOwner(this.data.id)
 
   addressReadAPI = {
     getAllAddresses: (page: number, size: number) => this.accountService.getAddress(this.data.id, page, size),

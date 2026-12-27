@@ -1,0 +1,53 @@
+<p class="mb-3">{{ 'site.layout.preview.hint' | translate }}</p>
+<mat-button-toggle-group (change)="type.set($event.value)" [aria-label]="'site.layout.seat.title' | translate" [value]="type()" class="flex-wrap" hideSingleSelectionIndicator>
+    @for (entry of types; track entry) {
+        <mat-button-toggle [value]="entry">
+            <span class="inline-flex items-center gap-2">
+                <span [class]="colors[entry]" class="inline-flex items-center justify-center size-6 rounded">
+                    <mat-icon style="font-size:16px; width:16px; height:16px">{{ icons[entry] }}</mat-icon>
+                </span>
+                {{ 'site.layout.seat.type.' + entry | translate }}
+            </span>
+        </mat-button-toggle>
+    }
+</mat-button-toggle-group>
+<div class="mt-4 py-1 rounded bg-surface-container text-center">{{ 'site.layout.preview.front' | translate }}</div>
+<div class="mt-4 flex flex-wrap items-start justify-center gap-4">
+    @for (entry of entries(); track entry.block.key) {
+        <section [attr.aria-label]="entry.block.name" class="max-w-full min-w-0 p-3 rounded-lg border border-outline-variant">
+            <div class="mb-2 flex items-center justify-center gap-1 text-on-surface">
+                <strong class="min-w-0 font-medium break-words">{{ entry.block.name }}</strong>
+                @if (entry.block.accessible) {
+                    <mat-icon [attr.aria-label]="'site.layout.block.accessible' | translate" aria-hidden="false" role="img" style="font-size:18px; width:18px; height:18px">accessible</mat-icon>
+                }
+            </div>
+            @if (entry.block.type === 'STANDING') {
+                <div class="px-8 py-6 rounded bg-surface-container text-center">{{ 'site.layout.preview.standing' | translate: { count: entry.capacity } }}</div>
+            } @else {
+                <div class="flex flex-col gap-1 overflow-x-auto">
+                    @for (row of entry.rows; track row.label) {
+                        <div class="flex w-max min-w-full items-center gap-1">
+                            <span class="w-8 shrink-0 text-center text-xs">{{ row.label }}</span>
+                            <span class="flex flex-1 justify-center gap-1">
+                                @for (seat of row.seats; track seat.seatNumber) {
+                                    <button (click)="mark(entry.block, seat)" [attr.aria-label]="'site.layout.seat.label' | translate: { row: row.label, number: seat.seatNumber, type: ('site.layout.seat.type.' + seat.type | translate) }" [class]="colors[seat.type]" class="inline-flex shrink-0 items-center justify-center size-6 rounded text-xs cursor-pointer" type="button">
+                                        @if (seat.type === 'BOOKABLE') {
+                                            {{ seat.seatNumber }}
+                                        } @else {
+                                            <mat-icon style="font-size:16px; width:16px; height:16px">{{ icons[seat.type] }}</mat-icon>
+                                        }
+                                    </button>
+                                }
+                            </span>
+                            <span aria-hidden="true" class="w-8 shrink-0"></span>
+                        </div>
+                    } @empty {
+                        <p class="text-center">{{ 'site.layout.row.empty' | translate }}</p>
+                    }
+                </div>
+            }
+        </section>
+    } @empty {
+        <p class="py-6">{{ 'site.layout.preview.empty' | translate }}</p>
+    }
+</div>

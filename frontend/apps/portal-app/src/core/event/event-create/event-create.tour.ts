@@ -18,7 +18,6 @@ const eventCreateAddressTour: TourDefinition = {
   id: 'event-create-address',
   steps: [
     { element: '[data-tour="create-address-mode"]', title: 'tour.eventCreateAddress.mode.title', description: 'tour.eventCreateAddress.mode.description' },
-    { element: '[data-tour="create-address-saved"]', title: 'tour.eventCreateAddress.saved.title', description: 'tour.eventCreateAddress.saved.description' },
     { element: '[data-tour="create-address-new"]', title: 'tour.eventCreateAddress.new.title', description: 'tour.eventCreateAddress.new.description' }
   ]
 }

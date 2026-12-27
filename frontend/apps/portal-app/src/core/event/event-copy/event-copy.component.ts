@@ -1,5 +1,20 @@
-import { Component, computed, inject, resource, ChangeDetectionStrategy } from '@angular/core'
-import { Address, AddressChangeRequest, AddressReadAPI, Audience, AudienceReadAPI, Category, CategoryReadAPI, Event, EventChangeRequest, EventContact, EventInfo, EventReadAPI } from '@open-event/core'
+import { Component, computed, inject, resource, viewChild, ChangeDetectionStrategy } from '@angular/core'
+import {
+  Address,
+  AddressChangeRequest,
+  AddressReadAPI,
+  Audience,
+  AudienceReadAPI,
+  Category,
+  CategoryReadAPI,
+  Event,
+  EventChange,
+  EventChangeRequest,
+  EventContact,
+  EventInfo,
+  EventReadAPI,
+  EventVenueReadAPI
+} from '@open-event/core'
 import { EventChangeComponent } from '@open-event/ui'
 import { LoadingBarComponent, Page, toPromise } from '@open-event/shared'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
@@ -12,6 +27,7 @@ import { map } from 'rxjs/operators'
 import { MatIcon } from '@angular/material/icon'
 import { MatIconButton } from '@angular/material/button'
 import { toSignal } from '@angular/core/rxjs-interop'
+import { EventVenueService } from '../event-venue.service'
 
 @Component({
   selector: 'portal-event-copy',
@@ -22,6 +38,7 @@ import { toSignal } from '@angular/core/rxjs-interop'
 })
 export class EventCopyComponent implements AddressReadAPI, AudienceReadAPI, CategoryReadAPI, EventReadAPI {
   private service = inject(EventService)
+  private venueService = inject(EventVenueService)
   private addressService = inject(AddressService)
   private categoryService = inject(CategoryService)
   private audienceService = inject(AudienceService)
@@ -45,8 +62,14 @@ export class EventCopyComponent implements AddressReadAPI, AudienceReadAPI, Cate
     loader: (p) => (p.params ? toPromise(this.service.getEvent(p.params), p.abortSignal) : Promise.resolve(undefined))
   })
 
+  private form = viewChild(EventChangeComponent)
   readonly event = computed(() => this.eventResource.value())
   readonly reloading = this.eventResource.isLoading
+
+  readonly venueReadAPI: EventVenueReadAPI = {
+    getVenueOptions: () => this.venueService.getVenueOptions(),
+    getEventVenue: (id) => this.venueService.getSelectableEventVenue(id)
+  }
 
   getAllAddresses(page: number, size: number): Observable<Page<Address>> {
     return this.addressService.getAddresses(page, size)
@@ -88,16 +111,19 @@ export class EventCopyComponent implements AddressReadAPI, AudienceReadAPI, Cate
     this.location.back()
   }
 
-  handleRequest(request: EventChangeRequest) {
+  handleRequest(change: EventChange) {
     if (!this.event()) return
-    this.service.create(request).subscribe({
+    this.venueService.create(change).subscribe({
       next: (event) => {
         this.translationService.get('event.message.copy.succeed').subscribe((msg) => {
           this.toastService.success(msg)
           this.router.navigate(['/event/details/' + event.id]).then()
         })
       },
-      error: () => this.translationService.get('event.message.copy.failed').subscribe((msg) => this.toastService.error(msg))
+      error: (error) => {
+        this.form()?.finishLoading()
+        this.translationService.get(this.venueService.getErrorKey(error, 'event.message.copy.failed')).subscribe((msg) => this.toastService.error(msg))
+      }
     })
   }
 }

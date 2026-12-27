@@ -6,6 +6,11 @@ const ACTIVITY_ICONS: Record<string, string> = {
   'group.member.requested': 'person_add',
   'group.member.confirmed': 'how_to_reg',
   'group.member.rejected': 'person_off',
+  'room.booking.requested': 'meeting_room',
+  'room.booking.confirmed': 'event_available',
+  'room.booking.rejected': 'event_busy',
+  'room.booking.expired': 'timer_off',
+  'room.booking.canceled': 'event_busy',
   'registration.participant.accepted': 'person_add',
   'registration.participant.declined': 'person_remove',
   'registration.participant.changed': 'manage_accounts'

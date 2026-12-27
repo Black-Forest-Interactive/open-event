@@ -5,10 +5,11 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { MatMiniFabButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
 import { Observable } from 'rxjs'
-import { Address, AddressReadAPI, Audience, AudienceReadAPI, Category, CategoryReadAPI, Event, EventChangeRequest, EventInfo, EventReadAPI } from '@open-event/core'
+import { Address, AddressReadAPI, Audience, AudienceReadAPI, Category, CategoryReadAPI, Event, EventChange, EventChangeRequest, EventInfo, EventReadAPI, EventVenueAPI } from '@open-event/core'
 import { Page } from '@open-event/shared'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { EventChangeComponent } from '../event-change/event-change.component'
+import { EventVenueChangeService } from '../event-venue-change.service'
 
 @Component({
   selector: 'lib-event-create',
@@ -22,10 +23,12 @@ export class EventCreateComponent implements AddressReadAPI, AudienceReadAPI, Ca
   categoryReadAPI = input.required<CategoryReadAPI>()
   audienceReadAPI = input.required<AudienceReadAPI>()
   eventReadAPI = input.required<EventReadAPI>()
+  venueAPI = input.required<EventVenueAPI>()
 
   created = output<Event>()
   cancelled = output<void>()
 
+  private venueService = inject(EventVenueChangeService)
   private translationService = inject(TranslateService)
   private toastService = inject(HotToastService)
   private location = inject(Location)
@@ -73,9 +76,9 @@ export class EventCreateComponent implements AddressReadAPI, AudienceReadAPI, Ca
     this.location.back()
   }
 
-  handleRequest(request: EventChangeRequest) {
-    this.eventReadAPI()
-      .create(request)
+  handleRequest(change: EventChange, component: EventChangeComponent) {
+    this.venueService
+      .create(this.venueAPI(), change)
       .subscribe({
         next: (event) => {
           this.translationService.get('event.message.create.succeed').subscribe((msg) => {
@@ -83,7 +86,10 @@ export class EventCreateComponent implements AddressReadAPI, AudienceReadAPI, Ca
             this.created.emit(event)
           })
         },
-        error: () => this.translationService.get('event.message.create.failed').subscribe((msg) => this.toastService.error(msg))
+        error: (error) => {
+          this.translationService.get(this.venueService.getErrorKey(error, 'event.message.create.failed')).subscribe((msg) => this.toastService.error(msg))
+          component.finishLoading()
+        }
       })
   }
 }

@@ -1,5 +1,5 @@
 import { Component, input, output, ChangeDetectionStrategy } from '@angular/core'
-import { AddressReadAPI, AudienceReadAPI, CategoryReadAPI, EventContact, EventInfo } from '@open-event/core'
+import { AddressReadAPI, AudienceReadAPI, CategoryReadAPI, EventContact, EventInfo, EventVenueInfo, EventVenueReadAPI } from '@open-event/core'
 import { MatButton } from '@angular/material/button'
 import { TranslatePipe } from '@ngx-translate/core'
 import { MatIcon } from '@angular/material/icon'
@@ -20,6 +20,7 @@ export class EventChangeSingleComponent {
   addressReadAPI = input.required<AddressReadAPI>()
   categoryReadAPI = input.required<CategoryReadAPI>()
   audienceReadAPI = input.required<AudienceReadAPI>()
+  venueReadAPI = input<EventVenueReadAPI>()
 
   hiddenFields = input.required<string[]>()
   loading = input.required<boolean>()
@@ -28,6 +29,7 @@ export class EventChangeSingleComponent {
   submitLabel = input<string>('action.submit')
   contactEnabled = input(false)
   contact = input<EventContact | null>()
+  assignedVenue = input<EventVenueInfo | null>()
 
   submitted = output<boolean>()
   cancelled = output<boolean>()

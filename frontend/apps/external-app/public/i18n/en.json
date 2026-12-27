@@ -157,5 +157,34 @@
       "status": "Status",
       "waitingList": "Waiting List"
     }
+  },
+  "room": {
+    "group": "Group",
+    "by": "From",
+    "expires": "Expires on",
+    "reason": "Reason for the rejection",
+    "reasonMissing": "Please enter a reason",
+    "free": "Free",
+    "taken": "Taken",
+    "occupied": "The room is already taken, you can only reject this request.",
+    "partlyOccupied": "Dates that are taken will be rejected automatically on approval.",
+    "status": {
+      "REQUESTED": "Room request is waiting for your decision",
+      "CONFIRMED": "The request is approved",
+      "REJECTED": "The request is rejected",
+      "EXPIRED": "The request has expired",
+      "CANCELED": "The request was canceled"
+    },
+    "action": {
+      "confirm": "Approve",
+      "reject": "Reject"
+    },
+    "message": {
+      "failed": "That did not work. The request may already have been handled."
+    },
+    "unavailable": {
+      "title": "This link is not valid",
+      "text": "The request no longer exists or you no longer manage the room."
+    }
   }
 }

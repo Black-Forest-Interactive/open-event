@@ -76,6 +76,8 @@
         "saved": "Veranstaltung gespeichert."
       },
       "published": "Veranstaltung veröffentlicht",
+      "venueFailed": "Die Veranstaltung ist gespeichert, das Venue konnte aber nicht zugeordnet werden.",
+      "roomOccupied": "Der Raum ist zu dieser Zeit schon belegt. Es wurde nichts gespeichert.",
       "bannerUpdated": "Bild aktualisiert",
       "copy": {
         "succeed": "Veranstaltung kopiert",
@@ -130,7 +132,11 @@
       "when": "Wann",
       "minutes": "Min.",
       "about": "Über die Veranstaltung",
-      "host": "Veranstalter"
+      "roomBooking": "Raumbuchung",
+      "host": "Veranstalter",
+      "roomBookingAdopted": "Deine vorhandene Buchung. Sie bleibt bestehen, wenn du die Veranstaltung absagst.",
+      "requestAgain": "Erneut anfragen",
+      "bookAgain": "Erneut buchen"
     },
     "step": {
       "event": "Veranstaltung",
@@ -152,10 +158,15 @@
       "startTime": "Begin",
       "endTime": "Ende",
       "address": {
-        "saved": "Gespeicherte Adresse",
-        "new": "Neue Adresse",
+        "new": "Neue Adresse eingeben",
         "save": "Adresse speichern",
-        "saveHint": "Die neue Adresse wird zu deinen gespeicherten Adressen hinzugefügt."
+        "saveHint": "Die neue Adresse wird zu deinen gespeicherten Adressen hinzugefügt.",
+        "venueHint": "Die Veranstaltung übernimmt die Adresse des Venues. Eine passende eigene Raumbuchung wird übernommen, sonst wird der Raum für die Zeit der Veranstaltung gebucht oder angefragt.",
+        "layout": "Bestuhlung",
+        "noLayout": "Ohne Bestuhlungsplan",
+        "group": "Buchen für Gruppe",
+        "title": "Veranstaltungsort",
+        "newHint": "Für einen Ort, den du noch nicht gespeichert hast"
       },
       "street": "Straße",
       "nr": "Nr",
@@ -321,7 +332,7 @@
       "none": "Keine Angabe",
       "hint": {
         "step1": "Titel und Datum ausfüllen, um fortzufahren",
-        "step2": "Adresse auswählen oder eingeben, um fortzufahren"
+        "step2": "Adresse oder Venue auswählen, um fortzufahren"
       },
       "summary": {
         "event": "Veranstaltung",
@@ -744,6 +755,15 @@
           "confirmed": "Du bist im Hauskreis dabei",
           "rejected": "Anfrage im Hauskreis abgelehnt"
         }
+      },
+      "room": {
+        "booking": {
+          "requested": "Neue Raumanfrage",
+          "confirmed": "Raumbuchung freigegeben",
+          "rejected": "Raumbuchung abgelehnt",
+          "expired": "Raumanfrage abgelaufen",
+          "canceled": "Raumbuchung storniert"
+        }
       }
     },
     "action": {
@@ -1088,12 +1108,8 @@
     },
     "eventCreateAddress": {
       "mode": {
-        "title": "Adresse wählen",
-        "description": "Nutze eine deiner gespeicherten Adressen oder lege eine neue an."
-      },
-      "saved": {
-        "title": "Gespeicherte Adressen",
-        "description": "Wähle eine Adresse aus — deine Standard-Adresse ist bereits vorausgewählt."
+        "title": "Veranstaltungsort wählen",
+        "description": "Wähle einen der angebotenen Orte oder gib eine neue Adresse ein."
       },
       "new": {
         "title": "Neue Adresse",
@@ -1250,6 +1266,146 @@
     "title": "Kein Zugriff",
     "text": "Du hast keine Berechtigung, diese Seite zu öffnen.",
     "home": "Zur Startseite"
+  },
+  "room": {
+    "title": "Räume",
+    "managed": "Du verwaltest",
+    "seat": "1 Platz",
+    "seats": "{{count}} Plätze",
+    "confirmationRequired": "Buchung auf Anfrage",
+    "type": {
+      "MEETING": "Besprechungsraum",
+      "KIDS": "Kinderraum",
+      "OTHER": "Sonstiger Raum"
+    },
+    "floor": {
+      "ground": "Erdgeschoss",
+      "upper": "{{level}}. Obergeschoss",
+      "basement": "{{level}}. Untergeschoss"
+    },
+    "status": {
+      "REQUESTED": "Angefragt",
+      "CONFIRMED": "Gebucht",
+      "REJECTED": "Abgelehnt",
+      "EXPIRED": "Abgelaufen",
+      "CANCELED": "Storniert"
+    },
+    "board": {
+      "subtitle": "Belegung ansehen und Räume buchen",
+      "empty": {
+        "title": "Kein Raum verfügbar",
+        "subtitle": "Du siehst hier Räume, die du für eine deiner Gruppen buchen darfst."
+      }
+    },
+    "occupancy": {
+      "title": "Belegung",
+      "today": "Diese Woche",
+      "previous": "Vorherige Woche",
+      "next": "Nächste Woche",
+      "series": "Serie",
+      "empty": "In dieser Woche ist der Raum frei.",
+      "loadFailed": "Die Belegung konnte nicht geladen werden."
+    },
+    "cancel": {
+      "question": "Buchung stornieren?",
+      "seriesQuestion": "Diese Buchung gehört zu einer Serie.",
+      "keep": "Behalten",
+      "confirm": "Stornieren",
+      "single": "Nur diesen Termin stornieren",
+      "series": "Alle kommenden stornieren"
+    },
+    "booking": {
+      "title": "Raum buchen",
+      "forGroup": "Für {{name}}",
+      "confirmationHint": "Der Raum ist erst belegt, wenn die Anfrage bestätigt ist. Ohne Bestätigung läuft sie nach 3 Tagen ab.",
+      "noGroup": "Buchen kannst du nur für eine deiner Gruppen, die diesem Raum zugeordnet ist."
+    },
+    "form": {
+      "group": "Gruppe",
+      "title": "Anlass",
+      "date": "Datum",
+      "startTime": "Von",
+      "endTime": "Bis",
+      "repeat": "Wiederholen",
+      "frequency": "Rhythmus",
+      "validUntil": "Letzter Termin bis",
+      "hint": {
+        "validUntil": "Höchstens ein Jahr"
+      },
+      "error": {
+        "group": "Bitte eine Gruppe auswählen",
+        "title": "Bitte einen Anlass angeben",
+        "date": "Bitte ein Datum ab heute angeben",
+        "endTime": "Das Ende muss nach dem Beginn liegen",
+        "past": "Der Beginn liegt in der Vergangenheit",
+        "validUntil": "Bitte ein Datum nach dem ersten Termin angeben, höchstens ein Jahr später"
+      }
+    },
+    "preview": {
+      "free": "Zu dieser Zeit ist der Raum frei",
+      "occupied": "Zu dieser Zeit ist der Raum belegt",
+      "summary": "{{free}} von {{count}} Terminen sind frei",
+      "dateFree": "Frei",
+      "dateOccupied": "Belegt",
+      "skipped": "Belegte Termine werden ausgelassen."
+    },
+    "action": {
+      "retry": "Nochmal versuchen",
+      "overview": "Zur Übersicht",
+      "book": "Buchen",
+      "request": "Anfragen",
+      "cancel": "„{{title}}“ stornieren",
+      "confirm": "Freigeben",
+      "reject": "Ablehnen"
+    },
+    "message": {
+      "loadFailed": "Die Räume konnten nicht geladen werden",
+      "notFound": "Raum nicht gefunden",
+      "notFoundHint": "Vielleicht darfst du diesen Raum nicht mehr buchen.",
+      "bookingBooked": "Raum gebucht",
+      "bookingRequested": "Anfrage gesendet",
+      "seriesBooked": "{{count}} Termine gebucht",
+      "seriesRequested": "{{count}} Termine angefragt",
+      "bookingFailed": "Die Buchung hat nicht geklappt",
+      "canceled": "Buchung storniert",
+      "seriesCanceled": "Kommende Termine storniert",
+      "requestConfirmed": "Anfrage freigegeben",
+      "requestRejected": "Anfrage abgelehnt",
+      "requestFailed": "Das hat nicht geklappt. Vielleicht wurde die Anfrage schon bearbeitet."
+    },
+    "request": {
+      "title": "Freigaben",
+      "subtitle": "Anfragen für Räume, die du verwaltest",
+      "open": "Freigaben ({{count}})",
+      "group": "Gruppe",
+      "by": "Von",
+      "created": "Eingereicht",
+      "reason": "Grund für die Ablehnung",
+      "reasonMissing": "Bitte einen Grund angeben",
+      "occupied": "Der Raum ist schon belegt, du kannst die Anfrage nur ablehnen.",
+      "partlyOccupied": "Belegte Termine werden beim Freigeben automatisch abgelehnt.",
+      "loadFailed": "Die Anfragen konnten nicht geladen werden",
+      "empty": {
+        "title": "Alles erledigt",
+        "subtitle": "Gerade wartet keine Anfrage auf Freigabe."
+      },
+      "expires": "Läuft ab am"
+    },
+    "own": {
+      "title": "Meine Buchungen",
+      "subtitle": "Kommende Buchungen und Anfragen",
+      "reason": "Grund: {{reason}}",
+      "occupied": "Der Raum war zu dieser Zeit schon belegt.",
+      "moreOne": "1 weiteren Termin zeigen",
+      "more": "{{count}} weitere Termine zeigen",
+      "less": "Weniger zeigen",
+      "loadFailed": "Deine Buchungen konnten nicht geladen werden",
+      "empty": {
+        "title": "Keine kommenden Buchungen",
+        "subtitle": "Such dir einen Raum aus und buche ihn für deine Gruppe."
+      },
+      "expired": "Die Anfrage wurde nicht rechtzeitig bestätigt."
+    }
   },
   "group": {
     "type": "Hauskreis",

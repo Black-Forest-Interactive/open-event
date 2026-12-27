@@ -1,0 +1,47 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <p class="flex-1 !text-sm">{{ 'room.title' | translate }}</p>
+</header>
+<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
+@if (room(); as room) {
+    <div class="page-content flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-4 lg:items-start text-sm text-on-surface-variant">
+        <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+            <article class="panel flex items-start gap-4">
+                <span class="grid place-items-center flex-none w-16 h-16 rounded-2xl bg-[var(--cat-musik-tint)] text-[var(--cat-musik)]">
+                    <mat-icon style="font-size: 34px; width: 34px; height: 34px">{{ getRoomIcon(room.type) }}</mat-icon>
+                </span>
+                <div class="min-w-0">
+                    <h1 class="text-2xl leading-8 font-bold text-on-surface break-words">{{ room.name }}</h1>
+                    <p class="mb-2 text-[15px] break-words">{{ 'room.type.' + room.type | translate }} · {{ room.siteName }}</p>
+                    <portal-room-facts [room]="room"></portal-room-facts>
+                </div>
+            </article>
+            <portal-room-occupancy #occupancy (changed)="refreshBooking()" [roomId]="room.id" class="panel block"></portal-room-occupancy>
+        </div>
+        @if (room.groups.length > 0) {
+            <portal-room-booking (booked)="occupancy.show($event)" [room]="room" class="panel block"></portal-room-booking>
+        } @else {
+            <div class="info-box">
+                <mat-icon>info</mat-icon>
+                <span>{{ 'room.booking.noGroup' | translate }}</span>
+            </div>
+        }
+    </div>
+} @else if (!reloading()) {
+    <div class="page-content">
+        <div class="empty-state">
+            @if (notFound()) {
+                <mat-icon>meeting_room</mat-icon>
+                <h2>{{ 'room.message.notFound' | translate }}</h2>
+                <p>{{ 'room.message.notFoundHint' | translate }}</p>
+                <a matButton="outlined" routerLink="/room">{{ 'room.action.overview' | translate }}</a>
+            } @else {
+                <mat-icon>error_outline</mat-icon>
+                <h2>{{ 'room.message.loadFailed' | translate }}</h2>
+                <button (click)="reload()" matButton="outlined" type="button">{{ 'room.action.retry' | translate }}</button>
+            }
+        </div>
+    </div>
+}

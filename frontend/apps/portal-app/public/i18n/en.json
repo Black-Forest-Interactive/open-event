@@ -144,6 +144,8 @@
         "saved": "Event saved."
       },
       "published": "Event published",
+      "venueFailed": "The event was saved, but the venue could not be assigned.",
+      "roomOccupied": "The room is already booked at this time. Nothing was saved.",
       "bannerUpdated": "Image updated",
       "copy": {
         "succeed": "Event copied",
@@ -198,7 +200,11 @@
       "when": "When",
       "minutes": "min",
       "about": "About this event",
-      "host": "Host"
+      "roomBooking": "Room booking",
+      "host": "Host",
+      "roomBookingAdopted": "Your existing booking. It stays in place if you cancel the event.",
+      "requestAgain": "Request again",
+      "bookAgain": "Book again"
     },
     "step": {
       "event": "Event",
@@ -220,10 +226,15 @@
       "startTime": "Start Time",
       "endTime": "End Time",
       "address": {
-        "saved": "Saved address",
-        "new": "New address",
+        "new": "Enter a new address",
         "save": "Save address",
-        "saveHint": "The new address will be added to your saved addresses."
+        "saveHint": "The new address will be added to your saved addresses.",
+        "venueHint": "The event uses the address of the venue. A matching room booking of yours is used, otherwise the room is booked or requested for the time of the event.",
+        "layout": "Seating",
+        "noLayout": "No seating plan",
+        "group": "Book for group",
+        "title": "Event location",
+        "newHint": "For a place you have not saved yet"
       },
       "street": "Street",
       "nr": "Nr",
@@ -321,7 +332,7 @@
       "none": "Not specified",
       "hint": {
         "step1": "Fill in title and date to continue",
-        "step2": "Select or enter an address to continue"
+        "step2": "Select an address or a venue to continue"
       },
       "summary": {
         "event": "Event",
@@ -744,6 +755,15 @@
           "confirmed": "You are part of the home group",
           "rejected": "Home group request declined"
         }
+      },
+      "room": {
+        "booking": {
+          "requested": "New room request",
+          "confirmed": "Room booking approved",
+          "rejected": "Room booking declined",
+          "expired": "Room request expired",
+          "canceled": "Room booking canceled"
+        }
       }
     },
     "action": {
@@ -1088,12 +1108,8 @@
     },
     "eventCreateAddress": {
       "mode": {
-        "title": "Choose address",
-        "description": "Use one of your saved addresses or enter a new one."
-      },
-      "saved": {
-        "title": "Saved addresses",
-        "description": "Pick an address — your default address is already preselected."
+        "title": "Choose the location",
+        "description": "Pick one of the listed places or enter a new address."
       },
       "new": {
         "title": "New address",
@@ -1250,6 +1266,146 @@
     "title": "Access denied",
     "text": "You do not have permission to open this page.",
     "home": "Go to home"
+  },
+  "room": {
+    "title": "Rooms",
+    "managed": "You manage this",
+    "seat": "1 seat",
+    "seats": "{{count}} seats",
+    "confirmationRequired": "Booking on request",
+    "type": {
+      "MEETING": "Meeting room",
+      "KIDS": "Kids' room",
+      "OTHER": "Other room"
+    },
+    "floor": {
+      "ground": "Ground floor",
+      "upper": "Floor {{level}}",
+      "basement": "Basement {{level}}"
+    },
+    "status": {
+      "REQUESTED": "Requested",
+      "CONFIRMED": "Booked",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired",
+      "CANCELED": "Cancelled"
+    },
+    "board": {
+      "subtitle": "See occupancy and book rooms",
+      "empty": {
+        "title": "No room available",
+        "subtitle": "This page shows rooms you may book for one of your groups."
+      }
+    },
+    "occupancy": {
+      "title": "Occupancy",
+      "today": "This week",
+      "previous": "Previous week",
+      "next": "Next week",
+      "series": "Series",
+      "empty": "The room is free this week.",
+      "loadFailed": "The occupancy could not be loaded."
+    },
+    "cancel": {
+      "question": "Cancel this booking?",
+      "seriesQuestion": "This booking is part of a series.",
+      "keep": "Keep",
+      "confirm": "Cancel booking",
+      "single": "Cancel only this date",
+      "series": "Cancel all upcoming"
+    },
+    "booking": {
+      "title": "Book room",
+      "forGroup": "For {{name}}",
+      "confirmationHint": "The room is only taken once the request is approved. Without approval it expires after 3 days.",
+      "noGroup": "You can only book for one of your groups that is assigned to this room."
+    },
+    "form": {
+      "group": "Group",
+      "title": "Occasion",
+      "date": "Date",
+      "startTime": "From",
+      "endTime": "To",
+      "repeat": "Repeat",
+      "frequency": "Frequency",
+      "validUntil": "Last date by",
+      "hint": {
+        "validUntil": "One year at most"
+      },
+      "error": {
+        "group": "Please choose a group",
+        "title": "Please enter an occasion",
+        "date": "Please enter a date from today on",
+        "endTime": "The end must be after the start",
+        "past": "The start is in the past",
+        "validUntil": "Please enter a date after the first one, at most one year later"
+      }
+    },
+    "preview": {
+      "free": "The room is free at this time",
+      "occupied": "The room is taken at this time",
+      "summary": "{{free}} of {{count}} dates are free",
+      "dateFree": "Free",
+      "dateOccupied": "Taken",
+      "skipped": "Dates that are taken will be skipped."
+    },
+    "action": {
+      "retry": "Try again",
+      "overview": "Back to overview",
+      "book": "Book",
+      "request": "Request",
+      "cancel": "Cancel “{{title}}”",
+      "confirm": "Approve",
+      "reject": "Reject"
+    },
+    "message": {
+      "loadFailed": "The rooms could not be loaded",
+      "notFound": "Room not found",
+      "notFoundHint": "You may no longer be allowed to book this room.",
+      "bookingBooked": "Room booked",
+      "bookingRequested": "Request sent",
+      "seriesBooked": "{{count}} dates booked",
+      "seriesRequested": "{{count}} dates requested",
+      "bookingFailed": "The booking did not work",
+      "canceled": "Booking canceled",
+      "seriesCanceled": "Upcoming dates canceled",
+      "requestConfirmed": "Request approved",
+      "requestRejected": "Request rejected",
+      "requestFailed": "That did not work. The request may have been handled already."
+    },
+    "request": {
+      "title": "Approvals",
+      "subtitle": "Requests for rooms you manage",
+      "open": "Approvals ({{count}})",
+      "group": "Group",
+      "by": "From",
+      "created": "Submitted",
+      "reason": "Reason for the rejection",
+      "reasonMissing": "Please enter a reason",
+      "occupied": "The room is already taken, you can only reject this request.",
+      "partlyOccupied": "Dates that are taken will be rejected automatically on approval.",
+      "loadFailed": "The requests could not be loaded",
+      "empty": {
+        "title": "All done",
+        "subtitle": "No request is waiting for approval right now."
+      },
+      "expires": "Expires on"
+    },
+    "own": {
+      "title": "My bookings",
+      "subtitle": "Upcoming bookings and requests",
+      "reason": "Reason: {{reason}}",
+      "occupied": "The room was already taken at this time.",
+      "moreOne": "Show 1 more date",
+      "more": "Show {{count}} more dates",
+      "less": "Show less",
+      "loadFailed": "Your bookings could not be loaded",
+      "empty": {
+        "title": "No upcoming bookings",
+        "subtitle": "Choose a room and book it for your group."
+      },
+      "expired": "The request was not approved in time."
+    }
   },
   "group": {
     "type": "Home group",

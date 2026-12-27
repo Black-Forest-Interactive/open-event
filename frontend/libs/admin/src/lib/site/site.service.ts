@@ -1,7 +1,23 @@
 import { Injectable } from '@angular/core'
 import { HttpParams } from '@angular/common/http'
 import { BaseService, Page } from '@open-event/shared'
-import { Address, Group, PermissionSet, PermissionSetAccount, PermissionSetChangeRequest, Site, SiteChangeRequest } from '@open-event/core'
+import {
+  Address,
+  Group,
+  PermissionSet,
+  PermissionSetAccount,
+  PermissionSetChangeRequest,
+  Room,
+  RoomChangeRequest,
+  Site,
+  SiteChangeRequest,
+  Venue,
+  VenueAccess,
+  VenueChangeRequest,
+  VenueLayout,
+  VenueLayoutChangeRequest,
+  VenueLayoutPlan
+} from '@open-event/core'
 import { Observable } from 'rxjs'
 
 @Injectable({
@@ -15,6 +31,10 @@ export class SiteService extends BaseService {
 
   getSites(page: number, size: number): Observable<Page<Site>> {
     return this.getPaged('', page, size, new HttpParams().set('sort', 'name'))
+  }
+
+  getSite(id: number): Observable<Site> {
+    return this.get(`${id}`)
   }
 
   getSiteAddress(id: number): Observable<Address> {
@@ -35,6 +55,90 @@ export class SiteService extends BaseService {
 
   deleteSite(id: number): Observable<Site> {
     return this.delete(`${id}`)
+  }
+
+  getRooms(id: number): Observable<Room[]> {
+    return this.get(`${id}/room`)
+  }
+
+  createRoom(id: number, request: RoomChangeRequest): Observable<Room> {
+    return this.post(`${id}/room`, request)
+  }
+
+  updateRoom(id: number, roomId: number, request: RoomChangeRequest): Observable<Room> {
+    return this.put(`${id}/room/${roomId}`, request)
+  }
+
+  deleteRoom(id: number, roomId: number): Observable<Room> {
+    return this.delete(`${id}/room/${roomId}`)
+  }
+
+  getRoomGroups(id: number, roomId: number): Observable<Group[]> {
+    return this.get(`${id}/room/${roomId}/group`)
+  }
+
+  assignRoomGroup(id: number, roomId: number, groupId: number): Observable<Group[]> {
+    return this.put(`${id}/room/${roomId}/group/${groupId}`, {})
+  }
+
+  revokeRoomGroup(id: number, roomId: number, groupId: number): Observable<Group[]> {
+    return this.delete(`${id}/room/${roomId}/group/${groupId}`)
+  }
+
+  getVenues(id: number): Observable<Venue[]> {
+    return this.get(`${id}/venue`)
+  }
+
+  updateVenue(id: number, roomId: number, request: VenueChangeRequest): Observable<Venue> {
+    return this.put(`${id}/room/${roomId}/venue`, request)
+  }
+
+  deleteVenue(id: number, roomId: number): Observable<Venue> {
+    return this.delete(`${id}/room/${roomId}/venue`)
+  }
+
+  getVenueGroups(id: number, roomId: number): Observable<VenueAccess> {
+    return this.get(`${id}/room/${roomId}/venue/group`)
+  }
+
+  openVenue(id: number, roomId: number): Observable<VenueAccess> {
+    return this.delete(`${id}/room/${roomId}/venue/group`)
+  }
+
+  assignVenueGroup(id: number, roomId: number, groupId: number): Observable<VenueAccess> {
+    return this.put(`${id}/room/${roomId}/venue/group/${groupId}`, {})
+  }
+
+  revokeVenueGroup(id: number, roomId: number, groupId: number): Observable<VenueAccess> {
+    return this.delete(`${id}/room/${roomId}/venue/group/${groupId}`)
+  }
+
+  getLayouts(id: number, roomId: number): Observable<VenueLayout[]> {
+    return this.get(`${id}/room/${roomId}/venue/layout`)
+  }
+
+  getLayout(id: number, roomId: number, layoutId: number): Observable<VenueLayoutPlan> {
+    return this.get(`${id}/room/${roomId}/venue/layout/${layoutId}`)
+  }
+
+  createLayout(id: number, roomId: number, request: VenueLayoutChangeRequest): Observable<VenueLayoutPlan> {
+    return this.post(`${id}/room/${roomId}/venue/layout`, request)
+  }
+
+  updateLayout(id: number, roomId: number, layoutId: number, request: VenueLayoutChangeRequest): Observable<VenueLayoutPlan> {
+    return this.put(`${id}/room/${roomId}/venue/layout/${layoutId}`, request)
+  }
+
+  setDefaultLayout(id: number, roomId: number, layoutId: number): Observable<VenueLayout> {
+    return this.put(`${id}/room/${roomId}/venue/layout/${layoutId}/default`, {})
+  }
+
+  copyLayout(id: number, roomId: number, layoutId: number, name: string): Observable<VenueLayoutPlan> {
+    return this.post(`${id}/room/${roomId}/venue/layout/${layoutId}/copy`, { name })
+  }
+
+  deleteLayout(id: number, roomId: number, layoutId: number): Observable<VenueLayout> {
+    return this.delete(`${id}/room/${roomId}/venue/layout/${layoutId}`)
   }
 
   getPermissionSets(id: number): Observable<PermissionSet[]> {

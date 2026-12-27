@@ -1,0 +1,71 @@
+<form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-3 pt-3">
+    <div class="grid gap-3 items-start sm:grid-cols-[2fr_1fr]">
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'site.room.form.name' | translate }}</mat-label>
+            <input formControlName="name" matInput maxlength="255">
+            <mat-error>{{ 'site.form.error.name' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'site.room.form.label' | translate }}</mat-label>
+            <input formControlName="label" matInput maxlength="255">
+        </mat-form-field>
+    </div>
+    <div class="grid gap-3 items-start sm:grid-cols-2">
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'site.room.form.floor' | translate }}</mat-label>
+            <input formControlName="floor" matInput step="1" type="number">
+            <mat-hint>{{ 'site.room.form.hint.floor' | translate }}</mat-hint>
+            <mat-error>{{ 'site.room.form.error.floor' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'site.room.form.capacity' | translate }}</mat-label>
+            <input formControlName="capacity" matInput min="0" step="1" type="number">
+            <mat-error>{{ 'site.room.form.error.capacity' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'site.room.form.type' | translate }}</mat-label>
+            <mat-select formControlName="type">
+                @for (entry of types; track entry) {
+                    <mat-option [value]="entry">{{ 'site.room.type.' + entry | translate }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'site.form.status' | translate }}</mat-label>
+            <mat-select formControlName="status">
+                @for (entry of statuses; track entry) {
+                    <mat-option [value]="entry">{{ 'site.status.' + entry | translate }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+    </div>
+    <mat-checkbox formControlName="confirmationRequired">{{ 'site.room.form.confirmationRequired' | translate }}</mat-checkbox>
+    @if (confirming() && room(); as entry) {
+        <div class="p-4 rounded-lg bg-surface-container text-on-surface" role="alert">
+            <strong class="block font-medium">{{ 'site.delete.title' | translate: { name: entry.name } }}</strong>
+            <p class="mt-1">{{ 'site.room.deleteText' | translate }}</p>
+            <div class="mt-3 flex flex-wrap justify-end gap-2">
+                <button (click)="confirming.set(false)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                <button (click)="delete(entry)" [disabled]="processing()" matButton="filled" type="button">{{ 'action.delete' | translate }}</button>
+            </div>
+        </div>
+    } @else {
+        <div class="flex flex-wrap justify-end gap-2">
+            @if (room()) {
+                <button (click)="confirming.set(true)" [disabled]="processing()" class="mr-auto" matButton="text" type="button">
+                    <mat-icon>delete</mat-icon>
+                    {{ 'action.delete' | translate }}
+                </button>
+            }
+            <button (click)="closed.emit()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+            <button [disabled]="processing()" matButton="filled" type="submit">
+                <mat-icon>check</mat-icon>
+                {{ 'action.save' | translate }}
+            </button>
+        </div>
+    }
+</form>
+@if (room(); as entry) {
+    <admin-site-room-group [roomId]="entry.id" [siteId]="siteId()" class="block mt-4 pt-4 border-t border-outline-variant"></admin-site-room-group>
+    <admin-site-venue [room]="entry" [siteId]="siteId()" class="block mt-4 pt-4 border-t border-outline-variant"></admin-site-venue>
+}

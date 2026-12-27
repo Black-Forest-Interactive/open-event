@@ -25,6 +25,12 @@ export const appRoutes: Route[] = [
     data: { roles: [Roles.GROUP_READ], module: 'group' }
   },
   {
+    path: 'room',
+    loadChildren: () => import('../core/room/room.routes').then((m) => m.routes),
+    canActivate: [canActivateAuthRole, canActivateModule],
+    data: { module: ['group', 'site'] }
+  },
+  {
     path: 'account',
     loadChildren: () => import('../core/account/account.routes').then((m) => m.routes),
     canActivate: [canActivateAuthRole],

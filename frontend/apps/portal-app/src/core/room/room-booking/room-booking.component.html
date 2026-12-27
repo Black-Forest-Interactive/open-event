@@ -1,0 +1,98 @@
+<h2>{{ 'room.booking.title' | translate }}</h2>
+<form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-3">
+    @if (room().groups.length > 1) {
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'room.form.group' | translate }}</mat-label>
+            <mat-select formControlName="groupId">
+                @for (group of room().groups; track group.id) {
+                    <mat-option [value]="group.id">{{ group.title }}</mat-option>
+                }
+            </mat-select>
+            <mat-error>{{ 'room.form.error.group' | translate }}</mat-error>
+        </mat-form-field>
+    } @else {
+        <p class="flex items-center gap-2">
+            <mat-icon class="flex-none" style="font-size: 20px; width: 20px; height: 20px">groups</mat-icon>
+            <span class="min-w-0 break-words">{{ 'room.booking.forGroup' | translate: { name: room().groups[0]?.title } }}</span>
+        </p>
+    }
+    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+        <mat-label>{{ 'room.form.title' | translate }}</mat-label>
+        <input formControlName="title" matInput maxlength="255">
+        <mat-error>{{ 'room.form.error.title' | translate }}</mat-error>
+    </mat-form-field>
+    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+        <mat-label>{{ 'room.form.date' | translate }}</mat-label>
+        <input [matDatepicker]="datePicker" [min]="today" formControlName="date" matInput>
+        <mat-datepicker-toggle [for]="datePicker" matSuffix></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+        <mat-error>{{ 'room.form.error.date' | translate }}</mat-error>
+    </mat-form-field>
+    <div class="grid grid-cols-2 gap-3">
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'room.form.startTime' | translate }}</mat-label>
+            <input formControlName="startTime" matInput type="time">
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'room.form.endTime' | translate }}</mat-label>
+            <input formControlName="endTime" matInput type="time">
+        </mat-form-field>
+    </div>
+    @if (fg.hasError('endBeforeStart')) {
+        <p class="text-xs text-error">{{ 'room.form.error.endTime' | translate }}</p>
+    } @else if (fg.hasError('past')) {
+        <p class="text-xs text-error">{{ 'room.form.error.past' | translate }}</p>
+    }
+    <mat-slide-toggle formControlName="repeat">{{ 'room.form.repeat' | translate }}</mat-slide-toggle>
+    @if (repeat()) {
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'room.form.frequency' | translate }}</mat-label>
+            <mat-select formControlName="frequency">
+                @for (frequency of frequencies; track frequency) {
+                    <mat-option [value]="frequency">{{ 'group.frequency.' + frequency | translate }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'room.form.validUntil' | translate }}</mat-label>
+            <input [matDatepicker]="untilPicker" [max]="lastDate()" [min]="firstDate()" formControlName="validUntil" matInput>
+            <mat-datepicker-toggle [for]="untilPicker" matSuffix></mat-datepicker-toggle>
+            <mat-datepicker #untilPicker></mat-datepicker>
+            <mat-hint>{{ 'room.form.hint.validUntil' | translate }}</mat-hint>
+        </mat-form-field>
+        @if (fg.hasError('validUntil') && fg.controls.validUntil.touched) {
+            <p class="text-xs text-error">{{ 'room.form.error.validUntil' | translate }}</p>
+        }
+    }
+    <lib-loading-bar [reloading]="previewing() || saving()"></lib-loading-bar>
+    <div aria-live="polite">
+        @if (preview().length > 0) {
+            @if (!repeat()) {
+                <p [class.text-error]="occupied()" class="flex items-center gap-2 font-medium">
+                    <mat-icon class="flex-none" style="font-size: 20px; width: 20px; height: 20px">{{ occupied() ? 'event_busy' : 'event_available' }}</mat-icon>
+                    {{ (occupied() ? 'room.preview.occupied' : 'room.preview.free') | translate }}
+                </p>
+            } @else {
+                <p class="mb-1.5 font-medium text-on-surface">{{ 'room.preview.summary' | translate: { free: available().length, count: preview().length } }}</p>
+                <ul class="max-h-56 overflow-y-auto divide-y divide-outline-variant rounded-lg bg-surface" tabindex="0">
+                    @for (occurrence of preview(); track occurrence.start) {
+                        <li class="flex items-center justify-between gap-2 px-3 py-2">
+                            <span [class.line-through]="!occurrence.available">{{ occurrence.start | date: 'EE, d. MMM yyyy' }}</span>
+                            <span [class.text-error]="!occurrence.available" class="text-xs font-medium">{{ (occurrence.available ? 'room.preview.dateFree' : 'room.preview.dateOccupied') | translate }}</span>
+                        </li>
+                    }
+                </ul>
+                @if (available().length < preview().length) {
+                    <p class="mt-1.5 text-xs">{{ 'room.preview.skipped' | translate }}</p>
+                }
+            }
+        }
+    </div>
+    @if (room().confirmationRequired) {
+        <p class="text-[13px] leading-[18px]">{{ 'room.booking.confirmationHint' | translate }}</p>
+    }
+    <button [disabled]="saving() || occupied()" class="self-end" matButton="filled" type="submit">
+        <mat-icon>check</mat-icon>
+        {{ (room().confirmationRequired ? 'room.action.request' : 'room.action.book') | translate }}
+    </button>
+</form>

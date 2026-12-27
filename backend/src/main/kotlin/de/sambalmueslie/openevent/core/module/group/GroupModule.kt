@@ -15,10 +15,11 @@ class GroupModule : BusinessModule {
     }
 
     override val key = KEY
-    override val activitySources = setOf("group")
-    override val notificationSources = setOf("group")
+    override val activitySources = setOf("group", "room")
+    override val notificationSources = setOf("group", "room")
     override val menuItems = listOf(
         MenuItemDefinition(PORTAL, "group", PORTAL_COMMUNITY, 0, "/group", "group.title", "diversity_3", setOf("group.read")),
+        MenuItemDefinition(PORTAL, "room", PORTAL_COMMUNITY, 1, "/room", "room.title", "meeting_room", RoomMenuPermissionProvider.ROLES.map { it.key }.toSet()),
 
         MenuItemDefinition(BACKOFFICE, "area", BACKOFFICE_COMMUNITY, 0, "/area", "area.type", "map", setOf("group.admin")),
         MenuItemDefinition(BACKOFFICE, "property", BACKOFFICE_COMMUNITY, 1, "/property", "property.type", "tune", setOf("group.admin")),

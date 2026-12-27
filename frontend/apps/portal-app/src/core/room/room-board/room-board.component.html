@@ -1,0 +1,56 @@
+<header class="page-head">
+    <div>
+        <h1>{{ 'room.title' | translate }}</h1>
+        <p>{{ 'room.board.subtitle' | translate }}</p>
+    </div>
+    <a class="ml-auto" matButton="outlined" routerLink="/room/own">
+        <mat-icon>event_available</mat-icon>
+        {{ 'room.own.title' | translate }}
+    </a>
+    @if (canManage()) {
+        <a matButton="outlined" routerLink="/room/requests">
+            <mat-icon>fact_check</mat-icon>
+            {{ 'room.request.open' | translate: { count: requestCount() } }}
+        </a>
+    }
+</header>
+<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
+
+<div class="page-content flex flex-col gap-5 text-sm text-on-surface-variant">
+    @for (site of sites(); track site.id) {
+        <section>
+            <h2 class="mb-2 text-base leading-6 font-bold text-on-surface break-words">{{ site.name }}</h2>
+            <div class="grid gap-2.5 md:grid-cols-2 2xl:grid-cols-3">
+                @for (room of site.rooms; track room.id) {
+                    <a [routerLink]="'/room/details/' + room.id" class="panel flex items-start gap-3 !py-3.5 !px-4 hover:bg-surface-container-low">
+                        <span class="grid place-items-center flex-none w-[52px] h-[52px] rounded-xl bg-[var(--cat-musik-tint)] text-[var(--cat-musik)]">
+                            <mat-icon>{{ getRoomIcon(room.type) }}</mat-icon>
+                        </span>
+                        <span class="flex-1 min-w-0">
+                            <strong class="block text-base leading-[22px] font-bold text-on-surface break-words">{{ room.name }}</strong>
+                            <span class="block mb-1.5 text-[13px] leading-[18px]">{{ 'room.type.' + room.type | translate }}</span>
+                            <portal-room-facts [room]="room"></portal-room-facts>
+                        </span>
+                        @if (room.canManage) {
+                            <span class="flex-none px-2 py-[3px] rounded-full bg-tertiary-container text-on-tertiary-container text-xs font-medium">{{ 'room.managed' | translate }}</span>
+                        }
+                    </a>
+                }
+            </div>
+        </section>
+    } @empty {
+        @if (failed()) {
+            <div class="empty-state">
+                <mat-icon>error_outline</mat-icon>
+                <h2>{{ 'room.message.loadFailed' | translate }}</h2>
+                <button (click)="reload()" matButton="outlined" type="button">{{ 'room.action.retry' | translate }}</button>
+            </div>
+        } @else if (!reloading()) {
+            <div class="empty-state">
+                <mat-icon>meeting_room</mat-icon>
+                <h2>{{ 'room.board.empty.title' | translate }}</h2>
+                <p>{{ 'room.board.empty.subtitle' | translate }}</p>
+            </div>
+        }
+    }
+</div>

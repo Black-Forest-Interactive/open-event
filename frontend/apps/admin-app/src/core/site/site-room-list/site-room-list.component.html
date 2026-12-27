@@ -1,0 +1,51 @@
+<div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="!mb-0">{{ 'site.room.title' | translate }}</h2>
+    <button (click)="opened.set('new')" [disabled]="failed() || loading()" matButton="text" type="button">
+        <mat-icon>add</mat-icon>
+        {{ 'site.room.create' | translate }}
+    </button>
+</div>
+@if (failed()) {
+    <div class="py-3 flex flex-wrap items-center gap-2">
+        {{ 'site.room.message.loadFailed' | translate }}
+        <button (click)="reload()" matButton="text" type="button">{{ 'action.reload' | translate }}</button>
+    </div>
+} @else {
+    <div class="mt-2 divide-y divide-outline-variant">
+        @if (opened() === 'new') {
+            <admin-site-room (changed)="handleChanged()" (closed)="opened.set(undefined)" [siteId]="siteId()" class="block px-2 py-3"></admin-site-room>
+        }
+        @for (entry of entries(); track entry.id) {
+            <div class="py-1">
+                <button (click)="toggle(entry.id)" [attr.aria-expanded]="opened() === entry.id" class="flex w-full items-center gap-2 px-2 py-2 text-left cursor-pointer" type="button">
+                    <span class="flex-1 min-w-0">
+                        <strong class="block font-medium text-on-surface break-words">{{ entry.name }}</strong>
+                        <span class="flex flex-wrap gap-x-3">
+                            @if (entry.label) {
+                                <span class="min-w-0 break-words">{{ entry.label }}</span>
+                            }
+                            @if (entry.floor !== null) {
+                                <span>{{ getFloorKey(entry.floor) | translate: { level: getFloorLevel(entry) } }}</span>
+                            }
+                            <span>{{ 'site.room.type.' + entry.type | translate }}</span>
+                            @if (entry.capacity !== null) {
+                                <span>{{ 'site.room.seats' | translate: { count: entry.capacity } }}</span>
+                            }
+                            @if (entry.status !== 'ACTIVE') {
+                                <span>{{ 'site.status.' + entry.status | translate }}</span>
+                            }
+                        </span>
+                    </span>
+                    <mat-icon>{{ opened() === entry.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+                </button>
+                @if (opened() === entry.id) {
+                    <admin-site-room (changed)="handleChanged()" (closed)="opened.set(undefined)" [room]="entry" [siteId]="siteId()" class="block px-2 pb-3"></admin-site-room>
+                }
+            </div>
+        } @empty {
+            @if (!loading() && opened() !== 'new') {
+                <p class="py-3">{{ 'site.room.message.empty' | translate }}</p>
+            }
+        }
+    </div>
+}

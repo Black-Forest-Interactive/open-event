@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core'
+import { Component, inject, output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core'
 
 import { RouterLink } from '@angular/router'
 import { MatButton } from '@angular/material/button'
@@ -19,6 +19,7 @@ import { switchMap } from 'rxjs'
   styleUrl: './activity-menu.component.scss'
 })
 export class ActivityMenuComponent {
+  readonly selected = output<ActivityInfo>()
   readonly data = signal<ActivityInfo[]>([])
   readonly reloading = signal(false)
   private service = inject(ActivityService)
@@ -48,6 +49,7 @@ export class ActivityMenuComponent {
 
   handleMarkReadSingle(info: ActivityInfo) {
     this.close()
+    this.selected.emit(info)
     if (info.read) return
     this.reloading.set(true)
     this.service

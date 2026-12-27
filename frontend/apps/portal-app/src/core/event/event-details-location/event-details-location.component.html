@@ -1,4 +1,28 @@
 <h2>{{ 'location.title' | translate }}</h2>
+@if (venue(); as v) {
+    <p class="font-medium" data-testid="event-venue">{{ v.venue.name }}</p>
+    <p class="text-sm text-on-surface-variant">
+        {{ v.site.name }} · {{ v.room.name }}@if (v.room.label) { ({{ v.room.label }}) }
+    </p>
+    @if (v.booking; as booking) {
+        <div class="flex flex-wrap items-center gap-2 my-1 text-[13px]" data-testid="event-venue-booking">
+            <span>{{ 'event.detail.roomBooking' | translate }}</span>
+            <lib-room-booking-status [status]="booking.status"/>
+            @if (booking.status === 'REJECTED' && booking.reason) {
+                <span class="basis-full break-words">{{ 'room.own.reason' | translate: { reason: booking.reason } }}</span>
+            }
+            @if (v.bookingAdopted && !isEnded(booking)) {
+                <span class="basis-full text-on-surface-variant" data-testid="event-venue-adopted">{{ 'event.detail.roomBookingAdopted' | translate }}</span>
+            }
+            @if (canRebook(booking)) {
+                <button (click)="rebook(v)" [disabled]="processing()" data-testid="event-venue-rebook" matButton="outlined" type="button">
+                    <mat-icon>refresh</mat-icon>
+                    {{ (v.room.confirmationRequired ? 'event.detail.requestAgain' : 'event.detail.bookAgain') | translate }}
+                </button>
+            }
+        </div>
+    }
+}
 <p class="text-sm text-on-surface-variant">
     {{ info().location?.street }} {{ info().location?.streetNumber }}, {{ info().location?.zip }} {{ info().location?.city }}, {{ info().location?.country }}
     @if (info().location?.additionalInfo?.length) {

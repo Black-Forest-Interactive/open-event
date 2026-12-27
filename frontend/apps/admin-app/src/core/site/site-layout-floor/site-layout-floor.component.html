@@ -1,0 +1,113 @@
+<div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="flex-1 min-w-60">{{ 'site.layout.floor.hint' | translate }}</p>
+    <div class="flex items-center">
+        <button (click)="changeZoom(-1)" [attr.aria-label]="'site.layout.floor.zoomOut' | translate" matIconButton type="button">
+            <mat-icon>zoom_out</mat-icon>
+        </button>
+        <span class="w-12 text-center">{{ percent() }} %</span>
+        <button (click)="changeZoom(1)" [attr.aria-label]="'site.layout.floor.zoomIn' | translate" matIconButton type="button">
+            <mat-icon>zoom_in</mat-icon>
+        </button>
+        <button (click)="custom.set(undefined)" [attr.aria-label]="'site.layout.floor.zoomFit' | translate" matIconButton type="button">
+            <mat-icon>fit_screen</mat-icon>
+        </button>
+    </div>
+</div>
+<div class="mt-3 py-1 rounded-t bg-surface-container text-center">{{ 'site.layout.preview.front' | translate }}</div>
+<div #container class="overflow-auto max-h-[70vh] border border-outline-variant">
+    <div [style.height.px]="canvas().height * zoom()" [style.width.px]="canvas().width * zoom()" class="overflow-hidden">
+        <div [style.height.px]="canvas().height" [style.transform]="'scale(' + zoom() + ')'" [style.width.px]="canvas().width" class="relative origin-top-left">
+            @if (image() && !imageFailed()) {
+                <img (error)="imageFailed.set(true)" [src]="image()" [style.left.px]="floor().floorX ?? 0" [style.opacity]="(floor().floorOpacity ?? 50) / 100" [style.top.px]="floor().floorY ?? 0" [style.transform]="'scale(' + (floor().floorScale ?? 100) / 100 + ')'" alt="" class="absolute max-w-none origin-top-left pointer-events-none select-none" draggable="false">
+            }
+            @for (entry of entries(); track entry.block.key) {
+                <div (focus)="selected.set(entry.block.key)"
+                     (keydown)="handleKey($event, entry.block.key)"
+                     (lostpointercapture)="cancel()"
+                     (pointercancel)="cancel()"
+                     (pointerdown)="start($event, entry.block)"
+                     (pointermove)="move($event, entry.block.key)"
+                     (pointerup)="end($event, entry.block.key)"
+                     [attr.aria-label]="'site.layout.floor.block' | translate: { name: entry.block.name, x: entry.block.posX, y: entry.block.posY, rotation: entry.block.rotation }"
+                     [attr.aria-pressed]="selected() === entry.block.key"
+                     [class.border-outline-variant]="selected() !== entry.block.key"
+                     [class.border-primary]="selected() === entry.block.key"
+                     [class.z-10]="selected() === entry.block.key"
+                     [style.height.px]="entry.size.height"
+                     [style.left.px]="(entry.block.posX ?? 0) + (drag()?.key === entry.block.key ? drag()!.x : 0)"
+                     [style.top.px]="(entry.block.posY ?? 0) + (drag()?.key === entry.block.key ? drag()!.y : 0)"
+                     [style.transform]="'rotate(' + entry.block.rotation + 'deg)'"
+                     [style.width.px]="entry.size.width"
+                     class="absolute box-border p-2 rounded-lg border-2 select-none touch-none cursor-move overflow-hidden"
+                     role="button"
+                     style="background: color-mix(in srgb, var(--mat-sys-surface-container-lowest) 80%, transparent)"
+                     tabindex="0">
+                    <strong class="block h-6 px-1 truncate text-center font-medium text-on-surface">{{ entry.block.name }}</strong>
+                    @if (entry.block.type === 'STANDING') {
+                        <div class="flex h-18 items-center justify-center rounded bg-surface-container">{{ 'site.layout.preview.standing' | translate: { count: entry.capacity } }}</div>
+                    } @else {
+                        @for (row of entry.rows; track row.label) {
+                            <div class="flex h-7 items-center">
+                                <span class="w-9 shrink-0 text-center text-xs truncate">{{ row.label }}</span>
+                                <span class="flex flex-1 justify-center gap-1">
+                                    @for (seat of row.seats; track seat.seatNumber) {
+                                        <span [class]="colors[seat.type]" class="inline-flex shrink-0 items-center justify-center size-6 rounded text-xs">
+                                            @if (seat.type === 'BOOKABLE') {
+                                                {{ seat.seatNumber }}
+                                            } @else {
+                                                <mat-icon style="font-size:16px; width:16px; height:16px">{{ icons[seat.type] }}</mat-icon>
+                                            }
+                                        </span>
+                                    }
+                                </span>
+                                <span class="w-9 shrink-0"></span>
+                            </div>
+                        }
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@if (current(); as block) {
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+        <strong class="flex-1 min-w-32 font-medium break-words text-on-surface">{{ block.name }}</strong>
+        {{ 'site.layout.floor.rotation' | translate }}
+        <button (click)="rotate(block.key, -15)" [attr.aria-label]="'site.layout.floor.rotateLeft' | translate" matIconButton type="button">
+            <mat-icon>rotate_left</mat-icon>
+        </button>
+        <lib-stepper-input (changed)="setRotation(block.key, $event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.floor.rotation' | translate" [max]="359" [min]="0" [value]="block.rotation"></lib-stepper-input>
+        <button (click)="rotate(block.key, 15)" [attr.aria-label]="'site.layout.floor.rotateRight' | translate" matIconButton type="button">
+            <mat-icon>rotate_right</mat-icon>
+        </button>
+    </div>
+}
+<h3 class="mt-4 mb-2 font-medium text-on-surface">{{ 'site.layout.floor.image' | translate }}</h3>
+<mat-form-field class="w-full" subscriptSizing="dynamic">
+    <mat-label>{{ 'site.form.imageUrl' | translate }}</mat-label>
+    <input #url (input)="changeFloor({ floorUrl: url.value })" [value]="floor().floorUrl" matInput maxlength="255" type="url">
+</mat-form-field>
+@if (imageFailed()) {
+    <p class="mt-2 text-error" role="alert">{{ 'site.layout.floor.imageFailed' | translate }}</p>
+}
+@if (floor().floorUrl.trim()) {
+    <div class="mt-3 grid gap-2 sm:grid-cols-2 sm:gap-x-6">
+        <div class="flex items-center justify-between gap-2">
+            {{ 'site.layout.floor.opacity' | translate }}
+            <lib-stepper-input (changed)="changeFloor({ floorOpacity: $event })" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.floor.opacity' | translate" [max]="100" [min]="0" [step]="step" [value]="floor().floorOpacity ?? 50"></lib-stepper-input>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+            {{ 'site.layout.floor.scale' | translate }}
+            <lib-stepper-input (changed)="changeFloor({ floorScale: $event })" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.floor.scale' | translate" [max]="1000" [min]="10" [step]="step" [value]="floor().floorScale ?? 100"></lib-stepper-input>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+            {{ 'site.layout.floor.x' | translate }}
+            <lib-stepper-input (changed)="changeFloor({ floorX: $event })" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.floor.x' | translate" [max]="5000" [min]="-5000" [step]="step" [value]="floor().floorX ?? 0"></lib-stepper-input>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+            {{ 'site.layout.floor.y' | translate }}
+            <lib-stepper-input (changed)="changeFloor({ floorY: $event })" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.floor.y' | translate" [max]="5000" [min]="-5000" [step]="step" [value]="floor().floorY ?? 0"></lib-stepper-input>
+        </div>
+    </div>
+    <button (click)="changeFloor({ floorOpacity: null, floorScale: null, floorX: null, floorY: null })" class="mt-2" matButton="text" type="button">{{ 'site.layout.floor.reset' | translate }}</button>
+}

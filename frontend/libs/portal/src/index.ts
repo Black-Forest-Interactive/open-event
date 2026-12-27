@@ -32,6 +32,11 @@ export * from './lib/responsibility/responsibility.service'
 
 export * from './lib/registration/registration.service'
 
+export * from './lib/room/room.api'
+export * from './lib/room/room.service'
+
 export * from './lib/settings/settings.service'
 
 export * from './lib/share/share.service'
+
+export * from './lib/venue/venue.service'

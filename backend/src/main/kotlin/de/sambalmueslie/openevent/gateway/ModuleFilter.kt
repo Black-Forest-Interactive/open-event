@@ -20,7 +20,7 @@ class ModuleFilter(private val service: ModuleService) : Ordered {
     @ExecuteOn(TaskExecutors.BLOCKING)
     fun filterRequest(request: HttpRequest<*>): HttpResponse<*>? {
         val route = RouteAttributes.getRouteMatch(request).orElse(null) ?: return null
-        val module = route.annotationMetadata.stringValue(RequiresModule::class.java).orElse(null) ?: return null
-        return if (service.isEnabled(module)) null else HttpResponse.notFound<Any>()
+        val modules = route.annotationMetadata.stringValues(RequiresModule::class.java)
+        return if (modules.all { service.isEnabled(it) }) null else HttpResponse.notFound<Any>()
     }
 }

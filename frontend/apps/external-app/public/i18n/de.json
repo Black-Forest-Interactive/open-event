@@ -157,5 +157,34 @@
       "status": "Status",
       "waitingList": "Warteliste"
     }
+  },
+  "room": {
+    "group": "Gruppe",
+    "by": "Von",
+    "expires": "Läuft ab am",
+    "reason": "Grund für die Ablehnung",
+    "reasonMissing": "Bitte einen Grund angeben",
+    "free": "Frei",
+    "taken": "Belegt",
+    "occupied": "Der Raum ist schon belegt, du kannst die Anfrage nur ablehnen.",
+    "partlyOccupied": "Belegte Termine werden beim Freigeben automatisch abgelehnt.",
+    "status": {
+      "REQUESTED": "Raumanfrage wartet auf deine Entscheidung",
+      "CONFIRMED": "Die Anfrage ist freigegeben",
+      "REJECTED": "Die Anfrage ist abgelehnt",
+      "EXPIRED": "Die Anfrage ist abgelaufen",
+      "CANCELED": "Die Anfrage wurde storniert"
+    },
+    "action": {
+      "confirm": "Freigeben",
+      "reject": "Ablehnen"
+    },
+    "message": {
+      "failed": "Das hat nicht geklappt. Vielleicht wurde die Anfrage schon bearbeitet."
+    },
+    "unavailable": {
+      "title": "Dieser Link ist nicht gültig",
+      "text": "Die Anfrage gibt es nicht mehr oder du verwaltest den Raum nicht mehr."
+    }
   }
 }

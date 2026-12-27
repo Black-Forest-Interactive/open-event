@@ -1,0 +1,44 @@
+<div class="p-2 rounded-lg bg-surface">
+    <div class="flex items-center gap-3">
+        <lib-event-date-tile [date]="booking().start" category="Gemeinschaft"></lib-event-date-tile>
+        <div class="flex-1 min-w-0">
+            <strong class="block font-medium text-on-surface break-words">{{ booking().title }}</strong>
+            <span class="block text-[13px] break-words">{{ booking().start | date: (own() ? 'd. MMM yyyy, HH:mm' : 'HH:mm') }} – {{ booking().finish | date: 'HH:mm' }} · {{ booking().group.title }}</span>
+            @if (own()) {
+                <a [routerLink]="'/room/details/' + booking().roomId" class="text-[13px] underline decoration-outline underline-offset-[3px] hover:decoration-current break-words">{{ booking().roomName }} · {{ booking().siteName }}</a>
+            }
+        </div>
+        @if (booking().seriesId) {
+            <mat-icon [attr.aria-label]="'room.occupancy.series' | translate" class="flex-none" role="img" style="font-size: 20px; width: 20px; height: 20px">event_repeat</mat-icon>
+        }
+        @if (own() || booking().status !== 'CONFIRMED') {
+            <lib-room-booking-status [status]="booking().status" class="flex-none"/>
+        }
+        @if (booking().canCancel) {
+            <button (click)="toggle()" [attr.aria-expanded]="asking()" [attr.aria-label]="'room.action.cancel' | translate: { title: booking().title }" [disabled]="processing()" class="flex-none" matIconButton type="button">
+                <mat-icon>event_busy</mat-icon>
+            </button>
+        }
+    </div>
+    @if (booking().status === 'REJECTED') {
+        <p class="mt-2 pt-2 border-t border-outline-variant text-[13px] break-words">
+            @if (booking().reason) {
+                {{ 'room.own.reason' | translate: { reason: booking().reason } }}
+            } @else {
+                {{ 'room.own.occupied' | translate }}
+            }
+        </p>
+    } @else if (booking().status === 'EXPIRED') {
+        <p class="mt-2 pt-2 border-t border-outline-variant text-[13px]">{{ 'room.own.expired' | translate }}</p>
+    }
+    @if (asking()) {
+        <div class="flex flex-wrap items-center gap-2 mt-2 pt-2 border-t border-outline-variant">
+            <span class="flex-1 basis-40">{{ (booking().seriesId ? 'room.cancel.seriesQuestion' : 'room.cancel.question') | translate }}</span>
+            <button (click)="toggle()" [disabled]="processing()" matButton="text" type="button">{{ 'room.cancel.keep' | translate }}</button>
+            @if (booking().seriesId; as seriesId) {
+                <button (click)="cancelSeries(seriesId)" [disabled]="processing()" matButton="outlined" type="button">{{ 'room.cancel.series' | translate }}</button>
+            }
+            <button (click)="cancelBooking()" [disabled]="processing()" matButton="filled" type="button">{{ (booking().seriesId ? 'room.cancel.single' : 'room.cancel.confirm') | translate }}</button>
+        </div>
+    }
+</div>

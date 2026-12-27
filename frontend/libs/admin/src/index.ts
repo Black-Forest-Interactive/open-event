@@ -13,6 +13,7 @@ export * from './lib/cache/cache.service'
 export * from './lib/category/category.service'
 
 export * from './lib/event/event.service'
+export * from './lib/event/event-venue.service'
 
 export * from './lib/export/export.service'
 

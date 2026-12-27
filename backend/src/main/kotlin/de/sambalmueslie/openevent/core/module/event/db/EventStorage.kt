@@ -48,6 +48,7 @@ interface EventStorage : Storage<Long, Event, EventChangeRequest> {
     fun setLongText(id: Long, value: PatchRequest<String>): Event?
     fun setTags(id: Long, value: PatchRequest<Set<String>>): Event?
     fun setText(id: Long, request: EventUpdateTextRequest): Event?
+    fun setHasLocation(id: Long, value: Boolean): Event?
 
     @Deprecated("use opensearch for that")
     fun getAllForAccount(account: Account, pageable: Pageable): Page<Event>

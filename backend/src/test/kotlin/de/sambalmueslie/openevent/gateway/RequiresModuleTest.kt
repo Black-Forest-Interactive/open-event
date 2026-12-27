@@ -12,6 +12,7 @@ class RequiresModuleTest {
     companion object {
         private const val ROOT = "de.sambalmueslie.openevent"
         private const val MODULE = "$ROOT.core.module."
+        private val LINKED = mapOf("eventvenue" to setOf("event", "group", "site"))
     }
 
     private val classes = ClassFileImporter().withImportOption(ImportOption.DoNotIncludeTests()).importPackages("$ROOT.gateway")
@@ -27,9 +28,10 @@ class RequiresModuleTest {
                 .flatMap { it.directDependenciesFromSelf }
                 .map { it.targetClass.baseComponentType.packageName }
                 .filter { it.startsWith(MODULE) }
-                .map { it.removePrefix(MODULE).substringBefore('.') }.toSet()
+                .map { it.removePrefix(MODULE).substringBefore('.') }
+                .flatMap { LINKED[it] ?: setOf(it) }.toSet()
             val declared = (listOf(controller) + controller.methods)
-                .mapNotNull { it.tryGetAnnotationOfType(RequiresModule::class.java).orElse(null)?.value }.toSet()
+                .flatMap { it.tryGetAnnotationOfType(RequiresModule::class.java).orElse(null)?.value?.toList().orEmpty() }.toSet()
             if (used.isEmpty()) assertEquals(emptySet<String>(), declared, controller.name)
             else assertTrue(declared.isNotEmpty() && used.containsAll(declared), "${controller.name} uses $used but requires $declared")
         }

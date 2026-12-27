@@ -1,0 +1,41 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div>
+        <h1>{{ 'room.own.title' | translate }}</h1>
+        <p>{{ 'room.own.subtitle' | translate }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
+
+<div class="page-content flex flex-col gap-3 text-sm text-on-surface-variant">
+    @for (entry of entries(); track entry.id) {
+        <section class="panel flex flex-col gap-2 !p-3">
+            @for (booking of getVisible(entry); track booking.id) {
+                <portal-room-booking-row (changed)="reload()" [booking]="booking" [own]="true"></portal-room-booking-row>
+            }
+            @if (getHiddenCount(entry); as count) {
+                <button (click)="toggle(entry)" [attr.aria-expanded]="isExpanded(entry)" class="self-start" matButton="text" type="button">
+                    <mat-icon>{{ isExpanded(entry) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                    {{ (isExpanded(entry) ? 'room.own.less' : count === 1 ? 'room.own.moreOne' : 'room.own.more') | translate: { count } }}
+                </button>
+            }
+        </section>
+    } @empty {
+        @if (failed()) {
+            <div class="empty-state">
+                <mat-icon>error_outline</mat-icon>
+                <h2>{{ 'room.own.loadFailed' | translate }}</h2>
+                <button (click)="reload()" matButton="outlined" type="button">{{ 'room.action.retry' | translate }}</button>
+            </div>
+        } @else if (!reloading()) {
+            <div class="empty-state">
+                <mat-icon>event_available</mat-icon>
+                <h2>{{ 'room.own.empty.title' | translate }}</h2>
+                <p>{{ 'room.own.empty.subtitle' | translate }}</p>
+                <a matButton="outlined" routerLink="/room">{{ 'room.action.overview' | translate }}</a>
+            </div>
+        }
+    }
+</div>

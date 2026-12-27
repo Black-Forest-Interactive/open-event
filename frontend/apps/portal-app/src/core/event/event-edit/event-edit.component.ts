@@ -1,5 +1,19 @@
-import { Component, computed, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core'
-import { Address, AddressChangeRequest, AddressReadAPI, Audience, AudienceReadAPI, Category, CategoryReadAPI, Event, EventChangeRequest, EventContact, EventInfo, EventReadAPI } from '@open-event/core'
+import { Component, computed, inject, resource, signal, viewChild, ChangeDetectionStrategy } from '@angular/core'
+import {
+  Address,
+  AddressChangeRequest,
+  AddressReadAPI,
+  Audience,
+  AudienceReadAPI,
+  Category,
+  CategoryReadAPI,
+  Event,
+  EventChange,
+  EventChangeRequest,
+  EventContact,
+  EventInfo,
+  EventReadAPI
+} from '@open-event/core'
 import { EventChangeComponent } from '@open-event/ui'
 import { MatBottomSheet } from '@angular/material/bottom-sheet'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
@@ -13,6 +27,7 @@ import { Observable } from 'rxjs'
 import { map } from 'rxjs/operators'
 import { LoadingBarComponent, Page, toPromise } from '@open-event/shared'
 import { toSignal } from '@angular/core/rxjs-interop'
+import { EventVenueService } from '../event-venue.service'
 import { EventBroadcastSheetComponent } from '../../announcement/event-broadcast-sheet/event-broadcast-sheet.component'
 
 @Component({
@@ -24,6 +39,7 @@ import { EventBroadcastSheetComponent } from '../../announcement/event-broadcast
 })
 export class EventEditComponent implements AddressReadAPI, AudienceReadAPI, CategoryReadAPI, EventReadAPI {
   private service = inject(EventService)
+  readonly venueService = inject(EventVenueService)
   private addressService = inject(AddressService)
   private categoryService = inject(CategoryService)
   private audienceService = inject(AudienceService)
@@ -48,6 +64,7 @@ export class EventEditComponent implements AddressReadAPI, AudienceReadAPI, Cate
     loader: (p) => (p.params ? toPromise(this.service.getEventInfo(p.params), p.abortSignal) : Promise.resolve(undefined))
   })
 
+  private form = viewChild(EventChangeComponent)
   readonly event = computed(() => this.infoResource.value()?.event)
   readonly reloading = this.infoResource.isLoading
   private participantCount = computed(() => this.infoResource.value()?.registration?.participants?.length ?? 0)
@@ -93,10 +110,10 @@ export class EventEditComponent implements AddressReadAPI, AudienceReadAPI, Cate
     this.location.back()
   }
 
-  handleRequest(request: EventChangeRequest) {
+  handleRequest(change: EventChange) {
     const event = this.event()
     if (!event) return
-    this.service.update(event.id, request).subscribe({
+    this.venueService.update(event.id, change).subscribe({
       next: (value) => {
         this.translationService.get('event.message.update.succeed').subscribe((msg) => {
           this.toastService.success(msg)
@@ -108,7 +125,10 @@ export class EventEditComponent implements AddressReadAPI, AudienceReadAPI, Cate
           this.router.navigate(['/event/details/' + value.id]).then()
         })
       },
-      error: () => this.translationService.get('event.message.update.failed').subscribe((msg) => this.toastService.error(msg))
+      error: (error) => {
+        this.form()?.finishLoading()
+        this.translationService.get(this.venueService.getErrorKey(error, 'event.message.update.failed')).subscribe((msg) => this.toastService.error(msg))
+      }
     })
   }
 }

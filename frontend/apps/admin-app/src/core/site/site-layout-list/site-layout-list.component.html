@@ -1,0 +1,63 @@
+<div class="flex flex-wrap items-center justify-between gap-2">
+    <h3 class="font-medium text-on-surface">{{ 'site.layout.title' | translate }}</h3>
+    <button (click)="startNaming()" [disabled]="failed() || loading() || processing()" matButton="text" type="button">
+        <mat-icon>add</mat-icon>
+        {{ 'site.layout.create' | translate }}
+    </button>
+</div>
+@if (failed()) {
+    <div class="py-2 flex flex-wrap items-center gap-2">
+        {{ 'site.layout.message.loadFailed' | translate }}
+        <button (click)="reload()" matButton="text" type="button">{{ 'action.reload' | translate }}</button>
+    </div>
+} @else {
+    @if (naming(); as state) {
+        <form (ngSubmit)="create()" [formGroup]="fg" class="my-2 p-3 rounded-lg bg-surface-container flex flex-col gap-3">
+            <strong class="font-medium text-on-surface">{{ (state.source ? 'site.layout.copyTitle' : 'site.layout.create') | translate: { name: state.source?.name } }}</strong>
+            <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'site.form.name' | translate }}</mat-label>
+                <input formControlName="name" matInput maxlength="255">
+                <mat-error>{{ 'site.form.error.name' | translate }}</mat-error>
+            </mat-form-field>
+            <div class="flex flex-wrap justify-end gap-2">
+                <button (click)="naming.set(undefined)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                <button [disabled]="processing()" matButton="filled" type="submit">{{ 'action.next' | translate }}</button>
+            </div>
+        </form>
+    }
+    <ul class="divide-y divide-outline-variant">
+        @for (entry of entries(); track entry.id) {
+            <li class="py-1">
+                <div class="flex flex-wrap items-center">
+                    <a [routerLink]="getLink(entry.id)" class="flex-1 min-w-40 py-2 break-words text-on-surface underline">{{ entry.name }}</a>
+                    <button (click)="setDefault(entry)" [attr.aria-label]="(entry.defaultLayout ? 'site.layout.isDefault' : 'site.layout.setDefault') | translate: { name: entry.name }" [disabled]="entry.defaultLayout || processing()" matIconButton type="button">
+                        <mat-icon>{{ entry.defaultLayout ? 'star' : 'star_border' }}</mat-icon>
+                    </button>
+                    <button (click)="startNaming(entry)" [attr.aria-label]="'site.layout.copyTitle' | translate: { name: entry.name }" [disabled]="processing()" matIconButton type="button">
+                        <mat-icon>content_copy</mat-icon>
+                    </button>
+                    <button (click)="confirming.set(entry.id)" [attr.aria-label]="'site.layout.delete' | translate: { name: entry.name }" [disabled]="processing()" matIconButton type="button">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
+                @if (entry.defaultLayout) {
+                    <span>{{ 'site.layout.default' | translate }}</span>
+                }
+                @if (confirming() === entry.id) {
+                    <div class="my-2 p-4 rounded-lg bg-surface-container text-on-surface" role="alert">
+                        <strong class="block font-medium">{{ 'site.delete.title' | translate: { name: entry.name } }}</strong>
+                        <p class="mt-1">{{ 'site.layout.deleteText' | translate }}</p>
+                        <div class="mt-3 flex flex-wrap justify-end gap-2">
+                            <button (click)="confirming.set(undefined)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                            <button (click)="delete(entry)" [disabled]="processing()" matButton="filled" type="button">{{ 'action.delete' | translate }}</button>
+                        </div>
+                    </div>
+                }
+            </li>
+        } @empty {
+            @if (!loading()) {
+                <li class="py-2">{{ 'site.layout.empty' | translate }}</li>
+            }
+        }
+    </ul>
+}

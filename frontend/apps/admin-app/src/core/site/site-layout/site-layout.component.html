@@ -1,0 +1,92 @@
+<admin-board (back)="back()" [reloading]="loading() || processing()" [showBack]="true" [showReload]="false" [showSearch]="false" title="site.layout.edit">
+    <board-toolbar-actions>
+        <button (click)="save()" [disabled]="!dirty() || processing()" matButton="filled" type="button">
+            <mat-icon>check</mat-icon>
+            {{ 'action.save' | translate }}
+        </button>
+    </board-toolbar-actions>
+    @if (leaving()) {
+        <div class="p-4 rounded-lg bg-surface-container-highest text-on-surface text-sm" role="alert">
+            <strong class="block font-medium">{{ 'site.layout.leave.title' | translate }}</strong>
+            <p class="mt-1">{{ 'site.layout.leave.text' | translate }}</p>
+            <div class="mt-3 flex flex-wrap justify-end gap-2">
+                <button (click)="decide(true)" matButton="text" type="button">{{ 'site.layout.leave.discard' | translate }}</button>
+                <button (click)="decide(false)" matButton="filled" type="button">{{ 'site.layout.leave.stay' | translate }}</button>
+            </div>
+        </div>
+    }
+    @if (failed()) {
+        <div class="panel flex flex-wrap items-center gap-2 text-sm">
+            {{ 'site.layout.message.loadFailed' | translate }}
+            <button (click)="reload()" matButton="text" type="button">{{ 'action.reload' | translate }}</button>
+        </div>
+    } @else if (plan()) {
+        <div [attr.inert]="processing() ? '' : null" class="grid gap-4 items-start lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] text-sm text-on-surface-variant">
+            <div class="min-w-0 flex flex-col gap-4">
+                <div class="panel">
+                    <mat-form-field class="w-full" subscriptSizing="dynamic">
+                        <mat-label>{{ 'site.form.name' | translate }}</mat-label>
+                        <input [formControl]="name" matInput maxlength="255">
+                        <mat-error>{{ 'site.form.error.name' | translate }}</mat-error>
+                    </mat-form-field>
+                </div>
+                <div class="panel">
+                    <h2 class="!mb-0">{{ 'site.layout.block.title' | translate }}</h2>
+                    <div class="mt-2 divide-y divide-outline-variant">
+                        @for (block of blocks(); track block.key; let index = $index, first = $first, last = $last) {
+                            <div class="py-1">
+                                <div class="flex items-center">
+                                    <button (click)="toggle(block.key)" [attr.aria-expanded]="opened() === block.key" class="flex flex-1 min-w-0 items-center gap-2 py-2 text-left cursor-pointer" type="button">
+                                        <mat-icon class="shrink-0">{{ opened() === block.key ? 'expand_less' : 'expand_more' }}</mat-icon>
+                                        <span class="min-w-0">
+                                            <strong class="block font-medium text-on-surface break-words">{{ block.name }}</strong>
+                                            {{ 'site.layout.block.type.' + block.type | translate }}
+                                        </span>
+                                    </button>
+                                    <button (click)="move(index, -1)" [attr.aria-label]="'site.layout.block.up' | translate: { name: block.name }" [disabled]="first" matIconButton type="button">
+                                        <mat-icon>arrow_upward</mat-icon>
+                                    </button>
+                                    <button (click)="move(index, 1)" [attr.aria-label]="'site.layout.block.down' | translate: { name: block.name }" [disabled]="last" matIconButton type="button">
+                                        <mat-icon>arrow_downward</mat-icon>
+                                    </button>
+                                    <button (click)="remove(block.key)" [attr.aria-label]="'site.permission.remove' | translate: { name: block.name }" matIconButton type="button">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </div>
+                                @if (opened() === block.key) {
+                                    <admin-site-layout-block (changed)="change($event)" [block]="block" [validate]="validate()" class="block pt-2 pb-3"></admin-site-layout-block>
+                                }
+                            </div>
+                        } @empty {
+                            <p class="py-3">{{ 'site.layout.block.empty' | translate }}</p>
+                        }
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button (click)="add('SEATED')" matButton="outlined" type="button">
+                            <mat-icon>add</mat-icon>
+                            {{ 'site.layout.block.type.SEATED' | translate }}
+                        </button>
+                        <button (click)="add('STANDING')" matButton="outlined" type="button">
+                            <mat-icon>add</mat-icon>
+                            {{ 'site.layout.block.type.STANDING' | translate }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="panel min-w-0 lg:sticky lg:top-20">
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <mat-button-toggle-group (change)="view.set($event.value)" [aria-label]="'site.layout.view.title' | translate" [value]="view()" hideSingleSelectionIndicator>
+                        <mat-button-toggle value="seats">{{ 'site.layout.view.seats' | translate }}</mat-button-toggle>
+                        <mat-button-toggle value="floor">{{ 'site.layout.view.floor' | translate }}</mat-button-toggle>
+                    </mat-button-toggle-group>
+                    <strong class="font-medium text-on-surface">{{ 'site.room.seats' | translate: { count: capacity() } }}</strong>
+                </div>
+                @if (view() === 'seats') {
+                    <admin-site-layout-preview (changed)="change($event)" [blocks]="blocks()"></admin-site-layout-preview>
+                } @else {
+                    <admin-site-layout-floor [(blocks)]="blocks" [(floor)]="floor"></admin-site-layout-floor>
+                }
+            </div>
+        </div>
+    }
+</admin-board>

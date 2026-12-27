@@ -17,8 +17,10 @@ import de.sambalmueslie.openevent.core.module.event.contact.EventContactService
 import de.sambalmueslie.openevent.core.module.event.db.EventBookmarkRelation
 import de.sambalmueslie.openevent.core.module.event.db.EventStorage
 import de.sambalmueslie.openevent.core.module.event.image.BannerFileStorage
+import de.sambalmueslie.openevent.core.module.event.location.EventLocationProvider
 import de.sambalmueslie.openevent.core.module.event.location.LocationCrudService
 import de.sambalmueslie.openevent.core.module.event.location.api.Location
+import de.sambalmueslie.openevent.core.module.event.location.api.LocationChangeRequest
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
 import de.sambalmueslie.openevent.core.module.event.share.ShareCrudService
@@ -27,6 +29,7 @@ import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.search.common.ChangeType
 import de.sambalmueslie.openevent.core.platform.search.common.SearchUpdateEvent
 import de.sambalmueslie.openevent.error.InvalidRequestException
+import de.sambalmueslie.openevent.forEachWithTryCatch
 import de.sambalmueslie.openevent.logTimeMillisWithValue
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
@@ -46,6 +49,8 @@ class EventCrudService(
     private val shareCrudService: ShareCrudService,
     private val contactService: EventContactService,
     private val bannerFiles: BannerFileStorage,
+    private val locationProviders: List<EventLocationProvider>,
+    private val reservations: List<EventReservation>,
 ) : BaseCrudService<Long, Event, EventChangeRequest, EventChangeListener>(storage) {
 
     companion object {
@@ -89,8 +94,16 @@ class EventCrudService(
     }
 
     override fun update(actor: Account, id: Long, request: EventChangeRequest): Event {
-        val oldRegistration = registrationCrudService.findByEvent(storage.get(id) ?: return super.update(actor, id, request))
-        val result = super.update(actor, id, request)
+        val event = storage.get(id) ?: return super.update(actor, id, request)
+        isValid(request)
+        if (request.status == EventStatus.CANCELED) release(actor, event) else reservations.forEach { it.move(actor, event, request) }
+        val location = locationProviders.firstNotNullOfOrNull { it.getLocation(event) } ?: request.location
+        return update(actor, event, request.copy(location = location))
+    }
+
+    private fun update(actor: Account, event: Event, request: EventChangeRequest): Event {
+        val oldRegistration = registrationCrudService.findByEvent(event)
+        val result = super.update(actor, event.id, request)
         val categories = categoryCrudService.getByIds(request.categoryIds)
         storage.setCategories(result, categories)
 
@@ -113,6 +126,7 @@ class EventCrudService(
 
     override fun delete(actor: Account, id: Long): Event? {
         val event = storage.get(id) ?: return null
+        release(actor, event)
         locationCrudService.deleteByEvent(actor, event)
         registrationCrudService.deleteByEvent(actor, event)
         shareCrudService.deleteByEvent(actor, event)
@@ -123,8 +137,11 @@ class EventCrudService(
     }
 
 
+    private fun release(actor: Account, event: Event) = reservations.forEachWithTryCatch { it.release(actor, event) }
+
     fun setStatus(actor: Account, id: Long, value: EventStatus): Event? {
         val result = storage.setStatus(id, value) ?: return null
+        if (value == EventStatus.CANCELED) release(actor, result)
         notify { it.statusChanged(actor, result) }
         updateSearch(actor, result, ChangeType.UPDATED)
         return result
@@ -132,6 +149,7 @@ class EventCrudService(
 
     fun cancel(actor: Account, id: Long, reason: String): Event? {
         val result = storage.setStatus(id, EventStatus.CANCELED) ?: return null
+        release(actor, result)
         notify { it.canceled(actor, result, reason) }
         updateSearch(actor, result, ChangeType.UPDATED)
         return result
@@ -205,6 +223,13 @@ class EventCrudService(
         return event
     }
 
+
+    fun setLocation(actor: Account, id: Long, request: LocationChangeRequest): Event? {
+        val result = storage.setHasLocation(id, true) ?: return null
+        locationCrudService.updateByEvent(actor, result, request)
+        updateSearch(actor, result, ChangeType.UPDATED)
+        return result
+    }
 
     fun setShared(account: Account, id: Long, value: PatchRequest<Boolean>): EventInfo? {
         val event = storage.get(id) ?: return null

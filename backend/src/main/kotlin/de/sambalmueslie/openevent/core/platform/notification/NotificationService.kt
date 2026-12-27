@@ -9,6 +9,7 @@ import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import de.sambalmueslie.openevent.core.platform.account.api.Profile
 import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.core.platform.notification.api.NotificationScheme
+import de.sambalmueslie.openevent.core.platform.notification.api.NotificationType
 import de.sambalmueslie.openevent.infrastructure.mail.api.Mail
 import de.sambalmueslie.openevent.infrastructure.mail.api.MailParticipant
 import de.sambalmueslie.openevent.infrastructure.mail.api.MailSender
@@ -35,22 +36,45 @@ class NotificationService(
     }
 
     fun <T> process(event: NotificationEvent<T>, additionalRecipients: Collection<AccountInfo>) {
-        val key = event.key
-        if (!moduleService.isNotificationEnabled(key)) return logger.info("[$key] module is disabled - skipping")
-        val type = typeService.findByKey(key)
-            ?: return logger.warn("Cannot find definition by $key")
-        logger.debug("[${event.key}] found type ${type.id} / ${type.key}")
-        if (!type.enabled) return logger.info("[${event.key}] notification type is disabled - skipping")
-        val template = templateService.find(type, Locale.GERMAN)
-            ?: return logger.warn("Cannot find template for type ${type.key}")
-        logger.debug("[${event.key}] found template ${template.id}")
-        val mail = renderer.render(event, template)
-        event.attachments.forEach { mail.attachments.add(it) }
+        val (type, mail) = prepare(event) ?: return
 
         notify(event, mail, additionalRecipients)
 
         val schemes = PageableSequence { schemeService.getByType(type, it) }
         schemes.forEach { processScheme(event, mail, it) }
+    }
+
+    fun <T> processPersonal(event: NotificationEvent<T>, recipient: AccountInfo) {
+        if (recipient.email.isBlank()) return logger.warn("[${event.key}] skipping recipient without email: ${recipient.id}")
+        val (_, mail) = prepare(event) ?: return
+        sender.send(mail, listOf(recipient.toParticipant()), emptyList(), single = true)
+    }
+
+    private fun <T> prepare(event: NotificationEvent<T>): Pair<NotificationType, Mail>? {
+        val key = event.key
+        if (!moduleService.isNotificationEnabled(key)) {
+            logger.info("[$key] module is disabled - skipping")
+            return null
+        }
+        val type = typeService.findByKey(key)
+        if (type == null) {
+            logger.warn("Cannot find definition by $key")
+            return null
+        }
+        logger.debug("[$key] found type ${type.id} / ${type.key}")
+        if (!type.enabled) {
+            logger.info("[$key] notification type is disabled - skipping")
+            return null
+        }
+        val template = templateService.find(type, Locale.GERMAN)
+        if (template == null) {
+            logger.warn("Cannot find template for type ${type.key}")
+            return null
+        }
+        logger.debug("[$key] found template ${template.id}")
+        val mail = renderer.render(event, template)
+        event.attachments.forEach { mail.attachments.add(it) }
+        return Pair(type, mail)
     }
 
     private fun <T> processScheme(event: NotificationEvent<T>, mail: Mail, scheme: NotificationScheme) {

@@ -150,6 +150,10 @@ class EventStorageService(
         return patchData(id) { it.setFeatured(value.value, timeProvider.now()) }
     }
 
+    override fun setHasLocation(id: Long, value: Boolean): Event? {
+        return patchData(id) { it.setHasLocation(value, timeProvider.now()) }
+    }
+
     override fun setTitle(id: Long, value: PatchRequest<String>): Event? {
         return patchData(id) { it.setTitle(value.value, timeProvider.now()) }
     }

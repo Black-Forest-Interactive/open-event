@@ -1,0 +1,92 @@
+<lib-loading-bar [reloading]="loading() || processing()"></lib-loading-bar>
+<div class="w-full max-w-[560px] mx-auto px-3 py-6 text-sm text-on-surface-variant">
+    @if (request(); as r) {
+        <article class="panel flex flex-col gap-3">
+            <div aria-live="polite" class="flex items-center gap-2 text-on-surface">
+                <mat-icon class="flex-none">{{ icon() }}</mat-icon>
+                <span class="font-medium">{{ 'room.status.' + r.status | translate }}</span>
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-xl font-semibold text-on-surface break-words">{{ r.title }}</h1>
+                <span class="break-words">{{ r.roomName }} · {{ r.siteName }}</span>
+            </div>
+            <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] leading-[18px]">
+                <div class="min-w-0">
+                    <dt>{{ 'room.group' | translate }}</dt>
+                    <dd class="font-medium text-on-surface break-words">{{ r.groupTitle }}</dd>
+                </div>
+                <div class="min-w-0">
+                    <dt>{{ 'room.by' | translate }}</dt>
+                    <dd class="font-medium text-on-surface break-words">{{ r.requestedBy }}</dd>
+                </div>
+                @if (open()) {
+                    <div class="min-w-0">
+                        <dt>{{ 'room.expires' | translate }}</dt>
+                        <dd class="font-medium text-on-surface">{{ r.expires | date: 'd. MMM yyyy' }}</dd>
+                    </div>
+                }
+                @if (r.reason) {
+                    <div class="min-w-0 col-span-2">
+                        <dt>{{ 'room.reason' | translate }}</dt>
+                        <dd class="font-medium text-on-surface break-words">{{ r.reason }}</dd>
+                    </div>
+                }
+            </dl>
+            <ul class="max-h-56 overflow-y-auto divide-y divide-outline-variant rounded-lg bg-surface" tabindex="0">
+                @for (occurrence of r.occurrences; track occurrence.start) {
+                    <li class="flex items-center justify-between gap-2 px-3 py-2">
+                        <span [class.line-through]="!occurrence.available">{{ occurrence.start | date: 'EE, d. MMM yyyy' }} · {{ occurrence.start | date: 'HH:mm' }} – {{ occurrence.finish | date: 'HH:mm' }}</span>
+                        @if (open()) {
+                            <span [class.text-error]="!occurrence.available" class="text-xs font-medium">{{ (occurrence.available ? 'room.free' : 'room.taken') | translate }}</span>
+                        }
+                    </li>
+                }
+            </ul>
+            @if (open()) {
+                @if (available() === 0) {
+                    <p class="text-xs">{{ 'room.occupied' | translate }}</p>
+                } @else if (available() < r.occurrences.length) {
+                    <p class="text-xs">{{ 'room.partlyOccupied' | translate }}</p>
+                }
+                @if (rejecting()) {
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'room.reason' | translate }}</mat-label>
+                        <textarea [formControl]="reason" matInput maxlength="255" rows="2"></textarea>
+                        <mat-hint align="end">{{ reason.value.length }}/255</mat-hint>
+                        <mat-error>{{ 'room.reasonMissing' | translate }}</mat-error>
+                    </mat-form-field>
+                }
+                <div class="flex flex-wrap justify-end gap-2">
+                    @if (rejecting()) {
+                        <button (click)="rejecting.set(false)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                        <button (click)="reject()" [disabled]="processing()" matButton="filled" type="button">
+                            <mat-icon>block</mat-icon>
+                            {{ 'room.action.reject' | translate }}
+                        </button>
+                    } @else {
+                        <button (click)="rejecting.set(true)" [disabled]="processing()" matButton="outlined" type="button">
+                            <mat-icon>block</mat-icon>
+                            {{ 'room.action.reject' | translate }}
+                        </button>
+                        <button (click)="confirm()" [disabled]="processing() || available() === 0" matButton="filled" type="button">
+                            <mat-icon>check</mat-icon>
+                            {{ 'room.action.confirm' | translate }}
+                        </button>
+                    }
+                </div>
+            }
+        </article>
+    } @else if (failed()) {
+        <div class="empty-state" role="alert">
+            @if (notFound()) {
+                <mat-icon>link_off</mat-icon>
+                <h2>{{ 'room.unavailable.title' | translate }}</h2>
+                <p>{{ 'room.unavailable.text' | translate }}</p>
+            } @else {
+                <mat-icon>cloud_off</mat-icon>
+                <h2>{{ 'event.loadFailed.title' | translate }}</h2>
+                <button (click)="reload()" matButton="filled" type="button">{{ 'event.loadFailed.retry' | translate }}</button>
+            }
+        </div>
+    }
+</div>

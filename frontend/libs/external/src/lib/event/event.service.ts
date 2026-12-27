@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { BaseService, Page } from '@open-event/shared'
 import { Observable } from 'rxjs'
-import { EventParticipationSettings, PublicEvent, PublicEventSearchRequest } from './event.api'
+import { EventParticipationSettings, PublicEvent, PublicEventSearchRequest, PublicEventVenue } from './event.api'
 import {
   ExternalParticipantAddRequest,
   ExternalParticipantChangeRequest,
@@ -22,6 +22,10 @@ export class EventService extends BaseService {
 
   getEvent(id: string): Observable<PublicEvent> {
     return this.get(id)
+  }
+
+  getVenue(id: string): Observable<PublicEventVenue> {
+    return this.get(id + '/venue')
   }
 
   search(key: string, request: PublicEventSearchRequest, page: number, size: number): Observable<Page<PublicEvent>> {

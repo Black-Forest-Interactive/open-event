@@ -10,6 +10,6 @@
 <mat-dialog-content class="!p-0 !max-h-[80vh] bg-surface">
     <lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
     @if (event(); as event) {
-        <lib-event-change (cancelled)="dialogRef.close(false)" (request)="handleRequest($event)" [addressReadAPI]="this" [audienceReadAPI]="this" [categoryReadAPI]="this" [eventReadAPI]="this" [event]="event" submitLabel="event.action.saveChanges"></lib-event-change>
+        <lib-event-change (cancelled)="dialogRef.close(false)" (request)="handleRequest($event)" [addressReadAPI]="this" [audienceReadAPI]="this" [categoryReadAPI]="this" [eventReadAPI]="this" [venueReadAPI]="venueService" [event]="event" submitLabel="event.action.saveChanges"></lib-event-change>
     }
 </mat-dialog-content>

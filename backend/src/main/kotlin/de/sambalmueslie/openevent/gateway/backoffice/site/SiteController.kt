@@ -2,6 +2,8 @@ package de.sambalmueslie.openevent.gateway.backoffice.site
 
 import de.sambalmueslie.openevent.core.base.permission.api.PermissionSetChangeRequest
 import de.sambalmueslie.openevent.core.module.site.api.SiteChangeRequest
+import de.sambalmueslie.openevent.core.module.site.room.api.RoomChangeRequest
+import de.sambalmueslie.openevent.core.module.site.venue.api.VenueChangeRequest
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication
@@ -31,6 +33,48 @@ class SiteController(private val service: SiteGuardService) {
 
     @Delete("/{id}")
     fun delete(auth: Authentication, id: Long) = service.delete(auth, id)
+
+    @Get("/{id}/room")
+    fun getRooms(auth: Authentication, id: Long) = service.getRooms(auth, id)
+
+    @Post("/{id}/room")
+    fun createRoom(auth: Authentication, id: Long, @Body request: RoomChangeRequest) = service.createRoom(auth, id, request)
+
+    @Put("/{id}/room/{roomId}")
+    fun updateRoom(auth: Authentication, id: Long, roomId: Long, @Body request: RoomChangeRequest) = service.updateRoom(auth, id, roomId, request)
+
+    @Delete("/{id}/room/{roomId}")
+    fun deleteRoom(auth: Authentication, id: Long, roomId: Long) = service.deleteRoom(auth, id, roomId)
+
+    @Get("/{id}/room/{roomId}/group")
+    fun getRoomGroups(auth: Authentication, id: Long, roomId: Long) = service.getRoomGroups(auth, id, roomId)
+
+    @Put("/{id}/room/{roomId}/group/{groupId}")
+    fun assignRoomGroup(auth: Authentication, id: Long, roomId: Long, groupId: Long) = service.assignRoomGroup(auth, id, roomId, groupId)
+
+    @Delete("/{id}/room/{roomId}/group/{groupId}")
+    fun revokeRoomGroup(auth: Authentication, id: Long, roomId: Long, groupId: Long) = service.revokeRoomGroup(auth, id, roomId, groupId)
+
+    @Get("/{id}/venue")
+    fun getVenues(auth: Authentication, id: Long) = service.getVenues(auth, id)
+
+    @Put("/{id}/room/{roomId}/venue")
+    fun updateVenue(auth: Authentication, id: Long, roomId: Long, @Body request: VenueChangeRequest) = service.updateVenue(auth, id, roomId, request)
+
+    @Delete("/{id}/room/{roomId}/venue")
+    fun deleteVenue(auth: Authentication, id: Long, roomId: Long) = service.deleteVenue(auth, id, roomId)
+
+    @Get("/{id}/room/{roomId}/venue/group")
+    fun getVenueGroups(auth: Authentication, id: Long, roomId: Long) = service.getVenueGroups(auth, id, roomId)
+
+    @Delete("/{id}/room/{roomId}/venue/group")
+    fun openVenue(auth: Authentication, id: Long, roomId: Long) = service.openVenue(auth, id, roomId)
+
+    @Put("/{id}/room/{roomId}/venue/group/{groupId}")
+    fun assignVenueGroup(auth: Authentication, id: Long, roomId: Long, groupId: Long) = service.assignVenueGroup(auth, id, roomId, groupId)
+
+    @Delete("/{id}/room/{roomId}/venue/group/{groupId}")
+    fun revokeVenueGroup(auth: Authentication, id: Long, roomId: Long, groupId: Long) = service.revokeVenueGroup(auth, id, roomId, groupId)
 
     @Get("/{id}/permission")
     fun getPermissionSets(auth: Authentication, id: Long) = service.getPermissionSets(auth, id)

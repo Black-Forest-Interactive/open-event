@@ -1,5 +1,5 @@
 import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core'
-import { PublicEvent } from '@open-event/external'
+import { PublicEvent, PublicEventVenue } from '@open-event/external'
 import { DatePipe } from '@angular/common'
 import { MatIcon } from '@angular/material/icon'
 import { TranslatePipe } from '@ngx-translate/core'
@@ -14,6 +14,7 @@ import { AvatarComponent, CategoryChipComponent, getCategoryStyle } from '@open-
 })
 export class EventInfoComponent {
   event = input.required<PublicEvent>()
+  venue = input<PublicEventVenue>()
 
   readonly title = computed(() => this.event().title)
   readonly shortText = computed(() => this.event().shortText)

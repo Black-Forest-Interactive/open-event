@@ -9,5 +9,5 @@
 </header>
 <lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
 @if (event(); as event) {
-    <lib-event-change (cancelled)="cancel()" (request)="handleRequest($event)" [addressReadAPI]="this" [audienceReadAPI]="this" [categoryReadAPI]="this" [eventReadAPI]="this" [event]="event"></lib-event-change>
+    <lib-event-change (cancelled)="cancel()" (request)="handleRequest($event)" [addressReadAPI]="this" [audienceReadAPI]="this" [categoryReadAPI]="this" [eventReadAPI]="this" [venueReadAPI]="venueReadAPI" [event]="event"></lib-event-change>
 }

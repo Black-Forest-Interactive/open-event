@@ -1,0 +1,64 @@
+<h3 class="font-medium text-on-surface">{{ 'site.venue.title' | translate }}</h3>
+@if (failed()) {
+    <div class="py-2 flex flex-wrap items-center gap-2">
+        {{ 'site.venue.message.loadFailed' | translate }}
+        <button (click)="reload()" matButton="text" type="button">{{ 'action.reload' | translate }}</button>
+    </div>
+} @else if (venue() || creating()) {
+    <form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-3 pt-3">
+        <div class="grid gap-3 items-start sm:grid-cols-[2fr_1fr]">
+            <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'site.form.name' | translate }}</mat-label>
+                <input formControlName="name" matInput maxlength="255">
+                <mat-error>{{ 'site.form.error.name' | translate }}</mat-error>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'site.form.status' | translate }}</mat-label>
+                <mat-select formControlName="status">
+                    @for (entry of statuses; track entry) {
+                        <mat-option [value]="entry">{{ 'site.status.' + entry | translate }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+        </div>
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'site.form.description' | translate }}</mat-label>
+            <textarea formControlName="description" matInput rows="2"></textarea>
+        </mat-form-field>
+        @if (confirming()) {
+            <div class="p-4 rounded-lg bg-surface-container text-on-surface" role="alert">
+                <strong class="block font-medium">{{ 'site.delete.title' | translate: { name: venue()?.name } }}</strong>
+                <p class="mt-1">{{ 'site.venue.deleteText' | translate }}</p>
+                <div class="mt-3 flex flex-wrap justify-end gap-2">
+                    <button (click)="confirming.set(false)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                    <button (click)="delete()" [disabled]="processing()" matButton="filled" type="button">{{ 'action.delete' | translate }}</button>
+                </div>
+            </div>
+        } @else {
+            <div class="flex flex-wrap justify-end gap-2">
+                @if (venue()) {
+                    <button (click)="confirming.set(true)" [disabled]="processing()" class="mr-auto" matButton="text" type="button">
+                        <mat-icon>delete</mat-icon>
+                        {{ 'site.venue.delete' | translate }}
+                    </button>
+                } @else {
+                    <button (click)="creating.set(false)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                }
+                <button [disabled]="processing()" matButton="filled" type="submit">
+                    <mat-icon>check</mat-icon>
+                    {{ 'site.venue.save' | translate }}
+                </button>
+            </div>
+        }
+    </form>
+    @if (venue()) {
+        <admin-site-room-group [roomId]="room().id" [siteId]="siteId()" class="block mt-4 pt-4 border-t border-outline-variant" scope="venue"></admin-site-room-group>
+        <admin-site-layout-list [roomId]="room().id" [siteId]="siteId()" class="block mt-4 pt-4 border-t border-outline-variant"></admin-site-layout-list>
+    }
+} @else if (!loading()) {
+    <p class="mb-2">{{ 'site.venue.hint' | translate }}</p>
+    <button (click)="creating.set(true)" matButton="outlined" type="button">
+        <mat-icon>add</mat-icon>
+        {{ 'site.venue.create' | translate }}
+    </button>
+}

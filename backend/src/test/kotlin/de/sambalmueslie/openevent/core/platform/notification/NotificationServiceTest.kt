@@ -50,6 +50,15 @@ class NotificationServiceTest {
     }
 
     @Test
+    fun personalMailReachesOnlyTheRecipient() {
+        setup(true)
+        service.processPersonal(event, recipient)
+        service.processPersonal(event, recipient.copy(email = ""))
+        verify(exactly = 1) { sender.send(any<Mail>(), listOf(MailParticipant("First Last", "user@test.de")), emptyList(), true) }
+        verify(exactly = 0) { schemeService.getByType(any(), any()) }
+    }
+
+    @Test
     fun skipsMailWhenModuleDisabled() {
         setup(true, false)
         service.process(event, listOf(recipient))

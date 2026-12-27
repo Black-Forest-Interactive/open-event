@@ -9,8 +9,14 @@ import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.api.GroupType
+import de.sambalmueslie.openevent.core.module.group.api.VenueAccess
 import de.sambalmueslie.openevent.core.module.site.SiteCrudService
 import de.sambalmueslie.openevent.core.module.site.api.SiteRole
+import de.sambalmueslie.openevent.core.module.site.room.api.RoomChangeRequest
+import de.sambalmueslie.openevent.core.module.site.room.api.RoomStatus
+import de.sambalmueslie.openevent.core.module.site.room.api.RoomType
+import de.sambalmueslie.openevent.core.module.site.venue.api.VenueChangeRequest
+import de.sambalmueslie.openevent.core.module.site.venue.api.VenueStatus
 import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.error.InvalidRequestException
@@ -128,5 +134,78 @@ class SiteGuardServiceTest : TimeBasedTest() {
 
         assertEquals(emptyList<Any>(), guard.revokeGroup(admin, site.id, permissionSet.id, group.id))
         assertFalse(siteService.hasRole(site, leader, SiteRole.GROUP_READ))
+    }
+
+    @Test
+    fun roomsAreOnlyReachableThroughTheirSite() {
+        createAccount("external-id")
+        val site = guard.create(admin, SiteTestData.createRequest())
+        val other = guard.create(admin, SiteTestData.createRequest())
+        val request = RoomChangeRequest("Kinderraum", "1.04", 1, 20, RoomType.KIDS, RoomStatus.ACTIVE, true)
+        val room = guard.createRoom(admin, site.id, request)!!
+
+        assertEquals(listOf(room), guard.getRooms(admin, site.id))
+        assertEquals(emptyList<Any>(), guard.getRooms(admin, other.id))
+        assertNull(guard.updateRoom(admin, other.id, room.id, request.copy(name = "Saal")))
+        assertNull(guard.deleteRoom(admin, other.id, room.id))
+        assertEquals(listOf(room), guard.getRooms(admin, site.id))
+
+        assertEquals(room.copy(name = "Saal"), guard.updateRoom(admin, site.id, room.id, request.copy(name = "Saal")))
+        assertEquals("Saal", guard.deleteRoom(admin, site.id, room.id)?.name)
+        assertEquals(emptyList<Any>(), guard.getRooms(admin, site.id))
+    }
+
+    @Test
+    fun venuesBelongToTheirRoom() {
+        val group = createGroup(createAccount("external-id"))
+        val site = guard.create(admin, SiteTestData.createRequest())
+        val other = guard.create(admin, SiteTestData.createRequest())
+        val room = guard.createRoom(admin, site.id, RoomChangeRequest("Saal", "", 0, 200, RoomType.OTHER, RoomStatus.ACTIVE, true))!!
+        val request = VenueChangeRequest("Saal", "Mit Empore", VenueStatus.ACTIVE)
+        assertEquals(emptyList<Any>(), guard.getVenues(admin, site.id))
+        assertNull(guard.getVenueGroups(admin, site.id, room.id))
+        assertNull(guard.deleteVenue(admin, site.id, room.id))
+        assertNull(guard.updateVenue(admin, other.id, room.id, request))
+
+        val venue = guard.updateVenue(admin, site.id, room.id, request)!!
+        assertEquals(room.id, venue.roomId)
+        val updated = guard.updateVenue(admin, site.id, room.id, request.copy(name = "Kirchsaal"))
+        assertEquals(venue.copy(name = "Kirchsaal"), updated)
+        assertEquals(listOf(updated), guard.getVenues(admin, site.id))
+        assertEquals(emptyList<Any>(), guard.getVenues(admin, other.id))
+
+        assertNull(guard.assignVenueGroup(admin, other.id, room.id, group.id))
+        assertNull(guard.assignVenueGroup(admin, site.id, room.id, -1))
+        assertEquals(VenueAccess(listOf(group), false), guard.assignVenueGroup(admin, site.id, room.id, group.id))
+        assertEquals(emptyList<Any>(), guard.getRoomGroups(admin, site.id, room.id))
+        assertNull(guard.revokeVenueGroup(admin, other.id, room.id, group.id))
+        assertEquals(VenueAccess(listOf(group), false), guard.getVenueGroups(admin, site.id, room.id))
+        assertEquals(VenueAccess(emptyList(), false), guard.revokeVenueGroup(admin, site.id, room.id, group.id))
+        guard.assignVenueGroup(admin, site.id, room.id, group.id)
+        assertNull(guard.openVenue(admin, other.id, room.id))
+        assertEquals(VenueAccess(emptyList(), false), guard.openVenue(admin, site.id, room.id))
+
+        assertNull(guard.deleteVenue(admin, other.id, room.id))
+        assertEquals(updated, guard.deleteVenue(admin, site.id, room.id))
+        assertEquals(emptyList<Any>(), guard.getVenues(admin, site.id))
+    }
+
+    @Test
+    fun groupsAreAssignedToRooms() {
+        val group = createGroup(createAccount("external-id"))
+        val site = guard.create(admin, SiteTestData.createRequest())
+        val other = guard.create(admin, SiteTestData.createRequest())
+        val room = guard.createRoom(admin, site.id, RoomChangeRequest("Kinderraum", "1.04", 1, 20, RoomType.KIDS, RoomStatus.ACTIVE, true))!!
+
+        assertNull(guard.getRoomGroups(admin, other.id, room.id))
+        assertNull(guard.assignRoomGroup(admin, other.id, room.id, group.id))
+        assertNull(guard.assignRoomGroup(admin, site.id, room.id, -1))
+        assertEquals(emptyList<Any>(), guard.getRoomGroups(admin, site.id, room.id))
+
+        assertEquals(listOf(group), guard.assignRoomGroup(admin, site.id, room.id, group.id))
+        assertNull(guard.revokeRoomGroup(admin, other.id, room.id, group.id))
+        assertEquals(listOf(group), guard.getRoomGroups(admin, site.id, room.id))
+        assertEquals(emptyList<Any>(), guard.revokeRoomGroup(admin, site.id, room.id, group.id))
+        assertEquals(emptyList<Any>(), guard.getRoomGroups(admin, site.id, room.id))
     }
 }

@@ -10,6 +10,15 @@ import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantCancelRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantStatus
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
+import de.sambalmueslie.openevent.core.module.group.api.Group
+import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
+import de.sambalmueslie.openevent.core.module.group.api.GroupType
+import de.sambalmueslie.openevent.core.module.group.booking.notification.RoomBookingContent
+import de.sambalmueslie.openevent.core.module.site.api.Site
+import de.sambalmueslie.openevent.core.module.site.api.SiteStatus
+import de.sambalmueslie.openevent.core.module.site.room.api.Room
+import de.sambalmueslie.openevent.core.module.site.room.api.RoomStatus
+import de.sambalmueslie.openevent.core.module.site.room.api.RoomType
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import de.sambalmueslie.openevent.core.platform.notification.api.NotificationTemplate
@@ -77,6 +86,23 @@ class MailTemplateRenderTest {
     fun removedWithoutCancelMessage() {
         val html = render("registration.participant.removed.html", RegistrationEventContent(event, registration, participant, location))
         assertFalse(html.contains(">Nachricht<"))
+    }
+
+    @Test
+    fun roomBookingMailsContainDatesAndLink() {
+        val room = Room(1, 1, "Saal", "", 0, 200, RoomType.OTHER, RoomStatus.ACTIVE, true)
+        val site = Site(1, "Gemeindehaus", "", SiteStatus.ACTIVE, "", 1)
+        val group = Group(1, GroupType.TEAM, "Kigoteam", "", "", GroupStatus.ACTIVE, 1)
+        val content = RoomBookingContent(room, site, group, "Paula Participant", "Probe", "Umbau <b>", listOf("Montag"), listOf("Dienstag"), "Mittwoch", "https://test/room/abc")
+        val requested = render("room.booking.requested.html", content)
+        listOf("href=\"https://test/room/abc\"", "Montag", "Mittwoch", "Paula Participant", "Saal, Gemeindehaus").forEach { assertTrue(requested.contains(it), it) }
+        assertTrue(render("room.booking.confirmed.html", content).contains("Dienstag"))
+        assertFalse(render("room.booking.confirmed.html", content.copy(occupiedDates = emptyList())).contains("schon belegt"))
+        assertTrue(render("room.booking.rejected.html", content).contains("Umbau &lt;b&gt;"))
+        listOf("requested", "confirmed", "rejected", "expired", "canceled").forEach { key ->
+            val html = render("room.booking.$key.html", content)
+            assertFalse(html.contains("\$content") || html.contains("\${") || html.contains("#foreach") || html.contains("#end"), key)
+        }
     }
 
     @Test

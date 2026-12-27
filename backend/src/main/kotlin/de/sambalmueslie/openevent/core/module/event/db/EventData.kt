@@ -118,6 +118,12 @@ data class EventData(
         return this
     }
 
+    fun setHasLocation(value: Boolean, timestamp: LocalDateTime): EventData {
+        hasLocation = value
+        updated = timestamp
+        return this
+    }
+
     fun setTitle(value: String, timestamp: LocalDateTime): EventData {
         this.title = value
         updated = timestamp

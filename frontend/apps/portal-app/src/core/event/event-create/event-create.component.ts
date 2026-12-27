@@ -10,10 +10,21 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { DateTime } from 'luxon'
-import { AddressChangeRequest, EventChangeRequest, LocationChangeRequest, RegistrationChangeRequest } from '@open-event/core'
-import { AccountService, AddressService, AudienceService, CategoryService, EventService } from '@open-event/portal'
+import { AddressChangeRequest, EventChangeRequest, RegistrationChangeRequest } from '@open-event/core'
+import { AccountService, AddressService, AudienceService, CategoryService } from '@open-event/portal'
 import { toPromise, TourService } from '@open-event/shared'
-import { CategoryChipComponent, EventChangeContactComponent, EventChangeGeneralComponent, EventChangeLocationComponent, EventChangeRegistrationComponent, toContactChangeRequest } from '@open-event/ui'
+import {
+  CategoryChipComponent,
+  EventChangeContactComponent,
+  EventChangeGeneralComponent,
+  EventChangeLocationComponent,
+  EventChangeRegistrationComponent,
+  EventLocationValue,
+  toContactChangeRequest,
+  toEventVenueChangeRequest,
+  toLocationChangeRequest
+} from '@open-event/ui'
+import { EventVenueService } from '../event-venue.service'
 import { eventCreateTours } from './event-create.tour'
 
 interface WizardSummary {
@@ -48,7 +59,7 @@ interface WizardSummary {
   styleUrl: './event-create.component.scss'
 })
 export class EventCreateComponent {
-  private service = inject(EventService)
+  readonly venueService = inject(EventVenueService)
   private addressService = inject(AddressService)
   private categoryService = inject(CategoryService)
   private audienceService = inject(AudienceService)
@@ -170,13 +181,13 @@ export class EventCreateComponent {
     if (!request) return
     this.saving.set(true)
     this.saveNewAddress(value.location)
-    this.service.create(request).subscribe({
+    this.venueService.create({ request, venue: toEventVenueChangeRequest(value.location) }).subscribe({
       next: () => {
         this.translate.get('event.message.create.saved').subscribe((t) => this.toast.success(t))
         this.router.navigate(['/event/own']).then()
       },
-      error: () => {
-        this.translate.get('event.message.create.failed').subscribe((t) => this.toast.error(t))
+      error: (error) => {
+        this.translate.get(this.venueService.getErrorKey(error, 'event.message.create.failed')).subscribe((t) => this.toast.error(t))
         this.saving.set(false)
       }
     })
@@ -185,7 +196,6 @@ export class EventCreateComponent {
   private buildSummary(): WizardSummary {
     const value = this.fg.value
     const general = value.general ?? {}
-    const location = value.location ?? {}
     const registration = value.registration ?? {}
 
     const locale = this.translate.currentLang() || 'de'
@@ -199,13 +209,21 @@ export class EventCreateComponent {
       title: general.title ?? '',
       shortText: general.shortText ?? '',
       dateLine,
-      locationLine: `${location.street ?? ''} ${location.streetNumber ?? ''}, ${location.zip ?? ''} ${location.city ?? ''}`,
+      locationLine: this.buildLocationLine(value.location),
       maxGuests: registration.maxGuestAmount ?? 0,
       audienceNames: this.allAudiences().filter((a) => selectedAudiences.includes(a.id)).map((a) => a.name).join(', '),
       categoryNames: this.allCategories().filter((c) => selectedCategories.includes(c.id)).map((c) => c.name),
       tagsLine: ((registration.tags ?? []) as string[]).join(' · '),
       shared: registration.shared ?? false
     }
+  }
+
+  private buildLocationLine(value: EventLocationValue): string {
+    const location = toLocationChangeRequest(value)
+    const address = `${location.street} ${location.streetNumber}, ${location.zip} ${location.city}`
+    if (value.addressMode !== 'venue' || !value.venue) return address
+    const layout = value.venue.layouts.find((l) => l.id === value.layoutId)
+    return [value.venue.venue.name, layout?.name, address].filter((s) => !!s).join(' · ')
   }
 
   private saveNewAddress(location: any) {
@@ -222,7 +240,7 @@ export class EventCreateComponent {
     const end = this.createDateTime(value.general.endTime, value.general.startDate)
     if (!start || !end) return undefined
 
-    const location = new LocationChangeRequest(value.location.street, value.location.streetNumber, value.location.zip, value.location.city, value.location.country, value.location.additionalInfo, 0.0, 0.0, -1)
+    const location = toLocationChangeRequest(value.location)
     const registration = new RegistrationChangeRequest(value.registration.maxGuestAmount, value.registration.interestedAllowed, value.registration.ticketsEnabled)
 
     return new EventChangeRequest(

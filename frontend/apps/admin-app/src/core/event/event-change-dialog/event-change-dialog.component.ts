@@ -1,11 +1,12 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core'
-import { AccountService, AddressService, AudienceService, CategoryService, EventService } from '@open-event/admin'
+import { AccountService, AddressService, AudienceService, CategoryService, EventService, EventVenueService } from '@open-event/admin'
 import { MAT_DIALOG_DATA, MatDialogContent, MatDialogRef } from '@angular/material/dialog'
-import { Address, AddressReadAPI, Audience, AudienceReadAPI, Category, CategoryReadAPI, Event, EventChangeRequest, EventInfo, EventReadAPI } from '@open-event/core'
-import { AccountDisplayNamePipe, EventChangeComponent } from '@open-event/ui'
+import { Address, AddressReadAPI, Audience, AudienceReadAPI, Category, CategoryReadAPI, Event, EventChange, EventChangeRequest, EventInfo, EventReadAPI } from '@open-event/core'
+import { AccountDisplayNamePipe, EventChangeComponent, EventVenueChangeService } from '@open-event/ui'
 import { Observable } from 'rxjs'
 import { Page } from '@open-event/shared'
-import { TranslatePipe } from '@ngx-translate/core'
+import { TranslatePipe, TranslateService } from '@ngx-translate/core'
+import { HotToastService } from '@ngxpert/hot-toast'
 
 @Component({
   selector: 'admin-event-change-dialog',
@@ -22,6 +23,10 @@ export class EventChangeDialogComponent implements AddressReadAPI, AudienceReadA
   private addressService = inject(AddressService)
   private categoryService = inject(CategoryService)
   private audienceService = inject(AudienceService)
+  private changeService = inject(EventVenueChangeService)
+  private translate = inject(TranslateService)
+  private toast = inject(HotToastService)
+  readonly venueAPI = inject(EventVenueService).forOwner(this.data.owner.id)
 
   getAllAddresses(page: number, size: number): Observable<Page<Address>> {
     return this.accountService.getAddress(this.data.owner.id, page, size)
@@ -62,11 +67,13 @@ export class EventChangeDialogComponent implements AddressReadAPI, AudienceReadA
     this.dialogRef.close(false)
   }
 
-  handleRequest(request: EventChangeRequest | undefined) {
-    if (!request) return this.onCancelClick()
-    this.service.updateEvent(this.data.id, request).subscribe({
+  handleRequest(change: EventChange, component: EventChangeComponent) {
+    this.changeService.update(this.venueAPI, this.data.id, change).subscribe({
       next: () => this.dialogRef.close(true),
-      error: () => this.dialogRef.close(true)
+      error: (error) => {
+        this.translate.get(this.changeService.getErrorKey(error, 'event.message.change.failed')).subscribe((msg) => this.toast.error(msg))
+        component.finishLoading()
+      }
     })
   }
 }

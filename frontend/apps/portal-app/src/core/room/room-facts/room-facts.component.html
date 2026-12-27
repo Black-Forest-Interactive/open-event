@@ -1,0 +1,26 @@
+<div class="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+    @if (room().label) {
+        <span class="flex items-center gap-1 min-w-0">
+            <mat-icon class="flex-none" style="font-size: 16px; width: 16px; height: 16px">tag</mat-icon>
+            <span class="min-w-0 break-words">{{ room().label }}</span>
+        </span>
+    }
+    @if (floorKey(); as key) {
+        <span class="flex items-center gap-1 min-w-0">
+            <mat-icon class="flex-none" style="font-size: 16px; width: 16px; height: 16px">stairs</mat-icon>
+            {{ key | translate: { level: floorLevel() } }}
+        </span>
+    }
+    @if (room().capacity !== null) {
+        <span class="flex items-center gap-1 min-w-0">
+            <mat-icon class="flex-none" style="font-size: 16px; width: 16px; height: 16px">group</mat-icon>
+            {{ (room().capacity === 1 ? 'room.seat' : 'room.seats') | translate: { count: room().capacity } }}
+        </span>
+    }
+    @if (room().confirmationRequired) {
+        <span class="flex items-center gap-1 min-w-0">
+            <mat-icon class="flex-none" style="font-size: 16px; width: 16px; height: 16px">how_to_reg</mat-icon>
+            {{ 'room.confirmationRequired' | translate }}
+        </span>
+    }
+</div>

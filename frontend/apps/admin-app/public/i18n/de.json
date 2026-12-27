@@ -64,10 +64,15 @@
       "startTime": "Begin",
       "endTime": "Ende",
       "address": {
-        "saved": "Gespeicherte Adresse",
-        "new": "Neue Adresse",
+        "new": "Neue Adresse eingeben",
         "save": "Adresse speichern",
-        "saveHint": "Die neue Adresse wird zu deinen gespeicherten Adressen hinzugefügt."
+        "saveHint": "Die neue Adresse wird zu deinen gespeicherten Adressen hinzugefügt.",
+        "title": "Veranstaltungsort",
+        "newHint": "Für einen Ort, den du noch nicht gespeichert hast",
+        "venueHint": "Die Veranstaltung übernimmt die Adresse des Venues. Der Raum wird im Namen des Veranstalters gebucht oder angefragt. Hat er schon eine passende Buchung, wird sie übernommen.",
+        "layout": "Layout",
+        "noLayout": "Ohne Layout",
+        "group": "Buchen für Gruppe"
       },
       "street": "Straße",
       "nr": "Nr",
@@ -178,7 +183,9 @@
       "registration": "Anmeldungen",
       "history": "Protokoll",
       "announcements": "Ankündigungen",
-      "capacity": "Plätze"
+      "capacity": "Plätze",
+      "roomBooking": "Raumbuchung",
+      "roomBookingReason": "Grund: {{reason}}"
     },
     "message": {
       "create": {
@@ -189,7 +196,12 @@
         "succeed": "Veranstaltung wurde abgesagt"
       },
       "error": "Ein unerwarteter Fehler ist aufgetreten",
-      "noAnnouncements": "Noch keine Ankündigungen."
+      "noAnnouncements": "Noch keine Ankündigungen.",
+      "change": {
+        "failed": "Die Änderungen konnten nicht gespeichert werden"
+      },
+      "venueFailed": "Die Veranstaltung ist gespeichert, das Venue konnte aber nicht zugeordnet werden.",
+      "roomOccupied": "Der Raum ist zu dieser Zeit schon belegt. Es wurde nichts gespeichert."
     },
     "status": {
       "DRAFT": "Entwurf",
@@ -650,6 +662,15 @@
           "confirmed": "Anfrage im Hauskreis angenommen",
           "rejected": "Anfrage im Hauskreis abgelehnt"
         }
+      },
+      "room": {
+        "booking": {
+          "requested": "Neue Raumanfrage",
+          "confirmed": "Raumbuchung freigegeben",
+          "rejected": "Raumbuchung abgelehnt",
+          "expired": "Raumanfrage abgelaufen",
+          "canceled": "Raumbuchung storniert"
+        }
       }
     },
     "table": {
@@ -1085,6 +1106,9 @@
       "group": {
         "title": "Hauskreise"
       },
+      "room": {
+        "title": "Räume"
+      },
       "account": {
         "type": "Benutzerprofil"
       },
@@ -1124,7 +1148,7 @@
     },
     "delete": {
       "title": "„{{ name }}“ löschen?",
-      "text": "Die Adresse und alle Berechtigungen dieser Site werden mit gelöscht."
+      "text": "Die Adresse, alle Räume und alle Berechtigungen dieser Site werden mit gelöscht."
     },
     "message": {
       "empty": "Noch keine Site angelegt.",
@@ -1140,6 +1164,13 @@
       "group": {
         "read": "Gruppen ansehen",
         "manage": "Gruppen verwalten"
+      },
+      "room": {
+        "book": "Räume buchen",
+        "manage": "Raumbuchungen verwalten"
+      },
+      "venue": {
+        "manage": "Venues verwalten"
       }
     },
     "permission": {
@@ -1171,6 +1202,189 @@
         "deleteFailed": "Set konnte nicht gelöscht werden",
         "assignFailed": "Die Zuordnung konnte nicht geändert werden"
       }
+    },
+    "room": {
+      "title": "Räume",
+      "create": "Raum anlegen",
+      "seats": "{{ count }} Plätze",
+      "deleteText": "Der Raum wird endgültig gelöscht, auch sein Venue. Wird er nur nicht mehr genutzt, kannst du ihn stattdessen archivieren.",
+      "type": {
+        "MEETING": "Besprechungsraum",
+        "KIDS": "Kinderraum",
+        "OTHER": "Sonstiger Raum"
+      },
+      "floor": {
+        "ground": "Erdgeschoss",
+        "upper": "{{ level }}. Obergeschoss",
+        "basement": "{{ level }}. Untergeschoss"
+      },
+      "form": {
+        "name": "Name",
+        "label": "Raumnummer",
+        "floor": "Etage",
+        "capacity": "Plätze",
+        "type": "Art",
+        "hint": {
+          "floor": "0 = Erdgeschoss, -1 = Untergeschoss"
+        },
+        "error": {
+          "floor": "Bitte eine ganze Zahl von -99 bis 999 angeben",
+          "capacity": "Bitte eine ganze Zahl ab 0 angeben"
+        },
+        "confirmationRequired": "Buchungen müssen bestätigt werden"
+      },
+      "message": {
+        "empty": "Noch kein Raum angelegt.",
+        "loadFailed": "Räume konnten nicht geladen werden.",
+        "saved": "Raum gespeichert",
+        "saveFailed": "Raum konnte nicht gespeichert werden",
+        "deleted": "Raum gelöscht",
+        "deleteFailed": "Raum konnte nicht gelöscht werden"
+      },
+      "group": {
+        "title": "Gruppen, die buchen dürfen",
+        "hint": "Buchen kann, wer aktiv in einer dieser Gruppen ist und die Rolle „Räume buchen“ hat.",
+        "empty": "Noch keine Gruppe zugeordnet. So kann niemand den Raum buchen.",
+        "inactive": "Nicht aktiv, kann nicht buchen",
+        "message": {
+          "loadFailed": "Die Gruppen konnten nicht geladen werden.",
+          "assignFailed": "Die Zuordnung konnte nicht geändert werden"
+        }
+      }
+    },
+    "venue": {
+      "title": "Venue",
+      "hint": "Lege ein Venue an, wenn in diesem Raum Veranstaltungen stattfinden sollen.",
+      "create": "Venue anlegen",
+      "save": "Venue speichern",
+      "delete": "Venue löschen",
+      "deleteText": "Das Venue wird endgültig gelöscht. Der Raum bleibt bestehen.",
+      "message": {
+        "loadFailed": "Das Venue konnte nicht geladen werden.",
+        "saved": "Venue gespeichert",
+        "saveFailed": "Venue konnte nicht gespeichert werden",
+        "deleted": "Venue gelöscht",
+        "deleteFailed": "Venue konnte nicht gelöscht werden"
+      },
+      "group": {
+        "title": "Gruppen, die das Venue nutzen dürfen",
+        "hint": "Ohne Gruppe ist das Venue für alle offen. Mit Gruppen dürfen es nur deren aktive Mitglieder nutzen.",
+        "empty": "Für alle offen.",
+        "inactive": "Nicht aktiv, gibt keinen Zugriff",
+        "message": {
+          "loadFailed": "Die Gruppen konnten nicht geladen werden.",
+          "assignFailed": "Die Zuordnung konnte nicht geändert werden"
+        },
+        "locked": "Gesperrt, weil die zuletzt zugeordnete Gruppe gelöscht wurde. Füge eine andere Gruppe hinzu oder öffne das Venue für alle.",
+        "open": "Für alle öffnen"
+      }
+    },
+    "layout": {
+      "title": "Layouts",
+      "create": "Layout anlegen",
+      "edit": "Layout bearbeiten",
+      "empty": "Noch kein Layout angelegt.",
+      "default": "Standard",
+      "isDefault": "{{ name }} ist das Standard-Layout",
+      "setDefault": "{{ name }} als Standard festlegen",
+      "copyTitle": "{{ name }} kopieren",
+      "copyName": "{{ name }} (Kopie)",
+      "delete": "{{ name }} löschen",
+      "deleteText": "Das Layout wird mit allen Blöcken und Plätzen endgültig gelöscht.",
+      "leave": {
+        "title": "Ungespeicherte Änderungen verwerfen?",
+        "text": "Deine Änderungen am Layout sind noch nicht gespeichert.",
+        "discard": "Verwerfen",
+        "stay": "Weiter bearbeiten"
+      },
+      "block": {
+        "title": "Blöcke",
+        "empty": "Noch kein Block. Füge einen Sitzblock oder einen Stehbereich hinzu.",
+        "accessible": "Barrierefrei erreichbar",
+        "up": "{{ name }} nach oben",
+        "down": "{{ name }} nach unten",
+        "type": {
+          "SEATED": "Sitzblock",
+          "STANDING": "Stehbereich"
+        },
+        "name": {
+          "SEATED": "Block {{ number }}",
+          "STANDING": "Stehbereich {{ number }}"
+        }
+      },
+      "row": {
+        "title": "Reihen",
+        "label": "Reihe {{ label }}",
+        "empty": "Noch keine Reihen.",
+        "sizeOf": "Plätze in Reihe {{ label }}",
+        "fewer": "Reihe {{ label }}: ein Platz weniger",
+        "more": "Reihe {{ label }}: ein Platz mehr",
+        "remove": "Reihe {{ label }} entfernen",
+        "add": "Reihen hinzufügen",
+        "first": "Erste Reihe",
+        "count": "Anzahl Reihen",
+        "size": "Plätze je Reihe",
+        "range": "Reihe {{ first }} bis {{ last }} mit je {{ size }} Plätzen",
+        "create": "Hinzufügen",
+        "error": {
+          "label": "Bitte Buchstaben (A, AA) oder eine Zahl angeben",
+          "exists": "Mindestens eine dieser Reihen gibt es schon"
+        }
+      },
+      "seat": {
+        "title": "Platzart",
+        "label": "Reihe {{ row }}, Platz {{ number }}: {{ type }}",
+        "type": {
+          "BOOKABLE": "Buchbar",
+          "WHEELCHAIR": "Rollstuhl",
+          "USHER": "Ordnungsdienst",
+          "BLOCKED": "Gesperrt"
+        }
+      },
+      "preview": {
+        "hint": "Wähle eine Platzart und klicke dann auf die Plätze, die sie bekommen sollen.",
+        "front": "Vorne",
+        "standing": "{{ count }} Stehplätze",
+        "empty": "Hier erscheinen die Blöcke."
+      },
+      "message": {
+        "loadFailed": "Das Layout konnte nicht geladen werden.",
+        "saved": "Layout gespeichert",
+        "saveFailed": "Layout konnte nicht gespeichert werden",
+        "deleted": "Layout gelöscht",
+        "deleteFailed": "Layout konnte nicht gelöscht werden"
+      },
+      "view": {
+        "title": "Ansicht",
+        "seats": "Plätze",
+        "floor": "Raumplan"
+      },
+      "floor": {
+        "hint": "Ziehe die Blöcke an ihren Platz. Mit den Pfeiltasten geht es auch, mit Umschalt in kleinen Schritten.",
+        "block": "{{ name }}, Position {{ x }}, {{ y }}, Drehung {{ rotation }} Grad",
+        "zoomIn": "Vergrößern",
+        "zoomOut": "Verkleinern",
+        "zoomFit": "An Breite anpassen",
+        "rotation": "Drehung in Grad",
+        "rotateLeft": "Nach links drehen",
+        "rotateRight": "Nach rechts drehen",
+        "image": "Bild des Raumplans",
+        "imageFailed": "Das Bild konnte nicht geladen werden. Bitte prüfe die Adresse.",
+        "opacity": "Deckkraft in %",
+        "scale": "Größe in %",
+        "x": "Abstand von links",
+        "y": "Abstand von oben",
+        "reset": "Bild zurücksetzen"
+      }
+    }
+  },
+  "room": {
+    "status": {
+      "REQUESTED": "Angefragt",
+      "CONFIRMED": "Gebucht",
+      "REJECTED": "Abgelehnt",
+      "EXPIRED": "Abgelaufen",
+      "CANCELED": "Storniert"
     }
   }
 }

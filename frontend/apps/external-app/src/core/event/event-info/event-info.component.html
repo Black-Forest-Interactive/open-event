@@ -35,8 +35,14 @@
                     <mat-icon>pin_drop</mat-icon>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="text-sm font-semibold truncate">{{ zip() }} {{ city() }}</span>
-                    <span class="text-xs text-on-surface-variant truncate">{{ country() }}</span>
+                    @if (venue(); as v) {
+                        <span class="text-sm font-semibold break-words" data-testid="event-venue">{{ v.name }}</span>
+                        <span class="text-xs text-on-surface-variant break-words" data-testid="event-venue-room">{{ v.site }} · {{ v.room }}@if (v.roomLabel) { ({{ v.roomLabel }}) }</span>
+                        <span class="text-xs text-on-surface-variant break-words">{{ zip() }} {{ city() }}, {{ country() }}</span>
+                    } @else {
+                        <span class="text-sm font-semibold truncate">{{ zip() }} {{ city() }}</span>
+                        <span class="text-xs text-on-surface-variant truncate">{{ country() }}</span>
+                    }
                 </div>
             </div>
         }

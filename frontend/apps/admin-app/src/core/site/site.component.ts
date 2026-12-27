@@ -6,6 +6,7 @@ import { MatIcon } from '@angular/material/icon'
 import { MatInput } from '@angular/material/input'
 import { MatPaginator, PageEvent } from '@angular/material/paginator'
 import { MatSelectModule } from '@angular/material/select'
+import { ActivatedRoute } from '@angular/router'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { SiteService } from '@open-event/admin'
@@ -15,6 +16,7 @@ import { AddressChangeComponent } from '@open-event/ui'
 import { BoardComponent, BoardToolbarActions } from '../../shared/board/board.component'
 import { getErrorKey } from './site-error'
 import { SitePermissionListComponent } from './site-permission-list/site-permission-list.component'
+import { SiteRoomListComponent } from './site-room-list/site-room-list.component'
 
 @Component({
   selector: 'admin-site',
@@ -31,7 +33,8 @@ import { SitePermissionListComponent } from './site-permission-list/site-permiss
     BoardComponent,
     BoardToolbarActions,
     AddressChangeComponent,
-    SitePermissionListComponent
+    SitePermissionListComponent,
+    SiteRoomListComponent
   ],
   changeDetection: ChangeDetectionStrategy.Eager
 })
@@ -42,6 +45,9 @@ export class SiteComponent {
   private fb = inject(FormBuilder).nonNullable
   private addressForm = viewChild(AddressChangeComponent)
 
+  private query = inject(ActivatedRoute).snapshot.queryParamMap
+
+  readonly returned = { site: Number(this.query.get('site')), room: Number(this.query.get('room')) }
   readonly statuses = SITE_STATUS
   readonly fg = this.fb.group({
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
@@ -78,6 +84,11 @@ export class SiteComponent {
   readonly totalSize = computed(() => this.result()?.totalSize ?? 0)
   readonly address = computed(() => (this.addressResource.hasValue() ? this.addressResource.value() : undefined))
   readonly addressError = this.addressResource.error
+
+  constructor() {
+    if (this.returned.site)
+      this.service.getSite(this.returned.site).subscribe({ next: (site) => !this.editing() && this.edit(site), error: () => this.toast.error(this.translate.instant('site.message.loadFailed')) })
+  }
 
   reload() {
     this.dataResource.reload()

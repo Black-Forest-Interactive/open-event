@@ -1,4 +1,4 @@
-import { Component, computed, inject, resource, ChangeDetectionStrategy } from '@angular/core'
+import { Component, computed, inject, resource, viewChild, ChangeDetectionStrategy } from '@angular/core'
 import { Observable } from 'rxjs'
 import { MAT_DIALOG_DATA, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog'
 import { MatBottomSheet } from '@angular/material/bottom-sheet'
@@ -6,10 +6,25 @@ import { MatIcon } from '@angular/material/icon'
 import { MatIconButton } from '@angular/material/button'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
-import { Address, AddressChangeRequest, AddressReadAPI, Audience, AudienceReadAPI, Category, CategoryReadAPI, Event, EventChangeRequest, EventContact, EventInfo, EventReadAPI } from '@open-event/core'
+import {
+  Address,
+  AddressChangeRequest,
+  AddressReadAPI,
+  Audience,
+  AudienceReadAPI,
+  Category,
+  CategoryReadAPI,
+  Event,
+  EventChange,
+  EventChangeRequest,
+  EventContact,
+  EventInfo,
+  EventReadAPI
+} from '@open-event/core'
 import { AddressService, AudienceService, CategoryService, EventService } from '@open-event/portal'
 import { LoadingBarComponent, Page, toPromise } from '@open-event/shared'
 import { EventChangeComponent } from '@open-event/ui'
+import { EventVenueService } from '../event-venue.service'
 import { EventBroadcastSheetComponent } from '../../announcement/event-broadcast-sheet/event-broadcast-sheet.component'
 
 @Component({
@@ -22,6 +37,7 @@ export class EventEditDialogComponent implements AddressReadAPI, AudienceReadAPI
   private eventData = inject<{ id: number }>(MAT_DIALOG_DATA)
   readonly dialogRef = inject(MatDialogRef<EventEditDialogComponent>)
   private service = inject(EventService)
+  readonly venueService = inject(EventVenueService)
   private addressService = inject(AddressService)
   private categoryService = inject(CategoryService)
   private audienceService = inject(AudienceService)
@@ -33,6 +49,7 @@ export class EventEditDialogComponent implements AddressReadAPI, AudienceReadAPI
     loader: (p) => toPromise(this.service.getEventInfo(this.eventData.id), p.abortSignal)
   })
 
+  private form = viewChild(EventChangeComponent)
   readonly event = computed(() => this.infoResource.value()?.event)
   readonly reloading = this.infoResource.isLoading
   private participantCount = computed(() => this.infoResource.value()?.registration?.participants?.length ?? 0)
@@ -52,10 +69,10 @@ export class EventEditDialogComponent implements AddressReadAPI, AudienceReadAPI
   }
   create(request: EventChangeRequest): Observable<Event> { return this.service.create(request) }
 
-  handleRequest(request: EventChangeRequest) {
+  handleRequest(change: EventChange) {
     const event = this.event()
     if (!event) return
-    this.service.update(event.id, request).subscribe({
+    this.venueService.update(event.id, change).subscribe({
       next: (value) => {
         this.translateService.get('event.message.update.succeed').subscribe((msg) => {
           this.toastService.success(msg)
@@ -69,7 +86,10 @@ export class EventEditDialogComponent implements AddressReadAPI, AudienceReadAPI
           this.dialogRef.close(true)
         })
       },
-      error: () => this.translateService.get('event.message.update.failed').subscribe((msg) => this.toastService.error(msg))
+      error: (error) => {
+        this.form()?.finishLoading()
+        this.translateService.get(this.venueService.getErrorKey(error, 'event.message.update.failed')).subscribe((msg) => this.toastService.error(msg))
+      }
     })
   }
 }

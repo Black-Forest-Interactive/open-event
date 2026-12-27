@@ -64,10 +64,15 @@
       "startTime": "Start Time",
       "endTime": "End Time",
       "address": {
-        "saved": "Saved address",
-        "new": "New address",
+        "new": "Enter a new address",
         "save": "Save address",
-        "saveHint": "The new address will be added to your saved addresses."
+        "saveHint": "The new address will be added to your saved addresses.",
+        "title": "Event location",
+        "newHint": "For a place you have not saved yet",
+        "venueHint": "The event uses the address of the venue. The room is booked or requested on behalf of the host. A matching existing booking of the host is used.",
+        "layout": "Layout",
+        "noLayout": "No layout",
+        "group": "Book for group"
       },
       "street": "Street",
       "nr": "Nr",
@@ -178,7 +183,9 @@
       "registration": "Registration",
       "history": "History",
       "announcements": "Announcements",
-      "capacity": "Capacity"
+      "capacity": "Capacity",
+      "roomBooking": "Room booking",
+      "roomBookingReason": "Reason: {{reason}}"
     },
     "message": {
       "create": {
@@ -189,7 +196,12 @@
         "succeed": "Event has been cancelled"
       },
       "error": "An unexpected error occurred",
-      "noAnnouncements": "No announcements yet."
+      "noAnnouncements": "No announcements yet.",
+      "change": {
+        "failed": "The changes could not be saved"
+      },
+      "venueFailed": "The event was saved, but the venue could not be assigned.",
+      "roomOccupied": "The room is already booked at this time. Nothing was saved."
     },
     "status": {
       "DRAFT": "Draft",
@@ -664,6 +676,15 @@
           "confirmed": "Home group request accepted",
           "rejected": "Home group request declined"
         }
+      },
+      "room": {
+        "booking": {
+          "requested": "New room request",
+          "confirmed": "Room booking approved",
+          "rejected": "Room booking declined",
+          "expired": "Room request expired",
+          "canceled": "Room booking canceled"
+        }
       }
     },
     "table": {
@@ -1085,6 +1106,9 @@
       "group": {
         "title": "Home groups"
       },
+      "room": {
+        "title": "Rooms"
+      },
       "account": {
         "type": "Account"
       },
@@ -1124,7 +1148,7 @@
     },
     "delete": {
       "title": "Delete “{{ name }}”?",
-      "text": "The address and all permissions of this site will be deleted as well."
+      "text": "The address, all rooms and all permissions of this site will be deleted as well."
     },
     "message": {
       "empty": "No site created yet.",
@@ -1140,6 +1164,13 @@
       "group": {
         "read": "View groups",
         "manage": "Manage groups"
+      },
+      "room": {
+        "book": "Book rooms",
+        "manage": "Manage room bookings"
+      },
+      "venue": {
+        "manage": "Manage venues"
       }
     },
     "permission": {
@@ -1171,6 +1202,189 @@
         "deleteFailed": "Set could not be deleted",
         "assignFailed": "The assignment could not be changed"
       }
+    },
+    "room": {
+      "title": "Rooms",
+      "create": "Create room",
+      "seats": "{{ count }} seats",
+      "deleteText": "The room and its venue will be deleted permanently. If it is just no longer in use, you can archive it instead.",
+      "type": {
+        "MEETING": "Meeting room",
+        "KIDS": "Kids room",
+        "OTHER": "Other room"
+      },
+      "floor": {
+        "ground": "Ground floor",
+        "upper": "Floor {{ level }}",
+        "basement": "Basement {{ level }}"
+      },
+      "form": {
+        "name": "Name",
+        "label": "Room number",
+        "floor": "Floor",
+        "capacity": "Seats",
+        "type": "Type",
+        "hint": {
+          "floor": "0 = ground floor, -1 = basement"
+        },
+        "error": {
+          "floor": "Please enter a whole number from -99 to 999",
+          "capacity": "Please enter a whole number from 0"
+        },
+        "confirmationRequired": "Bookings must be confirmed"
+      },
+      "message": {
+        "empty": "No room created yet.",
+        "loadFailed": "Rooms could not be loaded.",
+        "saved": "Room saved",
+        "saveFailed": "Room could not be saved",
+        "deleted": "Room deleted",
+        "deleteFailed": "Room could not be deleted"
+      },
+      "group": {
+        "title": "Groups that can book",
+        "hint": "Active members of these groups who have the role “Book rooms” can book.",
+        "empty": "No group assigned yet. Nobody can book this room.",
+        "inactive": "Not active, cannot book",
+        "message": {
+          "loadFailed": "The groups could not be loaded.",
+          "assignFailed": "The assignment could not be changed"
+        }
+      }
+    },
+    "venue": {
+      "title": "Venue",
+      "hint": "Create a venue if events should take place in this room.",
+      "create": "Create venue",
+      "save": "Save venue",
+      "delete": "Delete venue",
+      "deleteText": "The venue will be deleted permanently. The room remains.",
+      "message": {
+        "loadFailed": "The venue could not be loaded.",
+        "saved": "Venue saved",
+        "saveFailed": "Venue could not be saved",
+        "deleted": "Venue deleted",
+        "deleteFailed": "Venue could not be deleted"
+      },
+      "group": {
+        "title": "Groups that can use the venue",
+        "hint": "Without a group the venue is open to everyone. With groups only their active members can use it.",
+        "empty": "Open to everyone.",
+        "inactive": "Not active, grants no access",
+        "message": {
+          "loadFailed": "The groups could not be loaded.",
+          "assignFailed": "The assignment could not be changed"
+        },
+        "locked": "Locked because the last assigned group was deleted. Add another group or open the venue to everyone.",
+        "open": "Open to everyone"
+      }
+    },
+    "layout": {
+      "title": "Layouts",
+      "create": "Create layout",
+      "edit": "Edit layout",
+      "empty": "No layout created yet.",
+      "default": "Default",
+      "isDefault": "{{ name }} is the default layout",
+      "setDefault": "Make {{ name }} the default",
+      "copyTitle": "Copy {{ name }}",
+      "copyName": "{{ name }} (copy)",
+      "delete": "Delete {{ name }}",
+      "deleteText": "The layout and all its blocks and seats will be deleted permanently.",
+      "leave": {
+        "title": "Discard unsaved changes?",
+        "text": "Your changes to the layout have not been saved yet.",
+        "discard": "Discard",
+        "stay": "Keep editing"
+      },
+      "block": {
+        "title": "Blocks",
+        "empty": "No block yet. Add a seated block or a standing area.",
+        "accessible": "Step-free access",
+        "up": "Move {{ name }} up",
+        "down": "Move {{ name }} down",
+        "type": {
+          "SEATED": "Seated block",
+          "STANDING": "Standing area"
+        },
+        "name": {
+          "SEATED": "Block {{ number }}",
+          "STANDING": "Standing area {{ number }}"
+        }
+      },
+      "row": {
+        "title": "Rows",
+        "label": "Row {{ label }}",
+        "empty": "No rows yet.",
+        "sizeOf": "Seats in row {{ label }}",
+        "fewer": "Row {{ label }}: one seat less",
+        "more": "Row {{ label }}: one seat more",
+        "remove": "Remove row {{ label }}",
+        "add": "Add rows",
+        "first": "First row",
+        "count": "Number of rows",
+        "size": "Seats per row",
+        "range": "Row {{ first }} to {{ last }} with {{ size }} seats each",
+        "create": "Add",
+        "error": {
+          "label": "Please enter letters (A, AA) or a number",
+          "exists": "At least one of these rows already exists"
+        }
+      },
+      "seat": {
+        "title": "Seat type",
+        "label": "Row {{ row }}, seat {{ number }}: {{ type }}",
+        "type": {
+          "BOOKABLE": "Bookable",
+          "WHEELCHAIR": "Wheelchair",
+          "USHER": "Usher",
+          "BLOCKED": "Blocked"
+        }
+      },
+      "preview": {
+        "hint": "Choose a seat type, then click the seats that should get it.",
+        "front": "Front",
+        "standing": "{{ count }} standing places",
+        "empty": "The blocks appear here."
+      },
+      "message": {
+        "loadFailed": "The layout could not be loaded.",
+        "saved": "Layout saved",
+        "saveFailed": "Layout could not be saved",
+        "deleted": "Layout deleted",
+        "deleteFailed": "Layout could not be deleted"
+      },
+      "view": {
+        "title": "View",
+        "seats": "Seats",
+        "floor": "Floor plan"
+      },
+      "floor": {
+        "hint": "Drag the blocks into place. The arrow keys work too, with shift in small steps.",
+        "block": "{{ name }}, position {{ x }}, {{ y }}, rotation {{ rotation }} degrees",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "zoomFit": "Fit to width",
+        "rotation": "Rotation in degrees",
+        "rotateLeft": "Rotate left",
+        "rotateRight": "Rotate right",
+        "image": "Floor plan image",
+        "imageFailed": "The image could not be loaded. Please check the address.",
+        "opacity": "Opacity in %",
+        "scale": "Size in %",
+        "x": "Distance from left",
+        "y": "Distance from top",
+        "reset": "Reset image"
+      }
+    }
+  },
+  "room": {
+    "status": {
+      "REQUESTED": "Requested",
+      "CONFIRMED": "Booked",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired",
+      "CANCELED": "Cancelled"
     }
   }
 }

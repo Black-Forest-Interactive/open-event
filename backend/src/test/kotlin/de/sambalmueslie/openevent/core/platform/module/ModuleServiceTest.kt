@@ -48,8 +48,9 @@ class ModuleServiceTest : TimeBasedTest() {
 
         assertFalse(service.isEnabled("group"))
         assertTrue(service.isEnabled("event"))
-        assertEquals(setOf("group"), service.getDisabledActivitySources())
+        assertEquals(setOf("group", "room"), service.getDisabledActivitySources())
         assertFalse(service.isNotificationEnabled("group.announcement.added"))
+        assertFalse(service.isNotificationEnabled("room.booking.requested"))
         assertTrue(service.isNotificationEnabled("event.create"))
 
         assertEquals(ModuleInfo("group", true), service.setEnabled("group", true))

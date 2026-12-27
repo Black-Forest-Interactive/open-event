@@ -1,0 +1,30 @@
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-2">
+    <h2 class="!mb-0 flex-1">{{ 'room.occupancy.title' | translate }}</h2>
+    @if (!currentWeek()) {
+        <button (click)="today()" matButton="text" type="button">{{ 'room.occupancy.today' | translate }}</button>
+    }
+    <div class="flex items-center">
+        <button (click)="move(-1)" [attr.aria-label]="'room.occupancy.previous' | translate" matIconButton type="button">
+            <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span aria-live="polite" class="text-center font-medium text-on-surface">{{ from() | date: 'd. MMM' }} – {{ to() | date: 'd. MMM yyyy' }}</span>
+        <button (click)="move(1)" [attr.aria-label]="'room.occupancy.next' | translate" matIconButton type="button">
+            <mat-icon>chevron_right</mat-icon>
+        </button>
+    </div>
+</div>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="flex flex-col gap-2">
+    @for (booking of bookings(); track booking.id) {
+        <portal-room-booking-row (changed)="handleChanged()" [booking]="booking"></portal-room-booking-row>
+    } @empty {
+        @if (failed()) {
+            <div class="flex flex-wrap items-center gap-2">
+                {{ 'room.occupancy.loadFailed' | translate }}
+                <button (click)="reload()" matButton="text" type="button">{{ 'room.action.retry' | translate }}</button>
+            </div>
+        } @else if (!loading()) {
+            <p class="py-3">{{ 'room.occupancy.empty' | translate }}</p>
+        }
+    }
+</div>

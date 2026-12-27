@@ -6,5 +6,6 @@ export const canActivateModule: CanActivateFn = async (route) => {
   const dashboardService = inject(DashboardService)
   const router = inject(Router)
   await dashboardService.waitForMenu()
-  return dashboardService.isModuleActive(route.data['module']) || router.parseUrl('/not-found')
+  const modules: string[] = [route.data['module']].flat()
+  return modules.every((module) => dashboardService.isModuleActive(module)) || router.parseUrl('/not-found')
 }

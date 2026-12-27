@@ -3,7 +3,7 @@
     @if (event(); as e) {
         <div class="flex flex-col lg:flex-row gap-4 w-full max-w-5xl px-2 sm:px-4 py-3">
             <mat-card appearance="outlined" class="flex-auto min-w-0 overflow-hidden">
-                <app-event-info [event]="e"></app-event-info>
+                <app-event-info [event]="e" [venue]="venue()"></app-event-info>
             </mat-card>
 
             <div class="lg:basis-80 shrink-0 lg:sticky lg:top-3 lg:self-start">

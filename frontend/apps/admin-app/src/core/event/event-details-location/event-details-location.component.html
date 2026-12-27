@@ -2,6 +2,21 @@
     @if (event().location; as location) {
         <div class="flex flex-col gap-3 p-5 pb-0">
             <h2 class="text-base font-medium m-0">{{ 'event.details.venue' | translate }}</h2>
+            @if (venue(); as v) {
+                <div class="text-sm" data-testid="event-venue">
+                    <span class="block font-medium">{{ v.venue.name }}</span>
+                    <span class="block text-on-surface-variant">{{ v.site.name }} · {{ v.room.name }}@if (v.layout) { · {{ v.layout.name }} }</span>
+                </div>
+                @if (v.booking; as booking) {
+                    <div class="flex flex-wrap items-center gap-2 text-[13px]" data-testid="event-venue-booking">
+                        <span>{{ 'event.details.roomBooking' | translate }}</span>
+                        <lib-room-booking-status [status]="booking.status"/>
+                        @if (booking.status === 'REJECTED' && booking.reason) {
+                            <span class="basis-full break-words">{{ 'event.details.roomBookingReason' | translate: { reason: booking.reason } }}</span>
+                        }
+                    </div>
+                }
+            }
             <div class="text-sm" style="color: var(--mat-sys-on-surface-variant)">
                 {{ location.street }} {{ location.streetNumber }}<br>
                 {{ location.zip }} {{ location.city }}<br>

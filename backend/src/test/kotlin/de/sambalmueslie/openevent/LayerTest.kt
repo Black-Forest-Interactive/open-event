@@ -18,15 +18,19 @@ class LayerTest {
         private const val MODULE = "$ROOT.core.module.."
         private const val EVENT = "$ROOT.core.module.event.."
         private const val GROUP = "$ROOT.core.module.group.."
-        private const val VENUE = "$ROOT.core.module.venue.."
         private const val SITE = "$ROOT.core.module.site.."
+        private const val EVENT_VENUE = "$ROOT.core.module.eventvenue.."
         private const val BASE = "$ROOT.core.base.."
         private const val PLATFORM = "$ROOT.core.platform.."
         private const val COMMON = "$ROOT.common.."
         private const val ACCOUNT_API = "$ROOT.core.platform.account.api.."
     }
 
-    private val classes = ClassFileImporter().withImportOption(ImportOption.DoNotIncludeTests()).importPackages(ROOT)
+    private val withoutGenerated = ImportOption { !it.contains("/$") }
+    private val classes = ClassFileImporter()
+        .withImportOption(ImportOption.DoNotIncludeTests())
+        .withImportOption(withoutGenerated)
+        .importPackages(ROOT)
 
     @Test
     fun modulesDoNotKnowTheGateway() = forbid(MODULE, GATEWAY)
@@ -38,16 +42,13 @@ class LayerTest {
     fun platformKnowsNoBusinessObjects() = forbid(PLATFORM, BASE, MODULE, GATEWAY)
 
     @Test
-    fun eventDoesNotKnowOtherModules() = forbid(EVENT, GROUP, VENUE)
+    fun eventDoesNotKnowOtherModules() = forbid(EVENT, GROUP, SITE, EVENT_VENUE)
 
     @Test
-    fun groupDoesNotKnowVenue() = forbid(GROUP, VENUE)
+    fun siteDoesNotKnowOtherModules() = forbid(SITE, EVENT, GROUP, EVENT_VENUE)
 
     @Test
-    fun venueDoesNotKnowOtherModules() = forbid(VENUE, EVENT, GROUP)
-
-    @Test
-    fun siteDoesNotKnowOtherModules() = forbid(SITE, EVENT, GROUP, VENUE)
+    fun groupDoesNotKnowEventVenues() = forbid(GROUP, EVENT_VENUE)
 
     @Test
     fun technicalPackagesDoNotKnowTheCore() {

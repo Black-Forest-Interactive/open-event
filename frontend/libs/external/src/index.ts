@@ -6,3 +6,6 @@ export * from './lib/event/event.service'
 export * from './lib/participant/participant.api'
 
 export * from './lib/settings/settings.service'
+
+export * from './lib/room/room.api'
+export * from './lib/room/room.service'

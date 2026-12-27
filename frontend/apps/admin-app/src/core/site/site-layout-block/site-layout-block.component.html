@@ -1,0 +1,51 @@
+<form (ngSubmit)="$event.preventDefault()" [formGroup]="fg" class="flex flex-col gap-3">
+    <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'site.form.name' | translate }}</mat-label>
+        <input formControlName="name" matInput maxlength="255">
+        <mat-error>{{ 'site.form.error.name' | translate }}</mat-error>
+    </mat-form-field>
+    @if (block().type === 'STANDING') {
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'site.room.form.capacity' | translate }}</mat-label>
+            <input formControlName="capacity" matInput min="0" step="1" type="number">
+            <mat-error>{{ 'site.room.form.error.capacity' | translate }}</mat-error>
+        </mat-form-field>
+    }
+    <mat-checkbox formControlName="accessible">{{ 'site.layout.block.accessible' | translate }}</mat-checkbox>
+</form>
+@if (block().type === 'SEATED') {
+    <h3 class="mt-3 font-medium text-on-surface">{{ 'site.layout.row.title' | translate }}</h3>
+    <ul class="divide-y divide-outline-variant">
+        @for (row of rows(); track row.label) {
+            <li class="flex items-center gap-2 py-1">
+                <span class="flex-1 min-w-0 break-words text-on-surface">{{ 'site.layout.row.label' | translate: { label: row.label } }}</span>
+                <lib-stepper-input (changed)="resize(row.label, $event)" [decrementLabel]="'site.layout.row.fewer' | translate: { label: row.label }" [incrementLabel]="'site.layout.row.more' | translate: { label: row.label }" [label]="'site.layout.row.sizeOf' | translate: { label: row.label }" [max]="maxSeats" [value]="row.seats.length"></lib-stepper-input>
+                <button (click)="remove(row.label)" [attr.aria-label]="'site.layout.row.remove' | translate: { label: row.label }" matIconButton type="button">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </li>
+        } @empty {
+            <li class="py-2">{{ 'site.layout.row.empty' | translate }}</li>
+        }
+    </ul>
+    <div class="mt-3 p-3 rounded-lg bg-surface-container flex flex-col gap-3">
+        <strong class="font-medium text-on-surface">{{ 'site.layout.row.add' | translate }}</strong>
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'site.layout.row.first' | translate }}</mat-label>
+            <input #first (input)="firstRow.set(first.value)" [value]="firstRow()" matInput maxlength="6">
+        </mat-form-field>
+        <div class="flex items-center justify-between gap-2">
+            {{ 'site.layout.row.count' | translate }}
+            <lib-stepper-input (changed)="rowCount.set($event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.row.count' | translate" [max]="maxRows" [value]="rowCount()"></lib-stepper-input>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+            {{ 'site.layout.row.size' | translate }}
+            <lib-stepper-input (changed)="rowSize.set($event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.row.size' | translate" [max]="maxSeats" [value]="rowSize()"></lib-stepper-input>
+        </div>
+        <p aria-live="polite">{{ rowError() ?? 'site.layout.row.range' | translate: range() }}</p>
+        <button (click)="add()" [disabled]="!!rowError()" class="self-start" matButton="outlined" type="button">
+            <mat-icon>add</mat-icon>
+            {{ 'site.layout.row.create' | translate }}
+        </button>
+    </div>
+}
