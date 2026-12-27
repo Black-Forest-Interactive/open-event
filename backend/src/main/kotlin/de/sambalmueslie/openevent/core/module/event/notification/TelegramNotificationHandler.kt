@@ -4,8 +4,10 @@ import de.sambalmueslie.openevent.config.TelegramConfig
 import de.sambalmueslie.openevent.core.base.announcement.api.Announcement
 import de.sambalmueslie.openevent.core.module.event.EventChangeListener
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.EventModule
 import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.infrastructure.telegram.TelegramClient
 import de.sambalmueslie.openevent.infrastructure.telegram.TelegramSendMessageRequest
 import io.micronaut.context.annotation.Context
@@ -17,6 +19,7 @@ class TelegramNotificationHandler(
     eventService: EventCrudService,
     private val telegramClient: TelegramClient,
     private val telegramConfig: TelegramConfig,
+    private val moduleService: ModuleService,
 ) : EventChangeListener {
 
     companion object {
@@ -94,7 +97,7 @@ class TelegramNotificationHandler(
     }
 
     private fun send(text: String) {
-        if (!telegramConfig.enabled) return
+        if (!telegramConfig.enabled || !moduleService.isEnabled(EventModule.KEY)) return
         try {
             telegramClient.sendMessage(telegramConfig.botToken, TelegramSendMessageRequest(telegramConfig.chatId, text))
         } catch (e: Exception) {

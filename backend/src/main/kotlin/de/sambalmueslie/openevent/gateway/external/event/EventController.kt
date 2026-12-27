@@ -1,6 +1,8 @@
 package de.sambalmueslie.openevent.gateway.external.event
 
+import de.sambalmueslie.openevent.core.module.event.EventModule
 import de.sambalmueslie.openevent.core.module.event.participant.api.*
+import de.sambalmueslie.openevent.gateway.RequiresModule
 import de.sambalmueslie.openevent.gateway.external.getVisitorId
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.HttpRequest
@@ -12,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 
 @Controller("/api/external/event")
 @Tag(name = "Public Event API")
+@RequiresModule(EventModule.KEY)
 @Secured(SecurityRule.IS_ANONYMOUS)
 class EventController(
     private val service: ExternalEventService

@@ -11,6 +11,7 @@ import de.sambalmueslie.openevent.core.base.schedule.ScheduleCrudService
 import de.sambalmueslie.openevent.core.base.schedule.api.Schedule
 import de.sambalmueslie.openevent.core.base.schedule.api.ScheduleChangeRequest
 import de.sambalmueslie.openevent.core.checkPermission
+import de.sambalmueslie.openevent.core.module.event.EventModule
 import de.sambalmueslie.openevent.core.module.group.GroupCrudService
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupAvailability
@@ -26,6 +27,7 @@ import de.sambalmueslie.openevent.core.module.group.search.GroupSearchOperator
 import de.sambalmueslie.openevent.core.module.group.search.api.GroupSearchRequest
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
@@ -45,6 +47,7 @@ class GroupGuardService(
     private val referenceService: ReferenceCrudService,
     private val accountService: AccountCrudService,
     private val searchOperator: GroupSearchOperator,
+    private val moduleService: ModuleService,
     audit: AuditService,
 ) {
     companion object {
@@ -114,6 +117,7 @@ class GroupGuardService(
         auth.checkPermission(PERMISSION_READ) {
             val (group, account) = getReadable(auth, id) ?: return@checkPermission Page.empty()
             if (!memberService.findByAccount(group, account).isActive()) throw IllegalAccessException("Only active members can access the events of a group")
+            if (!moduleService.isEnabled(EventModule.KEY)) return@checkPermission Page.empty()
             service.getUpcomingEvents(group, pageable).map { GroupEventInfo.create(it) }
         }
 

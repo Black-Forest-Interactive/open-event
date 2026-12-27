@@ -1,6 +1,7 @@
 package de.sambalmueslie.openevent.core.module.event.notification
 
 import de.sambalmueslie.openevent.common.PageSequence
+import de.sambalmueslie.openevent.core.module.event.EventModule
 import de.sambalmueslie.openevent.core.module.event.search.EventSearchOperator
 import de.sambalmueslie.openevent.core.module.event.search.api.EventCreatedSearchRequest
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchResponse
@@ -11,6 +12,7 @@ import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import de.sambalmueslie.openevent.core.platform.account.api.Preferences
 import de.sambalmueslie.openevent.core.platform.account.api.Profile
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.core.platform.notification.NotificationEvent
 import de.sambalmueslie.openevent.core.platform.notification.NotificationService
 import de.sambalmueslie.openevent.core.platform.notification.NotificationSettingCrudService
@@ -38,6 +40,7 @@ class NewsletterNotificationHandler(
     private val preferencesService: PreferencesCrudService,
     private val service: NotificationService,
     private val settingService: NotificationSettingCrudService,
+    private val moduleService: ModuleService,
     private val timeProvider: TimeProvider
 ) : NotificationHandler {
     companion object {
@@ -65,6 +68,7 @@ class NewsletterNotificationHandler(
 
     @Scheduled(cron = "0 0 2 * * ?")
     fun createDailyNewsletterNotification() {
+        if (!moduleService.isEnabled(EventModule.KEY)) return logger.info("Event module is disabled, skipping.")
         if (processing.get()) return logger.warn("Ignore creation of daily newsletter notification, cause job hasn't finished yet")
         val setting = settingService.findByName(SETTING_NAME)
         if (setting != null && !setting.enabled) return logger.info("Newsletter sending is globally disabled, skipping.")

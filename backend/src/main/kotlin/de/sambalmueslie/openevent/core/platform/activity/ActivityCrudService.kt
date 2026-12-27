@@ -4,6 +4,7 @@ import de.sambalmueslie.openevent.common.BaseCrudService
 import de.sambalmueslie.openevent.common.PageSequence
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.activity.api.*
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
@@ -15,6 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 @Singleton
 class ActivityCrudService(
     private val storage: ActivityStorage,
+    private val moduleService: ModuleService,
 ) : BaseCrudService<Long, Activity, ActivityChangeRequest, ActivityChangeListener>(storage) {
 
     companion object {
@@ -31,6 +33,10 @@ class ActivityCrudService(
     override fun isValid(request: ActivityChangeRequest) {
         if (request.title.isBlank()) throw InvalidRequestException("Title cannot be blank")
         if (request.referenceId <= 0) throw InvalidRequestException("Source id must be valid")
+    }
+
+    fun isEnabled(source: ActivitySource): Boolean {
+        return source.key !in moduleService.getDisabledActivitySources()
     }
 
     fun getForAccount(account: Account, id: Long): Activity? {

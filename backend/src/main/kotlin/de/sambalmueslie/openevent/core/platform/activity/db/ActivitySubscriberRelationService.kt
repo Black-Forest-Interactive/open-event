@@ -17,6 +17,7 @@ class ActivitySubscriberRelationService(
 
     companion object {
         private val logger: Logger = LoggerFactory.getLogger(ActivitySubscriberRelationService::class.java)
+        private const val MAX_UNREAD = 20
     }
 
     fun addSubscriber(activity: Activity, accountIds: Set<Long>) {
@@ -47,16 +48,16 @@ class ActivitySubscriberRelationService(
         repository.updateByAccountId(account.id, true)
     }
 
-    fun getUnreadForAccount(accountId: Long): List<ActivitySubscriberRelation> {
-        return repository.findByAccountIdAndReadFalseOrderByTimestampDesc(accountId, Pageable.from(0, 20)).content
+    fun getUnreadForAccount(accountId: Long, disabledSources: Set<String>): List<ActivitySubscriberRelation> {
+        return repository.findUnreadForAccount(accountId, disabledSources, MAX_UNREAD)
     }
 
-    fun getUnreadForAccount(accountId: Long, timestamp: LocalDateTime, pageable: Pageable): Page<ActivitySubscriberRelation> {
-        return repository.findByAccountIdAndReadFalseAndTimestampGreaterThanEqualsOrderByTimestamp(accountId, timestamp, pageable)
+    fun getUnreadForAccount(accountId: Long, disabledSources: Set<String>, timestamp: LocalDateTime, pageable: Pageable): Page<ActivitySubscriberRelation> {
+        return repository.findUnreadForAccountSince(accountId, disabledSources, timestamp, pageable)
     }
 
-    fun countUnreadForAccount(accountId: Long): Long {
-        return repository.countByAccountIdAndReadFalse(accountId)
+    fun countUnreadForAccount(accountId: Long, disabledSources: Set<String>): Long {
+        return repository.countUnreadForAccount(accountId, disabledSources)
     }
 
     fun getByActivityIds(activityIds: Set<Long>): List<ActivitySubscriberRelation> {

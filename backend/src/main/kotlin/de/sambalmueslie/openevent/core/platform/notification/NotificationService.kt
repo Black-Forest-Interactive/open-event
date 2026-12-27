@@ -7,6 +7,7 @@ import de.sambalmueslie.openevent.common.PageableSequence
 import de.sambalmueslie.openevent.core.platform.account.ProfileCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import de.sambalmueslie.openevent.core.platform.account.api.Profile
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.core.platform.notification.api.NotificationScheme
 import de.sambalmueslie.openevent.infrastructure.mail.api.Mail
 import de.sambalmueslie.openevent.infrastructure.mail.api.MailParticipant
@@ -25,7 +26,8 @@ class NotificationService(
     private val schemeService: NotificationSchemeCrudService,
     private val settingsService: SettingsService,
     private val renderer: TemplateRenderer,
-    private val sender: MailSender
+    private val sender: MailSender,
+    private val moduleService: ModuleService,
 ) {
 
     companion object {
@@ -34,6 +36,7 @@ class NotificationService(
 
     fun <T> process(event: NotificationEvent<T>, additionalRecipients: Collection<AccountInfo>) {
         val key = event.key
+        if (!moduleService.isNotificationEnabled(key)) return logger.info("[$key] module is disabled - skipping")
         val type = typeService.findByKey(key)
             ?: return logger.warn("Cannot find definition by $key")
         logger.debug("[${event.key}] found type ${type.id} / ${type.key}")

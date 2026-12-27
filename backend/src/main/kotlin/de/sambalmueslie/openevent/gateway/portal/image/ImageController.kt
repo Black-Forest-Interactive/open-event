@@ -1,6 +1,8 @@
 package de.sambalmueslie.openevent.gateway.portal.image
 
+import de.sambalmueslie.openevent.core.module.event.EventModule
 import de.sambalmueslie.openevent.core.module.event.image.api.UploadResponse
+import de.sambalmueslie.openevent.gateway.RequiresModule
 import io.micronaut.http.HttpResponse
 import io.micronaut.http.MediaType
 import io.micronaut.http.annotation.*
@@ -12,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 
 @Controller("/api/portal/image")
 @Tag(name = "APP Image API")
+@RequiresModule(EventModule.KEY)
 class ImageController(private val service: ImageGuardService) {
 
     @Post("/event/{eventId}/banner")

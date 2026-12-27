@@ -5,11 +5,13 @@ import de.sambalmueslie.openevent.core.base.announcement.api.AnnouncementChangeR
 import de.sambalmueslie.openevent.core.base.channel.api.ChannelChangeRequest
 import de.sambalmueslie.openevent.core.base.reference.api.ReferenceChangeRequest
 import de.sambalmueslie.openevent.core.base.schedule.api.ScheduleChangeRequest
+import de.sambalmueslie.openevent.core.module.group.GroupModule
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberJoinRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberRole
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberSharingRequest
 import de.sambalmueslie.openevent.core.module.group.search.api.GroupSearchRequest
+import de.sambalmueslie.openevent.gateway.RequiresModule
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication
@@ -17,6 +19,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 
 @Controller("/api/portal/group")
 @Tag(name = "APP Group API")
+@RequiresModule(GroupModule.KEY)
 class GroupController(private val service: GroupGuardService) {
 
     @Get()

@@ -54,8 +54,18 @@ class SettingsService(
     }
 
     override fun updateData(data: SettingData, request: SettingChangeRequest): SettingData {
-        keyCache.invalidate(request.key)
+        keyCache.invalidate(data.key)
         return data.update(request, timeProvider.now())
+    }
+
+    override fun updateDependencies(request: SettingChangeRequest, result: Setting) {
+        keyCache.invalidate(result.key)
+    }
+
+    override fun delete(id: Long): Setting? {
+        val result = super.delete(id) ?: return null
+        keyCache.invalidate(result.key)
+        return result
     }
 
     fun setValue(id: Long, value: Any): Setting? {

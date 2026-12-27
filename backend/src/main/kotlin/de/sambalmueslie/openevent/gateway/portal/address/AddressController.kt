@@ -1,6 +1,8 @@
 package de.sambalmueslie.openevent.gateway.portal.address
 
 import de.sambalmueslie.openevent.core.base.address.api.AddressChangeRequest
+import de.sambalmueslie.openevent.core.module.event.EventModule
+import de.sambalmueslie.openevent.gateway.RequiresModule
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication
@@ -17,6 +19,7 @@ class AddressController(private val service: AddressGuardService) {
     fun get(auth: Authentication, id: Long) = service.get(auth, id)
 
     @Post("/import")
+    @RequiresModule(EventModule.KEY)
     fun importLocations(auth: Authentication) = service.importLocations(auth)
 
     @Post()

@@ -12,10 +12,10 @@ import java.time.LocalDateTime
 interface ActivityRepository : DataObjectRepository<Long, ActivityData> {
 
     @Query(
-        value = "SELECT a.* FROM activity a INNER JOIN activity_subscriber s ON a.id = s.activity_id WHERE a.actor_id != :accountId and s.account_id = :accountId ORDER BY a.created DESC",
-        countQuery = "SELECT COUNT(*) FROM activity a INNER JOIN activity_subscriber s ON a.id = s.activity_id WHERE a.actor_id != :accountId and s.account_id = :accountId"
+        value = "SELECT a.* FROM activity a INNER JOIN activity_subscriber s ON a.id = s.activity_id WHERE a.actor_id != :accountId and s.account_id = :accountId and a.source_id NOT IN (SELECT id FROM activity_source WHERE key IN (:disabledSources)) ORDER BY a.created DESC",
+        countQuery = "SELECT COUNT(*) FROM activity a INNER JOIN activity_subscriber s ON a.id = s.activity_id WHERE a.actor_id != :accountId and s.account_id = :accountId and a.source_id NOT IN (SELECT id FROM activity_source WHERE key IN (:disabledSources))"
     )
-    fun findRecentForAccount(accountId: Long, pageable: Pageable): Page<ActivityData>
+    fun findRecentForAccount(accountId: Long, disabledSources: Set<String>, pageable: Pageable): Page<ActivityData>
 
     fun findByCreatedLessThan(timestamp: LocalDateTime, pageable: Pageable): Page<ActivityData>
     fun deleteByIdIn(ids: Set<Long>)

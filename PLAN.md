@@ -750,6 +750,8 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 - **Schritt 1 erledigt** (Entkoppeln): Gebiete, Eigenschaften und Zuständigkeiten verwaltet `GroupCrudService` (`/api/backoffice/group/area`, `/property` und `/responsibility`, lesend ebenso unter `/api/portal/group`), ihre eigenen Services kennen keine Nutzer mehr; `LocationImportService`, `PublicAccount` im Core, `SearchService` nur noch für Info und Setup,
   `GeoLocationResolver` ohne Fachobjekte. Unbenutzte `api/*API.kt` und `core/message` gelöscht.
 - **Schritt 2 erledigt** (Verschieben): alle Pakete liegen in `core/platform`, `core/base` und `core/module`; `LayerTest` (ArchUnit) prüft die Abhängigkeiten.
-- **Offen**: 3 Modulstatus und API-Sperre, 4 Menü im Backend, 5 Portal und Admin-App, 6 Seite „Module & Menü“.
+- **Schritt 3 erledigt** (Modulstatus): `BusinessModule` je Modul (`EventModule`, `GroupModule`), Status über `ModuleService` in der Tabelle `setting` (`module.<key>.enabled`, fehlt = aktiv), `GET /api/backoffice/module` und `PUT /api/backoffice/module/{key}/enabled` (`settings.admin`).
+  `@RequiresModule` an Portal- und External-Controllern, ausgewertet im `ModuleFilter` (Modul aus: 404); `RequiresModuleTest` verlangt die Annotation. Mails, Telegram, neue Aktivitäten und Feed-Einträge des Moduls entfallen, Aufräum-Jobs, Suchindex und Backoffice laufen weiter.
+- **Offen**: 4 Menü im Backend, 5 Portal und Admin-App, 6 Seite „Module & Menü“.
 - **Entschieden**: Ein ausgeschaltetes Modul bleibt im Backoffice erreichbar („inaktiv“). Die Menü-Tabellen kommen in `V1__initial-schema.sql`;
   wo V1 schon gelaufen ist, müssen sie von Hand angelegt und die Prüfsumme repariert werden.

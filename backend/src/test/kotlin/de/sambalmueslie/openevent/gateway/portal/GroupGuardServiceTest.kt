@@ -31,6 +31,7 @@ import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountChangeRequest
 import de.sambalmueslie.openevent.core.platform.account.api.ProfileChangeRequest
 import de.sambalmueslie.openevent.core.platform.activity.ActivityCrudService
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.error.InsufficientPermissionsException
 import de.sambalmueslie.openevent.error.InvalidRequestException
@@ -83,6 +84,9 @@ class GroupGuardServiceTest : TimeBasedTest() {
 
     @Inject
     lateinit var guard: GroupGuardService
+
+    @Inject
+    lateinit var moduleService: ModuleService
 
     private val leader = getAuthentication("leader@test.de", "leader-id", true, "group.read")
     private val user = getAuthentication("user@test.de", "user-id", true, "group.read")
@@ -279,6 +283,11 @@ class GroupGuardServiceTest : TimeBasedTest() {
         val page = guard.getEvents(leader, group.id, Pageable.from(0, 1))
         assertEquals(listOf("first"), page.content.map { it.title })
         assertEquals(2, page.totalSize)
+
+        moduleService.setEnabled("event", false)
+        assertTrue(guard.getEvents(leader, group.id, Pageable.from(0)).content.isEmpty())
+        moduleService.setEnabled("event", true)
+        assertEquals(2, guard.getEvents(leader, group.id, Pageable.from(0)).totalSize)
 
         guard.leave(user, group.id)
         assertTrue(guard.getEvents(leader, group.id, Pageable.from(0)).content.isEmpty())

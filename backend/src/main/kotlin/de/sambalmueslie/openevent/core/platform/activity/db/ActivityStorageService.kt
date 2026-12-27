@@ -6,6 +6,7 @@ import de.sambalmueslie.openevent.common.BaseStorageService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.activity.ActivityStorage
 import de.sambalmueslie.openevent.core.platform.activity.api.*
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.cache.CacheService
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
@@ -23,6 +24,7 @@ class ActivityStorageService(
     private val converter: ActivityConverter,
 
     private val subscriberRelationService: ActivitySubscriberRelationService,
+    private val moduleService: ModuleService,
 
     cacheService: CacheService,
     private val timeProvider: TimeProvider,
@@ -63,12 +65,12 @@ class ActivityStorageService(
     }
 
     override fun getRecentForAccount(account: Account, pageable: Pageable): Page<Activity> {
-        val activities = repository.findRecentForAccount(account.id, pageable)
+        val activities = repository.findRecentForAccount(account.id, emptySet(), pageable)
         return converter.convert(activities)
     }
 
     override fun getRecentInfosForAccount(account: Account, pageable: Pageable): Page<ActivityInfo> {
-        val activities = converter.convert(repository.findRecentForAccount(account.id, pageable))
+        val activities = converter.convert(repository.findRecentForAccount(account.id, moduleService.getDisabledActivitySources(), pageable))
         val subscriptions =
             subscriberRelationService.getByActivityIds(activities.map { it.id }.toSet()).associateBy { it.activityId }
         return activities.map { ActivityInfo(it, subscriptions[it.id]?.read ?: true) }
@@ -91,10 +93,15 @@ class ActivityStorageService(
     }
 
     override fun getUnreadInfosForAccount(account: Account): List<ActivityInfo> {
-        return unreadInfosCache[account.id]
+        val cached = unreadInfosCache[account.id]
+        if (cached.disabledSources == moduleService.getDisabledActivitySources()) return cached.infos
+        unreadInfosCache.invalidate(account.id)
+        return unreadInfosCache[account.id].infos
     }
 
-    private val unreadInfosCache: LoadingCache<Long, List<ActivityInfo>> =
+    private data class UnreadInfos(val disabledSources: Set<String>, val infos: List<ActivityInfo>)
+
+    private val unreadInfosCache: LoadingCache<Long, UnreadInfos> =
         cacheService.register(ActivityInfo::class.java.simpleName) {
             Caffeine.newBuilder()
                 .maximumSize(1000)
@@ -103,22 +110,24 @@ class ActivityStorageService(
                 .build { accountId -> collectUnreadInfosForAccount(accountId) }
         }
 
-    private fun collectUnreadInfosForAccount(accountId: Long): List<ActivityInfo> {
-        val page = subscriberRelationService.getUnreadForAccount(accountId)
+    private fun collectUnreadInfosForAccount(accountId: Long): UnreadInfos {
+        val disabledSources = moduleService.getDisabledActivitySources()
+        val page = subscriberRelationService.getUnreadForAccount(accountId, disabledSources)
         val recentSubscriptions = page.associateBy { it.activityId }
         val activities = converter.convert(repository.findByIdIn(recentSubscriptions.keys))
-        return activities.sortedByDescending { it.timestamp }.map { ActivityInfo(it, recentSubscriptions[it.id]?.read ?: true) }
+        val infos = activities.sortedByDescending { it.timestamp }.map { ActivityInfo(it, recentSubscriptions[it.id]?.read ?: true) }
+        return UnreadInfos(disabledSources, infos)
     }
 
     override fun getUnreadForAccount(account: Account, timestamp: LocalDateTime, pageable: Pageable): Page<Activity> {
-        val content = subscriberRelationService.getUnreadForAccount(account.id, timestamp, pageable)
+        val content = subscriberRelationService.getUnreadForAccount(account.id, moduleService.getDisabledActivitySources(), timestamp, pageable)
         val activityIds = content.map { it.activityId }.toSet()
         val activities = converter.convert(repository.findByIdIn(activityIds))
         return Page.of(activities, content.pageable, content.totalSize)
     }
 
     override fun countUnreadForAccount(account: Account): Long {
-        return subscriberRelationService.countUnreadForAccount(account.id)
+        return subscriberRelationService.countUnreadForAccount(account.id, moduleService.getDisabledActivitySources())
     }
 
 

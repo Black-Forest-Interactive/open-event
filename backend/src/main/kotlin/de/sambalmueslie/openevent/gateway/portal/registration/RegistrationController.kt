@@ -1,17 +1,20 @@
 package de.sambalmueslie.openevent.gateway.portal.registration
 
+import de.sambalmueslie.openevent.core.module.event.EventModule
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantAddRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantCancelRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateResponse
 import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationDetails
+import de.sambalmueslie.openevent.gateway.RequiresModule
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication
 import io.swagger.v3.oas.annotations.tags.Tag
 
 @Controller("/api/portal/registration")
 @Tag(name = "APP Registration API")
+@RequiresModule(EventModule.KEY)
 class RegistrationController(private val service: RegistrationGuardService) {
 
 

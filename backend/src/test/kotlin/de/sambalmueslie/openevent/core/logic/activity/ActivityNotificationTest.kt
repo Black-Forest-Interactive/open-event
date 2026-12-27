@@ -9,11 +9,14 @@ import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCru
 import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.activity.ActivityCrudService
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.EventTestData
 import de.sambalmueslie.openevent.testdata.ParticipantTestData
+import io.micronaut.data.model.Pageable
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest
 import jakarta.inject.Inject
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -33,6 +36,14 @@ class ActivityNotificationTest : TimeBasedTest() {
 
     @Inject
     lateinit var service: ActivityCrudService
+
+    @Inject
+    lateinit var moduleService: ModuleService
+
+    @AfterEach
+    fun enableModules() {
+        moduleService.getAll().forEach { moduleService.setEnabled(it.key, true) }
+    }
 
     private fun account(id: String): Account = accountStorage.create(AccountTestData.accountRequest(name = id, externalId = id))
     private fun createEvent(owner: Account): Event = EventTestData.create(eventService, owner, EventTestData.createRequest(location = null))
@@ -92,6 +103,29 @@ class ActivityNotificationTest : TimeBasedTest() {
         assertEquals(2, service.countUnreadForAccount(guest))
         assertEquals(emptyList<String>(), types(owner))
         assertEquals(emptyList<String>(), types(other))
+    }
+
+    @Test
+    fun disabledModuleIsHiddenAndCreatesNoActivities() {
+        val owner = account("owner")
+        val event = createEvent(owner)
+        join(event, account("first"))
+        assertEquals(listOf("registration.participant.accepted"), types(owner))
+
+        moduleService.setEnabled("event", false)
+        join(event, account("second"))
+        assertEquals(emptyList<String>(), types(owner))
+        assertEquals(0, service.countUnreadForAccount(owner))
+        assertEquals(0, service.getRecentInfosForAccount(owner, Pageable.from(0)).totalSize)
+        assertEquals(0, service.getUnreadForAccount(owner, timestamp.minusDays(1), Pageable.from(0)).totalSize)
+        assertEquals(1, service.getRecentForAccount(owner, Pageable.from(0)).totalSize)
+
+        moduleService.setEnabled("event", true)
+        moduleService.setEnabled("group", false)
+        assertEquals(listOf("registration.participant.accepted"), types(owner))
+        assertEquals(1, service.countUnreadForAccount(owner))
+        assertEquals(1, service.getRecentInfosForAccount(owner, Pageable.from(0)).totalSize)
+        assertEquals(1, service.getUnreadForAccount(owner, timestamp.minusDays(1), Pageable.from(0)).totalSize)
     }
 
     @Test

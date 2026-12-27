@@ -1,12 +1,14 @@
 package de.sambalmueslie.openevent.core.module.event.notification
 
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.EventModule
 import de.sambalmueslie.openevent.core.module.event.api.EventInfo
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantStatus
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.core.platform.notification.NotificationEvent
 import de.sambalmueslie.openevent.core.platform.notification.NotificationService
 import de.sambalmueslie.openevent.core.platform.notification.NotificationSettingCrudService
@@ -31,6 +33,7 @@ class EventReminderNotificationHandler(
     private val accountService: AccountCrudService,
     private val service: NotificationService,
     private val settingService: NotificationSettingCrudService,
+    private val moduleService: ModuleService,
     private val timeProvider: TimeProvider
 ) : NotificationHandler {
 
@@ -58,6 +61,7 @@ class EventReminderNotificationHandler(
 
     @Scheduled(cron = "0 0 8 * * ?")
     fun sendDailyReminder() {
+        if (!moduleService.isEnabled(EventModule.KEY)) return logger.info("Event module is disabled, skipping.")
         val setting = settingService.findByName(SETTING_NAME)
         if (setting != null && !setting.enabled) return logger.info("Event reminder sending is globally disabled, skipping.")
         if (!processing.compareAndSet(false, true)) return logger.warn("Ignore event reminder, cause previous job hasn't finished yet")

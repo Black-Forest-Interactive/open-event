@@ -6,6 +6,7 @@ import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.infrastructure.telegram.TelegramClient
 import de.sambalmueslie.openevent.infrastructure.telegram.TelegramSendMessageRequest
 import de.sambalmueslie.openevent.infrastructure.telegram.TelegramSendMessageResponse
@@ -21,6 +22,7 @@ class TelegramNotificationHandlerTest {
     private val eventService = mockk<EventCrudService>(relaxed = true)
     private val telegramClient = mockk<TelegramClient>(relaxed = true)
     private val telegramConfig = TelegramConfig()
+    private val moduleService = mockk<ModuleService> { every { isEnabled("event") } returns true }
 
     private val actor = mockk<Account>(relaxed = true)
     private val event = Event(
@@ -46,7 +48,7 @@ class TelegramNotificationHandlerTest {
     private fun createHandler(): TelegramNotificationHandler {
         telegramConfig.botToken = "token"
         telegramConfig.chatId = "chat-id"
-        return TelegramNotificationHandler(eventService, telegramClient, telegramConfig)
+        return TelegramNotificationHandler(eventService, telegramClient, telegramConfig, moduleService)
     }
 
     @Test
@@ -58,6 +60,17 @@ class TelegramNotificationHandlerTest {
     @Test
     fun doesNotSendWhenDisabled() {
         telegramConfig.enabled = false
+        val handler = createHandler()
+
+        handler.handleCreated(actor, event)
+
+        verify(exactly = 0) { telegramClient.sendMessage(any(), any()) }
+    }
+
+    @Test
+    fun doesNotSendWhenModuleDisabled() {
+        telegramConfig.enabled = true
+        every { moduleService.isEnabled("event") } returns false
         val handler = createHandler()
 
         handler.handleCreated(actor, event)

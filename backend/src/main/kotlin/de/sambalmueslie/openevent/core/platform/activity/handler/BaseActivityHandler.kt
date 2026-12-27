@@ -41,6 +41,7 @@ abstract class BaseActivityHandler(
 
 
     protected fun create(actor: Account, request: ActivityChangeRequest, type: String): Activity? {
+        if (!service.isEnabled(source)) return null
         val t = types[type]
         if (t == null) {
             logger.warn("[${request.referenceId}] cannot find type '$type' - aborting activity creation")

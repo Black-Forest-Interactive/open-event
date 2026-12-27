@@ -11,6 +11,7 @@ import de.sambalmueslie.openevent.core.module.event.registration.api.Registratio
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
+import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.core.platform.notification.NotificationEvent
 import de.sambalmueslie.openevent.core.platform.notification.NotificationService
 import de.sambalmueslie.openevent.core.platform.notification.NotificationSettingCrudService
@@ -28,13 +29,14 @@ class EventReminderNotificationHandlerTest {
     private val accountService = mockk<AccountCrudService>(relaxed = true)
     private val notificationService = mockk<NotificationService>(relaxed = true)
     private val settingService = mockk<NotificationSettingCrudService>(relaxed = true)
+    private val moduleService = mockk<ModuleService> { every { isEnabled("event") } returns true }
     private val now = LocalDateTime.of(2026, 3, 10, 8, 0)
 
     private val actor = mockk<Account>(relaxed = true)
     private val owner = AccountInfo(1, "owner", "", "owner@test.de", "First", "Last", "de")
 
     private fun handler() = EventReminderNotificationHandler(
-        eventService, accountService, notificationService, settingService
+        eventService, accountService, notificationService, settingService, moduleService
     ) { now }
 
     private fun event(id: Long, status: EventStatus = EventStatus.ACTIVE) = Event(
@@ -101,6 +103,17 @@ class EventReminderNotificationHandlerTest {
         assertEquals(EventReminderNotificationHandler.KEY_EVENT_REMINDER, events.single().key)
         assertEquals(accepted, events.single().content.participant)
         assertEquals(listOf(accepted.author), recipients.single())
+    }
+
+    @Test
+    fun doesNothingWhenModuleDisabled() {
+        every { settingService.findByName(any()) } returns NotificationSetting(1, EventReminderNotificationHandler.SETTING_NAME, true)
+        every { moduleService.isEnabled("event") } returns false
+
+        handler().sendDailyReminder()
+
+        verify(exactly = 0) { eventService.getInfosByStart(any(), any()) }
+        verify(exactly = 0) { notificationService.process(any<NotificationEvent<Any>>(), any()) }
     }
 
     @Test
