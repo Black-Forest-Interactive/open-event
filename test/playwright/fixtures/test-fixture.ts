@@ -7,25 +7,12 @@ import { IDS_FILE } from './seed-files'
 import { collectLayoutFindings, type LayoutFinding } from './layout-checks'
 
 export interface RouteDef {
-  /** Stable, file-name safe name, e.g. "event-board" */
   name: string
-  /** Path relative to the app base URL; `:id` placeholders are filled from `params` */
   path: string
-  /**
-   * Variable name per placeholder, e.g. { id: 'OWN_EVENT_ID' }. Taken from the env, otherwise from the ids
-   * the login setup found in the app (see `discovered-ids.json`). The route is skipped if neither has it.
-   */
   params?: Record<string, string>
-  /** Also capture a dark-mode screenshot (default true) */
   dark?: boolean
-  /**
-   * Brings the page into the state to capture (fill a wizard step, open a sheet, …). Runs after every load,
-   * i.e. again after the reload for the dark-mode screenshot.
-   */
   prepare?: (page: Page) => Promise<void>
-  /** Runs once before the page is opened, e.g. to mock an API that has no data for the test users */
   before?: (page: Page) => Promise<void>
-  /** Session to use: the test user (default) or the visitor user (portal only, see tests/auth.setup.ts) */
   as?: 'visitor'
 }
 
@@ -37,11 +24,6 @@ export interface PageRecord {
   url: string
   title: string
   viewportSize: { width: number; height: number } | null
-  /**
-   * `light`/`dark` show the first screen. The app scrolls inside an inner container (mat-sidenav-content),
-   * so `fullPage` cannot capture the rest: `lightScroll`/`darkScroll` are that container scrolled down one
-   * screen at a time (`<route>.scroll1.png`, …), the last one possibly overlapping the previous.
-   */
   screenshots: { light: string; dark?: string; lightScroll?: string[]; darkScroll?: string[] }
   consoleErrors: string[]
   pageErrors: string[]
@@ -55,18 +37,9 @@ const DISABLE_ANIMATIONS = `
   *, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }
 `
 
-// Third-party noise that is not actionable for this project.
 const IGNORED_REQUEST = /(google-analytics|googletagmanager|logrocket|gravatar|sentry)/i
-// Requests cancelled by the browser/app (navigation, reload, AbortSignal of resource()) are not failures.
-// "Frame load interrupted": headless WebKit has no viewer for the poster PDF.
 const ABORTED_REQUEST = /(ERR_ABORTED|cancelled|canceled|NS_BINDING_ABORTED|Frame load interrupted)/i
 
-/**
- * Runs before any app script on every page load:
- * - onboarding tours (driver.js, TourService reads localStorage `tour.<id>`) are treated as already seen,
- *   so they don't cover the page in screenshots. Set SHOW_TOURS=1 to keep them.
- * - the theme starts in light mode unless the test switched it to dark via localStorage `darkMode`.
- */
 export function initPage(opts: { hideTours: boolean }) {
   if (localStorage.getItem('darkMode') === null) localStorage.setItem('darkMode', 'false')
   if (!opts.hideTours) return
@@ -106,7 +79,6 @@ export { expect }
 
 let discoveredIds: Record<string, string> | undefined
 
-/** Ids written by the login setup (tests/auth.setup.ts), e.g. { OWN_EVENT_ID: '42' } */
 function discovered(): Record<string, string> {
   if (!discoveredIds) {
     discoveredIds = fs.existsSync(IDS_FILE) ? JSON.parse(fs.readFileSync(IDS_FILE, 'utf8')) : {}
@@ -132,7 +104,6 @@ async function prepare(page: Page, route: RouteDef) {
 
 async function settle(page: Page) {
   await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => undefined)
-  // Wait until Material spinners / progress bars are gone (best effort)
   await page
     .locator('mat-progress-bar, mat-spinner, mat-progress-spinner, .loading')
     .first()
@@ -144,11 +115,6 @@ async function settle(page: Page) {
 
 const MAX_SCROLL_SHOTS = 6
 
-/**
- * Screenshot of the first screen plus one per further screen of the largest inner scroll container
- * (of the open dialog / sheet / menu, if there is one).
- * Returns the extra (scrolled) screenshot paths; the scroll position is reset afterwards.
- */
 async function captureScreens(page: Page, file: string): Promise<string[]> {
   await page.screenshot({ path: file, fullPage: true })
   const info = await page.evaluate(() => {
@@ -226,8 +192,6 @@ async function inspectRoute(
   let dark: string | undefined
   let darkScroll: string[] = []
   if (route.dark !== false) {
-    // Switch via the app's own ThemeService preference, so the toggle icon etc. match the real dark mode.
-    // Errors/requests during this reload are collected as well (on purpose: dark-mode-only bugs count).
     await page.evaluate(() => localStorage.setItem('darkMode', 'true'))
     await page.reload()
     await settle(page)
@@ -266,7 +230,6 @@ async function inspectRoute(
   return record
 }
 
-/** Standard assertions: soft, so one run collects every problem of a page. */
 export function assertHealthy(record: PageRecord) {
   expect.soft(record.pageErrors, 'uncaught JS errors').toEqual([])
   expect.soft(record.consoleErrors, 'console errors').toEqual([])

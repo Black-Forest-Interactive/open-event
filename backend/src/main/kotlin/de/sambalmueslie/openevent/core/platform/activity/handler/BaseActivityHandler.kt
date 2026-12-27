@@ -56,7 +56,6 @@ abstract class BaseActivityHandler(
     }
 
 
-    /** Delivers the activity to the recipients, except for the actor who already knows about it. */
     protected fun notify(actor: Account, activity: Activity, recipientIds: Set<Long>) {
         val subscriberIds = recipientIds - actor.id
         logger.info("[${activity.referenceId}] ${activity.type} notify ${subscriberIds.size} accounts")

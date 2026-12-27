@@ -31,10 +31,8 @@ case "${1:-}" in
 esac
 export RUN_ID
 mkdir -p "artifacts/$RUN_ID" "reports/$RUN_ID"
-# Agents run as uid 1000 (node) inside the rootless container, which is not our host user
 chmod 777 "reports/$RUN_ID"
 
-# ---------- 1. Playwright ----------
 if [[ $MODE != agents ]]; then
   echo "▶ Playwright-Lauf $RUN_ID – $SUITE_LABEL"
   $COMPOSE run --rm playwright || echo "⚠ Tests mit Fehlern beendet (wird von den Agenten ausgewertet)"
@@ -43,8 +41,6 @@ if [[ $MODE != agents ]]; then
   [[ $MODE == tests ]] && exit 0
 fi
 
-# ---------- 2. Paperclip ----------
-# Compact summary of report.json/manifest.json for the agents (small local models cannot read the big JSON files)
 node paperclip/tools/summarize-run.mjs "artifacts/$RUN_ID" || echo "⚠ summary.md konnte nicht erzeugt werden"
 : "${PAPERCLIP_API_KEY:?}" "${PAPERCLIP_COMPANY_ID:?}" "${AGENT_REVIEWER_ID:?}" "${AGENT_VISUAL_ID:?}" "${AGENT_PROMPTS_ID:?}"
 $COMPOSE up -d paperclip >/dev/null
@@ -52,7 +48,7 @@ for _ in $(seq 60); do curl -fsS "http://localhost:${PAPERCLIP_PORT:-3100}/" >/d
 
 api() { curl -fsS -H "Authorization: Bearer $PAPERCLIP_API_KEY" -H 'Content-Type: application/json' "$@"; }
 
-create_issue() { # title description [assignee] [parentId]
+create_issue() {
   jq -n --arg t "$1" --arg d "$2" --arg a "${3:-}" --arg p "${4:-}" \
     '{title:$t, description:$d, status:"todo", priority:"high"}
      + (if $a != "" then {assigneeAgentId:$a} else {} end)
@@ -60,9 +56,7 @@ create_issue() { # title description [assignee] [parentId]
   api -X POST "$API/companies/$PAPERCLIP_COMPANY_ID/issues" -d @- | jq -r '.id'
 }
 
-wait_done() { # issueId expected-output-file...
-  # Done when the issue is `done` OR all expected report files exist and are stable.
-  # (Agents may be unable to close their own issue: paperclipai/paperclip#13806)
+wait_done() {
   local id=$1; shift
   local deadline=$(( $(date +%s) + TIMEOUT_MIN * 60 ))
   while :; do

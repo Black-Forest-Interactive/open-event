@@ -43,7 +43,6 @@ export class EventDetailsBannerComponent {
     effect(() => {
       const data = this.data()
       if (!data) return
-      // without an uploaded banner the request would only produce a 404, show the placeholder instead
       this.hasImage.set(!!data.hasBanner)
       this.bannerImage.set(data.hasBanner ? this.service.getBannerImageUrl(data.event.id) : '')
     })

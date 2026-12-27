@@ -753,7 +753,9 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 - **Schritt 3 erledigt** (Modulstatus): `BusinessModule` je Modul (`EventModule`, `GroupModule`), Status über `ModuleService` in der Tabelle `setting` (`module.<key>.enabled`, fehlt = aktiv), `GET /api/backoffice/module` und `PUT /api/backoffice/module/{key}/enabled` (`settings.admin`).
   `@RequiresModule` an Portal- und External-Controllern, ausgewertet im `ModuleFilter` (Modul aus: 404); `RequiresModuleTest` verlangt die Annotation. Mails, Telegram, neue Aktivitäten und Feed-Einträge des Moduls entfallen, Aufräum-Jobs, Suchindex und Backoffice laufen weiter.
 - **Schritt 4 erledigt** (Menü): Einträge stehen im Code (`BusinessModule.menuItems`, übrige in `MenuDefinitionService`), Anordnung in `menu_group` und `menu_item`; `MenuSetup` legt fehlende Einträge beim Start an. `GET /api/portal/menu` und `GET /api/backoffice/menu` liefern das Menü nach Rechten,
-  Modulen und Sichtbarkeit (ausgeschaltete Module: im Portal weg, im Backoffice `active: false`), `GET/PUT/DELETE /api/backoffice/menu/{app}/layout` (`settings.admin`) pflegt es. `/module` („Module & Menü“) ist schon im Menü, die Seite dazu fehlt noch.
-- **Offen**: 5 Portal und Admin-App, 6 Seite „Module & Menü“.
+  Modulen und Sichtbarkeit (ausgeschaltete Module: im Portal weg, im Backoffice `active: false`), `GET/PUT/DELETE /api/backoffice/menu/{app}/layout` (`settings.admin`) pflegt es.
+- **Schritt 5 erledigt** (Portal und Admin-App): beide laden das Menü vom Backend (`MenuService` in `libs/portal` und `libs/admin`, `DashboardService`), Startseite ist der erste erreichbare Eintrag, bei einem Ladefehler erscheint ein Hinweis mit „Erneut versuchen“.
+  `canActivateModule` sperrt im Portal die Routen ausgeschalteter Module; der Adress-Import und die Veranstaltungen im Hauskreis entfallen ohne Modul `event`.
+- **Schritt 6 erledigt** (Seite „Module & Menü“, `apps/admin-app/src/core/module`): Module schalten mit Rückfrage, Menü von Portal und Backoffice per Ziehen oder Pfeiltasten anordnen, Einträge ausblenden, untere Leiste auf dem Handy, Standard wiederherstellen.
 - **Entschieden**: Ein ausgeschaltetes Modul bleibt im Backoffice erreichbar („inaktiv“). Die Menü-Tabellen kommen in `V1__initial-schema.sql`;
   wo V1 schon gelaufen ist, müssen sie von Hand angelegt und die Prüfsumme repariert werden.

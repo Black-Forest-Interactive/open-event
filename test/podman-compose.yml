@@ -1,12 +1,8 @@
-# E2E test pipeline: Playwright (on demand) + Paperclip (agent orchestration)
-# Usage: see test/README.md — normally via ./run-test.sh
 name: open-event-test
 
 services:
   paperclip:
     image: ghcr.io/paperclipai/paperclip:latest
-    # slirp4netns with host loopback: the container reaches the host's Ollama (127.0.0.1:11434) as 10.0.2.2,
-    # so Ollama does not have to listen on the LAN.
     network_mode: "slirp4netns:allow_host_loopback=true"
     ports:
       - "127.0.0.1:${PAPERCLIP_PORT:-3100}:3100"
@@ -18,16 +14,9 @@ services:
       BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in test/.env}"
       PAPERCLIP_TOOL_ACTION_SIGNING_SECRET: "${PAPERCLIP_TOOL_ACTION_SIGNING_SECRET:?set PAPERCLIP_TOOL_ACTION_SIGNING_SECRET in test/.env}"
       PAPERCLIP_AGENT_JWT_SECRET: "${PAPERCLIP_AGENT_JWT_SECRET:?set PAPERCLIP_AGENT_JWT_SECRET in test/.env}"
-      # Workaround for paperclipai/paperclip#18557: point the server-side ACPX verifier at the
-      # image's provider pack (otherwise "claude-agent-acp resolves outside the selected provider root").
-      # Remove once the fix (#20710) is in the published image.
       PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT: /opt/paperclip-runner/provider-pack
       PAPERCLIP_ACPX_PROVIDER_PACKAGE_MANIFEST: /opt/paperclip-runner/provider-pack/package.json
-      # Optional: Claude subscription token (`claude setup-token`). Preferred: connect the
-      # subscription in the Paperclip UI under Apps -> Connections.
       CLAUDE_CODE_OAUTH_TOKEN: "${CLAUDE_CODE_OAUTH_TOKEN:-}"
-      # Local models via Ollama for agents on the OpenCode adapter (model "ollama/<name>", see README).
-      # Context and output limits must match the Ollama model (num_ctx in its Modelfile).
       PAPERCLIP_OPENCODE_SMALL_MODEL: "ollama/${OLLAMA_MODEL:-gemma4-agent}"
       PAPERCLIP_OPENCODE_PROVIDERS: >-
         {"ollama":{"npm":"@ai-sdk/openai-compatible","name":"Ollama","options":{"baseURL":"http://10.0.2.2:11434/v1"},

@@ -28,7 +28,6 @@ export class AddressChangeComponent implements OnInit {
       city: ['', Validators.required],
       country: ['Deutschland', Validators.required],
       additionalInfo: [''],
-      // numbers are required by the backend, 0/0 = unknown
       lat: [0],
       lon: [0]
     })

@@ -25,7 +25,7 @@ build() {
   wait $frontend || { tail -40 "$LOGS/frontend.log"; exit 1; }
 }
 
-wait_for() { # name service url
+wait_for() {
   local container="open-event-local_$2_1"
   for _ in $(seq 90); do
     curl -fsS -o /dev/null "$3" 2>/dev/null && { echo "  ✔ $1"; return; }

@@ -15,7 +15,6 @@ SEARCH = {"fullTextSearch": "", "from": None, "to": None, "ownEvents": True, "fe
 
 
 def find_ids(proxy):
-    """event and registration of the test user, because only those are accessible for all portal calls"""
     status, _, data = request("POST", f"{proxy}/api/portal/event/search?size=1", body=json.dumps(SEARCH).encode())
     content = json.loads(data).get("result", {}).get("content", []) if status == 200 else []
     if not content:
@@ -28,7 +27,6 @@ def find_ids(proxy):
 
 
 def expand_pageable(operation):
-    """The spec describes the paging as one object, but the backend reads page, size and sort"""
     params = operation.get("parameters", [])
     if any(p["name"] == "pageable" for p in params):
         paging = [("page", "integer", 0), ("size", "integer", 10), ("sort", "string", "id")]

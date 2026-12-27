@@ -14,7 +14,6 @@ export class StepperInputComponent {
   min = input<number>(1)
   max = input<number | undefined>(undefined)
   step = input<number>(1)
-  /** accessible names (translated by the caller) for the value field and the -/+ buttons */
   label = input<string>('')
   decrementLabel = input<string>('-')
   incrementLabel = input<string>('+')

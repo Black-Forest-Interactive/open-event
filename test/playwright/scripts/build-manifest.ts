@@ -1,9 +1,3 @@
-/**
- * Aggregates the per-page records of a run into
- *  - manifest.json        : app -> route -> viewport -> screenshots + findings (input for the agents)
- *  - layout-findings.json : flat list of all layout findings
- *  - screenshots/index.html : side-by-side gallery (all viewports per route) for humans / Claude Design
- */
 import fs from 'node:fs'
 import path from 'node:path'
 import type { PageRecord } from '../fixtures/test-fixture'
@@ -16,7 +10,6 @@ if (!fs.existsSync(pagesDir)) {
   process.exit(1)
 }
 
-// Keep only the last attempt per app/viewport/route (retries overwrite the same file anyway)
 const records: PageRecord[] = fs
   .readdirSync(pagesDir)
   .filter((f) => f.endsWith('.json'))
@@ -54,7 +47,6 @@ fs.writeFileSync(
   )
 )
 
-// ---- gallery ----
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 const rel = (p: string) => path.relative(path.join(RUN_DIR, 'screenshots'), path.join(RUN_DIR, p))
 let html = `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Screenshots ${esc(summary.runId)}</title>

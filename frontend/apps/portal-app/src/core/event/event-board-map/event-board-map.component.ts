@@ -1,5 +1,4 @@
 import { Component, computed, createComponent, effect, ElementRef, EnvironmentInjector, inject, input, viewChild, ChangeDetectionStrategy } from '@angular/core'
-// default import: the markercluster plugin adds itself to this object, a namespace import would not see it
 import L from 'leaflet'
 import { icon, Map as LeafletMap, Marker, MarkerClusterGroup } from 'leaflet'
 import { EventBoardMapPopupComponent } from '../event-board-map-popup/event-board-map-popup.component'

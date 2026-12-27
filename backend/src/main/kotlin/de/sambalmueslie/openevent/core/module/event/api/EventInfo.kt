@@ -15,6 +15,5 @@ data class EventInfo(
     val share: ShareInfo?,
     val bookmarked: Boolean,
     val canEdit: Boolean,
-    /** whether a banner image was uploaded; clients only request the banner if so */
     val hasBanner: Boolean = false,
 )

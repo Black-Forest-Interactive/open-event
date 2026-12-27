@@ -1,7 +1,5 @@
 import { expect, type Page } from '@playwright/test'
 
-/** Home groups in the portal: seeding steps of the login setup and page states for the screenshots. */
-
 export interface GroupSeed {
   title: string
   shortText: string
@@ -15,7 +13,6 @@ const NEWS = 'Adventsabend am 22.'
 const REFERENCE = 'Bibelleseplan 2027'
 const NOTE = 'Ich würde gern mal vorbeikommen.'
 
-/** Id of the user's own group with this title, so that repeated runs do not add the same group again. */
 export async function findOwnGroup(page: Page, title: string): Promise<string | undefined> {
   await open(page, '/group')
   const searched = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes('/portal/group/search') && res.request().postDataJSON()?.ownGroups === true)
@@ -25,7 +22,6 @@ export async function findOwnGroup(page: Page, title: string): Promise<string | 
   return ids.length ? String(Math.min(...ids)) : undefined
 }
 
-/** Creates a group with meeting, area, properties and chat; returns its id. */
 export async function createGroup(page: Page, data: GroupSeed): Promise<string> {
   await open(page, '/group/create')
   await page.locator('input[formcontrolname="title"]').fill(data.title)
@@ -55,7 +51,6 @@ export async function createGroup(page: Page, data: GroupSeed): Promise<string> 
   return /\/group\/details\/(\d+)/.exec(page.url())![1]
 }
 
-/** The search index is refreshed with a delay, so the board is reloaded until the group shows up. */
 export async function expectOnBoard(page: Page, title: string) {
   await expect(async () => {
     await open(page, '/group')
@@ -63,7 +58,6 @@ export async function expectOnBoard(page: Page, title: string) {
   }).toPass({ timeout: 30_000 })
 }
 
-/** Asks to join as a visitor who only sees that there is a chat, not its link. */
 export async function requestToJoin(page: Page, groupId: string) {
   await open(page, `/group/details/${groupId}`)
   await expect(page.getByText(/es gibt einen gruppenchat|there is a group chat/i)).toBeVisible()
@@ -74,7 +68,6 @@ export async function requestToJoin(page: Page, groupId: string) {
   await expect(join.getByRole('button', { name: /anfrage zurückziehen|withdraw request/i })).toBeVisible()
 }
 
-/** Leader: accepts the request, publishes news and adds a link. */
 export async function leadGroup(page: Page, groupId: string) {
   await open(page, `/group/details/${groupId}`)
   await expect(page.getByText(NOTE)).toBeVisible()
@@ -95,10 +88,8 @@ export async function leadGroup(page: Page, groupId: string) {
   await expect(references.getByText(REFERENCE)).toBeVisible()
 }
 
-/** Leader: makes the other member a host and gives them a responsibility. */
 export async function assignRole(page: Page, groupId: string) {
   await open(page, `/group/members/${groupId}`)
-  // the only leader cannot be changed, so the last edit button is the one of the new member
   await openMemberEdit(page)
   await page.getByRole('button', { name: /^(gastgeber|host)$/i }).click()
   await expect(page.locator('.choice-chip[aria-pressed="true"]').first()).toHaveText(/gastgeber|host/i)
@@ -108,7 +99,6 @@ export async function assignRole(page: Page, groupId: string) {
   await expect(praise).toHaveAttribute('aria-pressed', 'true')
 }
 
-/** The new member sees chat, news and links, but cannot change news and links. */
 export async function expectMemberView(page: Page, groupId: string) {
   await open(page, `/group/details/${groupId}`)
   await expect(page.locator(`portal-group-channels a[href="${CHAT_URL}"]`)).toBeVisible()
@@ -123,7 +113,6 @@ export async function openMemberEdit(page: Page) {
   await expect(page.locator('.choice-chip').first()).toBeVisible()
 }
 
-/** Only with a local Mailpit (MAILPIT_URL): the mails are sent every 10 seconds. */
 export async function expectMails(page: Page, subjects: string[]) {
   const url = process.env['MAILPIT_URL']
   if (!url) return

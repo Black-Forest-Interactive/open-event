@@ -82,7 +82,6 @@ def quote(value):
 
 
 def create_templates():
-    """There is no endpoint for templates. The real ones live in templates/ (not in git), the rest gets a short text."""
     types = [line.split("|") for line in sql("SELECT id, key FROM open_event.notification_type").split()]
     statements = []
     for type_id, key in types:

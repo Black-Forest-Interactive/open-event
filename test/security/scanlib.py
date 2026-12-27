@@ -25,7 +25,6 @@ def env(name, default=None):
 
 
 def check_target(url):
-    """Only explicitly allowed hosts may be scanned. Exact match, so a production host can never slip through by a similar name."""
     host = urllib.parse.urlsplit(url).hostname or ""
     allowed = {h.strip().lower() for h in env("SECURITY_ALLOWED_HOSTS").split(",") if h.strip()}
     if host.lower() not in allowed:
@@ -39,7 +38,6 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def request(method, url, token=None, body=None, opener=None, headers=None):
-    """Returns (status, headers, body) and never raises for http error codes. Redirects are not followed."""
     req = urllib.request.Request(url, method=method, data=body, headers=headers or {})
     if token:
         req.add_header("Authorization", f"Bearer {token}")
@@ -53,10 +51,6 @@ def request(method, url, token=None, body=None, opener=None, headers=None):
 
 
 class Session:
-    """
-    Keycloak login through the normal login page (authorization code + PKCE) with the public client of the frontend.
-    So the realm needs no extra client and no "direct access grants". The access token is refreshed while a scan is running.
-    """
 
     def __init__(self, user, password, client, redirect_uri):
         self.user, self.password, self.client, self.redirect_uri = user, password, client, redirect_uri
@@ -77,7 +71,6 @@ class Session:
     def _login(self):
         verifier = secrets.token_urlsafe(64)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
-        # like a browser does for localhost: Keycloak marks its cookies as secure, even if a local instance runs without TLS
         policy = http.cookiejar.DefaultCookiePolicy(secure_protocols=("https", "http") if "//localhost" in self.base else ("https",))
         opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar(policy)))
         query = urllib.parse.urlencode({
@@ -107,7 +100,6 @@ class Session:
 
 
 def session(role):
-    """role: member (portal user without admin roles) or admin (backoffice user)"""
     if role == "admin":
         url, client = check_target(env("ADMIN_URL")), env("KEYCLOAK_ADMIN_CLIENT")
         return Session(env("ADMIN_TEST_USER"), env("ADMIN_TEST_PASSWORD"), client, url + "/")
@@ -131,6 +123,6 @@ def check_spec_complete():
     found = sum(m in item for item in load_spec()["paths"].values() for m in ("get", "post", "put", "delete", "patch"))
     if not expected:
         sys.exit(f"✖ Keine Controller unter {sources} gefunden, die Vollständigkeit der OpenAPI-Datei ist nicht prüfbar.")
-    if found < expected * 0.95:  # overloaded routes share one operation
+    if found < expected * 0.95:
         sys.exit(f"✖ OpenAPI-Datei unvollständig: {found} von {expected} Operationen. Backend mit './gradlew clean classes' neu bauen.")
     print(f"  OpenAPI: {found} Operationen")

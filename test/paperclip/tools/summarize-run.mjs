@@ -19,7 +19,6 @@ const report = readJson('report.json')
 const manifest = readJson('manifest.json')
 
 const ansi = /\u001b\[[0-9;]*m/g
-// Same error on another route differs only in hashed chunk names, ids and line numbers
 const normalize = (s) =>
   s
     .replace(/https?:\/\/[^/\s"']+/g, '')
@@ -41,7 +40,6 @@ const push = (...l) => lines.push(...l)
 push(`# Zusammenfassung ${manifest?.summary?.runId ?? path.basename(dir)}`, '')
 push('Automatisch erzeugt aus report.json + manifest.json. Gleiche Fehler sind über Routen/Viewports gruppiert.', '')
 
-// ---------- Tests ----------
 if (report) {
   const s = report.stats ?? {}
   push('## Tests', '')
@@ -66,7 +64,6 @@ if (report) {
       const msg = (res.error?.message ?? res.status ?? 'unbekannt').replace(ansi, '')
       const msgLines = msg.split('\n').map((l) => l.trim()).filter(Boolean)
       const head = msgLines[0] ?? res.status
-      // For "expect(received).toEqual([])" on console errors/requests: the first received entry is the real error
       const firstReceived = msgLines.find((l) => /^\+\s+"/.test(l))?.replace(/^\+\s+"/, '').replace(/",?$/, '').replace(/^(\w+)": "/, '$1: ')
       const signature = normalize(firstReceived ? `${head} — ${firstReceived}` : head)
       const g = groups.get(signature) ?? { count: 0, routes: new Set(), projects: new Set(), example: null }
@@ -97,7 +94,6 @@ if (report) {
   push('## Flaky (erst fehlgeschlagen, im Retry bestanden)', '', ...(flaky.length ? flaky.map((f) => `- ${f}`) : ['- keine']), '')
 }
 
-// ---------- Pages (manifest) ----------
 if (manifest) {
   const s = manifest.summary ?? {}
   push('## Seiten', '')

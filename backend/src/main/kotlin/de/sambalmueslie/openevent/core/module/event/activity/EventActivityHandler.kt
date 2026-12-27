@@ -47,7 +47,6 @@ import org.slf4j.LoggerFactory
         private val TYPE_ANNOUNCEMENT_ADDED = "event.announcement.added"
         private val TYPE_ANNOUNCEMENT_REMOVED = "event.announcement.removed"
 
-        /** Changes the participants of an event are notified about. Everything else is only recorded. */
         private val PARTICIPANT_TYPES = setOf(
             TYPE_CHANGED, TYPE_CANCELED, TYPE_TITLE, TYPE_SHORT_TEXT, TYPE_LONG_TEXT, TYPE_TEXT, TYPE_TAGS,
             TYPE_CATEGORY, TYPE_AUDIENCE, TYPE_ANNOUNCEMENT_ADDED
@@ -88,7 +87,6 @@ import org.slf4j.LoggerFactory
     override fun statusChanged(actor: Account, event: Event) {
         when (event.status) {
             EventStatus.CANCELED -> createActivity(actor, event, TYPE_CANCELED)
-            // set by a job once the event is over, no news for anyone
             EventStatus.ENDED -> return
             else -> createActivity(actor, event, TYPE_CHANGED)
         }

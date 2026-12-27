@@ -89,7 +89,6 @@ class RegistrationActivityHandler(
         val event = eventService.get(registration.eventId) ?: return logger.error("[${registration.id}] cannot find event for registration")
         val request = ActivityChangeRequest("${event.title} - ${participant.author.getTitle()}", event.id)
         val activity = create(actor, request, type) ?: return
-        // only the organizer: the other participants don't need to know who else (by name) takes part
         notify(actor, activity, setOf(event.owner.id))
     }
 }

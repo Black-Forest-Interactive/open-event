@@ -15,14 +15,8 @@ export interface LayoutFinding {
   rect?: { x: number; y: number; width: number; height: number }
 }
 
-/**
- * Runs inside the browser via page.evaluate — must be fully self-contained
- * (no references to anything outside this function body).
- */
 export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWidth: number }): LayoutFinding[] {
   const findings: LayoutFinding[] = []
-  // Use the emulated device width: on mobile, overflowing content makes the browser zoom out,
-  // which inflates window.innerWidth and would hide the problem.
   const vw = opts.viewportWidth || document.documentElement.clientWidth
   const LIMIT = 25
 
@@ -63,7 +57,6 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
     if (findings.filter((x) => x.type === type).length < LIMIT) findings.push({ type, ...f })
   }
 
-  // 1. Page-level horizontal scroll
   const sw = document.documentElement.scrollWidth
   if (sw > vw + 1) {
     push('horizontal-overflow', {
@@ -75,11 +68,9 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
 
   const all = Array.from(document.body.querySelectorAll('*')).filter(isVisible)
 
-  // 2. Elements sticking out of the viewport (not inside a scroll container)
   for (const el of all) {
     const r = el.getBoundingClientRect()
     if ((r.right > vw + 1 || r.left < -1) && !inScrollContainer(el)) {
-      // report only the outermost offender
       const parent = el.parentElement?.getBoundingClientRect()
       if (parent && (parent.right > vw + 1 || parent.left < -1)) continue
       push('out-of-viewport', {
@@ -91,7 +82,6 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
     }
   }
 
-  // 3. Clipped text (overflow hidden, content wider/taller than box)
   for (const el of all) {
     const hasText = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent!.trim().length > 0)
     if (!hasText || el.tagName === 'MAT-ICON') continue
@@ -107,7 +97,6 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
     }
   }
 
-  // 4. Overlapping interactive elements
   const interactive = all
     .filter((el) => el.matches('a[href], button, input, select, textarea, [role="button"], mat-slide-toggle, mat-checkbox'))
     .slice(0, 300)
@@ -131,7 +120,6 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
     }
   }
 
-  // 5. Touch targets (mobile only)
   if (opts.touchTargets) {
     for (const el of interactive) {
       if (el.matches('input[type="hidden"]')) continue
@@ -148,7 +136,6 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
     }
   }
 
-  // 6. mat-icon whose box does not match its font-size (clipped / misaligned icons)
   for (const el of all.filter((e) => e.tagName === 'MAT-ICON')) {
     const fs = parseFloat(getComputedStyle(el).fontSize)
     const r = el.getBoundingClientRect()
@@ -162,10 +149,7 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
     }
   }
 
-  // Text boxes: the rendered line boxes of every element's own text (not its children's), measured via Range.
-  // This catches text that collides with other text or spills out of its box even when overflow is visible.
   type TextBox = { el: Element; text: string; rects: DOMRect[] }
-  // visible part of a rect after clipping by overflow-hidden/scroll ancestors (null = fully clipped)
   const clipToAncestors = (el: Element, r: DOMRect): DOMRect | null => {
     let { left, top, right, bottom } = r
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -200,7 +184,6 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
     h: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
   })
 
-  // 7. Text running into other text (e.g. a wrapped hint lying on the next field's label)
   const boxes = textBoxes.slice(0, 600)
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
@@ -225,7 +208,6 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
     }
   }
 
-  // 8. Text spilling out of its own box although overflow is visible (e.g. a 3-line label in a fixed-height button)
   for (const { el, text, rects } of textBoxes) {
     const s = getComputedStyle(el)
     if (s.display === 'inline' || s.overflow === 'hidden' || s.overflowX === 'hidden' || s.overflowX === 'clip') continue
@@ -241,10 +223,7 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
     }
   }
 
-  // 9. Visible text / controls covered by an unrelated element (fixed navbars, footers, overlays).
-  // elementFromPoint only sees the current viewport, so only on-screen elements are checked.
   const vh = window.innerHeight
-  // a point scrolled out of a scroll container is hidden on purpose, not covered
   const visibleInClippingAncestors = (el: Element, x: number, y: number) => {
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
       const s = getComputedStyle(p)
@@ -266,12 +245,9 @@ export function collectLayoutFindings(opts: { touchTargets: boolean; viewportWid
     if (!visibleInClippingAncestors(el, cx, cy)) continue
     const top = document.elementFromPoint(cx, cy)
     if (!top || top === el || el.contains(top) || top.contains(el)) continue
-    // a label/wrapper of the same control on top is fine (e.g. mat-form-field infix over its input)
     if (top.closest('mat-form-field, .mat-mdc-form-field') && top.closest('mat-form-field, .mat-mdc-form-field') === el.closest('mat-form-field, .mat-mdc-form-field')) continue
-    // internal layers of the same button/link/chip (label, ripple, focus indicator) are not covering it
     const control = 'button, a[href], [role="button"], [role="option"], mat-chip-option, mat-chip, label'
     if (el.closest(control) && el.closest(control) === top.closest(control)) continue
-    // backdrops of open overlays are not part of the page layout
     if (top.closest('.cdk-overlay-container')) continue
     push('occluded', {
       severity: 'error',

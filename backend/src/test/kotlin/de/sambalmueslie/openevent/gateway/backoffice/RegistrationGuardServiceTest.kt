@@ -30,7 +30,6 @@ class RegistrationGuardServiceTest {
     private val audit = mockk<AuditService> { every { getLogger(any()) } returns logger }
     private val guard = RegistrationGuardService(registrationService, accountService, audit)
 
-    // every portal member has these roles, so they must not open the backoffice
     private val member = getAuthentication("member@test.de", "registration.read", "registration.write")
     private val admin = getAuthentication("admin@test.de", "registration.admin")
 

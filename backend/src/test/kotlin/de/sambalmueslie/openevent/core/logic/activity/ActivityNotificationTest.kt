@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-/** Who gets which entry on the notifications page. */
 @MicronautTest
 class ActivityNotificationTest : TimeBasedTest() {
 
@@ -145,12 +144,10 @@ class ActivityNotificationTest : TimeBasedTest() {
         val owner = account("owner")
         val guest = account("guest")
         val event = createEvent(owner)
-        // registered by the organizer: an account that acted itself is kept by its history entries
         val registration = registrationService.findByEvent(event)!!
         registrationService.addParticipant(owner, registration.id, guest, ParticipantTestData.participateRequest(1))
         eventService.update(owner, event.id, EventTestData.createRequest(title = "new", location = null))
         assertEquals(1, service.countUnreadForAccount(guest))
-        // a current participant cannot be deleted
         registrationService.removeParticipant(owner, registration.id, guest)
 
         accountStorage.delete(guest.id)

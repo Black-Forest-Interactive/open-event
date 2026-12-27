@@ -1,4 +1,3 @@
-# Passive scan of a frontend (headers, cookies, information leaks) - directly against the target, without login, no attacks.
 env:
   contexts:
     - name: app

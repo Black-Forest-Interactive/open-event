@@ -14,13 +14,11 @@ from scanlib import check_target, env, load_spec, request, session
 
 METHODS = ("get", "post", "put", "delete")
 PUBLIC = re.compile(r"^/api/external/|^/api/portal/image/event/\{eventId}/banner$")
-# reference data a member may read in the portal as well, see AudienceGuardService / CategoryGuardService / SettingsGuardService
 SHARED_READ = re.compile(r"^/api/backoffice/(audience|category)(/find/by/name|/search|/\{id})?$|^/api/backoffice/settings/title$")
 NO_ID = "-1"
 
 
 def sample(schema, schemas, depth=0):
-    """Smallest body that can be deserialized, otherwise the request fails before the permission check is reached."""
     if "$ref" in schema:
         schema = schemas[schema["$ref"].rsplit("/", 1)[-1]]
     if "allOf" in schema:
@@ -44,7 +42,7 @@ def sample(schema, schemas, depth=0):
 def build(path, operation, schemas):
     url = re.sub(r"\{[^}]+}", NO_ID, path)
     values = {p["name"]: sample(p.get("schema", {}), schemas) for p in operation.get("parameters", []) if p.get("in") == "query" and p.get("required")}
-    query = [f"{k}={v}" for k, v in values.items() if not isinstance(v, (dict, list))]  # without objects, i.e. the optional pageable
+    query = [f"{k}={v}" for k, v in values.items() if not isinstance(v, (dict, list))]
     content = operation.get("requestBody", {}).get("content", {})
     body = json.dumps(sample(content["application/json"]["schema"], schemas)).encode() if "application/json" in content else None
     return url + ("?" + "&".join(query) if query else ""), body

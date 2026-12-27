@@ -1,5 +1,3 @@
-# Complete local stack for the E2E tests, independent of the dev system and of test/.env.
-# Usage: ./run-local.sh (see README). Everything only listens on 127.0.0.1, all passwords are throwaway values.
 name: open-event-local
 
 services:
@@ -19,7 +17,6 @@ services:
       DISABLE_SECURITY_PLUGIN: "true"
       DISABLE_INSTALL_DEMO_CONFIG: "true"
       OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
-      # otherwise the indices become read-only on a disk that is more than 95% full
       cluster.routing.allocation.disk.threshold_enabled: "false"
     ports:
       - "127.0.0.1:9201:9200"
@@ -32,7 +29,6 @@ services:
     ports:
       - "127.0.0.1:8026:8025"
 
-  # Port 8081 is fixed: the frontends' "local" configuration expects Keycloak there
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.4
     command: start-dev --import-realm
@@ -46,7 +42,6 @@ services:
     volumes:
       - ./local/realm.json:/opt/keycloak/data/import/realm.json:ro
 
-  # The name is the upstream in frontend/nginx.conf
   open-event-backend-service:
     image: localhost/open-event-backend:e2e
     environment:
@@ -56,7 +51,6 @@ services:
       micronaut.security.token.jwt.signatures.jwks.keycloak.url: http://keycloak:8080/realms/open-church/protocol/openid-connect/certs
       opensearch.host: opensearch
       opensearch.prefix: oe.local
-      # required by the backend, ignored by OpenSearch without its security plugin
       opensearch.user: local
       opensearch.password: local
       mail.enabled: "true"
@@ -100,7 +94,6 @@ services:
       - ../frontend/dist/local/admin-app/browser:/usr/share/nginx/html/app
       - upload-data:/usr/share/nginx/html/upload:ro
 
-  # Host network, so "localhost" is the same for the browser and for Keycloak's redirects
   playwright:
     image: mcr.microsoft.com/playwright:v1.66.0-noble
     network_mode: host

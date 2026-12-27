@@ -1,10 +1,6 @@
 import { defineConfig, devices, type Project } from '@playwright/test'
 import path from 'node:path'
 
-/**
- * E2E pipeline config: every app is run against every viewport.
- * Results land in RUN_DIR (one folder per run) so the Paperclip agents can pick them up.
- */
 export const RUN_DIR = path.resolve(process.env.RUN_DIR ?? '../artifacts/local')
 export const AUTH_DIR = path.resolve('.auth')
 
@@ -24,7 +20,6 @@ const viewports: Record<string, Project['use']> = {
   'desktop-fhd': { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } }
 }
 
-// Restrict via env, e.g. APPS=portal,admin VIEWPORTS=mobile-android,desktop-fhd
 const appFilter = process.env.APPS?.split(',').map((s) => s.trim())
 const viewportFilter = process.env.VIEWPORTS?.split(',').map((s) => s.trim()).filter(Boolean)
 
@@ -47,7 +42,6 @@ for (const app of enabledApps) {
     projects.push({
       name: `${app}-${viewport}`,
       testMatch: new RegExp(`${app}\\.spec\\.ts`),
-      // the portal setup creates the shared event the external app shows
       dependencies: app !== 'external' ? [`setup-${app}`] : enabledApps.includes('portal') ? ['setup-portal'] : [],
       use: {
         ...viewports[viewport],

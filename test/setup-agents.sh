@@ -13,9 +13,7 @@ MODEL="${AGENT_MODEL:-claude-opus-5-5}"
 
 adapter_for() { [[ $1 == */* ]] && echo opencode_local || echo claude_local; }
 
-set_adapter() { # id model: switch adapter + model, keeps instructions bundle, cwd and timeouts
-  # Paperclip stores Claude agents as paperclip_runner (provider acpx). OpenCode runs on the direct ("legacy")
-  # opencode_local adapter, which applies PAPERCLIP_OPENCODE_PROVIDERS (the Ollama provider) from podman-compose.yml.
+set_adapter() {
   local id=$1 model=$2 current
   current=$(curl -fsS "$API/agents/$id" -H "Authorization: Bearer $PAPERCLIP_API_KEY")
   jq --arg type "$(adapter_for "$model")" --arg model "$model" '
@@ -25,7 +23,6 @@ set_adapter() { # id model: switch adapter + model, keeps instructions bundle, c
       adapterConfig: ({model: $model, cwd: "/test", timeoutSec: 3600, graceSec: 30}
         + (if $type == "opencode_local" then {dangerouslySkipPermissions: true} else {} end)
         + ($c | with_entries(select(.key | startswith("instructions"))))),
-      # OpenCode/Ollama needs no AI connection: park the Claude subscription binding, restore it when switching back
       runtimeConfig: (.runtimeConfig // {} | if $type == "opencode_local"
         then (if .aiConnection then del(.aiConnection) + {claudeAiConnection: .aiConnection} else . end)
         else (if .claudeAiConnection then del(.claudeAiConnection) + {aiConnection: .claudeAiConnection} else . end) end)}' <<<"$current" |
@@ -36,7 +33,6 @@ set_adapter() { # id model: switch adapter + model, keeps instructions bundle, c
 
 update_instructions() {
   local id=$1 file=$2 base
-  # Paperclip rejects blind overwrites: send the current revision as base (null if AGENTS.md does not exist yet)
   base=$(curl -fsS "$API/agents/$id/instructions-bundle/file?path=AGENTS.md" \
               -H "Authorization: Bearer $PAPERCLIP_API_KEY" 2>/dev/null | jq -r '.revision.id // empty' || true)
   jq -n --rawfile content "paperclip/agents/$file" --arg base "$base" \

@@ -1,4 +1,3 @@
-# Active scan of the REST API through the auth proxy: SQL injection, path traversal, XSS, command / template injection, XXE, SSRF ...
 env:
   contexts:
     - name: api
@@ -19,7 +18,6 @@ jobs:
     inputVectors:
       urlQueryStringAndDataDrivenNodes: { enabled: true, odata: false }
       postData: { enabled: true, json: { enabled: true, scanNullValues: true } }
-      # the ids are part of the path, off by default
       urlPath: true
   - type: activeScan
     parameters: { context: api, maxRuleDurationInMins: 10, maxScanDurationInMins: ${SCAN_MINUTES}, maxAlertsPerRule: 20 }

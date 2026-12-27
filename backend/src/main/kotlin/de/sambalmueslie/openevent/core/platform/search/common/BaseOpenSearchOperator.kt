@@ -75,7 +75,6 @@ abstract class BaseOpenSearchOperator<T : Any, R : SearchRequest, S : SearchResp
         rebuild()
     }
 
-    /** Synchronous variant of [setup]: returns only after the index has been recreated and initially loaded. */
     fun rebuild() {
         runBlocking {
             status = SearchOperatorStatus.CREATE_INDEX

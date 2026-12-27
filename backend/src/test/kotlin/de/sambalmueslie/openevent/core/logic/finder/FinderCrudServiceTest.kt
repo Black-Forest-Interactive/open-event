@@ -41,7 +41,6 @@ class FinderCrudServiceTest : TimeBasedTest() {
 
     @BeforeEach
     fun setup() {
-        // setup() is @Async; using it here races event creation against the index being deleted and recreated
         searchOperator.rebuild()
     }
 

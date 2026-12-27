@@ -39,7 +39,6 @@ export interface EventInfo {
   share: ShareInfo | undefined
   bookmarked: boolean
   canEdit: boolean
-  /** a banner image was uploaded; only then may the banner URL be requested (it is 404 otherwise) */
   hasBanner?: boolean
 }
 

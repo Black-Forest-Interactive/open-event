@@ -29,7 +29,6 @@ def allowed(method, raw_path, allow_writes):
         return True
     if method == "POST" and READ_POSTS.match(path):
         return True
-    # only a plain, normalized path outside the backoffice - no tricks like /api/portal/../backoffice
     return allow_writes and path.startswith(("/api/portal/", "/api/external/")) and ".." not in path and "//" not in path
 
 
@@ -66,7 +65,6 @@ def main():
                 return self.reply(403, [("X-Scan-Guard", "blocked")], b"blocked by scan guard")
             limiter.wait()
             headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP_HEADERS}
-            # the backend rejects raw characters like { " < with 401 before any of its code runs, so the payload has to be encoded
             path = urllib.parse.quote(path, safe="/?&=%:;,+~!*'()@$")
             try:
                 headers["Authorization"] = f"Bearer {login.token()}"
@@ -91,7 +89,7 @@ def main():
             while size := int(self.rfile.readline().split(b";")[0], 16):
                 data += self.rfile.read(size)
                 self.rfile.readline()
-            while self.rfile.readline().strip():  # trailer
+            while self.rfile.readline().strip():
                 pass
             return data
 
@@ -104,7 +102,7 @@ def main():
                 self.end_headers()
                 if self.command != "HEAD":
                     self.wfile.write(data)
-            except (BrokenPipeError, ConnectionResetError):  # the scanner did not wait for the answer
+            except (BrokenPipeError, ConnectionResetError):
                 self.close_connection = True
 
         do_GET = do_HEAD = do_OPTIONS = do_POST = do_PUT = do_DELETE = do_PATCH = do_TRACE = handle_any

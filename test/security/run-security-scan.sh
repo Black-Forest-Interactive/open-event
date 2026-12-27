@@ -35,29 +35,25 @@ if [[ $MODE != baseline && -z "${OPENAPI_FILE:-}" ]]; then
 fi
 export OPENAPI_FILE="${OPENAPI_FILE:-}"
 python3 -c 'import yaml' 2>/dev/null || { echo "✖ PyYAML fehlt (python3-yaml)"; exit 1; }
-# an incremental build writes a spec that only contains the changed controllers - the checks would pass without testing anything
 [[ $MODE == baseline ]] || python3 -c 'import scanlib; scanlib.check_spec_complete()'
-# refuse every target that is not explicitly allowed, before anything is sent
 python3 -c 'import sys; from scanlib import check_target; [check_target(u) for u in sys.argv[1:]]' "$PORTAL_URL" "$ADMIN_URL"
 
 OUT="$(cd .. && pwd)/reports/security-$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$OUT"; chmod 777 "$OUT"   # ZAP runs as another uid inside the rootless container
+mkdir -p "$OUT"; chmod 777 "$OUT"
 FAILED=(); PROXY_PID=""
 stop_proxy() { [[ -z "$PROXY_PID" ]] || { kill "$PROXY_PID" 2>/dev/null || true; wait "$PROXY_PID" 2>/dev/null || true; PROXY_PID=""; }; }
 trap stop_proxy EXIT
 
 step() { local label=$1; shift; echo "▶ $label"; "$@" || FAILED+=("$label"); }
 
-zap() { # plan url report spec
-  # ZAP replaces variables only in text parameters, not in numbers
+zap() {
   SCAN_URL="$2" REPORT="$3" SPEC="${4:-}" envsubst '$SCAN_URL $REPORT $SPEC $SCAN_MINUTES' <"zap/$1.yaml" >"$OUT/$3.plan.yaml"
   podman run --rm --network host -v "$OUT:/zap/wrk:rw" "$ZAP_IMAGE" \
     zap.sh -cmd -port 8898 -autorun "/zap/wrk/$3.plan.yaml" >"$OUT/$3.log" 2>&1 \
     || { echo "  ✖ ZAP: siehe $OUT/$3.log"; return 1; }
 }
 
-# -ni: no callbacks to the public interactsh servers, nothing about the target leaves this machine
-nuclei() { # report args...
+nuclei() {
   local report=$1; shift
   podman run --rm --network host -v open-event-nuclei:/root -v "$OUT:/out" -v "$PWD/nuclei:/templates:ro" "$NUCLEI_IMAGE" \
     -ni -nc -duc -rl "$RATE" -c 5 -or -ot -jle "/out/$report.jsonl" "$@" >"$OUT/$report.txt" 2>"$OUT/$report.log" \
@@ -77,7 +73,7 @@ run_authz() {
   python3 authz_check.py --out "$OUT/authz.md" || FAILED+=("Rollenprüfung")
 }
 
-run_api() { # role
+run_api() {
   echo "▶ API-Scan als $1"
   python3 auth_proxy.py --role "$1" --port "$PROXY_PORT" $WRITES >"$OUT/proxy-$1.log" 2>&1 &
   PROXY_PID=$!
