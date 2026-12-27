@@ -1,11 +1,11 @@
 package de.sambalmueslie.openevent.gateway.portal.finder
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
-import de.sambalmueslie.openevent.core.account.api.Account
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.finder.FinderCrudService
-import de.sambalmueslie.openevent.core.finder.api.*
-import de.sambalmueslie.openevent.core.search.api.EventSearchEntry
+import de.sambalmueslie.openevent.core.module.event.finder.FinderCrudService
+import de.sambalmueslie.openevent.core.module.event.finder.api.*
+import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchEntry
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.gateway.portal.event.redactOwnerFor
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService

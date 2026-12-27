@@ -1,15 +1,15 @@
 package de.sambalmueslie.openevent.gateway.portal.group
 
-import de.sambalmueslie.openevent.core.account.api.AccountInfo
-import de.sambalmueslie.openevent.core.area.api.Area
-import de.sambalmueslie.openevent.core.audience.api.Audience
-import de.sambalmueslie.openevent.core.category.api.Category
-import de.sambalmueslie.openevent.core.group.api.Group
-import de.sambalmueslie.openevent.core.group.api.GroupAvailability
-import de.sambalmueslie.openevent.core.group.api.GroupProperty
-import de.sambalmueslie.openevent.core.member.api.Member
-import de.sambalmueslie.openevent.core.schedule.api.Schedule
-import de.sambalmueslie.openevent.core.schedule.api.ScheduleOccurrence
+import de.sambalmueslie.openevent.core.base.area.api.Area
+import de.sambalmueslie.openevent.core.base.audience.api.Audience
+import de.sambalmueslie.openevent.core.base.category.api.Category
+import de.sambalmueslie.openevent.core.base.schedule.api.Schedule
+import de.sambalmueslie.openevent.core.base.schedule.api.ScheduleOccurrence
+import de.sambalmueslie.openevent.core.module.group.api.Group
+import de.sambalmueslie.openevent.core.module.group.api.GroupAvailability
+import de.sambalmueslie.openevent.core.module.group.api.GroupProperty
+import de.sambalmueslie.openevent.core.module.group.member.api.Member
+import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 
 data class GroupInfo(
     val group: Group,

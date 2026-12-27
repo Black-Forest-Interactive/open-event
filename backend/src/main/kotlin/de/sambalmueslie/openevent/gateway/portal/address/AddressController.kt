@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.portal.address
 
-import de.sambalmueslie.openevent.core.address.api.AddressChangeRequest
+import de.sambalmueslie.openevent.core.base.address.api.AddressChangeRequest
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication

@@ -1,7 +1,7 @@
 package de.sambalmueslie.openevent.common
 
 
-import de.sambalmueslie.openevent.core.account.api.Account
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.forEachWithTryCatch
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable

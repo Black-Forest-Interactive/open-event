@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.core.logic.announcement
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.announcement.AnnouncementChangeListener
-import de.sambalmueslie.openevent.core.announcement.AnnouncementCrudService
+import de.sambalmueslie.openevent.core.base.announcement.AnnouncementChangeListener
+import de.sambalmueslie.openevent.core.base.announcement.AnnouncementCrudService
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.AnnouncementTestData

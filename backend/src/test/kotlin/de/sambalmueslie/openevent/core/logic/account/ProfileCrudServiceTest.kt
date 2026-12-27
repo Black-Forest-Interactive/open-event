@@ -1,11 +1,11 @@
 package de.sambalmueslie.openevent.core.logic.account
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.account.ProfileChangeListener
-import de.sambalmueslie.openevent.core.account.ProfileCrudService
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.account.api.Profile
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.account.ProfileChangeListener
+import de.sambalmueslie.openevent.core.platform.account.ProfileCrudService
+import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.account.api.Profile
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.ProfileTestData
 import io.micronaut.data.model.Pageable

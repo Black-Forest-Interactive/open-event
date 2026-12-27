@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.portal.category
 
-import de.sambalmueslie.openevent.core.category.CategoryCrudService
+import de.sambalmueslie.openevent.core.base.category.CategoryCrudService
 import de.sambalmueslie.openevent.core.checkPermission
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication

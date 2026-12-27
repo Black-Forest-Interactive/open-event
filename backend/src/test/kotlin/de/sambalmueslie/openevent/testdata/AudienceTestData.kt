@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.audience.AudienceCrudService
-import de.sambalmueslie.openevent.core.audience.api.Audience
-import de.sambalmueslie.openevent.core.audience.api.AudienceChangeRequest
+import de.sambalmueslie.openevent.core.base.audience.AudienceCrudService
+import de.sambalmueslie.openevent.core.base.audience.api.Audience
+import de.sambalmueslie.openevent.core.base.audience.api.AudienceChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 
 object AudienceTestData {
 

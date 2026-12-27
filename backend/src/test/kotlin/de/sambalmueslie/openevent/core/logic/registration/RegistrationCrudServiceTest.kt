@@ -1,14 +1,14 @@
 package de.sambalmueslie.openevent.core.logic.registration
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.event.EventCrudService
-import de.sambalmueslie.openevent.core.event.api.Event
-import de.sambalmueslie.openevent.core.participant.api.ParticipateStatus
-import de.sambalmueslie.openevent.core.registration.RegistrationChangeListener
-import de.sambalmueslie.openevent.core.registration.RegistrationCrudService
-import de.sambalmueslie.openevent.core.registration.api.RegistrationChangeRequest
+import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateStatus
+import de.sambalmueslie.openevent.core.module.event.registration.RegistrationChangeListener
+import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
+import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.EventTestData

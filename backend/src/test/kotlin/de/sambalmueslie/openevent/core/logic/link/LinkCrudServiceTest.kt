@@ -2,9 +2,9 @@ package de.sambalmueslie.openevent.core.logic.link
 
 import de.sambalmueslie.openevent.TimeBasedTest
 import de.sambalmueslie.openevent.common.PatchRequest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.link.LinkChangeListener
-import de.sambalmueslie.openevent.core.link.LinkCrudService
+import de.sambalmueslie.openevent.core.base.link.LinkChangeListener
+import de.sambalmueslie.openevent.core.base.link.LinkCrudService
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.LinkTestData
 import io.micronaut.data.model.Pageable

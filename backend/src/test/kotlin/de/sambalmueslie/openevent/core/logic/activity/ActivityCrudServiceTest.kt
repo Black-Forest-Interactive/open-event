@@ -1,15 +1,15 @@
 package de.sambalmueslie.openevent.core.logic.activity
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.activity.ActivityChangeListener
-import de.sambalmueslie.openevent.core.activity.ActivityCrudService
-import de.sambalmueslie.openevent.core.activity.ActivitySourceStorage
-import de.sambalmueslie.openevent.core.activity.ActivityTypeStorage
-import de.sambalmueslie.openevent.core.activity.api.ActivitySource
-import de.sambalmueslie.openevent.core.activity.api.ActivitySourceChangeRequest
-import de.sambalmueslie.openevent.core.activity.api.ActivityType
-import de.sambalmueslie.openevent.core.activity.api.ActivityTypeChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.activity.ActivityChangeListener
+import de.sambalmueslie.openevent.core.platform.activity.ActivityCrudService
+import de.sambalmueslie.openevent.core.platform.activity.ActivitySourceStorage
+import de.sambalmueslie.openevent.core.platform.activity.ActivityTypeStorage
+import de.sambalmueslie.openevent.core.platform.activity.api.ActivitySource
+import de.sambalmueslie.openevent.core.platform.activity.api.ActivitySourceChangeRequest
+import de.sambalmueslie.openevent.core.platform.activity.api.ActivityType
+import de.sambalmueslie.openevent.core.platform.activity.api.ActivityTypeChangeRequest
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.ActivityTestData

@@ -1,15 +1,15 @@
 package de.sambalmueslie.openevent.core.logic.export
 
-import de.sambalmueslie.openevent.core.account.api.AccountInfo
-import de.sambalmueslie.openevent.core.audience.api.Audience
-import de.sambalmueslie.openevent.core.category.api.Category
-import de.sambalmueslie.openevent.core.event.api.Event
-import de.sambalmueslie.openevent.core.event.api.EventInfo
-import de.sambalmueslie.openevent.core.event.api.EventStatus
-import de.sambalmueslie.openevent.core.export.EventOpenPdfExporter
-import de.sambalmueslie.openevent.core.location.api.Location
-import de.sambalmueslie.openevent.core.registration.api.Registration
-import de.sambalmueslie.openevent.core.registration.api.RegistrationInfo
+import de.sambalmueslie.openevent.core.base.audience.api.Audience
+import de.sambalmueslie.openevent.core.base.category.api.Category
+import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.api.EventInfo
+import de.sambalmueslie.openevent.core.module.event.api.EventStatus
+import de.sambalmueslie.openevent.core.module.event.export.EventOpenPdfExporter
+import de.sambalmueslie.openevent.core.module.event.location.api.Location
+import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
+import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationInfo
+import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import de.sambalmueslie.openevent.infrastructure.settings.SettingsService
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import io.mockk.every

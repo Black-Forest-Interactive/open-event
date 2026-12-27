@@ -1,10 +1,10 @@
 package de.sambalmueslie.openevent.gateway.portal.registration
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.account.api.AccountInfo
-import de.sambalmueslie.openevent.core.event.api.EventInfo
-import de.sambalmueslie.openevent.core.participant.api.Participant
-import de.sambalmueslie.openevent.core.participant.api.ParticipateResponse
+import de.sambalmueslie.openevent.core.module.event.api.EventInfo
+import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateResponse
+import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import de.sambalmueslie.openevent.gateway.portal.event.redactOwnerFor
 
 private val ANONYMOUS = AccountInfo(0, "", "", "", "", "", "")

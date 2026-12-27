@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.portal.audience
 
-import de.sambalmueslie.openevent.core.audience.AudienceCrudService
+import de.sambalmueslie.openevent.core.base.audience.AudienceCrudService
 import de.sambalmueslie.openevent.core.checkPermission
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication

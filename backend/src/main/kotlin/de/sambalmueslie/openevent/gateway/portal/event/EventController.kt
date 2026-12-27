@@ -1,12 +1,12 @@
 package de.sambalmueslie.openevent.gateway.portal.event
 
 import de.sambalmueslie.openevent.common.PatchRequest
-import de.sambalmueslie.openevent.core.announcement.api.AnnouncementChangeRequest
-import de.sambalmueslie.openevent.core.event.api.EventCancelRequest
-import de.sambalmueslie.openevent.core.event.api.EventChangeRequest
-import de.sambalmueslie.openevent.core.event.api.EventStatus
-import de.sambalmueslie.openevent.core.event.api.EventUpdateTextRequest
-import de.sambalmueslie.openevent.core.search.api.EventSearchRequest
+import de.sambalmueslie.openevent.core.base.announcement.api.AnnouncementChangeRequest
+import de.sambalmueslie.openevent.core.module.event.api.EventCancelRequest
+import de.sambalmueslie.openevent.core.module.event.api.EventChangeRequest
+import de.sambalmueslie.openevent.core.module.event.api.EventStatus
+import de.sambalmueslie.openevent.core.module.event.api.EventUpdateTextRequest
+import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchRequest
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.MediaType
 import io.micronaut.http.annotation.*

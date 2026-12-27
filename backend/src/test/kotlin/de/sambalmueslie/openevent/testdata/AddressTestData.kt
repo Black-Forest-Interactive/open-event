@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.address.AddressCrudService
-import de.sambalmueslie.openevent.core.address.api.Address
-import de.sambalmueslie.openevent.core.address.api.AddressChangeRequest
+import de.sambalmueslie.openevent.core.base.address.AddressCrudService
+import de.sambalmueslie.openevent.core.base.address.api.Address
+import de.sambalmueslie.openevent.core.base.address.api.AddressChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 
 object AddressTestData {
 

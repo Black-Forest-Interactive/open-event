@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.participant.api.ParticipateRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateRequest
 
 /**
  * Reusable test data for participants. Participants are created/changed through

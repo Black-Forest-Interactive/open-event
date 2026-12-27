@@ -1,10 +1,10 @@
 package de.sambalmueslie.openevent.gateway.portal.account
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
-import de.sambalmueslie.openevent.core.account.PreferencesCrudService
-import de.sambalmueslie.openevent.core.account.ProfileCrudService
-import de.sambalmueslie.openevent.core.account.api.*
 import de.sambalmueslie.openevent.core.checkPermission
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.core.platform.account.PreferencesCrudService
+import de.sambalmueslie.openevent.core.platform.account.ProfileCrudService
+import de.sambalmueslie.openevent.core.platform.account.api.*
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.security.authentication.Authentication
 import jakarta.inject.Singleton

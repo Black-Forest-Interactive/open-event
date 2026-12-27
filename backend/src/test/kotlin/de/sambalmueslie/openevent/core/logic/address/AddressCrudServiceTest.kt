@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.core.logic.address
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.address.AddressChangeListener
-import de.sambalmueslie.openevent.core.address.AddressCrudService
+import de.sambalmueslie.openevent.core.base.address.AddressChangeListener
+import de.sambalmueslie.openevent.core.base.address.AddressCrudService
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.infrastructure.geo.GeoLocationResolver
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.AddressTestData

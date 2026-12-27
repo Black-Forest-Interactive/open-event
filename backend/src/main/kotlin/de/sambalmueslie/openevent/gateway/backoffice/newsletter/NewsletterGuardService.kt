@@ -1,12 +1,12 @@
 package de.sambalmueslie.openevent.gateway.backoffice.newsletter
 
 import de.sambalmueslie.openevent.common.PatchRequest
-import de.sambalmueslie.openevent.core.account.AccountCrudService
-import de.sambalmueslie.openevent.core.account.PreferencesCrudService
-import de.sambalmueslie.openevent.core.account.api.AccountInfo
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.notification.NotificationSettingCrudService
-import de.sambalmueslie.openevent.core.notification.handler.NewsletterNotificationHandler
+import de.sambalmueslie.openevent.core.module.event.notification.NewsletterNotificationHandler
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.core.platform.account.PreferencesCrudService
+import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
+import de.sambalmueslie.openevent.core.platform.notification.NotificationSettingCrudService
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication

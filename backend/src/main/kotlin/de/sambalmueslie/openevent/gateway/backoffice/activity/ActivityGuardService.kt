@@ -1,10 +1,10 @@
 package de.sambalmueslie.openevent.gateway.backoffice.activity
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
-import de.sambalmueslie.openevent.core.activity.ActivityCrudService
-import de.sambalmueslie.openevent.core.activity.api.Activity
-import de.sambalmueslie.openevent.core.activity.api.ActivityCleanupRequest
 import de.sambalmueslie.openevent.core.checkPermission
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.core.platform.activity.ActivityCrudService
+import de.sambalmueslie.openevent.core.platform.activity.api.Activity
+import de.sambalmueslie.openevent.core.platform.activity.api.ActivityCleanupRequest
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable

@@ -1,10 +1,10 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.event.api.Event
-import de.sambalmueslie.openevent.core.location.LocationCrudService
-import de.sambalmueslie.openevent.core.location.api.Location
-import de.sambalmueslie.openevent.core.location.api.LocationChangeRequest
+import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.location.LocationCrudService
+import de.sambalmueslie.openevent.core.module.event.location.api.Location
+import de.sambalmueslie.openevent.core.module.event.location.api.LocationChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 
 object LocationTestData {
 

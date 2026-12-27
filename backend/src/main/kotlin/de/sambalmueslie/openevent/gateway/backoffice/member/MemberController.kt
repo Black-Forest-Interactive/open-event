@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.backoffice.member
 
-import de.sambalmueslie.openevent.core.search.api.MemberSearchRequest
+import de.sambalmueslie.openevent.core.module.group.search.api.MemberSearchRequest
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.Body
 import io.micronaut.http.annotation.Controller

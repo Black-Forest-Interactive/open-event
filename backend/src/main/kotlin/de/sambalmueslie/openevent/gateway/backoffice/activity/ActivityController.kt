@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.backoffice.activity
 
-import de.sambalmueslie.openevent.core.activity.api.ActivityCleanupRequest
+import de.sambalmueslie.openevent.core.platform.activity.api.ActivityCleanupRequest
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.Body
 import io.micronaut.http.annotation.Controller

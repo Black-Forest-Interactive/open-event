@@ -1,15 +1,15 @@
 package de.sambalmueslie.openevent.gateway.backoffice.group
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
-import de.sambalmueslie.openevent.core.area.api.AreaChangeRequest
+import de.sambalmueslie.openevent.core.base.area.api.AreaChangeRequest
+import de.sambalmueslie.openevent.core.base.property.api.PropertyChangeRequest
+import de.sambalmueslie.openevent.core.base.responsibility.api.ResponsibilityChangeRequest
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.group.GroupCrudService
-import de.sambalmueslie.openevent.core.group.api.GroupChangeRequest
-import de.sambalmueslie.openevent.core.member.api.Member
-import de.sambalmueslie.openevent.core.property.api.PropertyChangeRequest
-import de.sambalmueslie.openevent.core.responsibility.api.ResponsibilityChangeRequest
-import de.sambalmueslie.openevent.core.search.api.GroupSearchRequest
-import de.sambalmueslie.openevent.core.search.group.GroupSearchOperator
+import de.sambalmueslie.openevent.core.module.group.GroupCrudService
+import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
+import de.sambalmueslie.openevent.core.module.group.member.api.Member
+import de.sambalmueslie.openevent.core.module.group.search.GroupSearchOperator
+import de.sambalmueslie.openevent.core.module.group.search.api.GroupSearchRequest
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication

@@ -1,10 +1,10 @@
 package de.sambalmueslie.openevent.core.logic.account
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountChangeListener
-import de.sambalmueslie.openevent.core.account.AccountCrudService
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.account.api.Account
+import de.sambalmueslie.openevent.core.platform.account.AccountChangeListener
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.integration.getAuthentication
 import de.sambalmueslie.openevent.testdata.AccountTestData

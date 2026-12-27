@@ -1,8 +1,8 @@
 package de.sambalmueslie.openevent.gateway.portal.image
 
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.image.ImageCrudService
-import de.sambalmueslie.openevent.core.image.api.UploadResponse
+import de.sambalmueslie.openevent.core.module.event.image.ImageCrudService
+import de.sambalmueslie.openevent.core.module.event.image.api.UploadResponse
 import de.sambalmueslie.openevent.gateway.portal.event.EventGuardService
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.http.HttpResponse

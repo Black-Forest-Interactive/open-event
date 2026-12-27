@@ -1,8 +1,8 @@
 package de.sambalmueslie.openevent.gateway.backoffice.metrics
 
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.event.EventCrudService
-import de.sambalmueslie.openevent.core.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.infrastructure.metrics.MetricsProbeImpl.Companion.ACTION
 import de.sambalmueslie.openevent.infrastructure.metrics.MetricsService
 import de.sambalmueslie.openevent.infrastructure.metrics.WeeklyRollupJob

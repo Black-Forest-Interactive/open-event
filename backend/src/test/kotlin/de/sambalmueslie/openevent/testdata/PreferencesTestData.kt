@@ -1,7 +1,7 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.PreferencesCrudService
-import de.sambalmueslie.openevent.core.account.api.*
+import de.sambalmueslie.openevent.core.platform.account.PreferencesCrudService
+import de.sambalmueslie.openevent.core.platform.account.api.*
 
 /**
  * Reusable test data for preferences. Like profiles, preferences are keyed by their account

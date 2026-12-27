@@ -1,10 +1,10 @@
 package de.sambalmueslie.openevent.gateway.backoffice.registration
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.participant.api.ParticipantAddRequest
-import de.sambalmueslie.openevent.core.participant.api.ParticipateRequest
-import de.sambalmueslie.openevent.core.registration.RegistrationCrudService
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantAddRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateRequest
+import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import de.sambalmueslie.openevent.infrastructure.audit.api.AuditAction

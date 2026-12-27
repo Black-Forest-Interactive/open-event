@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.backoffice.metrics
 
-import de.sambalmueslie.openevent.core.event.api.EventInfo
+import de.sambalmueslie.openevent.core.module.event.api.EventInfo
 import de.sambalmueslie.openevent.infrastructure.metrics.api.WeeklyMetrics
 
 data class EventMetricsWeekly(

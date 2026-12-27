@@ -1,17 +1,17 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.event.EventCrudService
-import de.sambalmueslie.openevent.core.event.api.Event
-import de.sambalmueslie.openevent.core.event.api.EventChangeRequest
-import de.sambalmueslie.openevent.core.event.api.EventStatus
-import de.sambalmueslie.openevent.core.location.api.LocationChangeRequest
-import de.sambalmueslie.openevent.core.registration.api.RegistrationChangeRequest
+import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.api.EventChangeRequest
+import de.sambalmueslie.openevent.core.module.event.api.EventStatus
+import de.sambalmueslie.openevent.core.module.event.location.api.LocationChangeRequest
+import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 import java.time.LocalDateTime
 
 /**
  * Reusable test data for events. The location is optional — pass `location = null` to create an event
- * without a location (e.g. to then exercise [de.sambalmueslie.openevent.core.location.LocationCrudService]
+ * without a location (e.g. to then exercise [de.sambalmueslie.openevent.core.module.event.location.LocationCrudService]
  * create paths directly). categoryIds / audienceIds default to empty; pass persisted ids from
  * [CategoryTestData] for richer scenarios.
  */

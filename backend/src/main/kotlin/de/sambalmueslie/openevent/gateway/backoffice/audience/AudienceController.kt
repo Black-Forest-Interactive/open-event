@@ -1,8 +1,8 @@
 package de.sambalmueslie.openevent.gateway.backoffice.audience
 
-import de.sambalmueslie.openevent.core.audience.api.AudienceChangeRequest
-import de.sambalmueslie.openevent.core.search.api.AudienceSearchRequest
-import de.sambalmueslie.openevent.core.search.api.AudienceSearchResponse
+import de.sambalmueslie.openevent.core.base.audience.api.AudienceChangeRequest
+import de.sambalmueslie.openevent.core.base.audience.search.api.AudienceSearchRequest
+import de.sambalmueslie.openevent.core.base.audience.search.api.AudienceSearchResponse
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication

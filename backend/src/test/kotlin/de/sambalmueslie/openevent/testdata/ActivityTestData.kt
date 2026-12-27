@@ -1,11 +1,11 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.activity.ActivityCrudService
-import de.sambalmueslie.openevent.core.activity.api.Activity
-import de.sambalmueslie.openevent.core.activity.api.ActivityChangeRequest
-import de.sambalmueslie.openevent.core.activity.api.ActivitySource
-import de.sambalmueslie.openevent.core.activity.api.ActivityType
+import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.activity.ActivityCrudService
+import de.sambalmueslie.openevent.core.platform.activity.api.Activity
+import de.sambalmueslie.openevent.core.platform.activity.api.ActivityChangeRequest
+import de.sambalmueslie.openevent.core.platform.activity.api.ActivitySource
+import de.sambalmueslie.openevent.core.platform.activity.api.ActivityType
 
 /**
  * Reusable test data for activities. An activity references an [ActivitySource] and [ActivityType] that

@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.backoffice.export
 
-import de.sambalmueslie.openevent.core.search.api.EventSearchRequest
+import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchRequest
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.MediaType
 import io.micronaut.http.annotation.*

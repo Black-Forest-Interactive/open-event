@@ -1,10 +1,10 @@
 package de.sambalmueslie.openevent.core.logic.audience
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.audience.AudienceChangeListener
-import de.sambalmueslie.openevent.core.audience.AudienceCrudService
-import de.sambalmueslie.openevent.core.audience.api.Audience
+import de.sambalmueslie.openevent.core.base.audience.AudienceChangeListener
+import de.sambalmueslie.openevent.core.base.audience.AudienceCrudService
+import de.sambalmueslie.openevent.core.base.audience.api.Audience
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.AudienceTestData

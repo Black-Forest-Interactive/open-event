@@ -1,7 +1,7 @@
 package de.sambalmueslie.openevent.gateway.backoffice.registration
 
-import de.sambalmueslie.openevent.core.participant.api.ParticipantAddRequest
-import de.sambalmueslie.openevent.core.participant.api.ParticipateRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantAddRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateRequest
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication
 import io.swagger.v3.oas.annotations.tags.Tag

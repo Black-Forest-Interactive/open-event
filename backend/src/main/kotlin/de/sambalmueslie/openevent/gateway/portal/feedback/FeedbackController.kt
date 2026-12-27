@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.portal.feedback
 
-import de.sambalmueslie.openevent.core.feedback.api.FeedbackChangeRequest
+import de.sambalmueslie.openevent.core.platform.feedback.api.FeedbackChangeRequest
 import io.micronaut.http.HttpRequest
 import io.micronaut.http.HttpResponse
 import io.micronaut.http.annotation.Body

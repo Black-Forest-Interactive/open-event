@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.core.logic.export
 
-import de.sambalmueslie.openevent.core.export.PdfTextSanitizer
+import de.sambalmueslie.openevent.core.module.event.export.PdfTextSanitizer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

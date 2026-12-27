@@ -1,15 +1,15 @@
 package de.sambalmueslie.openevent.gateway.portal.group
 
 import de.sambalmueslie.openevent.common.PatchRequest
-import de.sambalmueslie.openevent.core.announcement.api.AnnouncementChangeRequest
-import de.sambalmueslie.openevent.core.channel.api.ChannelChangeRequest
-import de.sambalmueslie.openevent.core.group.api.GroupChangeRequest
-import de.sambalmueslie.openevent.core.member.api.MemberJoinRequest
-import de.sambalmueslie.openevent.core.member.api.MemberRole
-import de.sambalmueslie.openevent.core.member.api.MemberSharingRequest
-import de.sambalmueslie.openevent.core.reference.api.ReferenceChangeRequest
-import de.sambalmueslie.openevent.core.schedule.api.ScheduleChangeRequest
-import de.sambalmueslie.openevent.core.search.api.GroupSearchRequest
+import de.sambalmueslie.openevent.core.base.announcement.api.AnnouncementChangeRequest
+import de.sambalmueslie.openevent.core.base.channel.api.ChannelChangeRequest
+import de.sambalmueslie.openevent.core.base.reference.api.ReferenceChangeRequest
+import de.sambalmueslie.openevent.core.base.schedule.api.ScheduleChangeRequest
+import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
+import de.sambalmueslie.openevent.core.module.group.member.api.MemberJoinRequest
+import de.sambalmueslie.openevent.core.module.group.member.api.MemberRole
+import de.sambalmueslie.openevent.core.module.group.member.api.MemberSharingRequest
+import de.sambalmueslie.openevent.core.module.group.search.api.GroupSearchRequest
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication

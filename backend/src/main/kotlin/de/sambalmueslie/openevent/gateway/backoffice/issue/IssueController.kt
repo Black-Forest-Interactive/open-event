@@ -1,7 +1,7 @@
 package de.sambalmueslie.openevent.gateway.backoffice.issue
 
 import de.sambalmueslie.openevent.common.PatchRequest
-import de.sambalmueslie.openevent.core.issue.api.IssueStatus
+import de.sambalmueslie.openevent.core.platform.issue.api.IssueStatus
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.Body
 import io.micronaut.http.annotation.Controller

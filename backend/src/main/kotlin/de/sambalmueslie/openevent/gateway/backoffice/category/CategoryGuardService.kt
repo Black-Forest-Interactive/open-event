@@ -1,11 +1,11 @@
 package de.sambalmueslie.openevent.gateway.backoffice.category
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
-import de.sambalmueslie.openevent.core.category.CategoryCrudService
-import de.sambalmueslie.openevent.core.category.api.CategoryChangeRequest
+import de.sambalmueslie.openevent.core.base.category.CategoryCrudService
+import de.sambalmueslie.openevent.core.base.category.api.CategoryChangeRequest
+import de.sambalmueslie.openevent.core.base.category.search.CategorySearchOperator
+import de.sambalmueslie.openevent.core.base.category.search.api.CategorySearchRequest
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.search.api.CategorySearchRequest
-import de.sambalmueslie.openevent.core.search.category.CategorySearchOperator
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication

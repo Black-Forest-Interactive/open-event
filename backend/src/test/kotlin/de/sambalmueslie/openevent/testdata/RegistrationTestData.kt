@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.registration.api.RegistrationChangeRequest
+import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationChangeRequest
 
 /**
  * Reusable test data for registrations. A registration is auto-created for every event

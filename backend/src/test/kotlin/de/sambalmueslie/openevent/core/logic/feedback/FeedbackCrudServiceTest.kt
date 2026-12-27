@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.core.logic.feedback
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.feedback.FeedbackChangeListener
-import de.sambalmueslie.openevent.core.feedback.FeedbackCrudService
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.feedback.FeedbackChangeListener
+import de.sambalmueslie.openevent.core.platform.feedback.FeedbackCrudService
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.FeedbackTestData
 import de.sambalmueslie.openevent.testdata.TestHttpRequest

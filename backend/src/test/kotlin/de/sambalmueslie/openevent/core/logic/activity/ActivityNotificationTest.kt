@@ -2,13 +2,13 @@ package de.sambalmueslie.openevent.core.logic.activity
 
 import de.sambalmueslie.openevent.TimeBasedTest
 import de.sambalmueslie.openevent.common.PatchRequest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.activity.ActivityCrudService
-import de.sambalmueslie.openevent.core.event.EventCrudService
-import de.sambalmueslie.openevent.core.event.api.Event
-import de.sambalmueslie.openevent.core.event.api.EventStatus
-import de.sambalmueslie.openevent.core.registration.RegistrationCrudService
+import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.api.EventStatus
+import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.activity.ActivityCrudService
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.EventTestData
 import de.sambalmueslie.openevent.testdata.ParticipantTestData

@@ -1,14 +1,14 @@
 package de.sambalmueslie.openevent.gateway.portal
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.account.api.AccountInfo
-import de.sambalmueslie.openevent.core.event.api.Event
-import de.sambalmueslie.openevent.core.event.api.EventInfo
-import de.sambalmueslie.openevent.core.event.api.EventStatus
-import de.sambalmueslie.openevent.core.participant.api.Participant
-import de.sambalmueslie.openevent.core.participant.api.ParticipantStatus
-import de.sambalmueslie.openevent.core.registration.api.Registration
-import de.sambalmueslie.openevent.core.registration.api.RegistrationInfo
+import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.api.EventInfo
+import de.sambalmueslie.openevent.core.module.event.api.EventStatus
+import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantStatus
+import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
+import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationInfo
+import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import de.sambalmueslie.openevent.gateway.portal.event.redactOwnerFor
 import de.sambalmueslie.openevent.gateway.portal.registration.redactFor
 import io.mockk.every

@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.portal.issue
 
-import de.sambalmueslie.openevent.core.issue.api.IssueChangeRequest
+import de.sambalmueslie.openevent.core.platform.issue.api.IssueChangeRequest
 import io.micronaut.http.HttpRequest
 import io.micronaut.http.annotation.Body
 import io.micronaut.http.annotation.Controller

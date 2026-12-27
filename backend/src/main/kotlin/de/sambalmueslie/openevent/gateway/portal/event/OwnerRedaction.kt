@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.gateway.portal.event
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.event.api.Event
-import de.sambalmueslie.openevent.core.search.api.EventSearchEntry
-import de.sambalmueslie.openevent.core.search.api.EventSearchResponse
+import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchEntry
+import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchResponse
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 
 /**
  * The email of the organizer is only visible to the organizer itself. Participants get in touch via the

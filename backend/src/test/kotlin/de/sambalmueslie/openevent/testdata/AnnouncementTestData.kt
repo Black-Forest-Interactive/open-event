@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.announcement.AnnouncementCrudService
-import de.sambalmueslie.openevent.core.announcement.api.Announcement
-import de.sambalmueslie.openevent.core.announcement.api.AnnouncementChangeRequest
+import de.sambalmueslie.openevent.core.base.announcement.AnnouncementCrudService
+import de.sambalmueslie.openevent.core.base.announcement.api.Announcement
+import de.sambalmueslie.openevent.core.base.announcement.api.AnnouncementChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 
 object AnnouncementTestData {
 

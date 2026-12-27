@@ -1,7 +1,7 @@
 package de.sambalmueslie.openevent.gateway.backoffice.search
 
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.search.SearchService
+import de.sambalmueslie.openevent.core.platform.search.SearchService
 import io.micronaut.security.authentication.Authentication
 import jakarta.inject.Singleton
 

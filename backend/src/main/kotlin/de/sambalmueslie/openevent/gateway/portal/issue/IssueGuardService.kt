@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.gateway.portal.issue
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.issue.IssueCrudService
-import de.sambalmueslie.openevent.core.issue.api.IssueChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.core.platform.issue.IssueCrudService
+import de.sambalmueslie.openevent.core.platform.issue.api.IssueChangeRequest
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.http.HttpRequest
 import io.micronaut.http.HttpResponse

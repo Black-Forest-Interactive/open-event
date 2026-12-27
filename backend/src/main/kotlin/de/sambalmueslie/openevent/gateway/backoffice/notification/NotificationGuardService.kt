@@ -2,7 +2,7 @@ package de.sambalmueslie.openevent.gateway.backoffice.notification
 
 import de.sambalmueslie.openevent.common.PatchRequest
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.notification.NotificationTypeCrudService
+import de.sambalmueslie.openevent.core.platform.notification.NotificationTypeCrudService
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication
 import jakarta.inject.Singleton

@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.category.CategoryCrudService
-import de.sambalmueslie.openevent.core.category.api.Category
-import de.sambalmueslie.openevent.core.category.api.CategoryChangeRequest
+import de.sambalmueslie.openevent.core.base.category.CategoryCrudService
+import de.sambalmueslie.openevent.core.base.category.api.Category
+import de.sambalmueslie.openevent.core.base.category.api.CategoryChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 
 /**
  * Reusable test data for categories. Provides request builders plus a persist helper so more complex

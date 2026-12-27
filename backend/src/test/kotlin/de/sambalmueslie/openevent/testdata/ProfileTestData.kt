@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.ProfileCrudService
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.account.api.Profile
-import de.sambalmueslie.openevent.core.account.api.ProfileChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.ProfileCrudService
+import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.account.api.Profile
+import de.sambalmueslie.openevent.core.platform.account.api.ProfileChangeRequest
 
 /**
  * Reusable test data for profiles. A profile is keyed by its account (profile.id == account.id), so the

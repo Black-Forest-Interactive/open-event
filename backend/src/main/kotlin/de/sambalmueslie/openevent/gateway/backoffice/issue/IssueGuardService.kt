@@ -1,11 +1,11 @@
 package de.sambalmueslie.openevent.gateway.backoffice.issue
 
 import de.sambalmueslie.openevent.common.PatchRequest
-import de.sambalmueslie.openevent.core.account.AccountCrudService
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.issue.IssueCrudService
-import de.sambalmueslie.openevent.core.issue.api.Issue
-import de.sambalmueslie.openevent.core.issue.api.IssueStatus
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.core.platform.issue.IssueCrudService
+import de.sambalmueslie.openevent.core.platform.issue.api.Issue
+import de.sambalmueslie.openevent.core.platform.issue.api.IssueStatus
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication

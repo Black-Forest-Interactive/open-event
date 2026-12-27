@@ -1,13 +1,13 @@
 package de.sambalmueslie.openevent.core.logic.location
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.event.EventCrudService
-import de.sambalmueslie.openevent.core.event.api.Event
-import de.sambalmueslie.openevent.core.location.LocationChangeListener
-import de.sambalmueslie.openevent.core.location.LocationCrudService
-import de.sambalmueslie.openevent.core.location.api.LocationChangeRequest
+import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.location.LocationChangeListener
+import de.sambalmueslie.openevent.core.module.event.location.LocationCrudService
+import de.sambalmueslie.openevent.core.module.event.location.api.LocationChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.infrastructure.geo.GeoLocationResolver
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.EventTestData

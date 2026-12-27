@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.feedback.FeedbackCrudService
-import de.sambalmueslie.openevent.core.feedback.api.Feedback
-import de.sambalmueslie.openevent.core.feedback.api.FeedbackChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.feedback.FeedbackCrudService
+import de.sambalmueslie.openevent.core.platform.feedback.api.Feedback
+import de.sambalmueslie.openevent.core.platform.feedback.api.FeedbackChangeRequest
 import io.micronaut.http.HttpRequest
 
 object FeedbackTestData {

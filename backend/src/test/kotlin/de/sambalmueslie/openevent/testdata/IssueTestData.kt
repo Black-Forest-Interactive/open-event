@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.issue.IssueCrudService
-import de.sambalmueslie.openevent.core.issue.api.Issue
-import de.sambalmueslie.openevent.core.issue.api.IssueChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.issue.IssueCrudService
+import de.sambalmueslie.openevent.core.platform.issue.api.Issue
+import de.sambalmueslie.openevent.core.platform.issue.api.IssueChangeRequest
 import io.micronaut.http.HttpRequest
 
 object IssueTestData {

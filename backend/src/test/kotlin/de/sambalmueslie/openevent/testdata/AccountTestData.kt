@@ -1,11 +1,11 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.account.api.AccountChangeRequest
-import de.sambalmueslie.openevent.core.account.api.AccountSetupRequest
-import de.sambalmueslie.openevent.core.account.api.ProfileChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.account.api.AccountChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.AccountSetupRequest
+import de.sambalmueslie.openevent.core.platform.account.api.ProfileChangeRequest
 
 /**
  * Reusable test data for accounts. Provides request builders plus persist helpers. `createActor`

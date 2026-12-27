@@ -3,7 +3,7 @@ package de.sambalmueslie.openevent
 
 import com.jillesvangurp.ktsearch.KtorRestClient
 import com.jillesvangurp.ktsearch.SearchClient
-import de.sambalmueslie.openevent.core.search.common.SearchClientFactory
+import de.sambalmueslie.openevent.core.platform.search.common.SearchClientFactory
 import de.sambalmueslie.openevent.infrastructure.mail.external.MailClient
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import io.micronaut.context.annotation.Replaces

@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.gateway.backoffice.export
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.export.ExportService
-import de.sambalmueslie.openevent.core.search.api.EventSearchRequest
+import de.sambalmueslie.openevent.core.module.event.export.ExportService
+import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchRequest
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.server.types.files.SystemFile
 import io.micronaut.security.authentication.Authentication

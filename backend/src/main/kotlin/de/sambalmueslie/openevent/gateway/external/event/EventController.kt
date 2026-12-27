@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.external.event
 
-import de.sambalmueslie.openevent.core.participant.api.*
+import de.sambalmueslie.openevent.core.module.event.participant.api.*
 import de.sambalmueslie.openevent.gateway.external.getVisitorId
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.HttpRequest

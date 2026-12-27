@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.portal.image
 
-import de.sambalmueslie.openevent.core.image.api.UploadResponse
+import de.sambalmueslie.openevent.core.module.event.image.api.UploadResponse
 import io.micronaut.http.HttpResponse
 import io.micronaut.http.MediaType
 import io.micronaut.http.annotation.*

@@ -1,21 +1,21 @@
 package de.sambalmueslie.openevent.core.logic
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.account.api.AccountChangeRequest
-import de.sambalmueslie.openevent.core.event.EventCrudService
-import de.sambalmueslie.openevent.core.event.api.Event
-import de.sambalmueslie.openevent.core.event.api.EventChangeRequest
-import de.sambalmueslie.openevent.core.event.api.EventStatus
-import de.sambalmueslie.openevent.core.location.LocationChangeListener
-import de.sambalmueslie.openevent.core.location.LocationCrudService
-import de.sambalmueslie.openevent.core.location.api.Location
-import de.sambalmueslie.openevent.core.location.api.LocationChangeRequest
-import de.sambalmueslie.openevent.core.registration.RegistrationChangeListener
-import de.sambalmueslie.openevent.core.registration.RegistrationCrudService
-import de.sambalmueslie.openevent.core.registration.api.Registration
-import de.sambalmueslie.openevent.core.registration.api.RegistrationChangeRequest
-import de.sambalmueslie.openevent.core.search.event.EventSearchOperator
+import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.api.EventChangeRequest
+import de.sambalmueslie.openevent.core.module.event.api.EventStatus
+import de.sambalmueslie.openevent.core.module.event.location.LocationChangeListener
+import de.sambalmueslie.openevent.core.module.event.location.LocationCrudService
+import de.sambalmueslie.openevent.core.module.event.location.api.Location
+import de.sambalmueslie.openevent.core.module.event.location.api.LocationChangeRequest
+import de.sambalmueslie.openevent.core.module.event.registration.RegistrationChangeListener
+import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
+import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
+import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationChangeRequest
+import de.sambalmueslie.openevent.core.module.event.search.EventSearchOperator
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.account.api.AccountChangeRequest
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.EventTestData
@@ -47,7 +47,7 @@ class EventCrudServiceTest : TimeBasedTest() {
     @Inject
     lateinit var searchService: EventSearchOperator
 
-    private val eventListener = mockk<de.sambalmueslie.openevent.core.event.EventChangeListener>()
+    private val eventListener = mockk<de.sambalmueslie.openevent.core.module.event.EventChangeListener>()
     private val locationListener = mockk<LocationChangeListener>()
     private val registrationListener = mockk<RegistrationChangeListener>()
 

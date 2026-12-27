@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.portal.account
 
-import de.sambalmueslie.openevent.core.account.api.*
+import de.sambalmueslie.openevent.core.platform.account.api.*
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication
 import io.swagger.v3.oas.annotations.tags.Tag

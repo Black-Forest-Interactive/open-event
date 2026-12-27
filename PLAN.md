@@ -749,6 +749,7 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 - **Ziel**: `core/platform`, `core/base` und `core/module` (event, group, venue); Module im Backoffice schaltbar; das Backend liefert das Menü nach Rechten und aktiven Modulen.
 - **Schritt 1 erledigt** (Entkoppeln): Gebiete, Eigenschaften und Zuständigkeiten verwaltet `GroupCrudService` (`/api/backoffice/group/area`, `/property` und `/responsibility`, lesend ebenso unter `/api/portal/group`), ihre eigenen Services kennen keine Nutzer mehr; `LocationImportService`, `PublicAccount` im Core, `SearchService` nur noch für Info und Setup,
   `GeoLocationResolver` ohne Fachobjekte. Unbenutzte `api/*API.kt` und `core/message` gelöscht.
-- **Offen**: 2 Pakete verschieben und Schichten-Test, 3 Modulstatus und API-Sperre, 4 Menü im Backend, 5 Portal und Admin-App, 6 Seite „Module & Menü“.
+- **Schritt 2 erledigt** (Verschieben): alle Pakete liegen in `core/platform`, `core/base` und `core/module`; `LayerTest` (ArchUnit) prüft die Abhängigkeiten.
+- **Offen**: 3 Modulstatus und API-Sperre, 4 Menü im Backend, 5 Portal und Admin-App, 6 Seite „Module & Menü“.
 - **Entschieden**: Ein ausgeschaltetes Modul bleibt im Backoffice erreichbar („inaktiv“). Die Menü-Tabellen kommen in `V1__initial-schema.sql`;
   wo V1 schon gelaufen ist, müssen sie von Hand angelegt und die Prüfsumme repariert werden.

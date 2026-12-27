@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.gateway.portal.feedback
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.feedback.FeedbackCrudService
-import de.sambalmueslie.openevent.core.feedback.api.FeedbackChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.core.platform.feedback.FeedbackCrudService
+import de.sambalmueslie.openevent.core.platform.feedback.api.FeedbackChangeRequest
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.http.HttpRequest
 import io.micronaut.http.HttpResponse

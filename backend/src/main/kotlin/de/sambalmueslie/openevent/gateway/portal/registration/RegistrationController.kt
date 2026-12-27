@@ -1,11 +1,11 @@
 package de.sambalmueslie.openevent.gateway.portal.registration
 
-import de.sambalmueslie.openevent.core.participant.api.ParticipantCancelRequest
-import de.sambalmueslie.openevent.core.participant.api.Participant
-import de.sambalmueslie.openevent.core.participant.api.ParticipantAddRequest
-import de.sambalmueslie.openevent.core.participant.api.ParticipateRequest
-import de.sambalmueslie.openevent.core.participant.api.ParticipateResponse
-import de.sambalmueslie.openevent.core.registration.api.RegistrationDetails
+import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantAddRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantCancelRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateResponse
+import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationDetails
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication
 import io.swagger.v3.oas.annotations.tags.Tag

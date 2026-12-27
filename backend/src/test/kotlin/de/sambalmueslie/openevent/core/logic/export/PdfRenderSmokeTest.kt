@@ -3,8 +3,8 @@ package de.sambalmueslie.openevent.core.logic.export
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder.FontStyle
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder
 import com.openhtmltopdf.svgsupport.BatikSVGDrawer
-import de.sambalmueslie.openevent.core.export.HtmlConverter
-import de.sambalmueslie.openevent.core.export.PdfTextSanitizer
+import de.sambalmueslie.openevent.core.module.event.export.HtmlConverter
+import de.sambalmueslie.openevent.core.module.event.export.PdfTextSanitizer
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream

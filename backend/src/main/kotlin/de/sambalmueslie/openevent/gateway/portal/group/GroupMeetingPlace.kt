@@ -1,6 +1,6 @@
 package de.sambalmueslie.openevent.gateway.portal.group
 
-import de.sambalmueslie.openevent.core.address.api.Address
+import de.sambalmueslie.openevent.core.base.address.api.Address
 
 data class GroupMeetingPlace(
     val street: String,

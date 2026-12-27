@@ -1,8 +1,8 @@
 package de.sambalmueslie.openevent.gateway.portal.finder
 
-import de.sambalmueslie.openevent.core.finder.api.FinderAnswer
-import de.sambalmueslie.openevent.core.finder.api.FinderAnswerRequest
-import de.sambalmueslie.openevent.core.finder.api.FinderChangeRequest
+import de.sambalmueslie.openevent.core.module.event.finder.api.FinderAnswer
+import de.sambalmueslie.openevent.core.module.event.finder.api.FinderAnswerRequest
+import de.sambalmueslie.openevent.core.module.event.finder.api.FinderChangeRequest
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication

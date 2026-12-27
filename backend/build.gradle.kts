@@ -60,6 +60,7 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:6.1.3")
     testImplementation("io.mockk:mockk:1.14.13")
+    testImplementation("com.tngtech.archunit:archunit:1.5.1")
 
     // jackson
     ksp("io.micronaut.serde:micronaut-serde-processor")

@@ -1,11 +1,11 @@
 package de.sambalmueslie.openevent.gateway.backoffice.address
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
-import de.sambalmueslie.openevent.core.address.AddressCrudService
-import de.sambalmueslie.openevent.core.address.api.Address
-import de.sambalmueslie.openevent.core.address.api.AddressChangeRequest
+import de.sambalmueslie.openevent.core.base.address.AddressCrudService
+import de.sambalmueslie.openevent.core.base.address.api.Address
+import de.sambalmueslie.openevent.core.base.address.api.AddressChangeRequest
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.location.LocationImportService
+import de.sambalmueslie.openevent.core.module.event.location.LocationImportService
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable

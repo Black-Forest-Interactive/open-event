@@ -1,10 +1,10 @@
 package de.sambalmueslie.openevent.core.logic.category
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.category.CategoryChangeListener
-import de.sambalmueslie.openevent.core.category.CategoryCrudService
-import de.sambalmueslie.openevent.core.category.api.Category
+import de.sambalmueslie.openevent.core.base.category.CategoryChangeListener
+import de.sambalmueslie.openevent.core.base.category.CategoryCrudService
+import de.sambalmueslie.openevent.core.base.category.api.Category
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.CategoryTestData

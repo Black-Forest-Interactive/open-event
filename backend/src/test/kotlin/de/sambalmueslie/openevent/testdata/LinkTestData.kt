@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.testdata
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.link.LinkCrudService
-import de.sambalmueslie.openevent.core.link.api.Link
-import de.sambalmueslie.openevent.core.link.api.LinkChangeRequest
+import de.sambalmueslie.openevent.core.base.link.LinkCrudService
+import de.sambalmueslie.openevent.core.base.link.api.Link
+import de.sambalmueslie.openevent.core.base.link.api.LinkChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 
 object LinkTestData {
 

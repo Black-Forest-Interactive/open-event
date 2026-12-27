@@ -19,6 +19,8 @@
     <logger name="org.flywaydb" level="INFO"/>
     <logger name="com.jillesvangurp.ktsearch" level="INFO"/>
     <logger name="de.sambalmueslie" level="INFO"/>
-    <logger name="de.sambalmueslie.openevent.core.notification" level="DEBUG"/>
-    <logger name="de.sambalmueslie.openevent.core.export" level="INFO"/>
+    <logger name="de.sambalmueslie.openevent.core.platform.notification" level="DEBUG"/>
+    <logger name="de.sambalmueslie.openevent.core.module.event.notification" level="DEBUG"/>
+    <logger name="de.sambalmueslie.openevent.core.module.group.notification" level="DEBUG"/>
+    <logger name="de.sambalmueslie.openevent.core.module.event.export" level="INFO"/>
 </configuration>

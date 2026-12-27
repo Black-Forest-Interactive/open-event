@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.gateway.portal.group
 
-import de.sambalmueslie.openevent.core.account.api.AccountInfo
-import de.sambalmueslie.openevent.core.member.api.MemberRole
-import de.sambalmueslie.openevent.core.member.api.MemberStatus
-import de.sambalmueslie.openevent.core.responsibility.api.Responsibility
+import de.sambalmueslie.openevent.core.base.responsibility.api.Responsibility
+import de.sambalmueslie.openevent.core.module.group.member.api.MemberRole
+import de.sambalmueslie.openevent.core.module.group.member.api.MemberStatus
+import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import java.time.LocalDate
 import java.time.LocalDateTime
 

@@ -1,8 +1,8 @@
 package de.sambalmueslie.openevent.gateway.backoffice.category
 
-import de.sambalmueslie.openevent.core.category.api.CategoryChangeRequest
-import de.sambalmueslie.openevent.core.search.api.CategorySearchRequest
-import de.sambalmueslie.openevent.core.search.api.CategorySearchResponse
+import de.sambalmueslie.openevent.core.base.category.api.CategoryChangeRequest
+import de.sambalmueslie.openevent.core.base.category.search.api.CategorySearchRequest
+import de.sambalmueslie.openevent.core.base.category.search.api.CategorySearchResponse
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication

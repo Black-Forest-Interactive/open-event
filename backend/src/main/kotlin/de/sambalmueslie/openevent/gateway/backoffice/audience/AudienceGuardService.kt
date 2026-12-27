@@ -1,11 +1,11 @@
 package de.sambalmueslie.openevent.gateway.backoffice.audience
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
-import de.sambalmueslie.openevent.core.audience.AudienceCrudService
-import de.sambalmueslie.openevent.core.audience.api.AudienceChangeRequest
+import de.sambalmueslie.openevent.core.base.audience.AudienceCrudService
+import de.sambalmueslie.openevent.core.base.audience.api.AudienceChangeRequest
+import de.sambalmueslie.openevent.core.base.audience.search.AudienceSearchOperator
+import de.sambalmueslie.openevent.core.base.audience.search.api.AudienceSearchRequest
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.search.api.AudienceSearchRequest
-import de.sambalmueslie.openevent.core.search.audience.AudienceSearchOperator
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication

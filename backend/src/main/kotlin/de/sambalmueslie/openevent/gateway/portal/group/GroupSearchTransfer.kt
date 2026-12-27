@@ -1,16 +1,16 @@
 package de.sambalmueslie.openevent.gateway.portal.group
 
-import de.sambalmueslie.openevent.core.account.api.Account
-import de.sambalmueslie.openevent.core.account.api.AccountInfo
-import de.sambalmueslie.openevent.core.group.api.GroupAvailability
-import de.sambalmueslie.openevent.core.group.api.GroupStatus
-import de.sambalmueslie.openevent.core.group.api.GroupType
-import de.sambalmueslie.openevent.core.schedule.api.Schedule
-import de.sambalmueslie.openevent.core.schedule.api.ScheduleOccurrence
-import de.sambalmueslie.openevent.core.search.api.GroupSearchEntry
-import de.sambalmueslie.openevent.core.search.api.GroupSearchEntryProperty
-import de.sambalmueslie.openevent.core.search.api.GroupSearchResponse
-import de.sambalmueslie.openevent.core.search.api.SearchResponse
+import de.sambalmueslie.openevent.core.base.schedule.api.Schedule
+import de.sambalmueslie.openevent.core.base.schedule.api.ScheduleOccurrence
+import de.sambalmueslie.openevent.core.module.group.api.GroupAvailability
+import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
+import de.sambalmueslie.openevent.core.module.group.api.GroupType
+import de.sambalmueslie.openevent.core.module.group.search.api.GroupSearchEntry
+import de.sambalmueslie.openevent.core.module.group.search.api.GroupSearchEntryProperty
+import de.sambalmueslie.openevent.core.module.group.search.api.GroupSearchResponse
+import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
+import de.sambalmueslie.openevent.core.platform.search.api.SearchResponse
 import io.micronaut.data.model.Page
 
 data class GroupSearchResponseTransfer(

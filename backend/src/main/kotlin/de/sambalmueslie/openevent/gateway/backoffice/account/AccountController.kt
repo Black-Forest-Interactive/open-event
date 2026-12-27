@@ -1,10 +1,10 @@
 package de.sambalmueslie.openevent.gateway.backoffice.account
 
-import de.sambalmueslie.openevent.core.account.api.*
-import de.sambalmueslie.openevent.core.address.api.AddressChangeRequest
-import de.sambalmueslie.openevent.core.event.api.EventChangeRequest
-import de.sambalmueslie.openevent.core.search.api.AccountSearchRequest
-import de.sambalmueslie.openevent.core.search.api.AccountSearchResponse
+import de.sambalmueslie.openevent.core.base.address.api.AddressChangeRequest
+import de.sambalmueslie.openevent.core.module.event.api.EventChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.*
+import de.sambalmueslie.openevent.core.platform.search.api.AccountSearchRequest
+import de.sambalmueslie.openevent.core.platform.search.api.AccountSearchResponse
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*

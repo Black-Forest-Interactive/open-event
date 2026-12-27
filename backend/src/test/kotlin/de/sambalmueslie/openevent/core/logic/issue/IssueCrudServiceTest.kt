@@ -2,10 +2,10 @@ package de.sambalmueslie.openevent.core.logic.issue
 
 import de.sambalmueslie.openevent.TimeBasedTest
 import de.sambalmueslie.openevent.common.PatchRequest
-import de.sambalmueslie.openevent.core.account.AccountStorage
-import de.sambalmueslie.openevent.core.issue.IssueChangeListener
-import de.sambalmueslie.openevent.core.issue.IssueCrudService
-import de.sambalmueslie.openevent.core.issue.api.IssueStatus
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.issue.IssueChangeListener
+import de.sambalmueslie.openevent.core.platform.issue.IssueCrudService
+import de.sambalmueslie.openevent.core.platform.issue.api.IssueStatus
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.IssueTestData
 import de.sambalmueslie.openevent.testdata.TestHttpRequest

@@ -1,9 +1,9 @@
 package de.sambalmueslie.openevent.gateway.backoffice.member
 
-import de.sambalmueslie.openevent.core.account.AccountCrudService
 import de.sambalmueslie.openevent.core.checkPermission
-import de.sambalmueslie.openevent.core.search.api.MemberSearchRequest
-import de.sambalmueslie.openevent.core.search.member.MemberSearchOperator
+import de.sambalmueslie.openevent.core.module.group.search.MemberSearchOperator
+import de.sambalmueslie.openevent.core.module.group.search.api.MemberSearchRequest
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication
 import jakarta.inject.Singleton

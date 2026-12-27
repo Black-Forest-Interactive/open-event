@@ -1,0 +1,7 @@
+package de.sambalmueslie.openevent.core.module.group.api
+
+enum class GroupType {
+    HOME,
+    TEAM,
+    KIDS,
+}
