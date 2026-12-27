@@ -117,4 +117,22 @@ class GroupController(private val service: GroupGuardService) {
 
     @Delete("/{id}/announcement/{announcementId}")
     fun removeAnnouncement(auth: Authentication, id: Long, announcementId: Long) = service.removeAnnouncement(auth, id, announcementId)
+
+    @Get("/area")
+    fun getAreas(auth: Authentication, pageable: Pageable) = service.getAreas(auth, pageable)
+
+    @Get("/area/{areaId}")
+    fun getArea(auth: Authentication, areaId: Long) = service.getArea(auth, areaId)
+
+    @Get("/property")
+    fun getProperties(auth: Authentication, pageable: Pageable) = service.getProperties(auth, pageable)
+
+    @Get("/property/{propertyId}")
+    fun getProperty(auth: Authentication, propertyId: Long) = service.getProperty(auth, propertyId)
+
+    @Get("/responsibility")
+    fun getResponsibilities(auth: Authentication, pageable: Pageable) = service.getResponsibilities(auth, pageable)
+
+    @Get("/responsibility/{responsibilityId}")
+    fun getResponsibility(auth: Authentication, responsibilityId: Long) = service.getResponsibility(auth, responsibilityId)
 }

@@ -8,7 +8,7 @@ import { Property } from '@open-event/core'
 })
 export class PropertyService extends BaseService {
   constructor() {
-    super('portal/property')
+    super('portal/group/property')
     this.retryCount = 1
   }
 

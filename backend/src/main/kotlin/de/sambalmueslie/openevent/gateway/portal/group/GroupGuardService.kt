@@ -307,4 +307,16 @@ class GroupGuardService(
         if (members.any { it.accountId == account.id && it.status != MemberStatus.INACTIVE }) return true
         return group.calculateAvailability(members.count { it.isActive() }) == GroupAvailability.OPEN
     }
+
+    fun getAreas(auth: Authentication, pageable: Pageable) = auth.checkPermission(PERMISSION_READ) { service.getAreas(pageable) }
+
+    fun getArea(auth: Authentication, areaId: Long) = auth.checkPermission(PERMISSION_READ) { service.getArea(areaId) }
+
+    fun getProperties(auth: Authentication, pageable: Pageable) = auth.checkPermission(PERMISSION_READ) { service.getProperties(pageable) }
+
+    fun getProperty(auth: Authentication, propertyId: Long) = auth.checkPermission(PERMISSION_READ) { service.getProperty(propertyId) }
+
+    fun getResponsibilities(auth: Authentication, pageable: Pageable) = auth.checkPermission(PERMISSION_READ) { service.getResponsibilities(pageable) }
+
+    fun getResponsibility(auth: Authentication, responsibilityId: Long) = auth.checkPermission(PERMISSION_READ) { service.getResponsibility(responsibilityId) }
 }

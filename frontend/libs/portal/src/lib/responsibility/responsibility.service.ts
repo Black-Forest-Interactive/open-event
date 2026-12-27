@@ -9,7 +9,7 @@ import { Responsibility } from '@open-event/core'
 })
 export class ResponsibilityService extends BaseService {
   constructor() {
-    super('portal/responsibility')
+    super('portal/group/responsibility')
     this.retryCount = 1
   }
 

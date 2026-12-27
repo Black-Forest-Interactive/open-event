@@ -747,7 +747,7 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 
 ## 37. Core in Schichten, schaltbare Module, Menü aus dem Backend
 - **Ziel**: `core/platform`, `core/base` und `core/module` (event, group, venue); Module im Backoffice schaltbar; das Backend liefert das Menü nach Rechten und aktiven Modulen.
-- **Schritt 1 erledigt** (Entkoppeln): Gebiete, Eigenschaften und Zuständigkeiten verwaltet `GroupCrudService` (`/api/backoffice/group/area`, `/property` und `/responsibility`), ihre eigenen Services kennen keine Nutzer mehr; `LocationImportService`, `PublicAccount` im Core, `SearchService` nur noch für Info und Setup,
+- **Schritt 1 erledigt** (Entkoppeln): Gebiete, Eigenschaften und Zuständigkeiten verwaltet `GroupCrudService` (`/api/backoffice/group/area`, `/property` und `/responsibility`, lesend ebenso unter `/api/portal/group`), ihre eigenen Services kennen keine Nutzer mehr; `LocationImportService`, `PublicAccount` im Core, `SearchService` nur noch für Info und Setup,
   `GeoLocationResolver` ohne Fachobjekte. Unbenutzte `api/*API.kt` und `core/message` gelöscht.
 - **Offen**: 2 Pakete verschieben und Schichten-Test, 3 Modulstatus und API-Sperre, 4 Menü im Backend, 5 Portal und Admin-App, 6 Seite „Module & Menü“.
 - **Entschieden**: Ein ausgeschaltetes Modul bleibt im Backoffice erreichbar („inaktiv“). Die Menü-Tabellen kommen in `V1__initial-schema.sql`;

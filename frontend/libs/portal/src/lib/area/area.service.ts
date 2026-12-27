@@ -8,7 +8,7 @@ import { Area } from '@open-event/core'
 })
 export class AreaService extends BaseService {
   constructor() {
-    super('portal/area')
+    super('portal/group/area')
     this.retryCount = 1
   }
 
