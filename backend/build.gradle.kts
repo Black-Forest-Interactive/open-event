@@ -6,7 +6,7 @@ plugins {
     kotlin("plugin.jpa") version "2.5.0"
     kotlin("plugin.serialization") version "2.5.0"
 
-    id("com.google.devtools.ksp") version "2.3.15"
+    id("com.google.devtools.ksp") version "2.3.16"
     id("org.sonarqube") version "7.6.0.18749"
     id("net.researchgate.release") version "3.2.0"
     id("com.google.cloud.tools.jib") version "3.5.6"
@@ -54,7 +54,7 @@ micronaut {
 
 
 dependencies {
-    implementation("ch.qos.logback:logback-classic:1.6.8")
+    implementation("ch.qos.logback:logback-classic:1.6.10")
     runtimeOnly("org.yaml:snakeyaml")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
@@ -118,22 +118,22 @@ dependencies {
     implementation("org.apache.velocity.tools:velocity-tools-generic:3.1")
 
     // OpenHTMLtoPDF
-    implementation("io.github.openhtmltopdf:openhtmltopdf-pdfbox:1.2.5")
-    implementation("io.github.openhtmltopdf:openhtmltopdf-svg-support:1.2.5")
+    implementation("io.github.openhtmltopdf:openhtmltopdf-pdfbox:1.4.1")
+    implementation("io.github.openhtmltopdf:openhtmltopdf-svg-support:1.4.1")
 
     // qrcode
-    implementation("com.google.zxing:core:3.5.4")
-    implementation("com.google.zxing:javase:3.5.4")
+    implementation("com.google.zxing:core:3.6.0")
+    implementation("com.google.zxing:javase:3.6.0")
 
     // POI
-    implementation("org.apache.poi:poi:6.0.0")
-    implementation("org.apache.poi:poi-ooxml:6.0.0")
+    implementation("org.apache.poi:poi:6.0.1")
+    implementation("org.apache.poi:poi-ooxml:6.0.1")
     implementation("builders.dsl:spreadsheet-builder-poi:4.0.2")
 
     // mail
-    implementation("org.simplejavamail:simple-java-mail:9.3.11")
-    implementation("org.simplejavamail:batch-module:9.3.11")
-    implementation("org.simplejavamail:authenticated-socks-module:9.3.11")
+    implementation("org.simplejavamail:simple-java-mail:9.3.13")
+    implementation("org.simplejavamail:batch-module:9.3.13")
+    implementation("org.simplejavamail:authenticated-socks-module:9.3.13")
 
     // test
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
@@ -141,7 +141,7 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers")
     testImplementation("org.opensearch:opensearch-testcontainers:4.1.1")
     testImplementation("io.micronaut.test:micronaut-test-rest-assured")
-    testImplementation("io.fusionauth:fusionauth-jwt:7.0.0")
+    testImplementation("io.fusionauth:fusionauth-jwt:7.0.1")
 
     implementation("jakarta.annotation:jakarta.annotation-api")
     implementation("jakarta.persistence:jakarta.persistence-api:3.2.0")
