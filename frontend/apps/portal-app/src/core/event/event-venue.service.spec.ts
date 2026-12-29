@@ -14,7 +14,7 @@ jest.mock('keycloak-angular', () => ({ createAuthGuard: () => () => true }))
 describe('EventVenueService', () => {
   const event = { id: 7 } as Event
   const request = { title: 'Konzert', start: '2027-01-15T18:00:00', finish: '2027-01-15T20:00:00' } as EventChangeRequest
-  const assigned = { venue: { id: 1 }, layout: { id: 11 }, booking: { id: 21, groupId: 3, start: request.start, finish: request.finish } } as EventVenueInfo
+  const assigned = { venue: { id: 1 }, layout: { id: 11 }, seatSelection: 'OFF', placesBooked: true, booking: { id: 21, groupId: 3, start: request.start, finish: request.finish } } as EventVenueInfo
   let calls: string[]
   let toast: { error: jest.Mock }
   let venueService: { [name: string]: jest.Mock }
@@ -33,7 +33,13 @@ describe('EventVenueService', () => {
     active = true
     available = true
     toast = { error: jest.fn() }
-    venueService = { getAvailability: jest.fn(() => of({ available })), getOptions: log('options', of([])), getByEvent: log('get', of(assigned)), assign: log('assign', of(assigned)), revoke: log('revoke', of(assigned)) }
+    venueService = {
+      getAvailability: jest.fn(() => of({ available })),
+      getOptions: log('options', of([])),
+      getByEvent: log('get', of(assigned)),
+      assign: log('assign', of(assigned)),
+      revoke: log('revoke', of(assigned))
+    }
     TestBed.configureTestingModule({
       providers: [
         { provide: EventService, useValue: { create: log('create', of(event)), update: log('update', of(event)) } },
@@ -47,14 +53,14 @@ describe('EventVenueService', () => {
   })
 
   it('assigns the venue after the event has been created', async () => {
-    await firstValueFrom(service.create({ request, venue: new EventVenueChangeRequest(1, 11, 3) }))
+    await firstValueFrom(service.create({ request, venue: new EventVenueChangeRequest(1, 11, 3, 'OFF') }))
     expect(calls).toEqual(['create', 'assign'])
-    expect(venueService['assign']).toHaveBeenCalledWith(7, { venueId: 1, layoutId: 11, groupId: 3 })
+    expect(venueService['assign']).toHaveBeenCalledWith(7, { venueId: 1, layoutId: 11, groupId: 3, seatSelection: 'OFF' })
   })
 
   it('keeps the event if the venue cannot be assigned', async () => {
     venueService['assign'].mockReturnValue(throwError(() => ({ status: 400 })))
-    expect(await firstValueFrom(service.create({ request, venue: new EventVenueChangeRequest(1, null, 3) }))).toBe(event)
+    expect(await firstValueFrom(service.create({ request, venue: new EventVenueChangeRequest(1, null, 3, 'OFF') }))).toBe(event)
     expect(toast.error).toHaveBeenCalledWith('event.message.venueFailed')
   })
 
@@ -71,17 +77,17 @@ describe('EventVenueService', () => {
   })
 
   it('only assigns on a change', async () => {
-    await firstValueFrom(service.update(7, { request, venue: new EventVenueChangeRequest(1, 11, 3), assigned }))
+    await firstValueFrom(service.update(7, { request, venue: new EventVenueChangeRequest(1, 11, 3, 'OFF'), assigned }))
     await firstValueFrom(service.update(7, { request, venue: null, assigned: null }))
     expect(calls).toEqual(['update', 'update'])
-    await firstValueFrom(service.update(7, { request, venue: new EventVenueChangeRequest(1, null, 3), assigned }))
+    await firstValueFrom(service.update(7, { request, venue: new EventVenueChangeRequest(1, null, 3, 'OFF'), assigned }))
     expect(calls).toEqual(['update', 'update', 'update', 'assign'])
   })
 
   it('copies only selectable venues', async () => {
     expect(await firstValueFrom(service.getSelectableEventVenue(7))).toBeNull()
     venueService['getOptions'].mockReturnValue(of([{ venue: { id: 1 } }]))
-    expect(await firstValueFrom(service.getSelectableEventVenue(7))).toBe(assigned)
+    expect(await firstValueFrom(service.getSelectableEventVenue(7))).toEqual({ ...assigned, placesBooked: false })
   })
 
   it('does not ask for venues without the site module', async () => {
@@ -92,7 +98,7 @@ describe('EventVenueService', () => {
   })
 
   it('saves nothing if the room is occupied', async () => {
-    const venue = new EventVenueChangeRequest(1, 11, 3)
+    const venue = new EventVenueChangeRequest(1, 11, 3, 'OFF')
     available = false
     await expect(firstValueFrom(service.create({ request, venue }))).rejects.toBeInstanceOf(RoomOccupiedError)
     await expect(firstValueFrom(service.update(7, { request, venue, assigned }))).rejects.toBeInstanceOf(RoomOccupiedError)
@@ -103,13 +109,13 @@ describe('EventVenueService', () => {
 
   it('saves if the availability is unknown', async () => {
     venueService['getAvailability'].mockReturnValue(throwError(() => ({ status: 404 })))
-    await firstValueFrom(service.create({ request, venue: new EventVenueChangeRequest(1, 11, 3) }))
+    await firstValueFrom(service.create({ request, venue: new EventVenueChangeRequest(1, 11, 3, 'OFF') }))
     expect(calls).toEqual(['create', 'assign'])
   })
 
   it('keeps an adopted booking as long as it covers the event', async () => {
     const adopted = { ...assigned, bookingAdopted: true, booking: { ...assigned.booking, start: '2027-01-15T16:00:00' } } as EventVenueInfo
-    const venue = new EventVenueChangeRequest(2, null, 3)
+    const venue = new EventVenueChangeRequest(2, null, 3, 'OFF')
     await firstValueFrom(service.update(7, { request, venue, assigned: adopted }))
     expect(calls).toEqual(['update', 'assign'])
     calls = []
@@ -118,14 +124,19 @@ describe('EventVenueService', () => {
   })
 
   it('assigns again if the group changes', async () => {
-    await firstValueFrom(service.update(7, { request, venue: new EventVenueChangeRequest(1, 11, 4), assigned }))
+    await firstValueFrom(service.update(7, { request, venue: new EventVenueChangeRequest(1, 11, 4, 'OFF'), assigned }))
+    expect(calls).toEqual(['update', 'assign'])
+  })
+
+  it('assigns again if the seat selection changes', async () => {
+    await firstValueFrom(service.update(7, { request, venue: new EventVenueChangeRequest(1, 11, 3, 'REQUIRED'), assigned }))
     expect(calls).toEqual(['update', 'assign'])
   })
 
   it('books the same venue again', async () => {
     const running = { ...event, start: request.start, finish: request.finish } as Event
     expect(await firstValueFrom(service.rebook(running, assigned))).toBe(assigned)
-    expect(venueService['assign']).toHaveBeenCalledWith(7, { venueId: 1, layoutId: 11, groupId: 3 })
+    expect(venueService['assign']).toHaveBeenCalledWith(7, { venueId: 1, layoutId: 11, groupId: 3, seatSelection: 'OFF' })
     calls = []
     available = false
     await expect(firstValueFrom(service.rebook(running, assigned))).rejects.toBeInstanceOf(RoomOccupiedError)
@@ -133,7 +144,7 @@ describe('EventVenueService', () => {
   })
 
   it('releases the old room first if venue and time change', async () => {
-    const venue = new EventVenueChangeRequest(2, null, 3)
+    const venue = new EventVenueChangeRequest(2, null, 3, 'OFF')
     await firstValueFrom(service.update(7, { request, venue, assigned }))
     expect(calls).toEqual(['update', 'assign'])
     calls = []

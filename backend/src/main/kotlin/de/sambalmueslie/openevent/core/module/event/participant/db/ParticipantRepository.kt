@@ -10,5 +10,6 @@ interface ParticipantRepository : DataObjectRepository<Long, ParticipantData> {
 
     fun findByRegistrationId(id: Long): List<ParticipantData>
     fun findByRegistrationIdAndAccountId(registrationId: Long, accountId: Long): ParticipantData?
+    fun findByCancelToken(cancelToken: String): ParticipantData?
     fun findByRegistrationIdIn(regIds: Set<Long>): List<ParticipantData>
 }

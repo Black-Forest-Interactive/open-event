@@ -57,6 +57,8 @@ class GroupFieldMappingProvider : FieldMappingProvider {
             number<Int>(GroupSearchEntryData::memberAmount)
             keyword(GroupSearchEntryData::availability)
             number<Int>(GroupSearchEntryData::freeSeats)
+            number<Long>(GroupSearchEntryData::siteId)
+            bool(GroupSearchEntryData::visibleForAll)
         }
     }
 }

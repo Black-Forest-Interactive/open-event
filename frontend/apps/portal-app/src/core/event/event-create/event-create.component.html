@@ -70,7 +70,7 @@
                             <div class="summary-row">
                                 <dt>{{ 'event.wizard.summary.participants' | translate }}</dt>
                                 <dd>
-                                    {{ s.maxGuests }} {{ 'registration.space' | translate }}@if (s.audienceNames) { · {{ s.audienceNames }} }
+                                    {{ s.maxGuests }} {{ (s.seatSelection !== 'OFF' ? 'event.form.seats.summary.' + s.seatSelection : s.ticketsEnabled ? 'ticket.title' : 'registration.space') | translate }}@if (s.audienceNames) { · {{ s.audienceNames }} }
                                     <div class="flex flex-wrap gap-3">
                                         @for (name of s.categoryNames; track name) {
                                             <lib-category-chip [name]="name" size="sm"/>

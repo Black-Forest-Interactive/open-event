@@ -1,0 +1,90 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'group.mail.pageTitle' | translate }}</h1>
+        <p class="truncate">{{ data()?.info?.group?.title }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="loading() || sending()"></lib-loading-bar>
+@if (data(); as data) {
+    <form (ngSubmit)="send()" [formGroup]="fg">
+        <div class="page-content text-sm text-on-surface-variant">
+            <section class="panel flex flex-col gap-4 max-w-[760px]">
+                <div>
+                    <h2 id="mail-target">{{ 'group.mail.to' | translate }}</h2>
+                    <div aria-labelledby="mail-target" class="flex flex-wrap gap-2" role="group">
+                        @for (option of data.options; track option.target) {
+                            <button (click)="target.set(option.target)" [attr.aria-pressed]="selected()?.target === option.target" [disabled]="option.amount === 0" class="choice-chip disabled:opacity-50" type="button">
+                                <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ icons[option.target] }}</mat-icon>
+                                {{ 'group.mail.target.' + option.target | translate: { date: option.start | date: 'EE, d. MMM', count: option.amount } }}
+                            </button>
+                        }
+                    </div>
+                    <p class="flex items-start gap-1.5 mt-2.5 text-[13px]">
+                        <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">visibility_off</mat-icon>
+                        {{ 'group.mail.privacy' | translate }}
+                    </p>
+                </div>
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                    <mat-label>{{ 'group.mail.subject' | translate }}</mat-label>
+                    <input formControlName="subject" matInput maxlength="200">
+                    <mat-error>{{ 'group.mail.error.subject' | translate }}</mat-error>
+                </mat-form-field>
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                    <mat-label>{{ 'group.mail.message' | translate }}</mat-label>
+                    <textarea formControlName="message" matInput maxlength="5000" rows="8"></textarea>
+                    <mat-error>{{ 'group.mail.error.message' | translate }}</mat-error>
+                </mat-form-field>
+                <div>
+                    <h2>{{ 'group.mail.attachments' | translate }}</h2>
+                    @if (files().length > 0) {
+                        <ul class="flex flex-col gap-1.5 mb-2">
+                            @for (file of files(); track file) {
+                                <li class="flex items-center gap-2 pl-3 rounded-lg border border-outline-variant">
+                                    <mat-icon class="flex-none" style="font-size: 20px; width: 20px; height: 20px">description</mat-icon>
+                                    <span class="flex-1 min-w-0 break-words text-on-surface">{{ file.name }}</span>
+                                    <span class="flex-none text-xs">{{ file.size / 1048576 | number: '1.1-1' }} MB</span>
+                                    <button (click)="removeFile(file)" [attr.aria-label]="'group.mail.removeFile' | translate: { name: file.name }" [disabled]="sending()" matIconButton type="button">
+                                        <mat-icon>close</mat-icon>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <input #fileInput (change)="addFiles(fileInput)" [accept]="accept" class="hidden" multiple type="file">
+                    <button (click)="fileInput.click()" [disabled]="sending() || files().length >= maxFiles" class="-ml-3" matButton="text" type="button">
+                        <mat-icon>attach_file</mat-icon>
+                        {{ 'group.mail.addFile' | translate }}
+                    </button>
+                    @if (fileError(); as error) {
+                        <p class="text-xs text-error" role="alert">{{ 'group.mail.fileError.' + error | translate }}</p>
+                    } @else {
+                        <p class="text-xs">{{ 'group.mail.fileHint' | translate }}</p>
+                    }
+                </div>
+                <mat-slide-toggle formControlName="copy">{{ 'group.mail.copy' | translate }}</mat-slide-toggle>
+            </section>
+        </div>
+        <div class="page-bar !justify-end">
+            <button (click)="goBack()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+            <button [disabled]="sending() || !selected()" matButton="filled" type="submit">
+                <mat-icon>send</mat-icon>
+                @if (selected(); as option) {
+                    {{ (option.amount === 1 ? 'group.mail.sendOne' : 'group.mail.send') | translate: { count: option.amount } }}
+                } @else {
+                    {{ 'group.mail.nobody' | translate }}
+                }
+            </button>
+        </div>
+    </form>
+} @else if (!loading()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>lock</mat-icon>
+            <h2>{{ 'group.mail.forbidden' | translate }}</h2>
+            <a [routerLink]="'/' + scope + '/details/' + params().groupId" matButton="outlined">{{ 'action.back' | translate }}</a>
+        </div>
+    </div>
+}

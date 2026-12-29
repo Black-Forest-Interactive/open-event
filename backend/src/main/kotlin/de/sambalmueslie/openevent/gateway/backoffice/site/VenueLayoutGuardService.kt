@@ -1,5 +1,7 @@
 package de.sambalmueslie.openevent.gateway.backoffice.site
 
+import de.sambalmueslie.openevent.core.checkPermission
+import de.sambalmueslie.openevent.core.module.eventvenue.EventPlaceService
 import de.sambalmueslie.openevent.core.module.site.room.RoomCrudService
 import de.sambalmueslie.openevent.core.module.site.venue.VenueCrudService
 import de.sambalmueslie.openevent.core.module.site.venue.api.Venue
@@ -8,7 +10,7 @@ import de.sambalmueslie.openevent.core.module.site.venue.layout.api.VenueLayout
 import de.sambalmueslie.openevent.core.module.site.venue.layout.api.VenueLayoutChangeRequest
 import de.sambalmueslie.openevent.core.module.site.venue.layout.api.VenueLayoutCopyRequest
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
-import de.sambalmueslie.openevent.core.checkPermission
+import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import de.sambalmueslie.openevent.infrastructure.audit.api.AuditAction
 import io.micronaut.security.authentication.Authentication
@@ -20,6 +22,7 @@ class VenueLayoutGuardService(
     private val roomService: RoomCrudService,
     private val venueService: VenueCrudService,
     private val accountService: AccountCrudService,
+    private val placeService: EventPlaceService,
     audit: AuditService,
 ) {
 
@@ -44,6 +47,7 @@ class VenueLayoutGuardService(
     fun update(auth: Authentication, id: Long, roomId: Long, layoutId: Long, request: VenueLayoutChangeRequest) =
         auth.checkPermission(PERMISSION_ADMIN) {
             val layout = findLayout(id, roomId, layoutId) ?: return@checkPermission null
+            validateUnused(layout)
             service.getPlan(logger.traceUpdate(auth, request) { service.update(accountService.find(auth), layout.id, request) })
         }
 
@@ -65,8 +69,13 @@ class VenueLayoutGuardService(
     fun delete(auth: Authentication, id: Long, roomId: Long, layoutId: Long) =
         auth.checkPermission(PERMISSION_ADMIN) {
             val layout = findLayout(id, roomId, layoutId) ?: return@checkPermission null
+            validateUnused(layout)
             logger.traceDelete(auth) { service.delete(accountService.find(auth), layout.id) }
         }
+
+    private fun validateUnused(layout: VenueLayout) {
+        if (placeService.isBooked(listOf(layout))) throw InvalidRequestException("Places of layout ${layout.id} are already booked")
+    }
 
     private fun findVenue(id: Long, roomId: Long): Venue? {
         return roomService.get(roomId)?.takeIf { it.siteId == id }?.let { venueService.findByRoom(it) }

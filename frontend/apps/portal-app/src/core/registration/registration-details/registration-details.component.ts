@@ -1,5 +1,5 @@
 import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core'
-import { EventInfo, Participant } from '@open-event/core'
+import { EventInfo, Participant, TicketSettings } from '@open-event/core'
 import { RegistrationStatusComponent } from '@open-event/ui'
 import { TranslatePipe } from '@ngx-translate/core'
 import { MatButton, MatIconButton } from '@angular/material/button'
@@ -18,6 +18,8 @@ export class RegistrationDetailsComponent {
   info = input.required<EventInfo>()
   userParticipant = input<Participant | undefined>(undefined)
   reloading = input(false)
+  ticketSettings = input<TicketSettings | undefined>(undefined)
+  cancelable = input(true)
 
   participate = output<void>()
   edit = output<void>()
@@ -34,10 +36,17 @@ export class RegistrationDetailsComponent {
   readonly canEdit = computed(() => this.info().canEdit)
   readonly published = computed(() => this.event().published)
   readonly readOnly = computed(() => this.event().status === 'ENDED' || this.event().status === 'CANCELED')
+  readonly canScan = computed(() => !!this.info().canScanTickets && !this.readOnly())
   readonly registration = computed(() => this.info().registration)
   private taken = computed(() => this.registration()?.participants.filter((p) => !p.waitingList).reduce((sum, p) => sum + p.size, 0) ?? 0)
   private capacity = computed(() => this.registration()?.registration.maxGuestAmount ?? 0)
-  readonly isFull = computed(() => this.taken() >= this.capacity())
+  readonly isFull = computed(() => this.taken() + (this.registration()?.heldPlaces ?? 0) >= this.capacity())
+  readonly ticketsEnabled = computed(() => !!this.registration()?.registration.ticketsEnabled)
+  readonly soldOut = computed(() => this.isFull() && this.ticketSettings()?.waitingList === false)
+  readonly actionKey = computed(() => {
+    if (!this.isFull()) return this.ticketsEnabled() ? 'ticket.action.book' : 'registration.action.participate'
+    return this.soldOut() ? 'registration.availability.soldOut' : 'registration.action.joinWaitlist'
+  })
   readonly waitlistPosition = computed(() => {
     const participant = this.userParticipant()
     if (!participant?.waitingList) return 0

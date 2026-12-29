@@ -8,16 +8,20 @@ import {
   getNextRowLabel,
   getRowLabels,
   getRows,
+  getRowSizes,
   getSize,
   hasRow,
   isValidBlock,
   LayoutDraftBlock,
   moveBlock,
   moveTo,
+  parseRowSizes,
   placeBlocks,
   removeRow,
   resizeRow,
+  resizeTo,
   rotateTo,
+  setRowSizes,
   setSeatType,
   toDraft,
   toRequest
@@ -35,6 +39,8 @@ const plan: VenueLayoutPlan = {
       accessible: true,
       posX: 4,
       posY: 5,
+      width: null,
+      height: null,
       rotation: 90,
       seats: [
         { id: 11, rowLabel: 'A', seatNumber: 1, type: 'BOOKABLE', posX: null, posY: null },
@@ -66,6 +72,31 @@ describe('site layout model', () => {
     expect(shape(resizeRow(rows, 'B', 4))).toEqual(['B:1,2,3,4', 'Z:1,2', 'AA:1,2'])
     expect(shape(resizeRow(rows, 'B', 1))).toEqual(['B:1', 'Z:1,2', 'AA:1,2'])
     expect(shape(removeRow(rows, 'Z'))).toEqual(['B:1,2', 'AA:1,2'])
+  })
+
+  it('reads the seats of each row from a text', () => {
+    expect(parseRowSizes('5-5-4-3-3')).toEqual([5, 5, 4, 3, 3])
+    expect(parseRowSizes(' 12 – 10, 8 7 ')).toEqual([12, 10, 8, 7])
+    for (const text of ['', '5-', '5--5', '0-5', '101', '5-a', '-5', '5.5', Array(51).fill(5).join('-')]) expect(parseRowSizes(text)).toBeUndefined()
+  })
+
+  it('changes rows by their sizes and keeps the existing seats', () => {
+    const created = setRowSizes(block(), [3, 2]) ?? block()
+    expect(shape(created)).toEqual(['A:1,2,3', 'B:1,2'])
+    expect(getRowSizes(created)).toEqual([3, 2])
+    const [draft] = toDraft(plan)
+    const changed = setRowSizes(draft, [3, 1]) ?? block()
+    expect(changed.seats.map((s) => [s.id, s.rowLabel, s.seatNumber, s.type])).toEqual([
+      [11, 'A', 1, 'BOOKABLE'],
+      [12, 'A', 2, 'USHER'],
+      [null, 'A', 3, 'BOOKABLE'],
+      [null, 'B', 1, 'BOOKABLE']
+    ])
+    expect(shape(setRowSizes(created, [1]) ?? block())).toEqual(['A:1'])
+    expect(shape(setRowSizes(addRows(block(), ['9'], 2), [2, 4]) ?? block())).toEqual(['9:1,2', '10:1,2,3,4'])
+    const named = addRows(block(), ['Loge 1'], 2)
+    expect(setRowSizes(named, [2, 2])).toBeUndefined()
+    expect(shape(setRowSizes(named, [3]) ?? block())).toEqual(['Loge 1:1,2,3'])
   })
 
   it('keeps ids and unknown values when saving', () => {
@@ -118,6 +149,19 @@ describe('site layout model', () => {
     ])
     expect(getCanvasSize(placed).width).toBe(1200)
     expect(getCanvasSize([{ ...fixed, posX: 1500 }]).width).toBe(1700)
+  })
+
+  it('creates a stage with its own size', () => {
+    const stage = createBlock([block()], 'STAGE', 'Bühne')
+    expect(stage).toMatchObject({ posX: 400, posY: 20, width: 400, height: 60 })
+    expect(createBlock([stage], 'STAGE', 'Technik')).toMatchObject({ posX: null, posY: null, width: 400 })
+    expect(placeBlocks([stage, block()])[1].posY).toBe(120)
+    expect(isValidBlock(stage)).toBe(true)
+    expect(getCapacity([stage])).toBe(0)
+    const resized = resizeTo(stage, { width: 600 })
+    expect(getSize(resized)).toEqual({ width: 600, height: 60 })
+    expect(toRequest('Neu', plan.layout, [resized]).blocks[0]).toMatchObject({ type: 'STAGE', width: 600, height: 60, capacity: null })
+    expect(getBounds(resizeTo({ ...stage, posX: 0, posY: 170, rotation: 90 }, { width: 600 })).top).toBe(0)
   })
 
   it('moves and rotates blocks without leaving the canvas', () => {

@@ -7,6 +7,7 @@ import de.sambalmueslie.openevent.core.base.reference.api.ReferenceChangeRequest
 import de.sambalmueslie.openevent.core.base.schedule.api.ScheduleChangeRequest
 import de.sambalmueslie.openevent.core.module.group.GroupModule
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
+import de.sambalmueslie.openevent.core.module.group.api.GroupSiteChangeRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberJoinRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberRole
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberSharingRequest
@@ -43,11 +44,35 @@ class GroupController(private val service: GroupGuardService) {
     @Delete("/{id}")
     fun delete(auth: Authentication, id: Long) = service.delete(auth, id)
 
+    @Get("/site")
+    fun getSites(auth: Authentication) = service.getSites(auth)
+
+    @Post("/site/{siteId}")
+    fun createInSite(auth: Authentication, siteId: Long, @Body request: GroupChangeRequest) = service.create(auth, siteId, request)
+
+    @Put("/{id}/site")
+    fun setSite(auth: Authentication, id: Long, @Body request: GroupSiteChangeRequest) = service.setSite(auth, id, request)
+
+    @Delete("/{id}/site")
+    fun removeSite(auth: Authentication, id: Long) = service.removeSite(auth, id)
+
+    @Get("/{id}/invitation")
+    fun getInvitation(auth: Authentication, id: Long) = service.getInvitation(auth, id)
+
+    @Post("/{id}/invitation")
+    fun createInvitation(auth: Authentication, id: Long) = service.createInvitation(auth, id)
+
+    @Delete("/{id}/invitation")
+    fun revokeInvitation(auth: Authentication, id: Long) = service.revokeInvitation(auth, id)
+
+    @Get("/invitation/{token}")
+    fun findInvitation(auth: Authentication, token: String) = service.findInvitation(auth, token)
+
+    @Post("/invitation/{token}")
+    fun acceptInvitation(auth: Authentication, token: String) = service.acceptInvitation(auth, token)
+
     @Get("/{id}/member")
     fun getMembers(auth: Authentication, id: Long) = service.getMembers(auth, id)
-
-    @Get("/{id}/member/mail")
-    fun getMailInfo(auth: Authentication, id: Long) = service.getMailInfo(auth, id)
 
     @Post("/{id}/member")
     fun join(auth: Authentication, id: Long, @Body request: MemberJoinRequest) = service.join(auth, id, request)

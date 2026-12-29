@@ -20,6 +20,8 @@ export * from './lib/finder/finder.service'
 
 export * from './lib/group/group.api'
 export * from './lib/group/group.service'
+export * from './lib/group/group-appointment.api'
+export * from './lib/group/group-appointment.service'
 
 export * from './lib/image/image-upload.service'
 
@@ -39,4 +41,8 @@ export * from './lib/settings/settings.service'
 
 export * from './lib/share/share.service'
 
+export * from './lib/ticket/ticket.service'
+
+export * from './lib/venue/event-place.service'
+export * from './lib/venue/seat-reservation.service'
 export * from './lib/venue/venue.service'

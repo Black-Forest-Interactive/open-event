@@ -30,8 +30,8 @@ export class EventVenueChangeService {
     )
   }
 
-  rebook(api: EventVenueAPI, event: Event, { venue, layout, booking }: EventVenueInfo): Observable<EventVenueInfo> {
-    const request = new EventVenueChangeRequest(venue.id, layout?.id ?? null, booking?.groupId ?? null)
+  rebook(api: EventVenueAPI, event: Event, { venue, layout, booking, seatSelection }: EventVenueInfo): Observable<EventVenueInfo> {
+    const request = new EventVenueChangeRequest(venue.id, layout?.id ?? null, booking?.groupId ?? null, seatSelection)
     return this.checkRoom(api, event, request, event.id).pipe(switchMap(() => api.assignVenue(event.id, request)))
   }
 
@@ -62,7 +62,7 @@ export class EventVenueChangeService {
   }
 
   private isUnchanged(venue: EventVenueChangeRequest, assigned: EventVenueInfo | null): boolean {
-    if (assigned?.venue.id !== venue.venueId || (assigned.layout?.id ?? null) !== venue.layoutId) return false
+    if (assigned?.venue.id !== venue.venueId || (assigned.layout?.id ?? null) !== venue.layoutId || assigned.seatSelection !== venue.seatSelection) return false
     return !assigned.booking || venue.groupId === null || assigned.booking.groupId === venue.groupId
   }
 

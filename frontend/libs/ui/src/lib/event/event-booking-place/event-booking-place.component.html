@@ -1,0 +1,48 @@
+<section class="panel flex flex-col gap-3" data-testid="booking-place">
+    <h2 class="!mb-0">{{ 'ticket.booking.place' | translate }}</h2>
+    @if (store.modes().length > 1) {
+        <div [attr.aria-label]="'ticket.booking.place' | translate" class="flex flex-wrap gap-2" role="group">
+            @for (mode of store.modes(); track mode) {
+                <button (click)="store.setMode(mode)" [attr.aria-pressed]="store.mode() === mode" [attr.data-testid]="'place-mode-' + mode" class="choice-chip" type="button">
+                    <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ icons[mode] }}</mat-icon>
+                    {{ 'ticket.place.mode.' + mode | translate }}
+                </button>
+            }
+        </div>
+    }
+    @switch (store.mode()) {
+        @case ('SEAT') {
+            @if (store.info(); as info) {
+                @if (tooFewSeats()) {
+                    <p class="text-error" data-testid="place-too-few" role="alert">{{ 'ticket.place.tooFewSeats' | translate }}</p>
+                }
+                <div>
+                    <lib-seat-map (toggled)="store.toggle($event)" [info]="info" [selected]="store.selected()"></lib-seat-map>
+                </div>
+            }
+        }
+        @case ('FREE') {
+            <p class="info-box">
+                <mat-icon>info</mat-icon>
+                <span>{{ (admission() ? 'ticket.booking.freeFrom' : 'ticket.booking.free') | translate: { time: admission() } }}</span>
+            </p>
+        }
+        @case ('STANDING') {
+            @for (block of standing(); track block.blockId) {
+                <button (click)="store.setStanding(block.blockId)" [attr.aria-pressed]="block.selected" [attr.data-testid]="'place-standing-' + block.blockId" [class.border-on-surface]="block.selected" [class.border-outline-variant]="!block.selected" [disabled]="block.disabled" class="flex flex-col gap-2 p-3 rounded-lg border text-left enabled:cursor-pointer disabled:opacity-60" type="button">
+                    <span class="flex items-center justify-between gap-3 w-full">
+                        <span class="flex items-center gap-1.5 min-w-0 font-medium text-on-surface">
+                            <mat-icon style="font-size: 20px; width: 20px; height: 20px">{{ block.selected ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                            <span class="min-w-0 break-words">{{ block.name }}</span>
+                        </span>
+                        <span class="flex-none">{{ 'ticket.place.standingFree' | translate: { free: block.left, capacity: block.capacity } }}</span>
+                    </span>
+                    <span aria-hidden="true" class="block w-full h-2 rounded-full bg-surface-container overflow-hidden">
+                        <span [style.width.%]="block.used" class="block h-full rounded-full bg-on-surface"></span>
+                    </span>
+                    <span class="text-[13px]">{{ (block.disabled ? 'ticket.place.tooFewStanding' : block.accessible ? 'ticket.place.standingAccessible' : 'ticket.place.standingHint') | translate }}</span>
+                </button>
+            }
+        }
+    }
+</section>

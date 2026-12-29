@@ -256,6 +256,8 @@ CREATE TABLE participant
     status          VARCHAR(255) NOT NULL,
     rank            INT          NOT NULL,
     waiting_list    BOOLEAN      NOT NULL,
+    privacy_confirmed TIMESTAMP WITHOUT TIME ZONE,
+    cancel_token    VARCHAR(255) NOT NULL UNIQUE,
 
     created         TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     updated         TIMESTAMP WITHOUT TIME ZONE
@@ -286,6 +288,19 @@ CREATE TABLE mail_job_content
 
     job_id    BIGINT NOT NULL UNIQUE REFERENCES mail_job (id)
 );
+
+-- mail_attachment
+CREATE SEQUENCE mail_attachment_seq;
+CREATE TABLE mail_attachment
+(
+    id        BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('mail_attachment_seq'::regclass),
+    name      VARCHAR(255) NOT NULL,
+    mime_type VARCHAR(255) NOT NULL,
+    data      BYTEA        NOT NULL,
+
+    created   TIMESTAMP WITHOUT TIME ZONE NOT NULL
+);
+CREATE INDEX mail_attachment_created_idx ON mail_attachment (created);
 
 -- mail_job_history
 CREATE SEQUENCE mail_job_history_seq;
@@ -543,7 +558,7 @@ CREATE TABLE participant_external
 (
     id                          VARCHAR(40) PRIMARY KEY,
 
-    event_id                    BIGINT       NOT NULL references event (id),
+    event_id                    BIGINT       NOT NULL references event (id) ON DELETE CASCADE,
 
     first_name                  VARCHAR(255) NOT NULL,
     last_name                   VARCHAR(255) NOT NULL,
@@ -552,6 +567,10 @@ CREATE TABLE participant_external
     mobile                      VARCHAR(255),
     language                    VARCHAR(50),
     size                        BIGINT       NOT NULL,
+    names                       TEXT         NOT NULL,
+    privacy_confirmed           TIMESTAMP WITHOUT TIME ZONE,
+    places_held                 BOOLEAN      NOT NULL,
+    seat_hold_token             VARCHAR(255),
 
     expires                     TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     code                        VARCHAR(10)  NOT NULL,

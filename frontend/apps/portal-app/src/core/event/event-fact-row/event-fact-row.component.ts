@@ -3,6 +3,7 @@ import { EventInfo } from '@open-event/core'
 import { DatePipe } from '@angular/common'
 import { MatIcon } from '@angular/material/icon'
 import { TranslatePipe } from '@ngx-translate/core'
+import { getAdmissionTime } from '../event-tickets/event-tickets.util'
 
 @Component({
   selector: 'portal-event-fact-row',
@@ -18,6 +19,11 @@ export class EventFactRowComponent {
   readonly finish = computed(() => this.info().event.finish)
   readonly hasLocation = computed(() => this.info().event.hasLocation)
   readonly location = computed(() => this.info().location)
+
+  readonly admission = computed(() => {
+    const { event, registration } = this.info()
+    return registration?.registration.ticketsEnabled ? getAdmissionTime(event, registration.ticketSettings ?? undefined) : undefined
+  })
 
   readonly durationMinutes = computed(() => {
     const start = new Date(this.start()).getTime()

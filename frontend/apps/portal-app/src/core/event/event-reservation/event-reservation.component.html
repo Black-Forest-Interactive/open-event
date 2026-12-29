@@ -1,0 +1,186 @@
+<header class="page-head">
+    <button (click)="back()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'ticket.reservation.title' | translate }}</h1>
+        @if (event(); as info) {
+            <p class="truncate">
+                {{ info.event.title }} · {{ info.event.start | date: 'mediumDate' }}
+                @if (store.info(); as places) {
+                    · {{ 'ticket.reservation.layout' | translate: { name: places.plan.layout.name } }}
+                }
+            </p>
+        }
+    </div>
+</header>
+<lib-loading-bar [reloading]="reloading()"></lib-loading-bar>
+
+@if (failed()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'ticket.message.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'ticket.action.retry' | translate }}</button>
+        </div>
+    </div>
+} @else if (event() && !allowed()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>lock</mat-icon>
+            <h2>{{ 'ticket.reservation.denied.title' | translate }}</h2>
+            <p>{{ 'ticket.reservation.denied.subtitle' | translate }}</p>
+        </div>
+    </div>
+} @else if (store.loaded() && !store.info()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>event_seat</mat-icon>
+            <h2>{{ 'ticket.reservation.none.title' | translate }}</h2>
+            <p>{{ 'ticket.reservation.none.subtitle' | translate }}</p>
+        </div>
+    </div>
+} @else if (store.info(); as info) {
+    <div class="page-content text-sm text-on-surface-variant">
+        <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-4 items-start">
+            <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                @if (closed()) {
+                    <p class="info-box"><mat-icon>info</mat-icon><span>{{ 'ticket.reservation.closed' | translate }}</span></p>
+                }
+                <section class="panel">
+                    @if (activeOwner(); as owner) {
+                        <p class="flex items-center gap-2 mb-2 text-on-surface" data-testid="reservation-active">
+                            <span [style.background]="owner.background" [style.border-color]="owner.color" [style.color]="owner.color" aria-hidden="true" class="grid flex-none place-items-center size-[26px] rounded-t-lg rounded-b-[5px] border-[1.5px] text-xs font-bold">{{ owner.letter }}</span>
+                            <span class="min-w-0 break-words">{{ 'ticket.reservation.active' | translate }} <strong>{{ owner.name }}</strong></span>
+                        </p>
+                    }
+                    <p class="mb-3 text-[13px]">{{ (store.reservations().length > 0 ? 'ticket.reservation.hint' : 'ticket.reservation.empty') | translate }}</p>
+                    <div [attr.inert]="closed() ? '' : null">
+                        <lib-seat-map (rowToggled)="store.toggleRow($event)" (toggled)="store.toggle($event)" [info]="info" [owners]="store.seatOwners()" [rowsSelectable]="true"></lib-seat-map>
+                    </div>
+                </section>
+                @if (standing().length > 0 && !closed()) {
+                    <section class="panel flex flex-col gap-3" data-testid="reservation-standing">
+                        <h2 class="!mb-0">{{ 'ticket.reservation.standing' | translate }}</h2>
+                        @for (block of standing(); track block.blockId) {
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="min-w-0">
+                                    <span class="block font-medium text-on-surface break-words">{{ block.name }}</span>
+                                    <span class="block text-[13px]">{{ 'ticket.place.standingFree' | translate: { free: block.left, capacity: block.capacity } }}</span>
+                                </span>
+                                <lib-stepper-input (changed)="store.setStanding(block.blockId, $event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="block.name" [max]="block.max" [min]="0" [value]="block.value"></lib-stepper-input>
+                            </div>
+                        }
+                    </section>
+                }
+            </div>
+
+            <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                <section class="panel flex flex-col gap-3">
+                    <h2 class="!mb-0">{{ 'ticket.reservation.groups' | translate }}</h2>
+                    @for (group of store.reservations(); track group.id) {
+                        <div [class.border-on-surface]="group.id === store.activeId()" [class.border-outline-variant]="group.id !== store.activeId()" class="flex flex-col gap-1 p-2.5 rounded-lg border" data-testid="reservation-group">
+                            <div class="flex items-center gap-1">
+                                <button (click)="store.activeId.set(group.id)" [attr.aria-pressed]="group.id === store.activeId()" class="flex flex-1 min-w-0 items-center gap-2.5 text-left cursor-pointer" type="button">
+                                    <span [style.background]="store.owners().get(group.id)?.background" [style.border-color]="store.owners().get(group.id)?.color" [style.color]="store.owners().get(group.id)?.color" aria-hidden="true" class="grid flex-none place-items-center size-[26px] rounded-t-lg rounded-b-[5px] border-[1.5px] text-xs font-bold">{{ store.owners().get(group.id)?.letter }}</span>
+                                    <span class="min-w-0">
+                                        <strong class="block text-on-surface break-words">{{ group.name }}</strong>
+                                        <small class="block text-[13px]">
+                                            {{ 'ticket.reservation.count' | translate: { count: group.places.length, amount: group.amount } }}
+                                            @if (group.places.length > group.amount) {
+                                                · {{ 'ticket.reservation.more' | translate: { count: group.places.length - group.amount } }}
+                                            } @else if (group.places.length === group.amount) {
+                                                · {{ 'ticket.reservation.done' | translate }}
+                                            }
+                                        </small>
+                                    </span>
+                                </button>
+                                @if (!closed()) {
+                                    <button (click)="store.clear(group.id)" [attr.aria-label]="'ticket.reservation.clear' | translate: { name: group.name }" [disabled]="group.places.length === 0" [matTooltip]="'ticket.reservation.clear' | translate: { name: group.name }" class="flex-none -my-2 -mr-1.5" data-testid="reservation-clear" matIconButton type="button">
+                                        <mat-icon>delete_sweep</mat-icon>
+                                    </button>
+                                }
+                            </div>
+                            @if (!closed()) {
+                                <div class="flex flex-wrap items-center gap-1">
+                                    <lib-stepper-input (changed)="store.setAmount(group.id, $event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'ticket.reservation.amount' | translate: { name: group.name }" [max]="10000" [min]="1" [value]="group.amount"></lib-stepper-input>
+                                    <button (click)="store.fill(group.id)" [disabled]="group.places.length >= group.amount" data-testid="reservation-fill" matButton="text" type="button">
+                                        <mat-icon>auto_awesome</mat-icon>
+                                        {{ 'ticket.reservation.fill' | translate }}
+                                    </button>
+                                </div>
+                                @if (issuing() === group.id) {
+                                    <form (submit)="$event.preventDefault(); issue(group.id)" [formGroup]="contact" class="flex flex-col gap-2 border-t border-outline-variant pt-3" data-testid="reservation-contact">
+                                        <h3 class="font-medium text-on-surface">{{ 'ticket.reservation.issue.title' | translate }}</h3>
+                                        <p class="text-[13px]">{{ (group.places.length === 1 ? 'ticket.reservation.issue.hintOne' : 'ticket.reservation.issue.hint') | translate: { count: group.places.length } }}</p>
+                                        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                            <mat-label>{{ 'ticket.reservation.issue.firstName' | translate }}</mat-label>
+                                            <input autocomplete="off" formControlName="firstName" matInput maxlength="100">
+                                        </mat-form-field>
+                                        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                            <mat-label>{{ 'ticket.reservation.issue.lastName' | translate }}</mat-label>
+                                            <input autocomplete="off" formControlName="lastName" matInput maxlength="100">
+                                        </mat-form-field>
+                                        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                            <mat-label>{{ 'ticket.reservation.issue.email' | translate }}</mat-label>
+                                            <input autocomplete="off" formControlName="email" matInput maxlength="255" type="email">
+                                        </mat-form-field>
+                                        <div class="flex flex-wrap justify-end gap-2">
+                                            <button (click)="issuing.set(undefined)" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                                            <button [disabled]="contact.invalid || store.saving() || group.places.length === 0" data-testid="reservation-issue-submit" matButton="filled" type="submit">
+                                                <mat-icon>send</mat-icon>
+                                                {{ 'ticket.reservation.issue.submit' | translate }}
+                                            </button>
+                                        </div>
+                                    </form>
+                                } @else if (removing() === group.id) {
+                                    <div class="info-box flex-wrap !items-center" role="alert">
+                                        <span class="flex-[1_1_160px]">{{ 'ticket.reservation.remove.confirm' | translate: { name: group.name } }}</span>
+                                        <span class="flex gap-1 ml-auto">
+                                            <button (click)="removing.set(undefined)" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                                            <button (click)="remove(group.id)" class="btn-danger" data-testid="reservation-remove-confirm" matButton="text" type="button">{{ 'ticket.reservation.remove.submit' | translate }}</button>
+                                        </span>
+                                    </div>
+                                } @else if (group.id === store.activeId()) {
+                                    <div class="flex flex-wrap items-center justify-between gap-1">
+                                        <button (click)="startIssue(group.id)" [disabled]="group.places.length === 0" data-testid="reservation-issue" matButton="outlined" type="button">
+                                            <mat-icon>confirmation_number</mat-icon>
+                                            {{ 'ticket.reservation.issue.action' | translate }}
+                                        </button>
+                                        <button (click)="startRemove(group.id)" class="btn-danger" data-testid="reservation-remove" matButton="text" type="button">{{ 'ticket.reservation.remove.submit' | translate }}</button>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                    @if (!closed()) {
+                        <form (submit)="$event.preventDefault(); create()" class="flex items-center gap-2">
+                            <mat-form-field class="dense-1 flex-1 min-w-0" subscriptSizing="dynamic">
+                                <mat-label>{{ 'ticket.reservation.name' | translate }}</mat-label>
+                                <input [formControl]="name" [placeholder]="'ticket.reservation.example' | translate" autocomplete="off" data-testid="reservation-name" matInput maxlength="255">
+                            </mat-form-field>
+                            <button [disabled]="name.invalid" data-testid="reservation-create" matButton="outlined" type="submit">
+                                <mat-icon>add</mat-icon>
+                                {{ 'ticket.reservation.create' | translate }}
+                            </button>
+                        </form>
+                    }
+                    <p class="text-[13px]">{{ 'ticket.reservation.fillHint' | translate }}</p>
+                </section>
+                <section class="panel" data-testid="reservation-summary">
+                    <h2>{{ 'ticket.reservation.summary.title' | translate }}</h2>
+                    <dl class="flex flex-col gap-1 mb-2">
+                        @for (entry of summary(); track entry.key) {
+                            <div class="flex justify-between gap-3">
+                                <dt>{{ 'ticket.reservation.summary.' + entry.key | translate }}</dt>
+                                <dd class="font-medium text-on-surface tabular-nums">{{ entry.value }}</dd>
+                            </div>
+                        }
+                    </dl>
+                    <p class="text-[13px]">{{ 'ticket.reservation.summary.hint' | translate }}</p>
+                    <a [routerLink]="'/event/ticket-overview/' + event()?.event?.id" class="-ml-3 mt-1" matButton="text">{{ 'ticket.overview.title' | translate }}</a>
+                </section>
+            </div>
+        </div>
+    </div>
+}

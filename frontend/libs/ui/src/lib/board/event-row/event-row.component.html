@@ -74,9 +74,13 @@
         </button>
     }
 
-    <a [routerLink]="link()" class="erow__act" data-tour="row-details" matButton="filled">
-        <mat-icon class="erow__long">arrow_forward</mat-icon>
-        <span class="erow__long">{{ 'event.board.details' | translate }}</span>
-        <span class="erow__short">{{ 'action.details' | translate }}</span>
-    </a>
+    @if (tickets(); as tickets) {
+        <a [routerLink]="tickets.link" class="erow__act" data-testid="row-tickets" matButton="outlined">{{ (tickets.count === 1 ? 'ticket.count.one' : 'ticket.count.more') | translate: { count: tickets.count } }}</a>
+    } @else {
+        <a [routerLink]="link()" class="erow__act" data-tour="row-details" matButton="filled">
+            <mat-icon class="erow__long">arrow_forward</mat-icon>
+            <span class="erow__long">{{ 'event.board.details' | translate }}</span>
+            <span class="erow__short">{{ 'action.details' | translate }}</span>
+        </a>
+    }
 </article>

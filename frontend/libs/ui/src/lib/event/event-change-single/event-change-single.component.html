@@ -9,7 +9,7 @@
     </section>
     <section>
         <h2 class="px-1 pb-2 text-base font-bold">{{ 'event.step.registration' | translate }}</h2>
-        <lib-event-change-registration [audienceReadAPI]="audienceReadAPI()" [categoryReadAPI]="categoryReadAPI()" [data]="info()" [hiddenFields]="hiddenFields()" [parent]="fg()">
+        <lib-event-change-registration [assignedVenue]="assignedVenue()" [audienceReadAPI]="audienceReadAPI()" [categoryReadAPI]="categoryReadAPI()" [data]="info()" [hiddenFields]="hiddenFields()" [parent]="fg()">
             @if (contactEnabled()) {
                 <lib-event-change-contact [data]="contact()" [parent]="fg()"></lib-event-change-contact>
             }

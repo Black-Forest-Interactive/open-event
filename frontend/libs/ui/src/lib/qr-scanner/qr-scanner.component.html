@@ -1,0 +1,20 @@
+<div [attr.data-state]="state()" [attr.data-tone]="tone()" class="camera">
+    <video #video [class.invisible]="state() !== 'RUNNING'" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover" muted playsinline></video>
+    @if (state() === 'RUNNING') {
+        <div aria-hidden="true" class="frame"><i></i><i></i><i></i><i></i></div>
+        <p class="hint">{{ 'scanner.hint' | translate }}</p>
+        @if (torchAvailable()) {
+            <button (click)="toggleTorch()" [attr.aria-label]="'scanner.torch' | translate" [attr.aria-pressed]="torch()" class="!absolute right-2 top-2 !text-white" matIconButton type="button">
+                <mat-icon>{{ torch() ? 'flashlight_off' : 'flashlight_on' }}</mat-icon>
+            </button>
+        }
+    } @else {
+        <div class="m-auto flex flex-col items-center gap-2 text-center text-sm" role="status">
+            <mat-icon style="font-size: 32px; width: 32px; height: 32px">{{ state() === 'STARTING' ? 'photo_camera' : 'no_photography' }}</mat-icon>
+            <p class="max-w-[280px]">{{ 'scanner.state.' + state() | translate }}</p>
+            @if (state() !== 'STARTING') {
+                <button (click)="start()" class="!text-white" matButton="outlined" type="button">{{ 'scanner.retry' | translate }}</button>
+            }
+        </div>
+    }
+</div>

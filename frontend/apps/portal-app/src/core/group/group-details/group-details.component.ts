@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, resource, signal, viewChild } from '@angular/core'
 import { Clipboard } from '@angular/cdk/clipboard'
 import { DatePipe, Location } from '@angular/common'
 import { toSignal } from '@angular/core/rxjs-interop'
@@ -15,13 +15,16 @@ import { ConfirmDialogComponent, LoadingBarComponent, toPromise } from '@open-ev
 import { AccountDisplayNamePipe, AreaMapComponent, AvatarComponent, EventDateTileComponent } from '@open-event/ui'
 import { DashboardService } from '../../../shared/dashboard/dashboard.service'
 import { GroupAnnouncementsComponent } from '../group-announcements/group-announcements.component'
+import { GroupAppointmentsComponent } from '../group-appointments/group-appointments.component'
 import { GroupChannelsComponent } from '../group-channels/group-channels.component'
 import { GroupEventsComponent } from '../group-events/group-events.component'
+import { GroupInvitationComponent } from '../group-invitation/group-invitation.component'
 import { GroupMeetingPlacesComponent } from '../group-meeting-places/group-meeting-places.component'
 import { GroupJoinComponent } from '../group-join/group-join.component'
 import { GroupReferencesComponent } from '../group-references/group-references.component'
 import { GroupPropertiesComponent } from '../group-properties/group-properties.component'
 import { isRating, toLabels } from '../group-property.util'
+import { getGroupScope, GroupScope } from '../group-scope.util'
 
 @Component({
   selector: 'portal-group-details',
@@ -39,8 +42,10 @@ import { isRating, toLabels } from '../group-property.util'
     AvatarComponent,
     EventDateTileComponent,
     GroupAnnouncementsComponent,
+    GroupAppointmentsComponent,
     GroupChannelsComponent,
     GroupEventsComponent,
+    GroupInvitationComponent,
     GroupJoinComponent,
     GroupReferencesComponent,
     GroupMeetingPlacesComponent,
@@ -62,6 +67,7 @@ export class GroupDetailsComponent {
 
   readonly eventsActive = computed(() => this.dashboardService.isModuleActive('event'))
   readonly processing = signal(false)
+  private appointments = viewChild(GroupAppointmentsComponent)
 
   private groupId = toSignal(this.route.paramMap.pipe(map((p) => Number(p.get('id')) || undefined)))
   private infoResource = resource({
@@ -70,9 +76,16 @@ export class GroupDetailsComponent {
   })
 
   readonly info = computed(() => (this.infoResource.hasValue() ? this.infoResource.value() : undefined))
+  readonly scope = computed<GroupScope>(() => {
+    const type = this.info()?.group.type
+    return type ? getGroupScope(type) : (this.route.snapshot.data['scope'] ?? 'group')
+  })
+  readonly home = computed(() => this.scope() === 'group')
+  readonly icon = computed(() => (this.home() ? 'diversity_3' : this.info()?.group.type === 'KIDS' ? 'child_care' : 'groups'))
   readonly reloading = this.infoResource.isLoading
   readonly active = computed(() => this.info()?.membership?.status === 'ACTIVE')
   readonly canEdit = computed(() => this.info()?.canEdit ?? false)
+  readonly canManageMembers = computed(() => this.info()?.canManageMembers ?? false)
   readonly showJoin = computed(() => !this.active() && this.info()?.group.status === 'ACTIVE')
   readonly canLeave = computed(() => this.info()?.canLeave ?? false)
   readonly areas = computed(() => {
@@ -84,11 +97,17 @@ export class GroupDetailsComponent {
   readonly labels = computed(() => [...(this.info()?.audiences ?? []).map((a) => a.name), ...(this.info()?.categories ?? []).map((c) => c.name), ...toLabels(this.properties())])
 
   private memberResource = resource({
-    params: () => (this.active() ? this.groupId() : undefined),
+    params: () => (this.active() || this.canManageMembers() ? this.groupId() : undefined),
     loader: (p) => toPromise(this.service.getMembers(p.params), p.abortSignal)
   })
   private allMembers = computed(() => (this.memberResource.hasValue() ? this.memberResource.value() : []))
   readonly members = computed(() => this.allMembers().filter((m) => m.status === 'ACTIVE'))
+  readonly leaders = computed(() =>
+    (this.info()?.leaders ?? []).map((account) => {
+      const member = this.members().find((m) => m.account.id === account.id)
+      return { account, email: member?.account.email ?? '', details: (member?.responsibilities ?? []).map((r) => r.name).join(', ') }
+    })
+  )
   readonly requests = computed(() => this.allMembers().filter((m) => m.status === 'REQUESTED'))
 
   goBack() {
@@ -103,6 +122,7 @@ export class GroupDetailsComponent {
   reload() {
     this.infoResource.reload()
     this.memberResource.reload()
+    this.appointments()?.reload()
   }
 
   confirm(member: GroupMemberInfo) {
@@ -115,10 +135,10 @@ export class GroupDetailsComponent {
 
   leave() {
     this.dialog
-      .open(ConfirmDialogComponent, { width: '400px', data: { title: 'group.dialog.leave.title', text: 'group.dialog.leave.question' } })
+      .open(ConfirmDialogComponent, { width: '400px', data: { title: `${this.scope()}.dialog.leave.title`, text: `${this.scope()}.dialog.leave.question` } })
       .afterClosed()
       .subscribe((result) => {
-        if (result) this.run((id) => this.service.leave(id), 'group.message.left')
+        if (result) this.run((id) => this.service.leave(id), `${this.scope()}.message.left`)
       })
   }
 

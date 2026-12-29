@@ -8,7 +8,24 @@ import { MatIcon } from '@angular/material/icon'
 import { MatInput } from '@angular/material/input'
 import { TranslatePipe } from '@ngx-translate/core'
 import { StepperInputComponent } from '@open-event/ui'
-import { addRows, getNextRowLabel, getRowLabels, getRows, hasRow, LayoutDraftBlock, MAX_ROWS, MAX_SEATS, removeRow, resizeRow } from '../site-layout/site-layout.model'
+import {
+  addRows,
+  getNextRowLabel,
+  getRowLabels,
+  getRows,
+  getRowSizes,
+  GRID,
+  hasRow,
+  LayoutDraftBlock,
+  MAX_ROWS,
+  MAX_SEATS,
+  MAX_STAGE_SIZE,
+  parseRowSizes,
+  removeRow,
+  resizeRow,
+  resizeTo,
+  setRowSizes
+} from '../site-layout/site-layout.model'
 
 @Component({
   selector: 'admin-site-layout-block',
@@ -26,12 +43,16 @@ export class SiteLayoutBlockComponent implements OnInit {
 
   readonly maxRows = MAX_ROWS
   readonly maxSeats = MAX_SEATS
+  readonly maxSize = MAX_STAGE_SIZE
+  readonly step = GRID
   readonly fg = this.fb.group({
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
     capacity: new FormControl<number | null>(null),
     accessible: [false]
   })
   readonly rows = computed(() => getRows(this.block()))
+  readonly pattern = linkedSignal(() => getRowSizes(this.block()).join('-'))
+  readonly patternError = linkedSignal<LayoutDraftBlock, string | undefined>({ source: this.block, computation: () => undefined })
   private nextRow = computed(() => getNextRowLabel(this.block()))
   readonly firstRow = linkedSignal(() => this.nextRow())
   readonly rowCount = signal(5)
@@ -56,6 +77,27 @@ export class SiteLayoutBlockComponent implements OnInit {
     this.fg.reset({ name, capacity, accessible }, { emitEvent: false })
   }
 
+  editPattern(text: string) {
+    this.pattern.set(text)
+    this.patternError.set(undefined)
+  }
+
+  applyPattern() {
+    const sizes = parseRowSizes(this.pattern())
+    if (sizes) this.applySizes(sizes)
+    else if (this.pattern().trim() || this.rows().length > 0) this.patternError.set('site.layout.row.error.pattern')
+  }
+
+  setRowCount(count: number) {
+    const sizes = getRowSizes(this.block())
+    const size = sizes.at(-1) ?? this.rowSize()
+    this.applySizes(Array.from({ length: count }, (_, index) => sizes[index] ?? size))
+  }
+
+  resizeStage(size: { width?: number; height?: number }) {
+    this.changed.emit(resizeTo(this.block(), size))
+  }
+
   add() {
     if (this.rowError()) return
     this.changed.emit(addRows(this.block(), this.labels(), this.rowSize()))
@@ -67,5 +109,12 @@ export class SiteLayoutBlockComponent implements OnInit {
 
   remove(label: string) {
     this.changed.emit(removeRow(this.block(), label))
+  }
+
+  private applySizes(sizes: number[]) {
+    const block = setRowSizes(this.block(), sizes)
+    if (!block) return this.patternError.set('site.layout.row.error.next')
+    this.pattern.set(sizes.join('-'))
+    this.changed.emit(block)
   }
 }

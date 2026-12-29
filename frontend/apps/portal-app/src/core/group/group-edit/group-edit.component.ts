@@ -24,16 +24,19 @@ import {
   GROUP_STATUS,
   GroupChangeRequest,
   GroupStatus,
+  GroupType,
   Property,
   Schedule,
   SCHEDULE_FREQUENCIES,
   ScheduleChangeRequest,
   ScheduleFrequency
 } from '@open-event/core'
-import { AreaService, AudienceService, CategoryService, GroupInfo, GroupService, PropertyService } from '@open-event/portal'
-import { ConfirmDialogComponent, LoadingBarComponent, toPromise } from '@open-event/shared'
+import { AreaService, AudienceService, CategoryService, GroupInfo, GroupService, GroupSiteOption, PropertyService } from '@open-event/portal'
+import { AuthService, ConfirmDialogComponent, LoadingBarComponent, toPromise } from '@open-event/shared'
 import { AreaMapComponent } from '@open-event/ui'
+import { Roles } from '../../../shared/roles'
 import { isRating, toSteps } from '../group-property.util'
+import { getGroupScope, GroupScope } from '../group-scope.util'
 
 const MAX_OPTIONS = 200
 const MAIL_PREFIX = 'mailto:'
@@ -76,7 +79,10 @@ export class GroupEditComponent {
   private dialog = inject(MatDialog)
   private toast = inject(HotToastService)
   private translate = inject(TranslateService)
+  private authService = inject(AuthService)
 
+  readonly teamTypes: GroupType[] = ['TEAM', 'KIDS']
+  readonly withoutSite = this.authService.hasRole(Roles.GROUP_READ)
   readonly statusOptions = GROUP_STATUS
   readonly frequencies = SCHEDULE_FREQUENCIES
   readonly channelTypes = CHANNEL_TYPES
@@ -87,6 +93,7 @@ export class GroupEditComponent {
   readonly channels = new FormArray<ChannelForm>([])
   readonly properties = new FormGroup<Record<string, FormControl<string>>>({})
   readonly fg = this.fb.group({
+    type: this.fb.control<GroupType>('HOME'),
     title: ['', [Validators.required, notBlank, Validators.maxLength(255)]],
     shortText: ['', [Validators.required, notBlank, Validators.maxLength(255)]],
     longText: '',
@@ -94,6 +101,8 @@ export class GroupEditComponent {
     openForRequests: true,
     maxMembers: new FormControl<number | null>(null, [Validators.min(1), Validators.pattern(/^\d+$/)]),
     areaId: new FormControl<number | null>(null, Validators.required),
+    siteId: new FormControl<number | null>(null),
+    visibleForAll: false,
     audienceIds: this.fb.control<number[]>([]),
     categoryIds: this.fb.control<number[]>([])
   })
@@ -109,7 +118,7 @@ export class GroupEditComponent {
     loader: (p) => toPromise(this.service.getGroup(p.params), p.abortSignal)
   })
   private channelResource = resource({
-    params: this.routeId,
+    params: () => (this.info()?.canChangeChannels ? this.routeId() : undefined),
     loader: (p) => toPromise(this.service.getChannels(p.params), p.abortSignal)
   })
   private optionResource = resource({
@@ -118,27 +127,38 @@ export class GroupEditComponent {
         toPromise(this.areaService.getAreas(0, MAX_OPTIONS), p.abortSignal),
         toPromise(this.audienceService.getAudiences(0, MAX_OPTIONS), p.abortSignal),
         toPromise(this.categoryService.getCategories(0, MAX_OPTIONS), p.abortSignal),
-        toPromise(this.propertyService.getProperties(0, MAX_OPTIONS), p.abortSignal)
-      ]).then(([areas, audiences, categories, properties]) => ({ areas: areas.content, audiences: audiences.content, categories: categories.content, properties: properties.content }))
+        toPromise(this.propertyService.getProperties(0, MAX_OPTIONS), p.abortSignal),
+        toPromise(this.service.getSites(), p.abortSignal)
+      ]).then(([areas, audiences, categories, properties, sites]) => ({ areas: areas.content, audiences: audiences.content, categories: categories.content, properties: properties.content, sites }))
   })
 
   readonly info = computed(() => (this.infoResource.hasValue() ? this.infoResource.value() : undefined))
+  readonly scope = computed<GroupScope>(() => {
+    const type = this.info()?.group.type
+    return type ? getGroupScope(type) : (this.route.snapshot.data['scope'] ?? 'group')
+  })
   readonly options = computed(() => (this.optionResource.hasValue() ? this.optionResource.value() : undefined))
   readonly reloading = computed(() => this.infoResource.isLoading() || this.channelResource.isLoading() || this.optionResource.isLoading())
   readonly ready = signal(false)
+  readonly home = computed(() => this.scope() === 'group')
+  readonly canChangeChannels = computed(() => !this.routeId() || (this.info()?.canChangeChannels ?? false))
+  readonly canChangeSite = computed(() => {
+    const site = this.info()?.site
+    return !this.home() && (this.options()?.sites.length ?? 0) > 0 && (!site || site.canChange)
+  })
   readonly canDelete = computed(() => this.info()?.canDelete ?? false)
 
   private areaId = toSignal(this.fg.controls.areaId.valueChanges)
-  readonly selectedAreas = computed(() => (this.options()?.areas ?? []).filter((a) => a.id === this.areaId()))
+  readonly selectedAreas = computed(() => (!this.home() ? [] : (this.options()?.areas ?? [])).filter((a) => a.id === this.areaId()))
 
   constructor() {
     effect(() => {
       const options = this.options()
       const info = this.info()
-      const channels = this.channelResource.hasValue() ? this.channelResource.value() : undefined
+      const channels = info && !info.canChangeChannels ? [] : this.channelResource.hasValue() ? this.channelResource.value() : undefined
       if (!options || untracked(this.ready)) return
       if (this.routeId() && (!info?.canEdit || !channels)) return
-      this.fillForm(options.properties, info, channels ?? [])
+      this.fillForm(options.properties, options.sites, info, channels ?? [])
       this.ready.set(true)
     })
   }
@@ -205,7 +225,7 @@ export class GroupEditComponent {
     this.saveGroup()
       .pipe(
         switchMap((id) =>
-          concat(...this.scheduleTasks(id), ...this.channelTasks(id)).pipe(
+          concat(...this.scheduleTasks(id), ...this.channelTasks(id), ...this.siteTasks(id)).pipe(
             toArray(),
             map(() => id)
           )
@@ -214,12 +234,12 @@ export class GroupEditComponent {
       .subscribe({
         next: (id) => {
           this.saving.set(false)
-          this.translate.get('group.message.saved').subscribe((msg) => this.toast.success(msg))
-          this.router.navigate(['/group/details', id], { replaceUrl: true }).then()
+          this.translate.get(`${this.scope()}.message.saved`).subscribe((msg) => this.toast.success(msg))
+          this.router.navigate(['/' + this.scope(), 'details', id], { replaceUrl: true }).then()
         },
         error: () => {
           this.saving.set(false)
-          this.showError('group.message.saveFailed')
+          this.showError(`${this.scope()}.message.saveFailed`)
         }
       })
   }
@@ -228,7 +248,7 @@ export class GroupEditComponent {
     const id = this.routeId()
     if (!id) return
     this.dialog
-      .open(ConfirmDialogComponent, { width: '400px', data: { title: 'group.dialog.delete.title', text: 'group.dialog.delete.question' } })
+      .open(ConfirmDialogComponent, { width: '400px', data: { title: `${this.scope()}.dialog.delete.title`, text: `${this.scope()}.dialog.delete.question` } })
       .afterClosed()
       .subscribe((result) => {
         if (!result) return
@@ -236,8 +256,8 @@ export class GroupEditComponent {
         this.service.deleteGroup(id).subscribe({
           next: () => {
             this.saving.set(false)
-            this.translate.get('group.message.deleted').subscribe((msg) => this.toast.success(msg))
-            this.router.navigate(['/group'], { replaceUrl: true }).then()
+            this.translate.get(`${this.scope()}.message.deleted`).subscribe((msg) => this.toast.success(msg))
+            this.router.navigate(['/' + this.scope()], { replaceUrl: true }).then()
           },
           error: () => {
             this.saving.set(false)
@@ -247,7 +267,7 @@ export class GroupEditComponent {
       })
   }
 
-  private fillForm(properties: Property[], info: GroupInfo | undefined, channels: Channel[]) {
+  private fillForm(properties: Property[], sites: GroupSiteOption[], info: GroupInfo | undefined, channels: Channel[]) {
     const values = new Map(info?.properties.map((p) => [p.property.id, p.value]))
     properties.forEach((p) => {
       const validators = p.type === 'NUMBER' ? [Validators.pattern(/^-?\d+$/), Validators.min(p.minValue ?? -Infinity), Validators.max(p.maxValue ?? Infinity)] : [Validators.maxLength(255)]
@@ -255,12 +275,16 @@ export class GroupEditComponent {
     })
     channels.forEach((c) => this.addChannel(c))
     if (!info) {
-      this.addSchedule()
+      if (this.home()) this.addSchedule()
+      else this.fg.patchValue({ type: 'TEAM', siteId: sites.length === 1 ? sites[0].id : null })
+      if (!this.home() && !this.withoutSite) this.fg.controls.siteId.addValidators(Validators.required)
       return
     }
+    if (!info.canManageMembers) this.fg.controls.status.disable()
     this.savedId = info.group.id
     info.schedules.forEach((s) => this.addSchedule(s))
     this.fg.setValue({
+      type: info.group.type,
       title: info.group.title,
       shortText: info.group.shortText,
       longText: info.group.longText,
@@ -268,6 +292,8 @@ export class GroupEditComponent {
       openForRequests: info.group.openForRequests,
       maxMembers: info.group.maxMembers,
       areaId: info.group.areaId,
+      siteId: info.site?.id ?? null,
+      visibleForAll: info.site?.visibleForAll ?? false,
       audienceIds: info.audiences.map((a) => a.id),
       categoryIds: info.categories.map((c) => c.id)
     })
@@ -281,7 +307,7 @@ export class GroupEditComponent {
       if (text) properties[+id] = text
     })
     const request = new GroupChangeRequest(
-      this.info()?.group.type ?? 'HOME',
+      value.type,
       value.title.trim(),
       value.shortText.trim(),
       value.longText.trim(),
@@ -293,11 +319,27 @@ export class GroupEditComponent {
       value.openForRequests,
       value.maxMembers
     )
-    const saved$ = this.savedId ? this.service.updateGroup(this.savedId, request) : this.service.createGroup(request)
+    const created$ = () => (value.siteId ? this.service.createGroupInSite(value.siteId, request) : this.service.createGroup(request))
+    const saved$ = this.savedId ? this.service.updateGroup(this.savedId, request) : created$()
     return saved$.pipe(
       tap((group) => (this.savedId = group.id)),
       map((group) => group.id)
     )
+  }
+
+  private siteTasks(groupId: number): Observable<unknown>[] {
+    const { siteId, visibleForAll } = this.fg.controls
+    if (!this.canChangeSite() || (!siteId.dirty && !visibleForAll.dirty)) return []
+    if (!siteId.value && !this.info()?.site) return []
+    const task$: Observable<unknown> = siteId.value ? this.service.setSite(groupId, siteId.value, visibleForAll.value) : this.service.removeSite(groupId)
+    return [
+      task$.pipe(
+        tap(() => {
+          siteId.markAsPristine()
+          visibleForAll.markAsPristine()
+        })
+      )
+    ]
   }
 
   private scheduleTasks(groupId: number): Observable<unknown>[] {

@@ -115,6 +115,7 @@
 .erow__act {
   grid-area: act;
   z-index: 1;
+  min-width: 158px;
 }
 
 .erow--canceled :is(.erow__title, .erow__when) {
@@ -160,6 +161,7 @@
   }
 
   .erow__act {
+    min-width: 0;
     height: 36px;
     padding: 0 14px;
   }

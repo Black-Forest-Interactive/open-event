@@ -2,6 +2,7 @@ package de.sambalmueslie.openevent.core.module.event.participant.api
 
 
 import de.sambalmueslie.openevent.common.BusinessObjectChangeRequest
+import java.time.LocalDateTime
 
 class ParticipantChangeRequest(
     val size: Long,
@@ -9,4 +10,5 @@ class ParticipantChangeRequest(
     val status: ParticipantStatus,
     val rank: Int,
     val waitingList: Boolean,
+    val privacyConfirmed: LocalDateTime? = null,
 ) : BusinessObjectChangeRequest

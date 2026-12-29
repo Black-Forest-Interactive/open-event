@@ -3,11 +3,16 @@ package de.sambalmueslie.openevent.core.module.eventvenue
 import de.sambalmueslie.openevent.common.PageableSequence
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
 import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
+import de.sambalmueslie.openevent.core.module.event.ticket.TicketService
+import de.sambalmueslie.openevent.core.module.event.ticket.api.TicketStatus
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenue
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenueAvailability
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenueChangeRequest
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenueInfo
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenueOption
+import de.sambalmueslie.openevent.core.module.eventvenue.api.LayoutCapacity
+import de.sambalmueslie.openevent.core.module.eventvenue.api.SeatSelection
 import de.sambalmueslie.openevent.core.module.eventvenue.db.EventVenueData
 import de.sambalmueslie.openevent.core.module.eventvenue.db.EventVenueRepository
 import de.sambalmueslie.openevent.core.module.group.VenueAccessService
@@ -20,6 +25,7 @@ import de.sambalmueslie.openevent.core.module.site.venue.VenueCrudService
 import de.sambalmueslie.openevent.core.module.site.venue.api.Venue
 import de.sambalmueslie.openevent.core.module.site.venue.api.VenueStatus
 import de.sambalmueslie.openevent.core.module.site.venue.layout.VenueLayoutCrudService
+import de.sambalmueslie.openevent.core.module.site.venue.layout.api.VenueLayout
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
@@ -37,6 +43,9 @@ class EventVenueService(
     private val accessService: VenueAccessService,
     private val locationProvider: EventVenueLocationProvider,
     private val bookingService: EventVenueBookingService,
+    private val placeService: EventPlaceService,
+    private val registrationService: RegistrationCrudService,
+    private val ticketService: TicketService,
     private val timeProvider: TimeProvider,
 ) {
 
@@ -51,7 +60,19 @@ class EventVenueService(
         val site = siteService.get(room.siteId) ?: return null
         val address = siteService.getAddress(site) ?: return null
         val booking = if (event.owner.id == account?.id) bookingService.get(relation) else null
-        return EventVenueInfo(venue, room, site, address, relation.layoutId?.let { layoutService.get(it) }, booking, booking != null && relation.bookingAdopted)
+        val layout = relation.layoutId?.let { layoutService.get(it) }
+        return EventVenueInfo(
+            venue,
+            room,
+            site,
+            address,
+            layout,
+            layout?.let { getCapacity(it) },
+            booking,
+            booking != null && relation.bookingAdopted,
+            relation.seatSelection,
+            placeService.isBooked(event),
+        )
     }
 
     fun getOptions(account: Account): List<EventVenueOption> {
@@ -73,20 +94,28 @@ class EventVenueService(
         val existing = repository.findById(event.id).orElse(null)
         val venue = venueService.get(request.venueId) ?: throw InvalidRequestException("Cannot find venue ${request.venueId}")
         validateLayout(venue, request.layoutId)
+        val seatSelection = request.seatSelection ?: existing?.seatSelection?.takeIf { request.layoutId != null } ?: SeatSelection.OFF
+        val changed = existing != null && (existing.layoutId != request.layoutId || (existing.seatSelection != seatSelection && seatSelection == SeatSelection.OFF))
+        if (changed && placeService.isBooked(event)) throw InvalidRequestException("Places of event ${event.id} are already booked")
+        validateSeatSelection(event, request.layoutId, seatSelection)
         val (booking, adopted) = getReservation(actor, event, venue, request, existing?.convert())
 
         val timestamp = timeProvider.now()
         val result = if (existing == null) {
-            repository.save(EventVenueData(event.id, venue.id, request.layoutId, booking.id, adopted, timestamp))
+            repository.save(EventVenueData(event.id, venue.id, request.layoutId, booking.id, adopted, seatSelection, timestamp))
         } else {
-            repository.update(existing.update(venue.id, request.layoutId, booking.id, adopted, timestamp))
+            repository.update(existing.update(venue.id, request.layoutId, booking.id, adopted, timestamp, seatSelection))
         }
+        if (changed) placeService.clearHolds(event)
+        if (seatSelection == SeatSelection.REQUIRED) assignPlaces(event)
         locationProvider.getLocation(event)?.let { eventService.setLocation(actor, event.id, it) }
         return result.convert()
     }
 
     fun revoke(event: Event): EventVenue? {
         val existing = repository.findById(event.id).orElse(null) ?: return null
+        if (placeService.isBooked(event)) throw InvalidRequestException("Places of event ${event.id} are already booked")
+        placeService.clearHolds(event)
         bookingService.cancel(existing.convert())
         repository.delete(existing)
         return existing.convert()
@@ -108,7 +137,8 @@ class EventVenueService(
         return rooms.mapNotNull { room ->
             val venue = venues[room.id] ?: return@mapNotNull null
             val groups = bookingService.getGroups(room, account).ifEmpty { return@mapNotNull null }
-            EventVenueOption(venue, room, site, address, layoutService.get(venue), groups)
+            val layouts = layoutService.get(venue)
+            EventVenueOption(venue, room, site, address, layouts, layouts.map { getCapacity(it) }, groups)
         }
     }
 
@@ -120,6 +150,25 @@ class EventVenueService(
         if (venue.status != VenueStatus.ACTIVE || !accessService.isVisible(venue, actor)) throw InvalidRequestException("Venue ${venue.id} is not available")
         val room = roomService.get(venue.roomId) ?: throw InvalidRequestException("Cannot find room ${venue.roomId}")
         return bookingService.book(actor, event, room, request.groupId, existing)
+    }
+
+    private fun getCapacity(layout: VenueLayout): LayoutCapacity {
+        val blocks = layoutService.getPlan(layout).blocks
+        return LayoutCapacity(layout.id, SeatFinder.getSeatCapacity(blocks), blocks.sumOf { SeatFinder.getStandingCapacity(it) })
+    }
+
+    private fun assignPlaces(event: Event) {
+        val registration = registrationService.findByEvent(event) ?: return
+        placeService.assignMissing(event, ticketService.get(registration).filter { it.status == TicketStatus.VALID })
+    }
+
+    private fun validateSeatSelection(event: Event, layoutId: Long?, seatSelection: SeatSelection) {
+        if (seatSelection == SeatSelection.OFF) return
+        val layout = layoutId?.let { layoutService.get(it) } ?: throw InvalidRequestException("Seat selection needs a layout")
+        val registration = registrationService.findByEvent(event)?.takeIf { it.ticketsEnabled } ?: throw InvalidRequestException("Seat selection needs tickets")
+        if (seatSelection != SeatSelection.REQUIRED) return
+        val capacity = getCapacity(layout).let { it.seats + it.standing }
+        if (registration.maxGuestAmount > capacity) throw InvalidRequestException("Layout ${layout.id} has only $capacity places")
     }
 
     private fun validateLayout(venue: Venue, layoutId: Long?) {

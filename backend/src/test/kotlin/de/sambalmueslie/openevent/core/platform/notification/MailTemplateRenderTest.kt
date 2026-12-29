@@ -1,5 +1,6 @@
 package de.sambalmueslie.openevent.core.platform.notification
 
+import de.sambalmueslie.openevent.core.module.event.notification.TicketContent
 import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.event.contact.EventContact
@@ -13,6 +14,10 @@ import de.sambalmueslie.openevent.core.module.event.registration.api.Registratio
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.api.GroupType
+import de.sambalmueslie.openevent.core.base.appointment.api.Appointment
+import de.sambalmueslie.openevent.core.base.appointment.api.AppointmentReminder
+import de.sambalmueslie.openevent.core.base.appointment.api.AppointmentStatus
+import de.sambalmueslie.openevent.core.module.group.appointment.notification.GroupAppointmentContent
 import de.sambalmueslie.openevent.core.module.group.booking.notification.RoomBookingContent
 import de.sambalmueslie.openevent.core.module.site.api.Site
 import de.sambalmueslie.openevent.core.module.site.api.SiteStatus
@@ -89,6 +94,16 @@ class MailTemplateRenderTest {
     }
 
     @Test
+    fun ticketMailContainsCancelLink() {
+        val content = TicketContent(event, participant, location, 2, "17:30 Uhr", "https://test/ticket/abc", "Mitte C4; Mitte C5")
+        val html = render("registration.participant.tickets.html", content)
+        listOf("href=\"https://test/ticket/abc\"", "17:30 Uhr", "Mitte C4; Mitte C5", "Sommerfest", "Hauptstraße 1, 12345 Musterstadt").forEach { assertTrue(html.contains(it), it) }
+        val plain = render("registration.participant.tickets.html", content.copy(admission = "", cancelLink = "", places = ""))
+        assertFalse(plain.contains("ohne Anmeldung") || plain.contains("Einlass ab") || plain.contains(">Platz<"))
+        listOf(html, plain).forEach { assertFalse(it.contains("\$content") || it.contains("\${") || it.contains("#if") || it.contains("#end")) }
+    }
+
+    @Test
     fun roomBookingMailsContainDatesAndLink() {
         val room = Room(1, 1, "Saal", "", 0, 200, RoomType.OTHER, RoomStatus.ACTIVE, true)
         val site = Site(1, "Gemeindehaus", "", SiteStatus.ACTIVE, "", 1)
@@ -102,6 +117,21 @@ class MailTemplateRenderTest {
         listOf("requested", "confirmed", "rejected", "expired", "canceled").forEach { key ->
             val html = render("room.booking.$key.html", content)
             assertFalse(html.contains("\$content") || html.contains("\${") || html.contains("#foreach") || html.contains("#end"), key)
+        }
+    }
+
+    @Test
+    fun appointmentMailsContainDateAndLink() {
+        val appointment = Appointment(1, 2, "Trockenbau <b>", "Handschuhe", now, now.plusHours(3), "", 6, null, false, true, AppointmentReminder.DAY_1, AppointmentStatus.ACTIVE)
+        val group = Group(1, GroupType.TEAM, "Bauhelfer", "", "", GroupStatus.ACTIVE, 1)
+        val content = GroupAppointmentContent(appointment, group, "Paula Participant", "Dienstag", "Saal, Untergeschoss", "Montag", "https://test/team/details/1")
+        listOf("invited", "moved", "canceled", "asked", "reminder").forEach { key ->
+            val html = render("group.appointment.$key.html", content)
+            listOf("href=\"https://test/team/details/1\"", "Trockenbau &lt;b&gt;", "Bauhelfer", "Dienstag", "Saal, Untergeschoss").forEach { assertTrue(html.contains(it), "$key $it") }
+            assertEquals(key in setOf("invited", "moved", "asked"), html.contains("Montag"), key)
+            val plain = render("group.appointment.$key.html", content.copy(place = "", respondUntil = "", link = ""))
+            assertFalse(plain.contains("Bitte antworte bis"), key)
+            listOf(html, plain).forEach { assertFalse(it.contains("\$content") || it.contains("\${") || it.contains("#if") || it.contains("#end") || it.contains("#{else}"), key) }
         }
     }
 

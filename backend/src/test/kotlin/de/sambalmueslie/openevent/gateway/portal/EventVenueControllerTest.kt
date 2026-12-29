@@ -11,6 +11,7 @@ import de.sambalmueslie.openevent.common.PatchRequest
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
 import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.event.api.EventChangeRequest
+import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenueChangeRequest
 import de.sambalmueslie.openevent.core.module.group.GroupCrudService
 import de.sambalmueslie.openevent.core.module.group.RoomAccessService
@@ -51,6 +52,8 @@ import de.sambalmueslie.openevent.integration.getAuthentication
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.AddressTestData
 import de.sambalmueslie.openevent.testdata.EventTestData
+import de.sambalmueslie.openevent.testdata.ParticipantTestData
+import de.sambalmueslie.openevent.testdata.RegistrationTestData
 import de.sambalmueslie.openevent.testdata.SiteTestData
 import io.micronaut.context.annotation.Property
 import io.micronaut.context.annotation.Requires
@@ -86,7 +89,7 @@ class EventVenueControllerTest : TimeBasedTest() {
     class EventVenueAuthenticationFetcher : AuthenticationFetcher<HttpRequest<*>> {
         override fun fetchAuthentication(request: HttpRequest<*>): Publisher<Authentication> {
             val user = request.headers[VENUE_USER_HEADER] ?: return Mono.empty()
-            return Mono.just(getAuthentication("$user@test.de", user, true, "event.read", "event.write"))
+            return Mono.just(getAuthentication("$user@test.de", user, true, "event.read", "event.write", "registration.read", "registration.write"))
         }
     }
 
@@ -132,6 +135,9 @@ class EventVenueControllerTest : TimeBasedTest() {
 
     @Inject
     lateinit var eventService: EventCrudService
+
+    @Inject
+    lateinit var registrationService: RegistrationCrudService
 
     @Inject
     lateinit var timeProvider: TimeProvider
@@ -256,6 +262,49 @@ class EventVenueControllerTest : TimeBasedTest() {
         roomService.update(owner, foreign.roomId, RoomChangeRequest("Foyer", "", 0, 200, RoomType.OTHER, RoomStatus.ARCHIVED, true))
         assertEquals(emptyList<Long>(), options())
         assertEquals(HttpStatus.BAD_REQUEST, assign(foreign.id, null).first)
+    }
+
+    @Test
+    fun helpersOfTheSiteScanTickets() {
+        val helper = createAccount("venue-helper")
+        eventService.update(owner, event.id, eventRequest.copy(registration = RegistrationTestData.updateRequest(4)))
+        val registration = registrationService.findByEvent(event)!!
+        registrationService.addParticipant(accessLeader, registration.id, accessLeader, ParticipantTestData.participateRequest(1))
+        val tickets = "/api/portal/registration/${registration.id}/ticket"
+        fun scan(code: String) = execute(HttpRequest.POST("$tickets/check-in", mapOf("code" to code)), "venue-helper")
+        fun canScan(user: String) = execute(HttpRequest.GET<Any>("/api/portal/event/${event.id}/info"), user).second["canScanTickets"].asBoolean()
+
+        val scanners = siteService.createPermissionSet(owner, site, PermissionSetChangeRequest("Einlass", "", setOf("ticket.scan")))
+        assertEquals(HttpStatus.FORBIDDEN, scan("1").first)
+        permissionSetService.assign(scanners, helper)
+        assertEquals(listOf(true, true, false), listOf(canScan("venue-owner"), canScan("venue-helper"), canScan("venue-guest")))
+        assertEquals("UNKNOWN", scan("99").second["status"].asText())
+
+        assertEquals(HttpStatus.OK, assign(venue.id, null).first)
+        assertEquals(listOf(true, false), listOf(canScan("venue-helper"), canScan("venue-guest")))
+        val (status, result) = scan("1")
+        assertEquals(HttpStatus.OK, status)
+        assertEquals("CHECKED_IN", result["status"].asText())
+        assertEquals(1, execute(HttpRequest.GET<Any>("$tickets/check-in"), "venue-helper").second["checkedIn"].asInt())
+        val listed = execute(HttpRequest.GET<Any>(tickets), "venue-helper").second
+        assertEquals(listOf(""), listed.map { it["token"].asText() })
+        val ticketId = listed[0]["id"].asLong()
+        assertEquals(HttpStatus.OK, execute(HttpRequest.DELETE<Any>("$tickets/$ticketId/check-in"), "venue-helper").first)
+        assertEquals(HttpStatus.FORBIDDEN, execute(HttpRequest.PUT("$tickets/settings", mapOf("waitingList" to false, "cancelMinutes" to 0)), "venue-helper").first)
+        assertEquals(HttpStatus.FORBIDDEN, execute(HttpRequest.DELETE<Any>("$tickets/$ticketId"), "venue-helper").first)
+        assertEquals(HttpStatus.FORBIDDEN, execute(HttpRequest.GET<Any>(tickets), "venue-guest").first)
+
+        moduleService.setEnabled("site", false)
+        assertEquals(HttpStatus.FORBIDDEN, scan("1").first)
+        moduleService.setEnabled("site", true)
+        permissionSetService.revoke(scanners, helper)
+        assertEquals(HttpStatus.FORBIDDEN, scan("1").first)
+
+        val other = siteService.create(owner, SiteTestData.createRequest())
+        permissionSetService.assign(siteService.createPermissionSet(owner, other, PermissionSetChangeRequest("Einlass", "", setOf("ticket.scan"))), helper)
+        assertEquals(HttpStatus.FORBIDDEN, scan("1").first)
+        execute(HttpRequest.DELETE<Any>(path()))
+        assertEquals(HttpStatus.OK, scan("1").first)
     }
 
     @Test

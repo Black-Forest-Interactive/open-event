@@ -125,6 +125,10 @@ class ExternalEventService(
             entry.amountAccepted,
             entry.amountOnWaitingList,
             entry.remainingSpace,
+            registration?.findTicketLimit(),
+            registration?.registration?.ticketsEnabled ?: false,
+            registration?.ticketSettings?.waitingList ?: true,
+            registration?.ticketSettings?.admissionMinutes,
 
             entry.categories,
             entry.tags

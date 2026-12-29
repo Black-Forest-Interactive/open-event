@@ -67,6 +67,7 @@ export interface EventSearchEntry {
   // user specific flags
   ownEvent: boolean
   participatingEvent: boolean
+  ownTickets: number
   bookmarked: boolean
   featured: boolean
 

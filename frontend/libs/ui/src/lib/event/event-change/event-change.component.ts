@@ -27,6 +27,7 @@ import { LoadingBarComponent } from '@open-event/shared'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { EventChangeSingleComponent } from '../event-change-single/event-change-single.component'
 import { toEventVenueChangeRequest, toLocationChangeRequest } from '../event-change-location/event-change-location.model'
+import { toTicketSettings } from '../event-change-registration/ticket-settings.model'
 import { toContactChangeRequest } from '../event-change-contact/event-change-contact.component'
 
 @Component({
@@ -45,7 +46,7 @@ export class EventChangeComponent {
   request = output<EventChange>()
   cancelled = output<boolean>()
 
-  hiddenFields: string[] = ['iconUrl', 'imageUrl', 'endDate', 'interestedAllowed', 'ticketsEnabled']
+  hiddenFields: string[] = ['iconUrl', 'imageUrl', 'endDate', 'interestedAllowed']
 
   loading: boolean = false
 
@@ -81,7 +82,7 @@ export class EventChangeComponent {
     if (!request) return
     this.loading = true
     this.saveNewAddress(value.location)
-    this.request.emit({ request, venue: toEventVenueChangeRequest(value.location), assigned: this.assignedVenue() })
+    this.request.emit({ request, venue: toEventVenueChangeRequest(value.location, value.registration), assigned: this.assignedVenue() })
   }
 
   finishLoading() {
@@ -109,7 +110,7 @@ export class EventChangeComponent {
     if (!start || !end) return undefined
 
     const location = toLocationChangeRequest(value.location)
-    const registration = new RegistrationChangeRequest(value.registration.maxGuestAmount, value.registration.interestedAllowed, value.registration.ticketsEnabled)
+    const registration = new RegistrationChangeRequest(value.registration.maxGuestAmount, value.registration.interestedAllowed, value.registration.ticketsEnabled, toTicketSettings(value.registration))
 
     return new EventChangeRequest(
       start.toFormat("yyyy-MM-dd'T'HH:mm:ss"),

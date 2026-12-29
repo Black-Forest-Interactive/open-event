@@ -1,10 +1,10 @@
 @if (participationPossible()) {
-    <button (click)="participateEvent.emit()" class="w-full" color="accent" matButton="filled">
+    <button (click)="participateEvent.emit()" [disabled]="disabled()" class="w-full" color="accent" matButton="filled">
         @if (processing()) {
             <mat-spinner diameter="18" mode="indeterminate"></mat-spinner>
         } @else {
-            <mat-icon>person_add</mat-icon>
+            <mat-icon>{{ icon() }}</mat-icon>
         }
-        {{ 'registration.action.participate' | translate }}
+        {{ actionKey() | translate }}
     </button>
 }

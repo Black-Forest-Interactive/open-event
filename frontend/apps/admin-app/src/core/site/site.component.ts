@@ -15,6 +15,7 @@ import { Page, toPromise } from '@open-event/shared'
 import { AddressChangeComponent } from '@open-event/ui'
 import { BoardComponent, BoardToolbarActions } from '../../shared/board/board.component'
 import { getErrorKey } from './site-error'
+import { SiteGroupListComponent } from './site-group-list/site-group-list.component'
 import { SitePermissionListComponent } from './site-permission-list/site-permission-list.component'
 import { SiteRoomListComponent } from './site-room-list/site-room-list.component'
 
@@ -33,6 +34,7 @@ import { SiteRoomListComponent } from './site-room-list/site-room-list.component
     BoardComponent,
     BoardToolbarActions,
     AddressChangeComponent,
+    SiteGroupListComponent,
     SitePermissionListComponent,
     SiteRoomListComponent
   ],
@@ -150,7 +152,7 @@ export class SiteComponent {
         this.finish('site.message.deleted')
         this.close()
       },
-      error: (error) => this.fail(getErrorKey(error, 'site.message.deleteFailed'))
+      error: (error) => this.fail(getErrorKey(error, 'site.message.deleteFailed', 'site.message.inUse'))
     })
   }
 

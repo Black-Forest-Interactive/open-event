@@ -13,8 +13,10 @@
         </button>
     </div>
 </div>
-<div class="mt-3 py-1 rounded-t bg-surface-container text-center">{{ 'site.layout.preview.front' | translate }}</div>
-<div #container class="overflow-auto max-h-[70vh] border border-outline-variant">
+@if (!hasStage()) {
+    <div class="mt-3 py-1 rounded-t bg-surface-container text-center">{{ 'site.layout.preview.front' | translate }}</div>
+}
+<div #container [class.mt-3]="hasStage()" class="overflow-auto max-h-[70vh] border border-outline-variant">
     <div [style.height.px]="canvas().height * zoom()" [style.width.px]="canvas().width * zoom()" class="overflow-hidden">
         <div [style.height.px]="canvas().height" [style.transform]="'scale(' + zoom() + ')'" [style.width.px]="canvas().width" class="relative origin-top-left">
             @if (image() && !imageFailed()) {
@@ -40,12 +42,16 @@
                      [style.width.px]="entry.size.width"
                      class="absolute box-border p-2 rounded-lg border-2 select-none touch-none cursor-move overflow-hidden"
                      role="button"
-                     style="background: color-mix(in srgb, var(--mat-sys-surface-container-lowest) 80%, transparent)"
+                     [style.background]="entry.block.type === 'STAGE' ? 'var(--ev-bar)' : 'color-mix(in srgb, var(--mat-sys-surface-container-lowest) 80%, transparent)'"
                      tabindex="0">
-                    <strong class="block h-6 px-1 truncate text-center font-medium text-on-surface">{{ entry.block.name }}</strong>
+                    @if (entry.block.type === 'STAGE') {
+                        <span class="flex h-full items-center justify-center text-white text-xs uppercase tracking-widest"><span class="truncate">{{ entry.block.name }}</span></span>
+                    } @else {
+                        <strong class="block h-6 px-1 truncate text-center font-medium text-on-surface">{{ entry.block.name }}</strong>
+                    }
                     @if (entry.block.type === 'STANDING') {
                         <div class="flex h-18 items-center justify-center rounded bg-surface-container">{{ 'site.layout.preview.standing' | translate: { count: entry.capacity } }}</div>
-                    } @else {
+                    } @else if (entry.block.type === 'SEATED') {
                         @for (row of entry.rows; track row.label) {
                             <div class="flex h-7 items-center">
                                 <span class="w-9 shrink-0 text-center text-xs truncate">{{ row.label }}</span>
@@ -80,6 +86,18 @@
         <button (click)="rotate(block.key, 15)" [attr.aria-label]="'site.layout.floor.rotateRight' | translate" matIconButton type="button">
             <mat-icon>rotate_right</mat-icon>
         </button>
+        @if (block.type === 'STAGE') {
+            <div class="flex w-full flex-wrap items-center justify-end gap-x-4 gap-y-2">
+                <span class="flex items-center gap-2">
+                    {{ 'site.layout.stage.width' | translate }}
+                    <lib-stepper-input (changed)="resize(block.key, { width: $event })" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.stage.width' | translate" [max]="maxSize" [min]="step" [step]="step" [value]="block.width ?? step"></lib-stepper-input>
+                </span>
+                <span class="flex items-center gap-2">
+                    {{ 'site.layout.stage.height' | translate }}
+                    <lib-stepper-input (changed)="resize(block.key, { height: $event })" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.stage.height' | translate" [max]="maxSize" [min]="step" [step]="step" [value]="block.height ?? step"></lib-stepper-input>
+                </span>
+            </div>
+        }
     </div>
 }
 <h3 class="mt-4 mb-2 font-medium text-on-surface">{{ 'site.layout.floor.image' | translate }}</h3>

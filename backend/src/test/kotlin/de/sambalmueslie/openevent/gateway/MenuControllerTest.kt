@@ -61,7 +61,7 @@ class MenuControllerTest : TimeBasedTest() {
         val (status, portal) = execute(HttpRequest.GET<Any>("/api/portal/menu"))
         assertEquals(HttpStatus.OK, status)
         assertEquals(
-            """{"groups":[{"title":"nav.group.community","items":[{"key":"group","url":"/group","text":"group.title","icon":"diversity_3","active":true}]},""" +
+            """{"groups":[{"title":"nav.group.community","items":[{"key":"group","url":"/group","text":"group.title","icon":"diversity_3","active":true},{"key":"team","url":"/team","text":"team.title","icon":"groups","active":true}]},""" +
                 """{"title":"nav.group.info","items":[{"key":"imprint","url":"/imprint","text":"imprint.title","icon":"policy","active":true}]}],"tabs":[],"modules":["event","group","site"]}""", portal
         )
         val (_, backoffice) = execute(HttpRequest.GET<Any>("/api/backoffice/menu"))

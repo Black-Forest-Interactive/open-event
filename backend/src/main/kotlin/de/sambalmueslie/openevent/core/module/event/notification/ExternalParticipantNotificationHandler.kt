@@ -36,17 +36,7 @@ class ExternalParticipantNotificationHandler(
 
     fun handleCreated(actor: Account, share: Share, event: EventInfo, registration: RegistrationInfo, obj: ExternalParticipantData) {
         val content = ExternalParticipantEventContent(share, event.event, registration.registration, obj)
-        service.process(
-            NotificationEvent(
-                KEY_EXTERNAL_PARTICIPANT_CREATED,
-                actor,
-                content
-            ), getRecipients(actor, obj)
-        )
-    }
-
-    private fun getRecipients(actor: Account, obj: ExternalParticipantData): Collection<AccountInfo> {
-        return listOf(obj.toAccountInfo())
+        service.processPersonal(NotificationEvent(KEY_EXTERNAL_PARTICIPANT_CREATED, actor, content), obj.toAccountInfo())
     }
 }
 

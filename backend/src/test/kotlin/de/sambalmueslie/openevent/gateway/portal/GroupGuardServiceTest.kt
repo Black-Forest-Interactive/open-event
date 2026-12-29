@@ -37,7 +37,6 @@ import de.sambalmueslie.openevent.error.InsufficientPermissionsException
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.gateway.backoffice.group.GroupGuardService as BackofficeGroupGuardService
 import de.sambalmueslie.openevent.gateway.portal.group.GroupGuardService
-import de.sambalmueslie.openevent.gateway.portal.group.GroupMailInfo
 import de.sambalmueslie.openevent.integration.getAuthentication
 import de.sambalmueslie.openevent.testdata.EventTestData
 import io.micronaut.data.model.Pageable
@@ -385,29 +384,6 @@ class GroupGuardServiceTest : TimeBasedTest() {
         guard.setMemberResponsibilities(user, group.id, member.id, setOf(food.id))
         guard.leave(user, group.id)
         backofficeGuard.deleteResponsibility(admin, food.id)
-    }
-
-    @Test
-    fun leadersMailOnlySharedAddresses() {
-        setup()
-        createAccount("third-id")
-        val third = getAuthentication("third@test.de", "third-id", true, "group.read")
-        listOf("leader-id", "user-id", "third-id").forEach {
-            profileStorage.create(ProfileChangeRequest(email = "$it+x&cc=y@test.de", firstName = "", lastName = "", language = "de"), accountStorage.findByExternalId(it)!!)
-        }
-        val group = guard.create(leader, request(GroupStatus.ACTIVE))
-        assertEquals(GroupMailInfo(null, 0, 0), guard.getMailInfo(leader, group.id))
-
-        val shared = guard.join(user, group.id, MemberJoinRequest("", false, true))!!
-        val hidden = guard.join(third, group.id, MemberJoinRequest("", false, false))!!
-        assertEquals(0, guard.getMailInfo(leader, group.id)!!.recipientAmount)
-        guard.confirmMember(leader, group.id, shared.id)
-        guard.confirmMember(leader, group.id, hidden.id)
-        assertEquals(GroupMailInfo("mailto:?bcc=user-id%2Bx%26cc%3Dy@test.de", 1, 2), guard.getMailInfo(leader, group.id))
-
-        guard.setMemberRole(leader, group.id, shared.id, MemberRole.HOST)
-        assertThrows<IllegalAccessException> { guard.getMailInfo(user, group.id) }
-        assertEquals(listOf(false, true), listOf(user, leader).map { guard.get(it, group.id)!!.canMailMembers })
     }
 
     @Test

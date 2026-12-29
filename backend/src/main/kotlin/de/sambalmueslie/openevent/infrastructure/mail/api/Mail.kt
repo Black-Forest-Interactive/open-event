@@ -6,4 +6,5 @@ data class Mail(
     val plainText: String?,
     val images: MutableList<Image> = mutableListOf(),
     val attachments: MutableList<Attachment> = mutableListOf(),
+    val replyTo: MailParticipant? = null,
 )

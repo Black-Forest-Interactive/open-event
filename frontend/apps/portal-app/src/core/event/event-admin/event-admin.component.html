@@ -6,6 +6,12 @@
         <h1>{{ 'registration.title' | translate }}</h1>
         <p class="truncate">{{ event()?.title }} · {{ event()?.start | date: 'fullDate' }}</p>
     </div>
+    @if (registration()?.registration?.ticketsEnabled) {
+        <a [routerLink]="'/event/ticket-overview/' + event()?.id" matButton="outlined">
+            <mat-icon>confirmation_number</mat-icon>
+            {{ 'ticket.title' | translate }}
+        </a>
+    }
     <portal-event-action-export [event]="event()"></portal-event-action-export>
 </header>
 <lib-loading-bar [reloading]="reloading()"></lib-loading-bar>

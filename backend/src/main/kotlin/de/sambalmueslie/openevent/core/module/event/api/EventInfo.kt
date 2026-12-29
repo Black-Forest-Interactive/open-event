@@ -16,4 +16,5 @@ data class EventInfo(
     val bookmarked: Boolean,
     val canEdit: Boolean,
     val hasBanner: Boolean = false,
+    val canScanTickets: Boolean = false,
 )

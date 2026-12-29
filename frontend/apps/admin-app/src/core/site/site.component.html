@@ -93,6 +93,7 @@
                 </div>
                 @if (selected(); as site) {
                     <admin-site-room-list [initialRoom]="site.id === returned.site ? returned.room : undefined" [siteId]="site.id" class="panel"></admin-site-room-list>
+                    <admin-site-group-list [archived]="site.status !== 'ACTIVE'" [siteId]="site.id" class="panel"></admin-site-group-list>
                     <admin-site-permission-list [siteId]="site.id" class="panel"></admin-site-permission-list>
                 }
             } @else {

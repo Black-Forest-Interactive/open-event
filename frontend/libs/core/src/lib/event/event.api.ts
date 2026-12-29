@@ -40,6 +40,7 @@ export interface EventInfo {
   bookmarked: boolean
   canEdit: boolean
   hasBanner?: boolean
+  canScanTickets?: boolean
 }
 
 export class EventChangeRequest {
@@ -97,7 +98,11 @@ export interface EventReadAPI {
 }
 
 export class EventUpdateTextRequest {
-  constructor(public title: string, public shortText: string, public longText: string) {}
+  constructor(
+    public title: string,
+    public shortText: string,
+    public longText: string
+  ) {}
 }
 
 export class EventCancelRequest {

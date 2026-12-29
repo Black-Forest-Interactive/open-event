@@ -5,5 +5,6 @@ enum class SiteRole(val key: String) {
     GROUP_MANAGE("group.manage"),
     ROOM_BOOK("room.book"),
     ROOM_MANAGE("room.manage"),
-    VENUE_MANAGE("venue.manage")
+    VENUE_MANAGE("venue.manage"),
+    TICKET_SCAN("ticket.scan")
 }

@@ -85,30 +85,28 @@
             </div>
         </article>
         <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
-            @if (mail(); as mail) {
+            @if (info()?.canMailMembers) {
                 <section class="panel">
                     <h2>{{ 'group.mail.title' | translate }}</h2>
-                    @if (mail.link) {
-                        <p class="mb-3 text-[13px] leading-[18px]">{{ 'group.mail.hint' | translate: { count: mail.recipientAmount, total: mail.memberAmount } }}</p>
-                        <a [href]="mail.link" matButton="outlined">
-                            <mat-icon>mail</mat-icon>
-                            {{ 'group.mail.send' | translate }}
-                        </a>
-                    } @else {
-                        <p class="text-[13px] leading-[18px]">{{ 'group.mail.empty' | translate }}</p>
-                    }
+                    <p class="mb-3 text-[13px] leading-[18px]">{{ 'group.mail.hint' | translate }}</p>
+                    <a [routerLink]="'/' + scope() + '/mail/' + info()?.group?.id" matButton="outlined">
+                        <mat-icon>mail</mat-icon>
+                        {{ 'group.mail.write' | translate }}
+                    </a>
                 </section>
             }
-            <section class="panel">
-                <h2>{{ 'group.members.visibility' | translate }}</h2>
-                <p class="mb-3 text-[13px] leading-[18px]">{{ 'group.members.visibilityHint' | translate }}</p>
-                <div class="flex flex-col gap-3">
-                    <mat-slide-toggle (change)="updateSharing($event.checked, shareEmail(), shareBirthday())" [checked]="sharePhone()" [disabled]="saving()">{{ 'group.sharing.phone' | translate }}</mat-slide-toggle>
-                    <mat-slide-toggle (change)="updateSharing(sharePhone(), $event.checked, shareBirthday())" [checked]="shareEmail()" [disabled]="saving()">{{ 'group.sharing.email' | translate }}</mat-slide-toggle>
-                    <mat-slide-toggle (change)="updateSharing(sharePhone(), shareEmail(), $event.checked)" [checked]="shareBirthday()" [disabled]="saving()">{{ 'group.sharing.birthday' | translate }}</mat-slide-toggle>
-                </div>
-            </section>
-            @if (info(); as info) {
+            @if (active()) {
+                <section class="panel">
+                    <h2>{{ 'group.members.visibility' | translate }}</h2>
+                    <p class="mb-3 text-[13px] leading-[18px]">{{ scope() + '.members.visibilityHint' | translate }}</p>
+                    <div class="flex flex-col gap-3">
+                        <mat-slide-toggle (change)="updateSharing($event.checked, shareEmail(), shareBirthday())" [checked]="sharePhone()" [disabled]="saving()">{{ 'group.sharing.phone' | translate }}</mat-slide-toggle>
+                        <mat-slide-toggle (change)="updateSharing(sharePhone(), $event.checked, shareBirthday())" [checked]="shareEmail()" [disabled]="saving()">{{ 'group.sharing.email' | translate }}</mat-slide-toggle>
+                        <mat-slide-toggle (change)="updateSharing(sharePhone(), shareEmail(), $event.checked)" [checked]="shareBirthday()" [disabled]="saving()">{{ 'group.sharing.birthday' | translate }}</mat-slide-toggle>
+                    </div>
+                </section>
+            }
+            @if (active() && info(); as info) {
                 <portal-group-channels [groupId]="info.group.id" class="panel block"></portal-group-channels>
             }
         </div>
@@ -118,7 +116,7 @@
         <div class="empty-state">
             <mat-icon>lock</mat-icon>
             <h2>{{ 'group.members.forbidden' | translate }}</h2>
-            <a matButton="outlined" routerLink="/group">{{ 'group.action.overview' | translate }}</a>
+            <a matButton="outlined" [routerLink]="'/' + scope()">{{ 'group.action.overview' | translate }}</a>
         </div>
     </div>
 }

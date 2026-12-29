@@ -166,7 +166,8 @@
         "noLayout": "Ohne Bestuhlungsplan",
         "group": "Buchen für Gruppe",
         "title": "Veranstaltungsort",
-        "newHint": "Für einen Ort, den du noch nicht gespeichert hast"
+        "newHint": "Für einen Ort, den du noch nicht gespeichert hast",
+        "locked": "Es sind schon Plätze vergeben. Der Veranstaltungsort lässt sich nicht mehr ändern."
       },
       "street": "Straße",
       "nr": "Nr",
@@ -190,8 +191,7 @@
         "endDate": "Datum, an dem die Veranstaltung endet",
         "iconUrl": "URL zu einem Icon für die Veranstaltung",
         "imageUrl": "URL zu einem Titelbild der Veranstaltung",
-        "interestedAllowed": "Dürfen sich Interessenten ohne feste Zusage eintragen?",
-        "ticketsEnabled": "Sollen Tickets für die Veranstaltung erstellt werden?"
+        "interestedAllowed": "Dürfen sich Interessenten ohne feste Zusage eintragen?"
       },
       "error": {
         "title": "Bitte einen Titel angeben",
@@ -203,8 +203,62 @@
       "iconUrl": "Icon URL",
       "imageUrl": "Bild URL",
       "interestedAllowed": "Interessenten erlauben",
-      "ticketsEnabled": "Tickets aktivieren",
-      "categories": "Kategorien"
+      "categories": "Kategorien",
+      "tickets": {
+        "title": "Anmeldung",
+        "open": "Offen",
+        "enabled": "Tickets",
+        "hint": {
+          "open": "Ohne Tickets: Gäste melden sich nur an.",
+          "enabled": "Kostenlose Tickets mit QR-Code, freie Platzwahl vor Ort.",
+          "places": "Tickets mit Platzwahl aus dem Sitzplan des Veranstaltungsorts."
+        },
+        "waitingList": {
+          "label": "Warteliste, wenn ausgebucht",
+          "hint": "Rückt bei Absagen automatisch nach."
+        },
+        "cancel": {
+          "label": "Gäste können absagen",
+          "none": "nicht erlaubt",
+          "start": "bis Beginn",
+          "minutes": "bis {{count}} Minuten vor Beginn",
+          "hour": "bis 1 Stunde vor Beginn",
+          "hours": "bis {{count}} Stunden vor Beginn"
+        },
+        "admission": {
+          "label": "Einlass",
+          "none": "keine Angabe",
+          "start": "zu Beginn",
+          "minutes": "{{count}} Minuten vor Beginn",
+          "hour": "1 Stunde vor Beginn",
+          "hours": "{{count}} Stunden vor Beginn"
+        },
+        "max": {
+          "label": "Tickets je Anmeldung",
+          "none": "Standard (höchstens 10)",
+          "one": "1 Ticket",
+          "more": "höchstens {{count}} Tickets"
+        },
+        "places": "Tickets + Plätze"
+      },
+      "seats": {
+        "title": "Platzwahl",
+        "OPTIONAL": "Optional",
+        "REQUIRED": "Pflicht",
+        "hint": {
+          "OPTIONAL": "Gäste können einen Platz wählen oder ein Ticket ohne festen Platz nehmen.",
+          "REQUIRED": "Jedes Ticket braucht einen Platz. Ohne Platz geht es nicht weiter."
+        },
+        "capacity": "{{seats}} Sitzplätze und {{standing}} Stehplätze",
+        "noLayout": "Für diesen Veranstaltungsort gibt es noch keine Bestuhlung, deshalb ist keine Platzwahl möglich.",
+        "lockHint": "Sobald Plätze vergeben sind, lässt sich die Bestuhlung nicht mehr ändern.",
+        "locked": "Es sind schon Plätze vergeben. Die Bestuhlung ist gesperrt.",
+        "overbooked": "Es sind mehr Teilnehmer erlaubt, als der Plan Plätze hat. Bei Pflichtplatz geht das nicht.",
+        "summary": {
+          "OPTIONAL": "Tickets mit freiwilliger Platzwahl",
+          "REQUIRED": "Tickets mit Pflichtplatz"
+        }
+      }
     },
     "dialog": {
       "delete": {
@@ -332,7 +386,8 @@
       "none": "Keine Angabe",
       "hint": {
         "step1": "Titel und Datum ausfüllen, um fortzufahren",
-        "step2": "Adresse oder Venue auswählen, um fortzufahren"
+        "step2": "Adresse oder Venue auswählen, um fortzufahren",
+        "step3": "Bei Pflichtplatz nicht mehr Teilnehmer als Plätze zulassen"
       },
       "summary": {
         "event": "Veranstaltung",
@@ -1634,7 +1689,7 @@
       "title": "Neuigkeiten",
       "empty": "Noch keine Neuigkeiten.",
       "subject": "Betreff",
-      "content": "Neuigkeit für den Hauskreis",
+      "content": "Neuigkeit an alle Mitglieder",
       "send": "Veröffentlichen"
     },
     "event": {
@@ -1650,9 +1705,42 @@
     "freeSeats": "noch {{count}} frei",
     "mail": {
       "title": "E-Mail an alle",
-      "hint": "Öffnet dein Mailprogramm. Erreicht {{count}} von {{total}} Mitgliedern, nämlich alle mit freigegebener Adresse. Alle erreichst du mit einer Neuigkeit.",
-      "send": "E-Mail schreiben",
-      "empty": "Noch hat niemand eine E-Mail-Adresse freigegeben. Schreib stattdessen eine Neuigkeit."
+      "hint": "Geht direkt aus der App an alle Mitglieder oder nur an einen Teil. Antworten kommen in dein Postfach.",
+      "write": "E-Mail schreiben",
+      "pageTitle": "E-Mail an die Gruppe",
+      "to": "An",
+      "privacy": "Die Empfänger sehen die Adressen der anderen nicht. Deine Adresse sehen sie, denn Antworten gehen direkt an dich.",
+      "subject": "Betreff",
+      "message": "Nachricht",
+      "copy": "Kopie an mich",
+      "send": "An {{count}} Personen senden",
+      "sendOne": "An 1 Person senden",
+      "nobody": "Niemand erreichbar",
+      "sent": "E-Mail an {{count}} Personen verschickt",
+      "sentOne": "E-Mail an 1 Person verschickt",
+      "failed": "Die E-Mail konnte nicht verschickt werden",
+      "forbidden": "Du kannst dieser Gruppe keine E-Mail schreiben",
+      "target": {
+        "ALL": "Alle Mitglieder ({{count}})",
+        "LEADERS": "Verantwortliche ({{count}})",
+        "INVITED": "Eingeladen für {{date}} ({{count}})",
+        "ACCEPTED": "Zugesagt für {{date}} ({{count}})",
+        "OPEN": "Ohne Antwort für {{date}} ({{count}})"
+      },
+      "error": {
+        "subject": "Bitte einen Betreff angeben",
+        "message": "Bitte eine Nachricht schreiben"
+      },
+      "attachments": "Anhang",
+      "addFile": "Datei hochladen",
+      "removeFile": "{{name}} entfernen",
+      "fileHint": "Bis zu 5 Dateien, zusammen höchstens 5 MB: PDF, Bilder, Text und Office-Dokumente",
+      "fileError": {
+        "type": "Diese Dateiart ist nicht erlaubt. Möglich sind PDF, Bilder, Text und Office-Dokumente.",
+        "empty": "Die Datei ist leer.",
+        "amount": "Mehr als 5 Dateien sind nicht möglich.",
+        "size": "Die Dateien sind zusammen größer als 5 MB."
+      }
     },
     "reference": {
       "title": "Links & Material",
@@ -1684,5 +1772,522 @@
       "SATURDAY": "Sa",
       "SUNDAY": "So"
     }
+  },
+  "ticket": {
+    "title": "Tickets",
+    "free": "Kostenlose Tickets",
+    "own": {
+      "title": "Meine Tickets",
+      "side": "Deine Tickets",
+      "number": "Ticket {{number}}",
+      "pager": "Ticket {{number}} von {{count}}",
+      "amount": "{{count}} × kostenlos",
+      "admission": "Einlass ab {{time}}",
+      "name": "Name",
+      "unnamed": "Noch ohne Namen",
+      "place": "Ort",
+      "qr": "QR-Code des Tickets"
+    },
+    "status": {
+      "VALID": "gültig",
+      "CHECKED_IN": "eingecheckt"
+    },
+    "names": {
+      "title": "Wer kommt mit?",
+      "hint": "Jedes Ticket bekommt einen Namen. So klappt der Einlass schneller.",
+      "label": "Name für Ticket {{number}}"
+    },
+    "return": {
+      "title": "Welche Tickets möchtest du zurückgeben?",
+      "hint": "Die Plätze werden sofort für andere frei.",
+      "closed": "Tickets können nicht mehr zurückgegeben werden."
+    },
+    "action": {
+      "book": "Tickets buchen",
+      "previous": "Vorheriges Ticket",
+      "next": "Nächstes Ticket",
+      "return": "Tickets zurückgeben",
+      "returnAll": "Alle zurückgeben",
+      "returnOne": "1 Ticket zurückgeben",
+      "returnSome": "{{count}} Tickets zurückgeben",
+      "keep": "Behalten",
+      "retry": "Erneut versuchen",
+      "event": "Zur Veranstaltung",
+      "pdf": "Als PDF speichern"
+    },
+    "empty": {
+      "title": "Keine Tickets",
+      "subtitle": "Du hast für diese Veranstaltung keine gültigen Tickets. Stehst du auf der Warteliste, bekommst du sie beim Nachrücken."
+    },
+    "message": {
+      "named": "Die Namen wurden gespeichert.",
+      "returned": "Die Tickets wurden zurückgegeben.",
+      "loadFailed": "Die Tickets konnten nicht geladen werden",
+      "noPlaces": "Dafür sind nicht genug Plätze frei. Eine Warteliste gibt es nicht.",
+      "pdfFailed": "Das PDF konnte nicht erstellt werden."
+    },
+    "count": {
+      "one": "1 Ticket",
+      "more": "{{count}} Tickets"
+    },
+    "admission": {
+      "title": "Einlass",
+      "count": "{{checkedIn}} von {{valid}} drin",
+      "search": "Name oder Code suchen",
+      "noMatch": "Kein passendes Ticket gefunden.",
+      "checkIn": "Einchecken",
+      "next": "Nächstes Ticket scannen",
+      "revert": "Check-in zurücknehmen",
+      "reverted": "Der Check-in wurde zurückgenommen.",
+      "bookedBy": "Gebucht von",
+      "checkedInAt": "Am {{date}} um {{time}} Uhr gescannt",
+      "invalidSince": "Nicht mehr gültig seit {{date}}",
+      "unknown": "Gehört nicht zu diesem Event. Bitte manuell suchen.",
+      "result": {
+        "CHECKED_IN": "Willkommen",
+        "ALREADY_CHECKED_IN": "Schon eingecheckt",
+        "NOT_VALID": "Ticket storniert",
+        "REVOKED": "Ticket ungültig",
+        "UNKNOWN": "Unbekannter Code"
+      },
+      "denied": {
+        "title": "Kein Zugriff auf den Einlass",
+        "subtitle": "Dafür brauchst du die Rolle für den Einlass, oder die Veranstaltung hat keine Tickets."
+      },
+      "entrance": "Eingang (optional)",
+      "checkedInAtEntrance": "Am {{date}} um {{time}} Uhr gescannt, Eingang: {{entrance}}"
+    },
+    "overview": {
+      "title": "Tickets & Einlass",
+      "scanner": "Einlass-Scanner",
+      "reload": "Aktualisieren",
+      "export": "CSV-Export",
+      "running": "Einlass läuft",
+      "settings": "Einstellungen",
+      "change": "Ändern",
+      "shown": "{{count}} von {{total}} gezeigt",
+      "select": "{{code}} auswählen",
+      "empty": "Noch keine Tickets gebucht.",
+      "noMatch": "Kein Ticket mit diesem Status.",
+      "kpi": {
+        "issued": "Tickets vergeben",
+        "checkedIn": "Eingecheckt",
+        "open": "Noch offen",
+        "canceled": "Abgesagt",
+        "revoked": "Storniert",
+        "waiting": "Warteliste"
+      },
+      "sub": {
+        "capacity": "von {{count}} Plätzen",
+        "percentage": "{{value}} % der Tickets",
+        "byGuest": "durch Gäste",
+        "byYou": "durch dich",
+        "waiting": "rückt bei Absage nach",
+        "waitingOff": "ist ausgeschaltet"
+      },
+      "filter": {
+        "ALL": "Alle",
+        "CHECKED_IN": "Eingecheckt",
+        "VALID": "Offen",
+        "CANCELED": "Abgesagt",
+        "REVOKED": "Storniert"
+      },
+      "state": {
+        "CHECKED_IN": "Eingecheckt",
+        "VALID": "Gültig",
+        "CANCELED": "Abgesagt",
+        "REVOKED": "Storniert"
+      },
+      "column": {
+        "select": "Auswahl",
+        "ticket": "Ticket",
+        "status": "Status",
+        "checkIn": "Check-in",
+        "entrance": "Eingang",
+        "place": "Platz"
+      },
+      "waitingList": {
+        "on": "an · rückt bei Absagen nach",
+        "off": "aus"
+      },
+      "revoke": {
+        "action": "Auswahl stornieren ({{count}})",
+        "confirmOne": "1 Ticket stornieren? Der Platz wird sofort frei und der Gast bekommt eine Nachricht.",
+        "confirm": "{{count}} Tickets stornieren? Die Plätze werden sofort frei und die Gäste bekommen eine Nachricht.",
+        "submit": "Stornieren",
+        "done": "Die Auswahl wurde storniert."
+      },
+      "denied": {
+        "title": "Kein Zugriff auf die Tickets",
+        "subtitle": "Diese Seite sieht nur der Veranstalter, und nur bei Veranstaltungen mit Tickets."
+      },
+      "history": {
+        "title": "Check-ins pro {{count}} Minuten",
+        "shown": "{{count}} von {{total}}",
+        "column": "{{from}} bis {{to}} Uhr: {{count}}",
+        "earlierOne": "1 früherer Check-in ist hier nicht enthalten.",
+        "earlier": "{{count}} frühere Check-ins sind hier nicht enthalten.",
+        "empty": "Noch niemand eingecheckt."
+      },
+      "bookedBy": "Gebucht von {{name}}",
+      "blocks": {
+        "title": "Belegung nach Block",
+        "hint": "Vergebene Plätze von allen Plätzen",
+        "free": "Dazu {{count}} Tickets mit freier Platzwahl",
+        "freeOne": "Dazu 1 Ticket mit freier Platzwahl"
+      }
+    },
+    "limit": {
+      "one": "Höchstens 1 Ticket je Anmeldung.",
+      "more": "Höchstens {{count}} Tickets je Anmeldung."
+    },
+    "booking": {
+      "step": {
+        "select": "Auswahl",
+        "data": "Daten",
+        "done": "Fertig"
+      },
+      "count": "Anzahl Tickets",
+      "selection": "Deine Auswahl",
+      "place": "Platz",
+      "freeSeating": "Freie Platzwahl vor Ort",
+      "free": "Du bekommst Tickets ohne festen Platz. Die Plätze sind vor Ort frei wählbar.",
+      "freeFrom": "Du bekommst Tickets ohne festen Platz. Einlass ab {{time}}, die Plätze sind dann frei wählbar.",
+      "ownName": "Name (du)",
+      "waiting": "Du kommst auf die Warteliste. Sobald du nachrückst, bekommst du deine Tickets und kannst die Namen eintragen.",
+      "privacy": {
+        "label": "Ich habe die Datenschutzhinweise gelesen.",
+        "hint": "Meine Daten werden nur für die Organisation dieses Events genutzt.",
+        "link": "Datenschutzhinweise öffnen"
+      },
+      "submit": "Tickets anfordern",
+      "done": {
+        "title": "Du bist dabei.",
+        "subtitle": "Zeig am Einlass einfach den QR-Code."
+      },
+      "unavailable": "Für diese Veranstaltung kannst du keine Tickets buchen",
+      "loadFailed": "Die Veranstaltung konnte nicht geladen werden",
+      "failed": "Die Buchung hat nicht geklappt. Bitte prüfe die Anzahl und versuche es noch einmal.",
+      "mail": "Die Tickets schicken wir auch an {{email}}."
+    },
+    "place": {
+      "block": "Block",
+      "accessible": "Barrierefrei erreichbar",
+      "front": "Vorne",
+      "row": "Reihe {{row}}",
+      "none": "noch keiner",
+      "progress": "{{selected}} von {{count}} gewählt",
+      "hold": "Noch {{time}} für dich reserviert. Danach werden die Plätze wieder frei.",
+      "mode": {
+        "SEAT": "Platz wählen",
+        "FREE": "Freie Platzwahl",
+        "STANDING": "Stehplatz"
+      },
+      "mark": {
+        "free": "frei",
+        "mine": "deine Wahl",
+        "taken": "vergeben",
+        "reserved": "vorreserviert",
+        "usher": "Ordner",
+        "wheelchair": "Rollstuhl",
+        "blocked": "gesperrt"
+      },
+      "standingCount": "{{count}} × Stehplatz, {{name}}",
+      "standingFree": "{{free}} von {{capacity}} frei",
+      "standingHint": "Ohne feste Platznummer",
+      "standingAccessible": "Ohne feste Platznummer · stufenlos erreichbar",
+      "tooFewStanding": "Hier sind nicht mehr genug Stehplätze für deine Tickets frei.",
+      "tooFewSeats": "So viele Sitzplätze sind nicht mehr frei. Wähle weniger Tickets oder eine andere Art von Platz.",
+      "message": {
+        "seatTaken": "Platz {{names}} wurde gerade vergeben. Bitte wähle einen anderen.",
+        "seatsTaken": "Die Plätze {{names}} wurden gerade vergeben. Bitte wähle andere.",
+        "standingFull": "So viele Stehplätze sind hier nicht mehr frei.",
+        "expired": "Die Zeit ist abgelaufen, deine Plätze sind wieder frei. Bitte wähle noch einmal.",
+        "failed": "Die Plätze konnten nicht reserviert werden. Bitte versuche es noch einmal."
+      },
+      "type": {
+        "SEAT": "{{label}}",
+        "WHEELCHAIR": "{{label}} (Rollstuhl)",
+        "STANDING": "Stehplatz, {{label}}",
+        "FREE": "Freie Platzwahl"
+      }
+    },
+    "reservation": {
+      "action": "Vorreservieren",
+      "title": "Plätze vorreservieren",
+      "layout": "Bestuhlung „{{name}}“",
+      "active": "Du verteilst:",
+      "hint": "Gruppe wählen, dann Plätze antippen. Ein Tipp auf den Reihenbuchstaben vergibt alle freien Plätze der Reihe, ein zweiter Tipp nimmt sie wieder weg. Änderungen werden sofort gespeichert.",
+      "empty": "Lege zuerst eine Gruppe an, dann kannst du ihr Plätze geben.",
+      "row": "Reihe {{row}}: alle freien Plätze",
+      "closed": "Das Event ist vorbei oder abgesagt. Die Vorreservierung lässt sich nicht mehr ändern.",
+      "standing": "Stehplätze",
+      "groups": "Gruppen",
+      "count": "{{count}} von {{amount}} Plätzen",
+      "more": "{{count}} mehr als geplant",
+      "done": "fertig",
+      "amount": "Geplante Plätze für {{name}}",
+      "fill": "Automatisch",
+      "fillHint": "„Automatisch“ sucht zusammenhängende freie Plätze, möglichst weit vorne in der Mitte, bis die Zahl erreicht ist.",
+      "clear": "Alle Plätze von {{name}} freigeben",
+      "name": "Neue Gruppe",
+      "example": "z. B. Jugendchor",
+      "create": "Anlegen",
+      "remove": {
+        "confirm": "{{name}} löschen? Die Plätze werden wieder frei.",
+        "submit": "Löschen"
+      },
+      "issue": {
+        "action": "Tickets ausstellen",
+        "title": "Wer bekommt die Tickets?",
+        "hint": "Die {{count}} Tickets gehen per E-Mail an diese Person. Sie verteilt sie in der Gruppe, ein Konto ist nicht nötig.",
+        "hintOne": "Das Ticket geht per E-Mail an diese Person, ein Konto ist nicht nötig.",
+        "firstName": "Vorname",
+        "lastName": "Nachname",
+        "email": "E-Mail",
+        "submit": "Ausstellen"
+      },
+      "summary": {
+        "title": "Zusammenfassung",
+        "total": "Plätze gesamt",
+        "booked": "Schon gebucht",
+        "reserved": "Vorreserviert",
+        "free": "Noch frei",
+        "hint": "Vorreservierte Plätze sieht man beim Buchen als „vorreserviert“. Sie zählen zur Höchstzahl der Teilnehmer."
+      },
+      "denied": {
+        "title": "Kein Zugriff",
+        "subtitle": "Plätze vorreservieren kann nur, wer das Event anbietet."
+      },
+      "none": {
+        "title": "Keine Platzwahl",
+        "subtitle": "Für dieses Event ist keine Platzwahl eingestellt."
+      },
+      "message": {
+        "noGroup": "Bitte lege zuerst eine Gruppe an.",
+        "incomplete": "Es sind nicht genug freie Sitzplätze da. Die Gruppe ist noch nicht vollständig.",
+        "taken": "Schon vergeben: {{names}}",
+        "failed": "Das hat nicht geklappt. Vielleicht sind nicht mehr genug Plätze frei, vorreservierte zählen zur Höchstzahl der Teilnehmer.",
+        "issued": "Tickets ausgestellt",
+        "issueFailed": "Die Tickets konnten nicht ausgestellt werden. Steht die Person vielleicht auf der Warteliste?"
+      }
+    }
+  },
+  "scanner": {
+    "hint": "QR-Code vom Handy oder Ausdruck in den Rahmen halten",
+    "torch": "Taschenlampe",
+    "retry": "Erneut versuchen",
+    "state": {
+      "STARTING": "Kamera wird gestartet …",
+      "DENIED": "Der Zugriff auf die Kamera ist nicht erlaubt. Erlaube ihn im Browser oder suche das Ticket unten.",
+      "UNAVAILABLE": "Keine Kamera verfügbar. Suche das Ticket unten."
+    }
+  },
+  "team": {
+    "title": "Gruppen",
+    "result": "Gruppe",
+    "results": "Gruppen",
+    "search": "Gruppe suchen",
+    "all": "Alle Gruppen",
+    "own": "Meine Gruppen",
+    "request": "Beitritt anfragen",
+    "requestLabel": "Beitritt zu {{name}} anfragen",
+    "requestHint": "Die Verantwortlichen melden sich bei dir.",
+    "withdraw": "Zurückziehen",
+    "withdrawLabel": "Anfrage an {{name}} zurückziehen",
+    "open": "Öffnen",
+    "openLabel": "{{name}} öffnen",
+    "loadFailed": "Die Gruppen konnten nicht geladen werden",
+    "empty": {
+      "title": "Keine Gruppe gefunden",
+      "all": "Probier einen anderen Suchbegriff.",
+      "own": "Hier erscheinen Gruppen, in denen du Mitglied bist oder die du angefragt hast."
+    },
+    "detail": {
+      "own": "Deine Gruppe",
+      "member": "Du bist Mitglied",
+      "leaderOne": "1 Verantwortlicher",
+      "leaderAmount": "{{count}} Verantwortliche",
+      "visibleForAll": "Für alle sichtbar",
+      "siteOnly": "Nur in dieser Site sichtbar",
+      "manage": "Verwaltung"
+    },
+    "join": {
+      "FULL": "Diese Gruppe ist gerade voll. Schau später noch einmal vorbei.",
+      "CLOSED": "Diese Gruppe nimmt gerade niemanden auf."
+    },
+    "members": {
+      "visibilityHint": "Nur Mitglieder der Gruppe. Jede Person entscheidet selbst, was die anderen sehen."
+    },
+    "dialog": {
+      "leave": {
+        "title": "Gruppe verlassen",
+        "question": "Möchtest du die Gruppe wirklich verlassen?"
+      },
+      "delete": {
+        "title": "Gruppe löschen",
+        "question": "Soll die Gruppe mit allen Mitgliedschaften und Terminen wirklich gelöscht werden?"
+      }
+    },
+    "message": {
+      "left": "Du hast die Gruppe verlassen",
+      "notFound": "Gruppe nicht gefunden",
+      "saved": "Gruppe gespeichert",
+      "saveFailed": "Die Gruppe konnte nicht vollständig gespeichert werden",
+      "deleted": "Gruppe gelöscht",
+      "notEditable": "Diese Gruppe kannst du nicht bearbeiten"
+    },
+    "create": "Gruppe gründen",
+    "type": {
+      "TEAM": "Team",
+      "KIDS": "Kinder & Jugend"
+    },
+    "edit": {
+      "title": "Gruppe bearbeiten",
+      "about": "Über die Gruppe"
+    },
+    "form": {
+      "type": "Art der Gruppe",
+      "site": "Site",
+      "noSite": "Keine Site",
+      "hint": {
+        "site": "Die Gruppe sehen nur Mitglieder und Personen, die Gruppen dieser Site ansehen dürfen. Mit „Für alle sichtbar“ sehen sie auch alle anderen.",
+        "noSite": "Ohne Site sehen alle die Gruppe, die im Portal Gruppen ansehen dürfen.",
+        "area": "Steht in der Übersicht, wenn keine Kategorie gewählt ist",
+        "statusLocked": "Diese Gruppe vergibt Berechtigungen. Den Status ändern nur ihre Verantwortlichen."
+      },
+      "error": {
+        "site": "Bitte eine Site auswählen"
+      }
+    },
+    "invitation": {
+      "title": "Einladungslink",
+      "emptyHint": "Mit einem Link treten eingeladene Personen direkt bei, ohne Anfrage.",
+      "create": "Link erstellen",
+      "hint": "Gültig bis {{date}}. Wer den Link hat und sich anmeldet, wird sofort Mitglied.",
+      "copy": "Kopieren",
+      "copied": "Link kopiert",
+      "revoke": "Sperren",
+      "renew": "Neuen Link erstellen",
+      "renewHint": "Der alte Link gilt dann nicht mehr.",
+      "created": "Einladungslink erstellt",
+      "revoked": "Einladungslink gesperrt",
+      "loadFailed": "Die Einladung konnte nicht geladen werden",
+      "pageTitle": "Einladung",
+      "invitedBy": "{{name}} lädt dich ein, dabei zu sein.",
+      "accept": "Beitreten",
+      "validUntil": "Die Einladung gilt bis {{date}}.",
+      "member": "Du bist schon Mitglied.",
+      "show": "Zur Gruppe",
+      "joined": "Du bist jetzt Mitglied von „{{name}}“",
+      "state": {
+        "FULL": "Diese Gruppe ist gerade voll. Melde dich bei der Person, die dich eingeladen hat.",
+        "NO_ACCESS": "Dein Konto darf diese Gruppe nicht öffnen. Melde dich bei der Person, die dich eingeladen hat."
+      },
+      "invalid": "Diese Einladung gilt nicht mehr",
+      "invalidHint": "Der Link ist abgelaufen oder wurde gesperrt. Bitte lass dir einen neuen schicken."
+    }
+  },
+  "appointment": {
+    "title": "Deine Einladungen",
+    "titleManage": "Termine & Rückmeldungen",
+    "waitingOne": "1 wartet auf deine Antwort",
+    "waiting": "{{count}} warten auf deine Antwort",
+    "empty": "Keine kommenden Termine.",
+    "canceled": "Fällt aus",
+    "progress": "{{count}} von {{needed}} zugesagt",
+    "acceptedOne": "1 Zusage",
+    "accepted": "{{count}} Zusagen",
+    "respondUntil": "Rückmeldung bis {{date}}",
+    "state": {
+      "OPEN": "Rückmeldung offen",
+      "YES": "Zugesagt",
+      "MAYBE": "Wenn es sein muss",
+      "NO": "Abgesagt"
+    },
+    "answer": {
+      "label": "Deine Antwort zu {{title}}",
+      "YES": "Zusagen",
+      "MAYBE": "Wenn es sein muss",
+      "NO": "Absagen"
+    },
+    "count": {
+      "YES": "{{count}} zugesagt",
+      "MAYBE": "{{count}} wenn es sein muss",
+      "NO": "{{count}} abgesagt",
+      "OPEN": "{{count}} offen"
+    },
+    "reminder": {
+      "label": "Erinnerung",
+      "NONE": "Keine Erinnerung",
+      "HOURS_2": "2 Stunden vorher",
+      "DAY_1": "1 Tag vorher",
+      "WEEK_1": "1 Woche vorher"
+    },
+    "action": {
+      "create": "Termin anlegen",
+      "showAnswers": "Rückmeldungen ansehen",
+      "hideAnswers": "Rückmeldungen ausblenden",
+      "cancel": "Termin absagen",
+      "ask": "Offene erinnern",
+      "send": "Einladung senden",
+      "mail": "E-Mail an Eingeladene"
+    },
+    "cancel": {
+      "question": "Soll der Termin ausfallen?",
+      "questionRoom": "Soll der Termin ausfallen? Der Raum wird wieder frei.",
+      "keep": "Behalten",
+      "confirm": "Ja, absagen"
+    },
+    "edit": {
+      "title": "Termin anlegen",
+      "titleEdit": "Termin bearbeiten",
+      "about": "Termin",
+      "invite": "Einladen",
+      "answers": "Rückmeldung",
+      "resetHint": "Mit der neuen Zeit werden alle bisherigen Antworten zurückgesetzt. Alle Eingeladenen bekommen eine E-Mail."
+    },
+    "form": {
+      "title": "Titel",
+      "location": "Ort",
+      "room": "Raum",
+      "noRoom": "Kein Raum",
+      "message": "Nachricht (optional)",
+      "allMembers": "Alle Mitglieder ({{count}})",
+      "selection": "Auswahl",
+      "searching": "Helfer gesucht",
+      "needed": "Anzahl der gesuchten Helfer",
+      "maybeAllowed": "Auch „Wenn es sein muss“ anbieten",
+      "respondUntil": "Rückmeldung bis (optional)",
+      "askAgain": "Offene am Tag vorher noch einmal fragen",
+      "reminder": "Erinnerung an alle mit Zusage",
+      "hint": {
+        "location": "Zusätzlich zum Raum, zum Beispiel ein Treffpunkt",
+        "allMembers": "Wer später dazukommt, wird automatisch eingeladen.",
+        "reminder": "Jede Person kann das für sich ändern"
+      },
+      "error": {
+        "title": "Bitte einen Titel angeben",
+        "respondUntil": "Bitte ein Datum ab heute und nicht nach dem Termin angeben",
+        "selection": "Bitte mindestens eine Person auswählen"
+      }
+    },
+    "room": {
+      "free": "Der Raum ist frei und wird direkt gebucht.",
+      "request": "Der Raum ist frei. Die Buchung muss noch bestätigt werden.",
+      "occupied": "Belegt von {{start}} bis {{finish}}: {{title}}",
+      "occupiedShort": "Der Raum ist zu dieser Zeit belegt"
+    },
+    "message": {
+      "loadFailed": "Die Termine konnten nicht geladen werden",
+      "answered": "Antwort gespeichert",
+      "created": "Termin angelegt, die Einladungen gehen per E-Mail raus",
+      "saved": "Termin gespeichert",
+      "canceled": "Termin abgesagt",
+      "saveFailed": "Der Termin konnte nicht gespeichert werden",
+      "notEditable": "Diesen Termin kannst du nicht bearbeiten",
+      "asked": "Offene Rückmeldungen werden per E-Mail erinnert"
+    },
+    "asked": "Alle Offenen wurden in den letzten 24 Stunden gefragt"
   }
 }

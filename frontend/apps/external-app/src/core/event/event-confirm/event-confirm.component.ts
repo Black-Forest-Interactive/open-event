@@ -1,7 +1,8 @@
-import { Component, computed, effect, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core'
+import { Component, computed, effect, inject, resource, signal, viewChild, ChangeDetectionStrategy } from '@angular/core'
 import { EventInfoComponent } from '../event-info/event-info.component'
 import { EventLoadErrorComponent, isNotFound } from '../event-load-error/event-load-error.component'
 import { ConfirmationCodeComponent, LoadingBarComponent, toPromise } from '@open-event/shared'
+import { MatIcon } from '@angular/material/icon'
 import { MatCard } from '@angular/material/card'
 import { ActivatedRoute } from '@angular/router'
 import { EventService, ExternalParticipantConfirmRequest, ExternalParticipantConfirmResponse } from '@open-event/external'
@@ -14,7 +15,7 @@ import { ConfirmParticipationResponseDialogComponent } from '../../participant/c
 
 @Component({
   selector: 'app-event-confirm',
-  imports: [EventInfoComponent, EventLoadErrorComponent, LoadingBarComponent, MatCard, TranslatePipe, ConfirmationCodeComponent],
+  imports: [EventInfoComponent, EventLoadErrorComponent, LoadingBarComponent, MatCard, MatIcon, TranslatePipe, ConfirmationCodeComponent],
   templateUrl: './event-confirm.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './event-confirm.component.scss'
@@ -29,8 +30,12 @@ export class EventConfirmComponent {
   private eventId = toSignal(this.route.paramMap.pipe(map((p) => p.get('id') ?? undefined)))
   private lang = toSignal(this.route.queryParams.pipe(map((p) => p['lang'] as string | undefined)))
   private participantId = toSignal(this.route.queryParams.pipe(map((p) => p['pid'] as string | undefined)))
-  private processing = signal(false)
+  private codeInput = viewChild(ConfirmationCodeComponent)
+  readonly processing = signal(false)
   private status = signal('')
+  private autoConfirmed = false
+  readonly ticketsEnabled = computed(() => !!this.event()?.ticketsEnabled)
+  readonly result = signal('')
   readonly confirmationPossible = computed(() => {
     if (!this.participantId()) return false
     const s = this.status()
@@ -68,8 +73,10 @@ export class EventConfirmComponent {
     effect(() => {
       const settings = this.settings()
       const participantId = this.participantId()
-      if (!this.event() || !settings || !participantId) return
-      if (!settings.requireValidateCode && this.confirmationPossible()) this.confirm('000000', participantId)
+      if (!this.event() || !settings || !participantId || this.autoConfirmed) return
+      if (settings.requireValidateCode || !this.confirmationPossible()) return
+      this.autoConfirmed = true
+      this.confirm('000000', participantId)
     })
   }
 
@@ -91,17 +98,22 @@ export class EventConfirmComponent {
     this.processing.set(true)
     this.service.confirmParticipation(id, participantId, request).subscribe({
       next: (value) => this.handleConfirmationResponse(value),
-      error: () => this.translate.get('event.message.error').subscribe((t) => this.hotToast.error(t))
+      error: () => {
+        this.processing.set(false)
+        this.translate.get('event.message.error').subscribe((t) => this.hotToast.error(t))
+      }
     })
   }
 
   private handleConfirmationResponse(response: ExternalParticipantConfirmResponse) {
     const participant = response.participant
+    this.processing.set(false)
+    if (this.ticketsEnabled()) this.result.set(participant ? response.status : 'FAILED')
     if (response.status == 'FAILED' || !participant) {
-      this.translate.get('registration.message.error').subscribe((t) => this.hotToast.error(t))
+      this.codeInput()?.clearCode()
+      if (!this.ticketsEnabled()) this.translate.get('registration.message.error').subscribe((t) => this.hotToast.error(t))
     } else {
-      this.dialog.open(ConfirmParticipationResponseDialogComponent, { data: participant, width: 'min(480px, 96vw)', maxWidth: '96vw' })
-      this.processing.set(false)
+      if (!this.ticketsEnabled()) this.dialog.open(ConfirmParticipationResponseDialogComponent, { data: participant, width: 'min(480px, 96vw)', maxWidth: '96vw' })
       this.status.set(response.status)
       const eventId = this.eventId()
       if (eventId) sessionStorage.setItem(eventId, response.status)

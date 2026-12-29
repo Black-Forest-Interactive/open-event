@@ -10,4 +10,6 @@ data class VenueLayoutBlock(
     val posY: Int?,
     val rotation: Int,
     val seats: List<VenueLayoutSeat>,
+    val width: Int? = null,
+    val height: Int? = null,
 )

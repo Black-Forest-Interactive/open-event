@@ -1,0 +1,31 @@
+@if (visible()) {
+    <section class="panel">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-2">
+            <h2 class="!mb-0">{{ (canManage() ? 'appointment.titleManage' : 'appointment.title') | translate }}</h2>
+            @if (waiting(); as count) {
+                <small class="text-[13px] text-on-surface">{{ (count === 1 ? 'appointment.waitingOne' : 'appointment.waiting') | translate: { count } }}</small>
+            }
+        </div>
+        <lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+        @if (failed()) {
+            <p>{{ 'appointment.message.loadFailed' | translate }}</p>
+            <button (click)="reload()" class="mt-2" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+        } @else {
+            <div class="flex flex-col gap-2">
+                @for (appointment of appointments(); track appointment.id) {
+                    <portal-group-appointment-card (changed)="replace($event)" (failed)="reload()" [appointment]="appointment" [canMail]="canMail()" [scope]="scope()"></portal-group-appointment-card>
+                } @empty {
+                    @if (!loading()) {
+                        <p>{{ 'appointment.empty' | translate }}</p>
+                    }
+                }
+            </div>
+            @if (canCreate()) {
+                <a [routerLink]="'/' + scope() + '/appointment/' + groupId()" class="mt-3" matButton="outlined">
+                    <mat-icon>add</mat-icon>
+                    {{ 'appointment.action.create' | translate }}
+                </a>
+            }
+        }
+    </section>
+}

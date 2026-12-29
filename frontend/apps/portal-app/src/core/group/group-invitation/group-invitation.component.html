@@ -1,0 +1,27 @@
+<h2>{{ 'team.invitation.title' | translate }}</h2>
+@if (failed()) {
+    <p>{{ 'team.invitation.loadFailed' | translate }}</p>
+} @else if (invitation(); as invitation) {
+    <p class="p-2.5 rounded-lg bg-surface-container-low text-[13px] leading-[18px] text-on-surface break-all select-all">{{ url() }}</p>
+    <p class="mt-2 text-[13px] leading-[18px]">{{ 'team.invitation.hint' | translate: { date: invitation.expires | date: 'd. MMMM y' } }}</p>
+    <div class="flex flex-wrap gap-2 mt-3">
+        <button (click)="copy()" matButton="filled" type="button">
+            <mat-icon>content_copy</mat-icon>
+            {{ 'team.invitation.copy' | translate }}
+        </button>
+        <button (click)="revoke()" [disabled]="processing()" class="btn-danger" matButton="text" type="button">{{ 'team.invitation.revoke' | translate }}</button>
+    </div>
+    <div class="mt-3 pt-3 border-t border-outline-variant">
+        <button (click)="create()" [disabled]="processing()" matButton="outlined" type="button">
+            <mat-icon>autorenew</mat-icon>
+            {{ 'team.invitation.renew' | translate }}
+        </button>
+        <p class="mt-1.5 text-[13px] leading-[18px]">{{ 'team.invitation.renewHint' | translate }}</p>
+    </div>
+} @else if (!loading()) {
+    <p class="mb-3 text-[13px] leading-[18px]">{{ 'team.invitation.emptyHint' | translate }}</p>
+    <button (click)="create()" [disabled]="processing()" matButton="outlined" type="button">
+        <mat-icon>add_link</mat-icon>
+        {{ 'team.invitation.create' | translate }}
+    </button>
+}

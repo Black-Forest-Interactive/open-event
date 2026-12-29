@@ -17,8 +17,8 @@ data class GroupSearchResponseTransfer(
     override val result: Page<GroupSearchEntryTransfer>
 ) : SearchResponse<GroupSearchEntryTransfer> {
     companion object {
-        fun create(account: Account, response: GroupSearchResponse) =
-            GroupSearchResponseTransfer(response.result.map { GroupSearchEntryTransfer.create(account, it) })
+        fun create(account: Account, response: GroupSearchResponse, managedSiteIds: Set<Long>) =
+            GroupSearchResponseTransfer(response.result.map { GroupSearchEntryTransfer.create(account, it, managedSiteIds) })
     }
 }
 
@@ -50,10 +50,11 @@ data class GroupSearchEntryTransfer(
     val member: Boolean,
     val requested: Boolean,
     val canEdit: Boolean,
+    val siteId: Long?,
 ) {
     companion object {
-        fun create(account: Account, entry: GroupSearchEntry): GroupSearchEntryTransfer {
-            val canEdit = (entry.leaders + entry.hosts).any { it.id == account.id }
+        fun create(account: Account, entry: GroupSearchEntry, managedSiteIds: Set<Long>): GroupSearchEntryTransfer {
+            val moderator = (entry.leaders + entry.hosts).any { it.id == account.id }
             return GroupSearchEntryTransfer(
                 entry.id,
                 entry.type,
@@ -75,13 +76,14 @@ data class GroupSearchEntryTransfer(
 
                 entry.leaders.map { it.copy(email = "") },
                 entry.members.size,
-                if (canEdit) entry.requests.size else 0,
+                if (moderator) entry.requests.size else 0,
                 entry.availability,
                 entry.freeSeats,
 
                 account.id in entry.members,
                 account.id in entry.requests,
-                canEdit,
+                moderator || entry.siteId in managedSiteIds,
+                entry.siteId,
             )
         }
     }

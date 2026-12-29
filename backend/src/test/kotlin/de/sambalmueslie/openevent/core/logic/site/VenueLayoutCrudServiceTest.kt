@@ -66,10 +66,12 @@ class VenueLayoutCrudServiceTest : TimeBasedTest() {
 
     private val standing = VenueLayoutBlockChangeRequest(null, VenueLayoutBlockType.STANDING, "Stehbereich", 40, true, null, null, 90, emptyList())
 
+    private val stage = VenueLayoutBlockChangeRequest(null, VenueLayoutBlockType.STAGE, "Bühne", null, false, 400, 20, 0, emptyList(), 400, 60)
+
     private fun request(vararg blocks: VenueLayoutBlockChangeRequest) = VenueLayoutChangeRequest("Gottesdienst", "plan.png", 50, 100, 1, 2, blocks.toList())
 
     private fun VenueLayoutBlock.toRequest(seats: List<VenueLayoutSeatChangeRequest> = this.seats.map { it.toRequest() }) =
-        VenueLayoutBlockChangeRequest(id, type, name, capacity, accessible, posX, posY, rotation, seats)
+        VenueLayoutBlockChangeRequest(id, type, name, capacity, accessible, posX, posY, rotation, seats, width, height)
 
     private fun VenueLayoutSeat.toRequest() = VenueLayoutSeatChangeRequest(id, rowLabel, seatNumber, type, posX, posY)
 
@@ -113,6 +115,20 @@ class VenueLayoutCrudServiceTest : TimeBasedTest() {
         assertEquals(listOf(second.copy(seatNumber = 1), moved.copy(rowLabel = "B")), block.seats.take(2))
         assertEquals(3, block.seats.size)
         assertFalse(block.seats.any { it.id == first.id })
+    }
+
+    @Test
+    fun stageKeepsItsSize() {
+        val actor = AccountTestData.createActor(accountStorage)
+        val venue = createVenue(actor)
+        val layout = service.create(actor, venue, request(stage, block("Mitte", seat("A", 1))))
+        val (created, seated) = service.getPlan(layout).blocks
+        assertEquals(VenueLayoutBlock(created.id, VenueLayoutBlockType.STAGE, "Bühne", null, false, 400, 20, 0, emptyList(), 400, 60), created)
+
+        service.update(actor, layout.id, request(created.toRequest().copy(width = 500, rotation = 15), seated.toRequest()))
+        assertEquals(listOf(created.copy(width = 500, rotation = 15), seated), service.getPlan(layout).blocks)
+        val copy = service.copy(actor, venue, layout, VenueLayoutCopyRequest("Kopie"))
+        assertEquals(500 to 60, service.getPlan(copy).blocks.first().let { it.width to it.height })
     }
 
     @Test
@@ -169,6 +185,12 @@ class VenueLayoutCrudServiceTest : TimeBasedTest() {
             request(standing.copy(capacity = null)),
             request(standing.copy(capacity = -1)),
             request(standing.copy(seats = listOf(seat("A", 1)))),
+            request(standing.copy(width = 100, height = 50)),
+            request(stage.copy(width = null)),
+            request(stage.copy(height = 0)),
+            request(stage.copy(width = 5001)),
+            request(stage.copy(capacity = 5)),
+            request(stage.copy(seats = listOf(seat("A", 1)))),
             request(block("Mitte", seat(" ", 1))),
             request(block("Mitte", seat("A", 0))),
             request(block("Mitte", seat("A", 1), seat("A", 1))),

@@ -8,6 +8,7 @@ import { EventDetailsActionsComponent } from '../event-details-actions/event-det
 import { EventPublishButtonComponent } from '../event-publish-button/event-publish-button.component'
 import { TranslatePipe } from '@ngx-translate/core'
 import { EventDetailsRegistrationComponent } from '../event-details-registration/event-details-registration.component'
+import { EventDetailsTicketsComponent } from '../event-details-tickets/event-details-tickets.component'
 import { EventDetailsHistoryComponent } from '../event-details-history/event-details-history.component'
 import { EventDetailsLocationComponent } from '../event-details-location/event-details-location.component'
 import { EventDetailsInfoComponent } from '../event-details-info/event-details-info.component'
@@ -23,6 +24,7 @@ import { RegistrationStatusComponent } from '@open-event/ui'
     EventPublishButtonComponent,
     TranslatePipe,
     EventDetailsRegistrationComponent,
+    EventDetailsTicketsComponent,
     EventDetailsHistoryComponent,
     EventDetailsLocationComponent,
     EventDetailsInfoComponent,

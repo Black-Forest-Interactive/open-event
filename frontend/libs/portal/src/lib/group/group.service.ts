@@ -1,10 +1,36 @@
 import { Injectable } from '@angular/core'
 import { HttpParams } from '@angular/common/http'
 import { BaseService, Page, PatchRequest } from '@open-event/shared'
-import { Channel, ChannelChangeRequest, Group, GroupChangeRequest, Reference, ReferenceChangeRequest, Member, MemberJoinRequest, MemberRole, MemberSharingRequest, Schedule, ScheduleChangeRequest } from '@open-event/core'
+import {
+  Channel,
+  ChannelChangeRequest,
+  Group,
+  GroupChangeRequest,
+  Reference,
+  ReferenceChangeRequest,
+  Member,
+  MemberJoinRequest,
+  MemberRole,
+  MemberSharingRequest,
+  Schedule,
+  ScheduleChangeRequest
+} from '@open-event/core'
 import { Observable } from 'rxjs'
 import { AnnouncementChangeRequest } from '../announcement/announcement.service'
-import { GroupAnnouncementInfo, GroupEventInfo, GroupInfo, GroupMailInfo, GroupMemberInfo, GroupSearchRequest, GroupSearchResponse } from './group.api'
+import {
+  GroupAnnouncementInfo,
+  GroupEventInfo,
+  GroupInfo,
+  GroupInvitationInfo,
+  GroupInvitationLink,
+  GroupMailOption,
+  GroupMailRequest,
+  GroupMailResult,
+  GroupMemberInfo,
+  GroupSearchRequest,
+  GroupSearchResponse,
+  GroupSiteOption
+} from './group.api'
 
 @Injectable({
   providedIn: 'root'
@@ -20,12 +46,32 @@ export class GroupService extends BaseService {
     return this.post('search', request, params)
   }
 
+  getOwnGroups(): Observable<GroupInfo[]> {
+    return this.get('own')
+  }
+
   getGroup(id: number): Observable<GroupInfo> {
     return this.get(`${id}`)
   }
 
   createGroup(request: GroupChangeRequest): Observable<Group> {
     return this.post('', request)
+  }
+
+  getSites(): Observable<GroupSiteOption[]> {
+    return this.get('site')
+  }
+
+  createGroupInSite(siteId: number, request: GroupChangeRequest): Observable<Group> {
+    return this.post(`site/${siteId}`, request)
+  }
+
+  setSite(id: number, siteId: number, visibleForAll: boolean): Observable<GroupInfo> {
+    return this.put(`${id}/site`, { siteId, visibleForAll })
+  }
+
+  removeSite(id: number): Observable<GroupInfo> {
+    return this.delete(`${id}/site`)
   }
 
   updateGroup(id: number, request: GroupChangeRequest): Observable<Group> {
@@ -36,12 +82,37 @@ export class GroupService extends BaseService {
     return this.delete(`${id}`)
   }
 
+  getInvitation(id: number): Observable<GroupInvitationLink> {
+    return this.get(`${id}/invitation`)
+  }
+
+  createInvitation(id: number): Observable<GroupInvitationLink> {
+    return this.post(`${id}/invitation`, {})
+  }
+
+  revokeInvitation(id: number): Observable<void> {
+    return this.delete(`${id}/invitation`)
+  }
+
+  findInvitation(token: string): Observable<GroupInvitationInfo> {
+    return this.get(`invitation/${encodeURIComponent(token)}`)
+  }
+
+  acceptInvitation(token: string): Observable<Member> {
+    return this.post(`invitation/${encodeURIComponent(token)}`, {})
+  }
+
   getMembers(id: number): Observable<GroupMemberInfo[]> {
     return this.get(`${id}/member`)
   }
 
-  getMailInfo(id: number): Observable<GroupMailInfo> {
-    return this.get(`${id}/member/mail`)
+  getMailOptions(id: number, appointmentId?: number): Observable<GroupMailOption[]> {
+    const params = appointmentId ? new HttpParams().set('appointmentId', appointmentId) : undefined
+    return this.get(`${id}/mail`, params)
+  }
+
+  sendMail(id: number, request: GroupMailRequest): Observable<GroupMailResult> {
+    return this.post(`${id}/mail`, request)
   }
 
   join(id: number, request: MemberJoinRequest): Observable<Member> {

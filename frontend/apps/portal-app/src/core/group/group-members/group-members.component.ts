@@ -14,13 +14,27 @@ import { GroupMemberInfo, GroupService, ResponsibilityService } from '@open-even
 import { ConfirmDialogComponent, LoadingBarComponent, toPromise } from '@open-event/shared'
 import { AccountDisplayNamePipe, AvatarComponent, BoardSearchComponent } from '@open-event/ui'
 import { GroupChannelsComponent } from '../group-channels/group-channels.component'
+import { getGroupScope, GroupScope } from '../group-scope.util'
 
 const MAX_OPTIONS = 200
 
 @Component({
   selector: 'portal-group-members',
   templateUrl: './group-members.component.html',
-  imports: [DatePipe, RouterLink, MatButton, MatIconButton, MatIcon, MatSlideToggle, TranslatePipe, LoadingBarComponent, AccountDisplayNamePipe, AvatarComponent, BoardSearchComponent, GroupChannelsComponent],
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatButton,
+    MatIconButton,
+    MatIcon,
+    MatSlideToggle,
+    TranslatePipe,
+    LoadingBarComponent,
+    AccountDisplayNamePipe,
+    AvatarComponent,
+    BoardSearchComponent,
+    GroupChannelsComponent
+  ],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class GroupMembersComponent {
@@ -48,11 +62,11 @@ export class GroupMembersComponent {
   })
 
   readonly info = computed(() => (this.infoResource.hasValue() ? this.infoResource.value() : undefined))
-  private mailResource = resource({
-    params: () => (this.info()?.canMailMembers ? this.groupId() : undefined),
-    loader: (p) => toPromise(this.service.getMailInfo(p.params), p.abortSignal)
+  readonly active = computed(() => this.info()?.membership?.status === 'ACTIVE')
+  readonly scope = computed<GroupScope>(() => {
+    const type = this.info()?.group.type
+    return type ? getGroupScope(type) : (this.route.snapshot.data['scope'] ?? 'group')
   })
-  readonly mail = computed(() => (this.mailResource.hasValue() ? this.mailResource.value() : undefined))
   readonly reloading = computed(() => this.infoResource.isLoading() || this.memberResource.isLoading())
   readonly loaded = computed(() => this.memberResource.hasValue())
   readonly members = computed(() => (this.memberResource.hasValue() ? this.memberResource.value() : []).filter((m) => m.status === 'ACTIVE'))

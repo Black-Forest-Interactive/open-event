@@ -11,6 +11,7 @@ import de.sambalmueslie.openevent.core.platform.account.api.AccountDetails
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import jakarta.persistence.*
 import java.time.LocalDateTime
+import java.util.UUID
 
 @Entity(name = "Participant")
 @Table(name = "participant")
@@ -26,6 +27,8 @@ data class ParticipantData(
     @Column @Enumerated(EnumType.STRING) var status: ParticipantStatus,
     @Column var rank: Int,
     @Column var waitingList: Boolean,
+    @Column var privacyConfirmed: LocalDateTime? = null,
+    @Column var cancelToken: String,
 
     @Column var created: LocalDateTime = LocalDateTime.now(),
     @Column var updated: LocalDateTime? = null
@@ -46,6 +49,8 @@ data class ParticipantData(
                 request.status,
                 request.rank,
                 request.waitingList,
+                request.privacyConfirmed,
+                UUID.randomUUID().toString(),
                 timestamp
             )
         }

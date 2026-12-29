@@ -10,7 +10,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { DateTime } from 'luxon'
-import { AddressChangeRequest, EventChangeRequest, RegistrationChangeRequest } from '@open-event/core'
+import { AddressChangeRequest, EventChangeRequest, RegistrationChangeRequest, SeatSelection } from '@open-event/core'
 import { AccountService, AddressService, AudienceService, CategoryService } from '@open-event/portal'
 import { toPromise, TourService } from '@open-event/shared'
 import {
@@ -20,9 +20,11 @@ import {
   EventChangeLocationComponent,
   EventChangeRegistrationComponent,
   EventLocationValue,
+  getSeatSelection,
   toContactChangeRequest,
   toEventVenueChangeRequest,
-  toLocationChangeRequest
+  toLocationChangeRequest,
+  toTicketSettings
 } from '@open-event/ui'
 import { EventVenueService } from '../event-venue.service'
 import { eventCreateTours } from './event-create.tour'
@@ -33,6 +35,8 @@ interface WizardSummary {
   dateLine: string
   locationLine: string
   maxGuests: number
+  ticketsEnabled: boolean
+  seatSelection: SeatSelection
   audienceNames: string
   categoryNames: string[]
   tagsLine: string
@@ -73,7 +77,7 @@ export class EventCreateComponent {
 
   readonly steps = ['event.step.event', 'event.step.location', 'event.step.registration', 'event.step.summary']
   readonly generalHiddenFields = ['imageUrl', 'iconUrl', 'endDate']
-  readonly registrationHiddenFields = ['interestedAllowed', 'ticketsEnabled']
+  readonly registrationHiddenFields = ['interestedAllowed']
 
   fg: FormGroup
 
@@ -143,11 +147,12 @@ export class EventCreateComponent {
     const idx = this.stepIndex()
     if (idx === 0) return this.generalGroup?.valid ?? false
     if (idx === 1) return this.locationGroup?.valid ?? false
+    if (idx === 2) return this.registrationGroup?.valid ?? false
     return true
   }
 
   stepHint(): string {
-    return this.stepIndex() === 0 ? 'event.wizard.hint.step1' : 'event.wizard.hint.step2'
+    return `event.wizard.hint.step${this.stepIndex() + 1}`
   }
 
   handleStepChange(event: StepperSelectionEvent) {
@@ -181,7 +186,7 @@ export class EventCreateComponent {
     if (!request) return
     this.saving.set(true)
     this.saveNewAddress(value.location)
-    this.venueService.create({ request, venue: toEventVenueChangeRequest(value.location) }).subscribe({
+    this.venueService.create({ request, venue: toEventVenueChangeRequest(value.location, value.registration) }).subscribe({
       next: () => {
         this.translate.get('event.message.create.saved').subscribe((t) => this.toast.success(t))
         this.router.navigate(['/event/own']).then()
@@ -211,6 +216,8 @@ export class EventCreateComponent {
       dateLine,
       locationLine: this.buildLocationLine(value.location),
       maxGuests: registration.maxGuestAmount ?? 0,
+      ticketsEnabled: registration.ticketsEnabled ?? false,
+      seatSelection: getSeatSelection(value.location, registration),
       audienceNames: this.allAudiences().filter((a) => selectedAudiences.includes(a.id)).map((a) => a.name).join(', '),
       categoryNames: this.allCategories().filter((c) => selectedCategories.includes(c.id)).map((c) => c.name),
       tagsLine: ((registration.tags ?? []) as string[]).join(' · '),
@@ -241,7 +248,7 @@ export class EventCreateComponent {
     if (!start || !end) return undefined
 
     const location = toLocationChangeRequest(value.location)
-    const registration = new RegistrationChangeRequest(value.registration.maxGuestAmount, value.registration.interestedAllowed, value.registration.ticketsEnabled)
+    const registration = new RegistrationChangeRequest(value.registration.maxGuestAmount, value.registration.interestedAllowed, value.registration.ticketsEnabled, toTicketSettings(value.registration))
 
     return new EventChangeRequest(
       start.toFormat("yyyy-MM-dd'T'HH:mm:ss"),

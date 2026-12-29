@@ -19,6 +19,12 @@ export interface EventBoardEntry {
   maxGuestAmount: number
   remainingSpace: number
   hasSpaceLeft: boolean
+  tickets?: EventBoardTickets
+}
+
+export interface EventBoardTickets {
+  count: number
+  link: string
 }
 
 export interface FilterItem {

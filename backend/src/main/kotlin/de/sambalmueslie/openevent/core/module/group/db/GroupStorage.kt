@@ -11,13 +11,18 @@ import de.sambalmueslie.openevent.core.base.schedule.api.Schedule
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupProperty
+import de.sambalmueslie.openevent.core.module.group.api.GroupSite
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
+import de.sambalmueslie.openevent.core.module.group.api.SiteGroup
+import de.sambalmueslie.openevent.core.module.site.api.Site
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
 
 interface GroupStorage : Storage<Long, Group, GroupChangeRequest> {
     fun resetCache()
     fun getByStatus(status: GroupStatus, pageable: Pageable): Page<Group>
+    fun getByStatusIn(status: GroupStatus, ids: Set<Long>, pageable: Pageable): Page<Group>
+    fun getByStatusNotIn(status: GroupStatus, ids: Set<Long>, pageable: Pageable): Page<Group>
     fun getByArea(areaId: Long): List<Group>
     fun getBySchedule(schedule: Schedule): List<Group>
     fun existsByArea(areaId: Long): Boolean
@@ -36,6 +41,11 @@ interface GroupStorage : Storage<Long, Group, GroupChangeRequest> {
     fun revoke(group: Group, permissionSet: PermissionSet)
     fun getByPermissionSet(permissionSet: PermissionSet): List<Group>
     fun getPermissionSets(groups: List<Group>): List<PermissionSet>
+    fun assign(group: Group, site: Site, visibleForAll: Boolean)
+    fun revokeSite(group: Group)
+    fun getSite(group: Group): GroupSite?
+    fun getSites(): Map<Long, GroupSite>
+    fun getBySite(site: Site): List<SiteGroup>
     fun add(group: Group, announcement: Announcement)
     fun remove(group: Group, announcement: Announcement)
     fun isAssigned(group: Group, announcement: Announcement): Boolean

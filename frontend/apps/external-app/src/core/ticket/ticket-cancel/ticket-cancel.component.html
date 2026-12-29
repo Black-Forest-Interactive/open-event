@@ -1,0 +1,50 @@
+<lib-loading-bar [reloading]="loading() || processing()"></lib-loading-bar>
+<div class="w-full max-w-[560px] mx-auto px-3 py-6 text-sm text-on-surface-variant">
+    @if (booking(); as b) {
+        <article class="panel flex flex-col gap-3">
+            @if (returned() > 0) {
+                <div class="info-box" data-testid="ticket-returned" role="status">
+                    <mat-icon>event_busy</mat-icon>
+                    <div>
+                        <strong class="block">{{ (returned() === 1 ? 'ticket.returned.one' : 'ticket.returned.more') | translate: { count: returned() } }}</strong>
+                        {{ (tickets().length > 0 ? 'ticket.returned.remaining' : 'ticket.returned.none') | translate }}
+                    </div>
+                </div>
+            }
+            <div class="min-w-0">
+                <h1 class="text-xl font-semibold text-on-surface break-words">{{ b.title }}</h1>
+                <span>{{ b.start | date: 'fullDate' }} · {{ b.start | date: 'HH:mm' }} – {{ b.finish | date: 'HH:mm' }}</span>
+            </div>
+            @if (open()) {
+                <div class="flex flex-col gap-1 border-t border-outline-variant pt-3">
+                    <h2 class="font-medium text-on-surface">{{ 'ticket.title' | translate }}</h2>
+                    <p>{{ 'ticket.hint' | translate }}</p>
+                    @for (ticket of returnable(); track ticket.id) {
+                        <mat-checkbox (change)="toggle(ticket.id)" [checked]="selected().includes(ticket.id)" [disabled]="processing()" class="-ml-2.5">
+                            <span class="block font-medium break-words">{{ ticket.name || ('ticket.unnamed' | translate) }}</span>
+                            <span class="block text-[13px] text-on-surface-variant">{{ ticket.code }}@if (ticket.place; as place) { · {{ 'ticket.place.type.' + place.type | translate: { label: place.label } }} }</span>
+                        </mat-checkbox>
+                    }
+                </div>
+                <button (click)="cancel()" [disabled]="processing() || selected().length === 0" class="btn-danger self-end" data-testid="ticket-cancel" matButton="filled" type="button">
+                    <mat-icon>event_busy</mat-icon>
+                    {{ (selected().length === 0 ? 'ticket.action.none' : selected().length === tickets().length ? 'ticket.action.all' : selected().length === 1 ? 'ticket.action.one' : 'ticket.action.more') | translate: { count: selected().length } }}
+                </button>
+            } @else if (returned() === 0) {
+                <p>{{ (tickets().length > 0 ? 'ticket.closed' : 'ticket.empty') | translate }}</p>
+            }
+        </article>
+    } @else if (failed()) {
+        <div class="empty-state" role="alert">
+            @if (notFound()) {
+                <mat-icon>link_off</mat-icon>
+                <h2>{{ 'ticket.unavailable.title' | translate }}</h2>
+                <p>{{ 'ticket.unavailable.text' | translate }}</p>
+            } @else {
+                <mat-icon>cloud_off</mat-icon>
+                <h2>{{ 'event.loadFailed.title' | translate }}</h2>
+                <button (click)="reload()" matButton="filled" type="button">{{ 'event.loadFailed.retry' | translate }}</button>
+            }
+        </div>
+    }
+</div>

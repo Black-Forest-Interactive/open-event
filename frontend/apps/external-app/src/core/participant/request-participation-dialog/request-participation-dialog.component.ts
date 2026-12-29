@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core'
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog'
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog'
 import { ExternalParticipantAddRequest } from '@open-event/external'
 import { MatInputModule } from '@angular/material/input'
 import { TranslatePipe } from '@ngx-translate/core'
@@ -17,6 +17,7 @@ import { MatIconModule } from '@angular/material/icon'
 export class RequestParticipationDialogComponent {
   dialogRef = inject(MatDialogRef<RequestParticipationDialogComponent>)
   private fb = inject(FormBuilder)
+  readonly limit = inject<{ limit: number | null }>(MAT_DIALOG_DATA).limit
 
   fg: FormGroup = this.fb.group({
     firstName: ['', Validators.required],
@@ -24,7 +25,7 @@ export class RequestParticipationDialogComponent {
     email: ['', Validators.compose([Validators.required, Validators.email])],
     phone: [''],
     mobile: [''],
-    size: [1, Validators.compose([Validators.required, Validators.min(1)])]
+    size: [1, Validators.compose([Validators.required, Validators.min(1), ...(this.limit ? [Validators.max(this.limit)] : [])])]
   })
 
   submit() {

@@ -48,6 +48,12 @@ export { EventChangeLocationComponent } from './lib/event/event-change-location/
 export { EventLocationValue, toEventVenueChangeRequest, toLocationChangeRequest } from './lib/event/event-change-location/event-change-location.model'
 export { EventChangeRegistrationComponent } from './lib/event/event-change-registration/event-change-registration.component'
 export { EventChangeSingleComponent } from './lib/event/event-change-single/event-change-single.component'
+export { getAdmissionOptions, getCancelOptions, getMaxOptions, toTicketSettings } from './lib/event/event-change-registration/ticket-settings.model'
+export { EventBookingPlaceComponent } from './lib/event/event-booking-place/event-booking-place.component'
+export { EVENT_PLACE_API, EventPlaceStore } from './lib/event/event-booking-place/event-place.store'
+export { SeatMapComponent } from './lib/event/seat-map/seat-map.component'
+export { countFreeSeats, getBlockCapacity, getPlaceModes, getSeatName, getSeatRows, PlaceMode, SeatOwner, withoutHold } from './lib/event/seat-map/seat-map.model'
+export { getMode, getSeatSelection, isOverbooked } from './lib/event/event-change-registration/seat-selection.model'
 export { EventChangeContactComponent, toContactChangeRequest } from './lib/event/event-change-contact/event-change-contact.component'
 export { EventPublishedIconComponent } from './lib/event/event-published-icon/event-published-icon.component'
 export { EventRangePickerComponent } from './lib/event/event-range-picker/event-range-picker.component'
@@ -70,6 +76,12 @@ export { PopoverComponent } from './lib/popover/popover.component'
 // profile
 export { ProfileChangeComponent } from './lib/profile/profile-change/profile-change.component'
 
+// qr-code
+export { QrCodeComponent } from './lib/qr-code/qr-code.component'
+
+// qr-scanner
+export { QrScannerComponent } from './lib/qr-scanner/qr-scanner.component'
+
 // registration
 export { RegistrationStatusComponent } from './lib/registration/registration-status/registration-status.component'
 
@@ -79,3 +91,6 @@ export { EventGroup, groupEventsByPeriod } from './lib/board/event-group'
 export { EventGroupHeaderComponent } from './lib/board/event-group-header/event-group-header.component'
 export { EventDateTileComponent } from './lib/board/event-date-tile/event-date-tile.component'
 export * from './lib/board/event-strip/event-strip.component'
+
+// ticket
+export { TicketListComponent } from './lib/ticket/ticket-list/ticket-list.component'

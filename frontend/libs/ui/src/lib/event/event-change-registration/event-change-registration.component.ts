@@ -1,5 +1,5 @@
-import { Component, computed, effect, inject, input, OnInit, resource, ChangeDetectionStrategy } from '@angular/core'
-import { Audience, AudienceReadAPI, Category, CategoryReadAPI, EventInfo } from '@open-event/core'
+import { Component, computed, DestroyRef, effect, inject, input, OnInit, resource, ChangeDetectionStrategy } from '@angular/core'
+import { Audience, AudienceReadAPI, Category, CategoryReadAPI, EventInfo, EventVenueInfo, SeatSelection } from '@open-event/core'
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 
 import { MatFormFieldModule } from '@angular/material/form-field'
@@ -11,6 +11,10 @@ import { LoadingBarComponent, toPromise } from '@open-event/shared'
 import { MatIconModule } from '@angular/material/icon'
 import { MatCheckbox } from '@angular/material/checkbox'
 import { CategoryPickerComponent } from '../../category/category-picker/category-picker.component'
+import { DEFAULT_TICKET_SETTINGS, getAdmissionOptions, getCancelOptions, getMaxOptions } from './ticket-settings.model'
+import { getCapacity, getLayouts, getMode, isOverbooked, RegistrationMode } from './seat-selection.model'
+import { EventLocationValue, getDefaultLayoutId, getVenue } from '../event-change-location/event-change-location.model'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { StepperInputComponent } from '../../stepper-input/stepper-input.component'
 
 @Component({
@@ -38,6 +42,17 @@ export class EventChangeRegistrationComponent implements OnInit {
   parent = input.required<FormGroup>()
   fg: FormGroup
 
+  assignedVenue = input<EventVenueInfo | null>()
+  readonly locked = computed(() => !!this.assignedVenue()?.placesBooked)
+  readonly modes: { key: RegistrationMode; icon: string }[] = [
+    { key: 'open', icon: 'groups' },
+    { key: 'enabled', icon: 'confirmation_number' },
+    { key: 'places', icon: 'event_seat' }
+  ]
+  readonly seatSelections: SeatSelection[] = ['OPTIONAL', 'REQUIRED']
+
+  private destroyRef = inject(DestroyRef)
+
   categoryReadAPI = input.required<CategoryReadAPI>()
   audienceReadAPI = input.required<AudienceReadAPI>()
 
@@ -59,6 +74,11 @@ export class EventChangeRegistrationComponent implements OnInit {
   loading = this.categoryResource.isLoading
   error = this.categoryResource.error
 
+  private storedSettings = computed(() => this.data()?.registration?.ticketSettings ?? DEFAULT_TICKET_SETTINGS)
+  readonly cancelOptions = computed(() => getCancelOptions(this.storedSettings().cancelMinutes))
+  readonly admissionOptions = computed(() => getAdmissionOptions(this.storedSettings().admissionMinutes))
+  readonly maxOptions = computed(() => getMaxOptions(this.storedSettings().maxPerRegistration))
+
   readonly minCapacity = computed(() => {
     const participants = this.data()?.registration?.participants ?? []
     const taken = participants.filter((p) => !p.waitingList).reduce((sum, p) => sum + p.size, 0)
@@ -72,6 +92,8 @@ export class EventChangeRegistrationComponent implements OnInit {
       maxGuestAmount: [5, Validators.required],
       interestedAllowed: [false, Validators.required],
       ticketsEnabled: [false, Validators.required],
+      seatSelection: ['OFF'],
+      ticketSettings: fb.group(DEFAULT_TICKET_SETTINGS),
       shared: [true, Validators.required],
       categories: [[]],
       audiences: [[]],
@@ -82,14 +104,49 @@ export class EventChangeRegistrationComponent implements OnInit {
       const event = this.data()
       if (event) this.handleDataChanged(event)
     })
+
+    effect(() => {
+      const assigned = this.assignedVenue()
+      if (assigned) this.fg.patchValue({ seatSelection: assigned.seatSelection })
+    })
   }
 
   ngOnInit() {
+    this.fg.setValidators((control) => (isOverbooked(this.location, control.value) ? { overbooked: true } : null))
+    this.fg.updateValueAndValidity()
     this.parent().addControl('registration', this.fg)
+    this.parent()
+      .get('location')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.fg.updateValueAndValidity())
   }
 
   get maxGuestAmount(): FormControl {
     return this.fg.get('maxGuestAmount') as FormControl
+  }
+
+  get ticketsEnabled(): FormControl {
+    return this.fg.get('ticketsEnabled') as FormControl
+  }
+
+  get location(): EventLocationValue | undefined {
+    return this.parent().get('location')?.value
+  }
+
+  get layoutId(): FormControl {
+    return this.parent().get('location.layoutId') as FormControl
+  }
+
+  get layouts() {
+    return getLayouts(this.location)
+  }
+
+  get capacity() {
+    return getCapacity(this.location)
+  }
+
+  get mode(): RegistrationMode {
+    return getMode(this.location, this.fg.value)
   }
 
   get categories(): FormControl {
@@ -106,6 +163,21 @@ export class EventChangeRegistrationComponent implements OnInit {
 
   isVisible(ctrl: string): boolean {
     return this.hiddenFields().find((x) => x == ctrl) == null
+  }
+
+  isModeVisible(mode: RegistrationMode): boolean {
+    return mode !== 'places' || !!(this.location && getVenue(this.location))
+  }
+
+  isModeDisabled(mode: RegistrationMode): boolean {
+    return mode === 'places' ? this.layouts.length === 0 : this.locked()
+  }
+
+  setMode(mode: RegistrationMode) {
+    if (mode === this.mode) return
+    const venue = this.location && getVenue(this.location)
+    if (mode === 'places' && venue && this.layoutId.value === null) this.layoutId.setValue(getDefaultLayoutId(venue) ?? venue.layouts[0].id)
+    this.fg.patchValue({ ticketsEnabled: mode !== 'open', seatSelection: mode === 'places' ? 'OPTIONAL' : 'OFF' })
   }
 
   toggleCategory(id: number) {
@@ -147,6 +219,8 @@ export class EventChangeRegistrationComponent implements OnInit {
     if (registration) {
       this.fg.setValue({
         ticketsEnabled: registration.registration.ticketsEnabled,
+        seatSelection: this.fg.value.seatSelection,
+        ticketSettings: registration.ticketSettings ?? DEFAULT_TICKET_SETTINGS,
         maxGuestAmount: registration.registration.maxGuestAmount,
         interestedAllowed: registration.registration.interestedAllowed,
         shared: info.share?.share.enabled ?? false,

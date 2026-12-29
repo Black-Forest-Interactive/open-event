@@ -19,7 +19,11 @@ export class SiteLayoutPreviewComponent {
 
   readonly types = VENUE_LAYOUT_SEAT_TYPES
   readonly type = signal<VenueLayoutSeatType>('BOOKABLE')
-  readonly entries = computed(() => this.blocks().map((block) => ({ block, rows: getRows(block), capacity: getCapacity([block]) })))
+  readonly entries = computed(() =>
+    this.blocks()
+      .filter((b) => b.type !== 'STAGE')
+      .map((block) => ({ block, rows: getRows(block), capacity: getCapacity([block]) }))
+  )
   readonly icons = SEAT_ICONS
   readonly colors = SEAT_COLORS
 

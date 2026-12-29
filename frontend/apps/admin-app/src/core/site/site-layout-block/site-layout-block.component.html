@@ -11,10 +11,36 @@
             <mat-error>{{ 'site.room.form.error.capacity' | translate }}</mat-error>
         </mat-form-field>
     }
-    <mat-checkbox formControlName="accessible">{{ 'site.layout.block.accessible' | translate }}</mat-checkbox>
+    @if (block().type === 'STAGE') {
+        <div class="flex items-center justify-between gap-2">
+            {{ 'site.layout.stage.width' | translate }}
+            <lib-stepper-input (changed)="resizeStage({ width: $event })" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.stage.width' | translate" [max]="maxSize" [min]="step" [step]="step" [value]="block().width ?? step"></lib-stepper-input>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+            {{ 'site.layout.stage.height' | translate }}
+            <lib-stepper-input (changed)="resizeStage({ height: $event })" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.stage.height' | translate" [max]="maxSize" [min]="step" [step]="step" [value]="block().height ?? step"></lib-stepper-input>
+        </div>
+        <p>{{ 'site.layout.stage.hint' | translate }}</p>
+    } @else {
+        <mat-checkbox formControlName="accessible">{{ 'site.layout.block.accessible' | translate }}</mat-checkbox>
+    }
 </form>
 @if (block().type === 'SEATED') {
     <h3 class="mt-3 font-medium text-on-surface">{{ 'site.layout.row.title' | translate }}</h3>
+    <div class="mt-2 mb-1 flex flex-col gap-3">
+        <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'site.layout.row.size' | translate }}</mat-label>
+            <input #sizes (change)="applyPattern()" (input)="editPattern(sizes.value)" [attr.aria-invalid]="!!patternError()" [placeholder]="'site.layout.row.example' | translate" [value]="pattern()" autocomplete="off" data-testid="row-pattern" matInput maxlength="250">
+            <mat-hint [class.text-error]="patternError()" aria-live="polite">{{ patternError() ?? 'site.layout.row.hint' | translate }}</mat-hint>
+        </mat-form-field>
+        <div class="flex items-center justify-between gap-2">
+            <span class="min-w-0">
+                <span class="block text-on-surface">{{ 'site.layout.row.count' | translate }}</span>
+                {{ 'site.layout.row.countHint' | translate }}
+            </span>
+            <lib-stepper-input (changed)="setRowCount($event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'site.layout.row.count' | translate" [max]="maxRows" [min]="0" [value]="rows().length" data-testid="row-count"></lib-stepper-input>
+        </div>
+    </div>
     <ul class="divide-y divide-outline-variant">
         @for (row of rows(); track row.label) {
             <li class="flex items-center gap-2 py-1">

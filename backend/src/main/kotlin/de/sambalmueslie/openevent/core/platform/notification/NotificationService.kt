@@ -44,10 +44,14 @@ class NotificationService(
         schemes.forEach { processScheme(event, mail, it) }
     }
 
-    fun <T> processPersonal(event: NotificationEvent<T>, recipient: AccountInfo) {
-        if (recipient.email.isBlank()) return logger.warn("[${event.key}] skipping recipient without email: ${recipient.id}")
-        val (_, mail) = prepare(event) ?: return
+    fun <T> processPersonal(event: NotificationEvent<T>, recipient: AccountInfo): Boolean {
+        if (recipient.email.isBlank()) {
+            logger.warn("[${event.key}] skipping recipient without email: ${recipient.id}")
+            return false
+        }
+        val (_, mail) = prepare(event) ?: return false
         sender.send(mail, listOf(recipient.toParticipant()), emptyList(), single = true)
+        return true
     }
 
     private fun <T> prepare(event: NotificationEvent<T>): Pair<NotificationType, Mail>? {

@@ -26,6 +26,26 @@ export const routes: Routes = [
     loadComponent: () => import('./event-details/event-details.component').then((m) => m.EventDetailsComponent)
   },
   {
+    path: 'admission/:id',
+    loadComponent: () => import('./event-admission/event-admission.component').then((m) => m.EventAdmissionComponent)
+  },
+  {
+    path: 'booking/:id',
+    loadComponent: () => import('./event-booking/event-booking.component').then((m) => m.EventBookingComponent)
+  },
+  {
+    path: 'reservation/:id',
+    loadComponent: () => import('./event-reservation/event-reservation.component').then((m) => m.EventReservationComponent)
+  },
+  {
+    path: 'ticket-overview/:id',
+    loadComponent: () => import('./event-ticket-overview/event-ticket-overview.component').then((m) => m.EventTicketOverviewComponent)
+  },
+  {
+    path: 'tickets/:id',
+    loadComponent: () => import('./event-tickets/event-tickets.component').then((m) => m.EventTicketsComponent)
+  },
+  {
     path: 'edit/:id',
     loadComponent: () => import('./event-edit/event-edit.component').then((m) => m.EventEditComponent)
   },

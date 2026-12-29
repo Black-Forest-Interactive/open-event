@@ -3,6 +3,7 @@ package de.sambalmueslie.openevent.core.module.group.search
 import com.jillesvangurp.searchdsls.querydsl.*
 import de.sambalmueslie.openevent.core.module.group.api.GroupAvailability
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
+import de.sambalmueslie.openevent.core.module.group.api.GroupVisibility
 import de.sambalmueslie.openevent.core.module.group.search.api.DayTime
 import de.sambalmueslie.openevent.core.module.group.search.api.GroupPropertyFilter
 import de.sambalmueslie.openevent.core.module.group.search.api.GroupSearchRequest
@@ -74,15 +75,8 @@ class GroupSearchQueryBuilder : SearchQueryBuilder<GroupSearchRequest> {
                     )
                 })
             }
-            if (request.restrictToVisible) {
-                filter(bool {
-                    put("minimum_should_match", 1)
-                    should(
-                        bool { mustNot(term(GroupSearchEntryData::status, GroupStatus.DRAFT.name)) },
-                        term(GroupSearchEntryData::leaders, actorId),
-                        term(GroupSearchEntryData::hosts, actorId)
-                    )
-                })
+            if (request.visibility != null) {
+                filter(reachableQuery(request.visibility, actorId), publishedQuery(request.visibility, actorId))
             }
         }
         sort {
@@ -96,6 +90,44 @@ class GroupSearchQueryBuilder : SearchQueryBuilder<GroupSearchRequest> {
                 add(GroupFieldMappingProvider.TITLE_SORT_FIELD, SortOrder.ASC)
                 add(GroupSearchEntryData::id, SortOrder.ASC)
             }
+        }
+    }
+
+    private fun SearchDSL.reachableQuery(visibility: GroupVisibility, actorId: String) = bool {
+        put("minimum_should_match", 1)
+        should(bool {
+            filter(exists(GroupSearchEntryData::siteId.name))
+            should(
+                term(GroupSearchEntryData::members, actorId),
+                term(GroupSearchEntryData::requests, actorId)
+            )
+            put("minimum_should_match", 1)
+        })
+        if (visibility.readableSiteIds.isNotEmpty()) {
+            should(terms(GroupSearchEntryData::siteId, visibility.readableSiteIds.map { it.toString() }))
+        }
+        if (visibility.readAll) {
+            should(bool { mustNot(exists(GroupSearchEntryData::siteId.name)) })
+            if (visibility.activeSiteIds.isNotEmpty()) {
+                should(bool {
+                    filter(
+                        term(GroupSearchEntryData::visibleForAll, true.toString()),
+                        terms(GroupSearchEntryData::siteId, visibility.activeSiteIds.map { it.toString() })
+                    )
+                })
+            }
+        }
+    }
+
+    private fun SearchDSL.publishedQuery(visibility: GroupVisibility, actorId: String) = bool {
+        put("minimum_should_match", 1)
+        should(
+            bool { mustNot(term(GroupSearchEntryData::status, GroupStatus.DRAFT.name)) },
+            term(GroupSearchEntryData::leaders, actorId),
+            term(GroupSearchEntryData::hosts, actorId)
+        )
+        if (visibility.managedSiteIds.isNotEmpty()) {
+            should(terms(GroupSearchEntryData::siteId, visibility.managedSiteIds.map { it.toString() }))
         }
     }
 

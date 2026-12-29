@@ -3,7 +3,7 @@
         <mat-icon class="shrink-0 text-on-surface-variant">calendar_month</mat-icon>
         <div class="min-w-0">
             <div class="font-medium">{{ start() | date: 'fullDate' }}</div>
-            <div class="text-[13px] text-on-surface-variant">{{ 'event.detail.when' | translate }}</div>
+            <div class="text-[13px] text-on-surface-variant" data-testid="event-admission">{{ (admission() ? 'ticket.own.admission' : 'event.detail.when') | translate: { time: admission() } }}</div>
         </div>
     </div>
     <div class="flex gap-2.5 min-w-0">

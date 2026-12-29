@@ -25,6 +25,14 @@ export class EventNavigationService {
     router.navigate(['/event/details/' + eventId]).then()
   }
 
+  static navigateToEventBooking(router: Router, eventId: number) {
+    router.navigate(['/event/booking/' + eventId]).then()
+  }
+
+  static navigateToBookedTickets(router: Router, eventId: number) {
+    router.navigate(['/event/tickets/' + eventId], { replaceUrl: true, state: { booked: true } }).then()
+  }
+
   static navigateToEventEdit(router: Router, eventId: number) {
     router.navigate(['/event/edit/' + eventId]).then()
   }

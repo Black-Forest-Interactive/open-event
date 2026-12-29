@@ -1,0 +1,51 @@
+<header class="page-head">
+    <div class="shrink-0 md:mr-2">
+        <h1>{{ 'team.title' | translate }}</h1>
+        <p><b class="font-medium text-on-surface">{{ service.totalSize() }}</b> {{ (service.totalSize() === 1 ? 'team.result' : 'team.results') | translate }}</p>
+    </div>
+    <lib-board-search (searchChange)="service.setQuery($event)" class="flex-[1_1_120px] md:flex-[1_1_220px] max-w-[420px] max-md:max-w-none" placeholder="team.search"></lib-board-search>
+    @if (service.canCreate()) {
+        <a class="md:ml-auto max-md:!hidden" matButton="filled" routerLink="/team/create">
+            <mat-icon>add</mat-icon>
+            {{ 'team.create' | translate }}
+        </a>
+        <a [attr.aria-label]="'team.create' | translate" class="md:!hidden !bg-[var(--ev-filled)] !text-white" matIconButton routerLink="/team/create">
+            <mat-icon>add</mat-icon>
+        </a>
+    }
+</header>
+<lib-loading-bar [reloading]="service.reloading()"></lib-loading-bar>
+
+<div class="page-content flex flex-col gap-3 text-on-surface-variant">
+    <div class="flex flex-wrap items-center gap-1.5">
+        <button (click)="service.showOwn(false)" [attr.aria-pressed]="!service.ownOnly()" class="choice-chip" type="button">{{ 'team.all' | translate }}</button>
+        <button (click)="service.showOwn(true)" [attr.aria-pressed]="service.ownOnly()" class="choice-chip" type="button">
+            {{ 'team.own' | translate }}
+            @if (service.ownAmount() !== undefined) {
+                ({{ service.ownAmount() }})
+            }
+        </button>
+    </div>
+    <div class="grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
+        @for (entry of service.entries(); track entry.data.id) {
+            <portal-team-card (requested)="request(entry.data.id)" (withdrawn)="withdraw(entry.data.id)" [entry]="entry" [processing]="processing()" class="panel flex flex-col gap-2.5 !p-4"></portal-team-card>
+        } @empty {
+            @if (service.error()) {
+                <div class="empty-state col-span-full">
+                    <mat-icon>error_outline</mat-icon>
+                    <h2>{{ 'team.loadFailed' | translate }}</h2>
+                    <button (click)="service.reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+                </div>
+            } @else if (!service.reloading()) {
+                <div class="empty-state col-span-full">
+                    <mat-icon>groups</mat-icon>
+                    <h2>{{ 'team.empty.title' | translate }}</h2>
+                    <p>{{ (service.ownOnly() ? 'team.empty.own' : 'team.empty.all') | translate }}</p>
+                </div>
+            }
+        }
+    </div>
+    @if (service.hasMoreElements() && !service.reloading()) {
+        <button (click)="service.loadMore()" class="self-center" matButton="outlined" type="button">{{ 'action.loadMore' | translate }}</button>
+    }
+</div>

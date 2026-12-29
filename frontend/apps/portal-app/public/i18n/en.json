@@ -234,7 +234,8 @@
         "noLayout": "No seating plan",
         "group": "Book for group",
         "title": "Event location",
-        "newHint": "For a place you have not saved yet"
+        "newHint": "For a place you have not saved yet",
+        "locked": "Places have already been booked. The venue cannot be changed anymore."
       },
       "street": "Street",
       "nr": "Nr",
@@ -258,8 +259,7 @@
         "endDate": "Date the event ends",
         "iconUrl": "URL of an icon for the event",
         "imageUrl": "URL of a banner image for the event",
-        "interestedAllowed": "May people sign up as interested without a firm commitment?",
-        "ticketsEnabled": "Should tickets be generated for the event?"
+        "interestedAllowed": "May people sign up as interested without a firm commitment?"
       },
       "error": {
         "title": "Please input some title",
@@ -271,8 +271,62 @@
       "iconUrl": "Icon URL",
       "imageUrl": "Image URL",
       "interestedAllowed": "Allow interested",
-      "ticketsEnabled": "Enable tickets",
-      "categories": "Categories"
+      "categories": "Categories",
+      "tickets": {
+        "title": "Registration",
+        "open": "Open",
+        "enabled": "Tickets",
+        "hint": {
+          "open": "Without tickets: guests only register.",
+          "enabled": "Free tickets with a QR code, free choice of seats on site.",
+          "places": "Tickets with a choice of places from the seating plan of the venue."
+        },
+        "waitingList": {
+          "label": "Waiting list when booked out",
+          "hint": "Moves up automatically when someone cancels."
+        },
+        "cancel": {
+          "label": "Guests can cancel",
+          "none": "not allowed",
+          "start": "until the start",
+          "minutes": "until {{count}} minutes before the start",
+          "hour": "until 1 hour before the start",
+          "hours": "until {{count}} hours before the start"
+        },
+        "admission": {
+          "label": "Admission",
+          "none": "not specified",
+          "start": "at the start",
+          "minutes": "{{count}} minutes before the start",
+          "hour": "1 hour before the start",
+          "hours": "{{count}} hours before the start"
+        },
+        "max": {
+          "label": "Tickets per registration",
+          "none": "Default (10 at most)",
+          "one": "1 ticket",
+          "more": "{{count}} tickets at most"
+        },
+        "places": "Tickets + seats"
+      },
+      "seats": {
+        "title": "Choice of places",
+        "OPTIONAL": "Optional",
+        "REQUIRED": "Required",
+        "hint": {
+          "OPTIONAL": "Guests can choose a place or take a ticket without a fixed place.",
+          "REQUIRED": "Every ticket needs a place. Guests cannot continue without one."
+        },
+        "capacity": "{{seats}} seats and {{standing}} standing places",
+        "noLayout": "This venue has no seating plan yet, so places cannot be chosen.",
+        "lockHint": "The seating plan cannot be changed once places have been booked.",
+        "locked": "Places have already been booked. The seating plan is locked.",
+        "overbooked": "More guests are allowed than the plan has places. This is not possible if a place is required.",
+        "summary": {
+          "OPTIONAL": "tickets with optional places",
+          "REQUIRED": "tickets with required places"
+        }
+      }
     },
     "dialog": {
       "delete": {
@@ -332,7 +386,8 @@
       "none": "Not specified",
       "hint": {
         "step1": "Fill in title and date to continue",
-        "step2": "Select an address or a venue to continue"
+        "step2": "Select an address or a venue to continue",
+        "step3": "Do not allow more guests than places if a place is required"
       },
       "summary": {
         "event": "Event",
@@ -1634,7 +1689,7 @@
       "title": "News",
       "empty": "No news yet.",
       "subject": "Subject",
-      "content": "News for the home group",
+      "content": "News for all members",
       "send": "Publish"
     },
     "event": {
@@ -1650,9 +1705,42 @@
     "freeSeats": "{{count}} free",
     "mail": {
       "title": "Email everyone",
-      "hint": "Opens your mail app. Reaches {{count}} of {{total}} members, those who shared their address. Publish news to reach everyone.",
-      "send": "Write email",
-      "empty": "Nobody has shared an email address yet. Publish news instead."
+      "hint": "Sent directly from the app to all members or only some of them. Replies go to your inbox.",
+      "write": "Write email",
+      "pageTitle": "Email the group",
+      "to": "To",
+      "privacy": "Recipients do not see each other’s addresses. They do see yours, because replies go directly to you.",
+      "subject": "Subject",
+      "message": "Message",
+      "copy": "Send me a copy",
+      "send": "Send to {{count}} people",
+      "sendOne": "Send to 1 person",
+      "nobody": "Nobody can be reached",
+      "sent": "Email sent to {{count}} people",
+      "sentOne": "Email sent to 1 person",
+      "failed": "The email could not be sent",
+      "forbidden": "You cannot email this group",
+      "target": {
+        "ALL": "All members ({{count}})",
+        "LEADERS": "Leaders ({{count}})",
+        "INVITED": "Invited for {{date}} ({{count}})",
+        "ACCEPTED": "Accepted for {{date}} ({{count}})",
+        "OPEN": "No answer for {{date}} ({{count}})"
+      },
+      "error": {
+        "subject": "Please enter a subject",
+        "message": "Please write a message"
+      },
+      "attachments": "Attachments",
+      "addFile": "Upload file",
+      "removeFile": "Remove {{name}}",
+      "fileHint": "Up to 5 files, 5 MB in total: PDF, images, text and office documents",
+      "fileError": {
+        "type": "This file type is not allowed. You can use PDF, images, text and office documents.",
+        "empty": "The file is empty.",
+        "amount": "No more than 5 files are possible.",
+        "size": "The files are larger than 5 MB in total."
+      }
     },
     "reference": {
       "title": "Links & material",
@@ -1684,5 +1772,522 @@
       "SATURDAY": "Sat",
       "SUNDAY": "Sun"
     }
+  },
+  "ticket": {
+    "title": "Tickets",
+    "free": "Free tickets",
+    "own": {
+      "title": "My tickets",
+      "side": "Your tickets",
+      "number": "Ticket {{number}}",
+      "pager": "Ticket {{number}} of {{count}}",
+      "amount": "{{count}} × free",
+      "admission": "Admission from {{time}}",
+      "name": "Name",
+      "unnamed": "No name yet",
+      "place": "Location",
+      "qr": "QR code of the ticket"
+    },
+    "status": {
+      "VALID": "valid",
+      "CHECKED_IN": "checked in"
+    },
+    "names": {
+      "title": "Who is coming along?",
+      "hint": "Every ticket gets a name. That speeds up admission.",
+      "label": "Name for ticket {{number}}"
+    },
+    "return": {
+      "title": "Which tickets do you want to return?",
+      "hint": "The places become available to others right away.",
+      "closed": "Tickets can no longer be returned."
+    },
+    "action": {
+      "book": "Book tickets",
+      "previous": "Previous ticket",
+      "next": "Next ticket",
+      "return": "Return tickets",
+      "returnAll": "Return all",
+      "returnOne": "Return 1 ticket",
+      "returnSome": "Return {{count}} tickets",
+      "keep": "Keep",
+      "retry": "Try again",
+      "event": "Go to the event",
+      "pdf": "Save as PDF"
+    },
+    "empty": {
+      "title": "No tickets",
+      "subtitle": "You have no valid tickets for this event. If you are on the waiting list, you get them when you move up."
+    },
+    "message": {
+      "named": "The names have been saved.",
+      "returned": "The tickets have been returned.",
+      "loadFailed": "The tickets could not be loaded",
+      "noPlaces": "There are not enough places left. This event has no waiting list.",
+      "pdfFailed": "The PDF could not be created."
+    },
+    "count": {
+      "one": "1 ticket",
+      "more": "{{count}} tickets"
+    },
+    "admission": {
+      "title": "Admission",
+      "count": "{{checkedIn}} of {{valid}} inside",
+      "search": "Search name or code",
+      "noMatch": "No matching ticket found.",
+      "checkIn": "Check in",
+      "next": "Scan next ticket",
+      "revert": "Undo check-in",
+      "reverted": "The check-in has been undone.",
+      "bookedBy": "Booked by",
+      "checkedInAt": "Scanned on {{date}} at {{time}}",
+      "invalidSince": "No longer valid since {{date}}",
+      "unknown": "Does not belong to this event. Please search manually.",
+      "result": {
+        "CHECKED_IN": "Welcome",
+        "ALREADY_CHECKED_IN": "Already checked in",
+        "NOT_VALID": "Ticket canceled",
+        "REVOKED": "Ticket invalid",
+        "UNKNOWN": "Unknown code"
+      },
+      "denied": {
+        "title": "No access to admission",
+        "subtitle": "You need the admission role, or the event has no tickets."
+      },
+      "entrance": "Entrance (optional)",
+      "checkedInAtEntrance": "Scanned on {{date}} at {{time}}, entrance: {{entrance}}"
+    },
+    "overview": {
+      "title": "Tickets & admission",
+      "scanner": "Admission scanner",
+      "reload": "Refresh",
+      "export": "CSV export",
+      "running": "Admission is open",
+      "settings": "Settings",
+      "change": "Change",
+      "shown": "{{count}} of {{total}} shown",
+      "select": "Select {{code}}",
+      "empty": "No tickets booked yet.",
+      "noMatch": "No ticket with this status.",
+      "kpi": {
+        "issued": "Tickets issued",
+        "checkedIn": "Checked in",
+        "open": "Still open",
+        "canceled": "Returned",
+        "revoked": "Canceled",
+        "waiting": "Waiting list"
+      },
+      "sub": {
+        "capacity": "of {{count}} places",
+        "percentage": "{{value}} % of the tickets",
+        "byGuest": "by guests",
+        "byYou": "by you",
+        "waiting": "moves up when places are returned",
+        "waitingOff": "is switched off"
+      },
+      "filter": {
+        "ALL": "All",
+        "CHECKED_IN": "Checked in",
+        "VALID": "Open",
+        "CANCELED": "Returned",
+        "REVOKED": "Canceled"
+      },
+      "state": {
+        "CHECKED_IN": "Checked in",
+        "VALID": "Valid",
+        "CANCELED": "Returned",
+        "REVOKED": "Canceled"
+      },
+      "column": {
+        "select": "Selection",
+        "ticket": "Ticket",
+        "status": "Status",
+        "checkIn": "Check-in",
+        "entrance": "Entrance",
+        "place": "Place"
+      },
+      "waitingList": {
+        "on": "on · moves up when places are returned",
+        "off": "off"
+      },
+      "revoke": {
+        "action": "Cancel selection ({{count}})",
+        "confirmOne": "Cancel 1 ticket? The place becomes free right away and the guest is notified.",
+        "confirm": "Cancel {{count}} tickets? The places become free right away and the guests are notified.",
+        "submit": "Cancel tickets",
+        "done": "The selection has been canceled."
+      },
+      "denied": {
+        "title": "No access to the tickets",
+        "subtitle": "Only the organizer sees this page, and only for events with tickets."
+      },
+      "history": {
+        "title": "Check-ins per {{count}} minutes",
+        "shown": "{{count}} of {{total}}",
+        "column": "{{from}} to {{to}}: {{count}}",
+        "earlierOne": "1 earlier check-in is not included here.",
+        "earlier": "{{count}} earlier check-ins are not included here.",
+        "empty": "Nobody has checked in yet."
+      },
+      "bookedBy": "Booked by {{name}}",
+      "blocks": {
+        "title": "Occupancy by block",
+        "hint": "Booked places out of all places",
+        "free": "Plus {{count}} tickets with free seating",
+        "freeOne": "Plus 1 ticket with free seating"
+      }
+    },
+    "limit": {
+      "one": "1 ticket per registration at most.",
+      "more": "{{count}} tickets per registration at most."
+    },
+    "booking": {
+      "step": {
+        "select": "Selection",
+        "data": "Details",
+        "done": "Done"
+      },
+      "count": "Number of tickets",
+      "selection": "Your selection",
+      "place": "Seat",
+      "freeSeating": "Free seating on site",
+      "free": "You get tickets without a fixed seat. You can choose your seat on site.",
+      "freeFrom": "You get tickets without a fixed seat. Admission from {{time}}, then you can choose your seat.",
+      "ownName": "Name (you)",
+      "waiting": "You will be on the waiting list. As soon as you move up, you get your tickets and can enter the names.",
+      "privacy": {
+        "label": "I have read the privacy notice.",
+        "hint": "My data is only used to organize this event.",
+        "link": "Open privacy notice"
+      },
+      "submit": "Request tickets",
+      "done": {
+        "title": "You are in.",
+        "subtitle": "Just show the QR code at the entrance."
+      },
+      "unavailable": "You cannot book tickets for this event",
+      "loadFailed": "The event could not be loaded",
+      "failed": "The booking did not work. Please check the number and try again.",
+      "mail": "We also send the tickets to {{email}}."
+    },
+    "place": {
+      "block": "Block",
+      "accessible": "Step-free access",
+      "front": "Front",
+      "row": "Row {{row}}",
+      "none": "none yet",
+      "progress": "{{selected}} of {{count}} selected",
+      "hold": "Reserved for you for {{time}}. After that the places are released.",
+      "mode": {
+        "SEAT": "Choose a seat",
+        "FREE": "Free seating",
+        "STANDING": "Standing"
+      },
+      "mark": {
+        "free": "free",
+        "mine": "your choice",
+        "taken": "taken",
+        "reserved": "pre-reserved",
+        "usher": "usher",
+        "wheelchair": "wheelchair",
+        "blocked": "blocked"
+      },
+      "standingCount": "{{count}} × standing, {{name}}",
+      "standingFree": "{{free}} of {{capacity}} free",
+      "standingHint": "No fixed place number",
+      "standingAccessible": "No fixed place number · step-free access",
+      "tooFewStanding": "There are not enough standing places left here for your tickets.",
+      "tooFewSeats": "That many seats are no longer free. Choose fewer tickets or another kind of place.",
+      "message": {
+        "seatTaken": "Seat {{names}} has just been taken. Please choose another one.",
+        "seatsTaken": "The seats {{names}} have just been taken. Please choose others.",
+        "standingFull": "That many standing places are no longer free here.",
+        "expired": "The time is up and your places have been released. Please choose again.",
+        "failed": "The places could not be reserved. Please try again."
+      },
+      "type": {
+        "SEAT": "{{label}}",
+        "WHEELCHAIR": "{{label}} (wheelchair)",
+        "STANDING": "Standing, {{label}}",
+        "FREE": "Free seating"
+      }
+    },
+    "reservation": {
+      "action": "Reserve places",
+      "title": "Reserve places",
+      "layout": "Seating “{{name}}”",
+      "active": "You are assigning:",
+      "hint": "Choose a group, then tap places. Tapping a row letter assigns all free places of the row, a second tap takes them away again. Changes are saved immediately.",
+      "empty": "Create a group first, then you can give it places.",
+      "row": "Row {{row}}: all free places",
+      "closed": "The event is over or canceled. Reservations can no longer be changed.",
+      "standing": "Standing places",
+      "groups": "Groups",
+      "count": "{{count}} of {{amount}} places",
+      "more": "{{count}} more than planned",
+      "done": "done",
+      "amount": "Planned places for {{name}}",
+      "fill": "Automatic",
+      "fillHint": "“Automatic” looks for free places next to each other, as far to the front and center as possible, until the number is reached.",
+      "clear": "Release all places of {{name}}",
+      "name": "New group",
+      "example": "e.g. youth choir",
+      "create": "Create",
+      "remove": {
+        "confirm": "Delete {{name}}? The places become free again.",
+        "submit": "Delete"
+      },
+      "issue": {
+        "action": "Issue tickets",
+        "title": "Who gets the tickets?",
+        "hint": "The {{count}} tickets are sent to this person by email. They hand them out in the group, no account needed.",
+        "hintOne": "The ticket is sent to this person by email, no account needed.",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "email": "Email",
+        "submit": "Issue"
+      },
+      "summary": {
+        "title": "Summary",
+        "total": "Places in total",
+        "booked": "Already booked",
+        "reserved": "Reserved",
+        "free": "Still free",
+        "hint": "Reserved places are shown as “reserved” when booking. They count towards the maximum number of participants."
+      },
+      "denied": {
+        "title": "No access",
+        "subtitle": "Only the person offering the event can reserve places."
+      },
+      "none": {
+        "title": "No seat selection",
+        "subtitle": "This event has no seat selection."
+      },
+      "message": {
+        "noGroup": "Please create a group first.",
+        "incomplete": "There are not enough free seats. The group is not complete yet.",
+        "taken": "Already taken: {{names}}",
+        "failed": "That did not work. There may not be enough free places left, reserved ones count towards the maximum number of participants.",
+        "issued": "Tickets issued",
+        "issueFailed": "The tickets could not be issued. Is the person on the waiting list?"
+      }
+    }
+  },
+  "scanner": {
+    "hint": "Hold the QR code on the phone or printout inside the frame",
+    "torch": "Flashlight",
+    "retry": "Try again",
+    "state": {
+      "STARTING": "Starting the camera …",
+      "DENIED": "Camera access is not allowed. Allow it in the browser or search for the ticket below.",
+      "UNAVAILABLE": "No camera available. Search for the ticket below."
+    }
+  },
+  "team": {
+    "title": "Groups",
+    "result": "group",
+    "results": "groups",
+    "search": "Search groups",
+    "all": "All groups",
+    "own": "My groups",
+    "request": "Ask to join",
+    "requestLabel": "Ask to join {{name}}",
+    "requestHint": "The leaders will get back to you.",
+    "withdraw": "Withdraw",
+    "withdrawLabel": "Withdraw request to {{name}}",
+    "open": "Open",
+    "openLabel": "Open {{name}}",
+    "loadFailed": "The groups could not be loaded",
+    "empty": {
+      "title": "No group found",
+      "all": "Try a different search term.",
+      "own": "Groups you belong to or asked to join appear here."
+    },
+    "detail": {
+      "own": "Your group",
+      "member": "You are a member",
+      "leaderOne": "1 leader",
+      "leaderAmount": "{{count}} leaders",
+      "visibleForAll": "Visible to everyone",
+      "siteOnly": "Only visible within this site",
+      "manage": "Management"
+    },
+    "join": {
+      "FULL": "This group is currently full. Check back later.",
+      "CLOSED": "This group is not accepting newcomers right now."
+    },
+    "members": {
+      "visibilityHint": "Only members of the group. Everyone decides what the others can see."
+    },
+    "dialog": {
+      "leave": {
+        "title": "Leave group",
+        "question": "Do you really want to leave this group?"
+      },
+      "delete": {
+        "title": "Delete group",
+        "question": "Do you really want to delete this group with all memberships and meetings?"
+      }
+    },
+    "message": {
+      "left": "You left the group",
+      "notFound": "Group not found",
+      "saved": "Group saved",
+      "saveFailed": "The group could not be saved completely",
+      "deleted": "Group deleted",
+      "notEditable": "You cannot edit this group"
+    },
+    "create": "Start a group",
+    "type": {
+      "TEAM": "Team",
+      "KIDS": "Kids & youth"
+    },
+    "edit": {
+      "title": "Edit group",
+      "about": "About the group"
+    },
+    "form": {
+      "type": "Type of group",
+      "site": "Site",
+      "noSite": "No site",
+      "hint": {
+        "site": "Only members and people who may view groups of this site can see the group. Turn on “Visible to everyone” to show it to everyone else.",
+        "noSite": "Without a site, everyone who may view groups in the portal can see this group.",
+        "area": "Shown in the overview if no category is selected",
+        "statusLocked": "This group grants permissions. Only its leaders can change the status."
+      },
+      "error": {
+        "site": "Please select a site"
+      }
+    },
+    "invitation": {
+      "title": "Invitation link",
+      "emptyHint": "People with the link join directly, without a request.",
+      "create": "Create link",
+      "hint": "Valid until {{date}}. Anyone who has the link and signs in becomes a member right away.",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "revoke": "Disable",
+      "renew": "Create new link",
+      "renewHint": "The old link will stop working.",
+      "created": "Invitation link created",
+      "revoked": "Invitation link disabled",
+      "loadFailed": "The invitation could not be loaded",
+      "pageTitle": "Invitation",
+      "invitedBy": "{{name}} invites you to join.",
+      "accept": "Join",
+      "validUntil": "The invitation is valid until {{date}}.",
+      "member": "You are already a member.",
+      "show": "Go to group",
+      "joined": "You are now a member of “{{name}}”",
+      "state": {
+        "FULL": "This group is currently full. Please contact the person who invited you.",
+        "NO_ACCESS": "Your account may not open this group. Please contact the person who invited you."
+      },
+      "invalid": "This invitation is no longer valid",
+      "invalidHint": "The link has expired or was disabled. Please ask for a new one."
+    }
+  },
+  "appointment": {
+    "title": "Your invitations",
+    "titleManage": "Appointments & responses",
+    "waitingOne": "1 is waiting for your answer",
+    "waiting": "{{count}} are waiting for your answer",
+    "empty": "No upcoming appointments.",
+    "canceled": "Cancelled",
+    "progress": "{{count}} of {{needed}} accepted",
+    "acceptedOne": "1 person accepted",
+    "accepted": "{{count}} people accepted",
+    "respondUntil": "Respond by {{date}}",
+    "state": {
+      "OPEN": "No answer yet",
+      "YES": "Accepted",
+      "MAYBE": "If necessary",
+      "NO": "Declined"
+    },
+    "answer": {
+      "label": "Your answer to {{title}}",
+      "YES": "Accept",
+      "MAYBE": "If necessary",
+      "NO": "Decline"
+    },
+    "count": {
+      "YES": "{{count}} accepted",
+      "MAYBE": "{{count}} if necessary",
+      "NO": "{{count}} declined",
+      "OPEN": "{{count}} open"
+    },
+    "reminder": {
+      "label": "Reminder",
+      "NONE": "No reminder",
+      "HOURS_2": "2 hours before",
+      "DAY_1": "1 day before",
+      "WEEK_1": "1 week before"
+    },
+    "action": {
+      "create": "Create appointment",
+      "showAnswers": "Show responses",
+      "hideAnswers": "Hide responses",
+      "cancel": "Cancel appointment",
+      "ask": "Remind open",
+      "send": "Send invitation",
+      "mail": "Email invited"
+    },
+    "cancel": {
+      "question": "Cancel this appointment?",
+      "questionRoom": "Cancel this appointment? The room will be released.",
+      "keep": "Keep",
+      "confirm": "Yes, cancel it"
+    },
+    "edit": {
+      "title": "Create appointment",
+      "titleEdit": "Edit appointment",
+      "about": "Appointment",
+      "invite": "Invite",
+      "answers": "Responses",
+      "resetHint": "With the new time all previous answers are reset. Everyone invited gets an email."
+    },
+    "form": {
+      "title": "Title",
+      "location": "Location",
+      "room": "Room",
+      "noRoom": "No room",
+      "message": "Message (optional)",
+      "allMembers": "All members ({{count}})",
+      "selection": "Selection",
+      "searching": "Helpers needed",
+      "needed": "Number of helpers needed",
+      "maybeAllowed": "Also offer “If necessary”",
+      "respondUntil": "Respond by (optional)",
+      "askAgain": "Ask people without an answer again the day before",
+      "reminder": "Reminder for everyone who accepted",
+      "hint": {
+        "location": "In addition to the room, for example a meeting point",
+        "allMembers": "People who join later are invited automatically.",
+        "reminder": "Everyone can change this for themselves"
+      },
+      "error": {
+        "title": "Please enter a title",
+        "respondUntil": "Please enter a date from today and not after the appointment",
+        "selection": "Please select at least one person"
+      }
+    },
+    "room": {
+      "free": "The room is available and will be booked directly.",
+      "request": "The room is available. The booking still has to be confirmed.",
+      "occupied": "Occupied from {{start}} to {{finish}}: {{title}}",
+      "occupiedShort": "The room is occupied at that time"
+    },
+    "message": {
+      "loadFailed": "The appointments could not be loaded",
+      "answered": "Answer saved",
+      "created": "Appointment created, the invitations are sent by email",
+      "saved": "Appointment saved",
+      "canceled": "Appointment cancelled",
+      "saveFailed": "The appointment could not be saved",
+      "notEditable": "You cannot edit this appointment",
+      "asked": "Open answers are reminded by email"
+    },
+    "asked": "Everyone still open was asked within the last 24 hours"
   }
 }

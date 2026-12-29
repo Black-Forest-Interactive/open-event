@@ -13,5 +13,6 @@ data class EventVenueOption(
     val site: Site,
     val address: Address,
     val layouts: List<VenueLayout>,
+    val capacities: List<LayoutCapacity>,
     val groups: List<Group>,
 )

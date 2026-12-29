@@ -4,9 +4,9 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 
-private val dateFormatter = DateTimeFormatter.ofPattern("dd. MMMM. YYYY", Locale.GERMAN)
+private val dateFormatter = DateTimeFormatter.ofPattern("dd. MMMM. yyyy", Locale.GERMAN)
 private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.GERMAN)
-private val dateTimeFormatter = DateTimeFormatter.ofPattern("dd. MMMM. YYYY HH:mm", Locale.GERMAN)
+private val dateTimeFormatter = DateTimeFormatter.ofPattern("dd. MMMM. yyyy HH:mm", Locale.GERMAN)
 
 fun formatTimestamp(timestamp: LocalDateTime) = "${dateTimeFormatter.format(timestamp)}"
 

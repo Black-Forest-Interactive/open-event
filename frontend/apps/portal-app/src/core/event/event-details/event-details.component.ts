@@ -22,6 +22,7 @@ import { EventCancelDialogComponent } from '../event-cancel-dialog/event-cancel-
 import { EventDeleteDialogComponent } from '../event-delete-dialog/event-delete-dialog.component'
 import { EventDialogData } from '../event-dialog-data'
 import { EventNavigationService } from '../event-navigation.service'
+import { isTicketCancelable } from '../event-tickets/event-tickets.util'
 import { EventService, RegistrationService } from '@open-event/portal'
 import { AuthService, LoadingBarComponent, toPromise, TourService } from '@open-event/shared'
 import { eventDetailsTour } from './event-details.tour'
@@ -99,6 +100,15 @@ export class EventDetailsComponent {
     loader: (p) => toPromise(this.service.getEventContact(p.params), p.abortSignal)
   })
   readonly contact = computed(() => this.contactResource.value())
+  readonly ticketSettings = computed(() => {
+    const info = this.registration()
+    return info?.registration.ticketsEnabled ? (info.ticketSettings ?? undefined) : undefined
+  })
+  readonly cancelable = computed(() => {
+    const info = this.info()
+    const settings = this.ticketSettings()
+    return !info || !settings || !!this.userParticipant()?.waitingList || isTicketCancelable(info.event, settings)
+  })
   private announcementsCard = viewChild(EventAnnouncementsComponent)
   private tourService = inject(TourService)
   private destroyRef = inject(DestroyRef)
@@ -189,6 +199,7 @@ export class EventDetailsComponent {
     const info = this.info()
     const registration = this.registration()
     if (!info || !registration) return
+    if (registration.registration.ticketsEnabled) return EventNavigationService.navigateToEventBooking(this.router, info.event.id)
     const sheetRef = this.bottomSheet.open(RegistrationParticipateSheetComponent, {
       data: {
         info,
@@ -211,6 +222,8 @@ export class EventDetailsComponent {
         info,
         participant: this.userParticipant(),
         titleKey: 'registration.dialog.edit.title',
+        waitingListAllowed: this.ticketSettings()?.waitingList,
+        minPersons: this.cancelable() ? 1 : this.userParticipant()?.size,
         submit: (request: ParticipateRequest) => this.registrationService.changeParticipant(registration.registration.id, request)
       }
     })

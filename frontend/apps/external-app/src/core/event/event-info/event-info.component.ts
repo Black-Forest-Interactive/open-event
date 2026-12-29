@@ -3,6 +3,7 @@ import { PublicEvent, PublicEventVenue } from '@open-event/external'
 import { DatePipe } from '@angular/common'
 import { MatIcon } from '@angular/material/icon'
 import { TranslatePipe } from '@ngx-translate/core'
+import { getAdmissionTime } from '../event-booking/event-booking.util'
 import { AvatarComponent, CategoryChipComponent, getCategoryStyle } from '@open-event/ui'
 
 @Component({
@@ -21,6 +22,7 @@ export class EventInfoComponent {
   readonly longText = computed(() => this.event().longText)
   readonly start = computed(() => this.event().start)
   readonly finish = computed(() => this.event().finish)
+  readonly admission = computed(() => getAdmissionTime(this.event()))
   readonly ownerName = computed(() => this.event().owner.name)
   readonly hasLocation = computed(() => this.event().hasLocation)
   readonly zip = computed(() => this.event().zip)

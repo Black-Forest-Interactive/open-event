@@ -11,7 +11,11 @@ import de.sambalmueslie.openevent.core.base.schedule.api.Schedule
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupProperty
+import de.sambalmueslie.openevent.core.module.group.api.GroupSite
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
+import de.sambalmueslie.openevent.core.module.group.api.SiteGroup
+import de.sambalmueslie.openevent.core.module.group.appointment.db.GroupAppointmentRelationService
+import de.sambalmueslie.openevent.core.module.site.api.Site
 import de.sambalmueslie.openevent.infrastructure.cache.CacheService
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import io.micronaut.data.model.Page
@@ -34,6 +38,8 @@ class GroupStorageService(
     private val propertyRelationService: GroupPropertyRelationService,
     private val announcementRelationService: GroupAnnouncementRelationService,
     private val permissionSetRelationService: GroupPermissionSetRelationService,
+    private val siteRelationService: GroupSiteRelationService,
+    private val appointmentRelationService: GroupAppointmentRelationService,
 ) : BaseStorageService<Long, Group, GroupChangeRequest, GroupData>(repository, converter, cacheService, Group::class, logger), GroupStorage {
     companion object {
         private val logger: Logger = LoggerFactory.getLogger(GroupStorageService::class.java)
@@ -53,6 +59,16 @@ class GroupStorageService(
 
     override fun getByStatus(status: GroupStatus, pageable: Pageable): Page<Group> {
         return repository.findByStatus(status, pageable).let { converter.convert(it) }
+    }
+
+    override fun getByStatusIn(status: GroupStatus, ids: Set<Long>, pageable: Pageable): Page<Group> {
+        if (ids.isEmpty()) return Page.of(emptyList(), pageable, 0)
+        return repository.findByStatusAndIdIn(status, ids, pageable).let { converter.convert(it) }
+    }
+
+    override fun getByStatusNotIn(status: GroupStatus, ids: Set<Long>, pageable: Pageable): Page<Group> {
+        if (ids.isEmpty()) return getByStatus(status, pageable)
+        return repository.findByStatusAndIdNotIn(status, ids, pageable).let { converter.convert(it) }
     }
 
     override fun getByArea(areaId: Long): List<Group> {
@@ -123,6 +139,27 @@ class GroupStorageService(
         return permissionSetRelationService.get(groups)
     }
 
+    override fun assign(group: Group, site: Site, visibleForAll: Boolean) {
+        siteRelationService.assign(group, site, visibleForAll)
+    }
+
+    override fun revokeSite(group: Group) {
+        siteRelationService.revoke(group)
+    }
+
+    override fun getSite(group: Group): GroupSite? {
+        return siteRelationService.get(group)
+    }
+
+    override fun getSites(): Map<Long, GroupSite> {
+        return siteRelationService.getAll()
+    }
+
+    override fun getBySite(site: Site): List<SiteGroup> {
+        val relations = siteRelationService.get(site)
+        return getByIds(relations.keys).sortedBy { it.id }.map { SiteGroup(it, relations.getValue(it.id).visibleForAll) }
+    }
+
     override fun add(group: Group, announcement: Announcement) {
         announcementRelationService.assign(group, announcement)
     }
@@ -176,5 +213,7 @@ class GroupStorageService(
         propertyRelationService.delete(data)
         announcementRelationService.delete(data)
         permissionSetRelationService.delete(data)
+        siteRelationService.delete(data)
+        appointmentRelationService.delete(data)
     }
 }

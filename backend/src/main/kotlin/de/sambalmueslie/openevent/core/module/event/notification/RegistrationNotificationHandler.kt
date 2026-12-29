@@ -23,6 +23,7 @@ class RegistrationNotificationHandler(
     private val registrationService: RegistrationCrudService,
     private val eventService: EventCrudService,
     private val service: NotificationService,
+    private val ticketMailService: TicketMailService,
 ) : NotificationHandler, RegistrationChangeListener {
 
     companion object {
@@ -49,6 +50,7 @@ class RegistrationNotificationHandler(
             NotificationTypeChangeRequest(KEY_PARTICIPANT_ACCEPTED, "Registration participant accepted", ""),
             NotificationTypeChangeRequest(KEY_PARTICIPANT_DECLINED, "Registration participant declined", ""),
             NotificationTypeChangeRequest(KEY_PARTICIPANT_WAITLIST, "Registration participant waitlist", ""),
+            NotificationTypeChangeRequest(TicketMailService.KEY_PARTICIPANT_TICKETS, "Registration participant tickets", ""),
         )
     }
 
@@ -139,6 +141,7 @@ class RegistrationNotificationHandler(
             return
         }
 
+        val ticketsSent = eventType == KEY_PARTICIPANT_ACCEPTED && ticketMailService.send(actor, event, location, registration, participant)
         val attachment = EventCalendarAttachment.create(event, location)
 
         service.process(
@@ -148,8 +151,14 @@ class RegistrationNotificationHandler(
                 content,
                 attachments = listOf(attachment)
             ),
-            listOf(participant.author),
+            if (ticketsSent) emptyList() else listOf(participant.author),
         )
+    }
+
+    override fun ticketsIssued(actor: Account, registration: Registration, participant: Participant) {
+        val event = eventService.get(registration.eventId) ?: return logger.error("Cannot find event for registration ${registration.id}")
+        val location = eventService.getLocation(event.id) ?: return logger.error("Cannot find location for event ${event.id}")
+        ticketMailService.send(actor, event, location, registration, participant)
     }
 
     override fun participantRemoved(actor: Account, registration: Registration, participant: Participant, cancel: ParticipantCancelRequest?) {

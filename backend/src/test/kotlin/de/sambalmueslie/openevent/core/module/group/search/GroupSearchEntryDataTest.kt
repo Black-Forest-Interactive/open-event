@@ -38,7 +38,7 @@ class GroupSearchEntryDataTest {
             member(2, MemberRole.HOST, MemberStatus.ACTIVE),
             member(3, MemberRole.MEMBER, MemberStatus.REQUESTED),
             member(4, MemberRole.LEADER, MemberStatus.INACTIVE)
-        )
+        ), null
     )
 
     @Test

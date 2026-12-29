@@ -1,0 +1,139 @@
+<header class="page-head">
+    <button (click)="back()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'ticket.admission.title' | translate }}</h1>
+        @if (info(); as info) {
+            <p class="truncate">{{ info.event.title }} · {{ info.event.start | date: 'mediumDate' }} · {{ info.event.start | date: 'shortTime' }}</p>
+        }
+    </div>
+</header>
+<lib-loading-bar [reloading]="reloading() || processing()"></lib-loading-bar>
+
+@if (failed()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'ticket.message.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'ticket.action.retry' | translate }}</button>
+        </div>
+    </div>
+} @else if (info() && !allowed()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>lock</mat-icon>
+            <h2>{{ 'ticket.admission.denied.title' | translate }}</h2>
+            <p>{{ 'ticket.admission.denied.subtitle' | translate }}</p>
+        </div>
+    </div>
+} @else if (allowed()) {
+    <div class="page-content w-full max-w-[640px] mx-auto flex flex-col gap-3 text-sm text-on-surface-variant">
+        @if (admission(); as admission) {
+            <div data-testid="admission-count">
+                <div class="flex items-baseline justify-between font-medium text-on-surface">
+                    {{ 'ticket.admission.count' | translate: { checkedIn: admission.checkedIn, valid: admission.valid } }}
+                    <small class="text-[13px] font-normal text-on-surface-variant">{{ percentage() }} %</small>
+                </div>
+                <div aria-hidden="true" class="mt-1.5 h-2 rounded-full overflow-hidden bg-surface-container">
+                    <div [style.width.%]="percentage()" class="h-full rounded-full bg-on-surface"></div>
+                </div>
+            </div>
+        }
+
+        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>{{ 'ticket.admission.entrance' | translate }}</mat-label>
+            <input #entranceInput (input)="setEntrance(entranceInput.value)" [value]="entrance()" autocomplete="off" data-testid="admission-entrance" matInput maxlength="255">
+        </mat-form-field>
+
+        <lib-qr-scanner (scanned)="checkIn($event)" [paused]="!!result() || processing()" [tone]="view().tone"></lib-qr-scanner>
+
+        <div aria-live="assertive">
+            @if (result(); as result) {
+                <section [attr.data-status]="result.status" [class]="'flex gap-3 p-3.5 rounded-xl ' + view().style" data-testid="admission-result">
+                    <mat-icon class="flex-none" style="font-size: 30px; width: 30px; height: 30px">{{ view().icon }}</mat-icon>
+                    <div class="flex-1 min-w-0">
+                        <strong class="block text-lg leading-6 font-medium">{{ 'ticket.admission.result.' + (result.ticket?.status === 'REVOKED' ? 'REVOKED' : result.status) | translate }}</strong>
+                        @if (result.ticket; as ticket) {
+                            <span class="block text-[13px]">
+                                @switch (result.status) {
+                                    @case ('ALREADY_CHECKED_IN') {
+                                        {{ (ticket.entrance ? 'ticket.admission.checkedInAtEntrance' : 'ticket.admission.checkedInAt') | translate: { entrance: ticket.entrance, date: (toLocalDate(ticket.checkedIn ?? ticket.timestamp) | date: 'dd.MM.'), time: (toLocalDate(ticket.checkedIn ?? ticket.timestamp) | date: 'shortTime') } }}
+                                    }
+                                    @case ('NOT_VALID') {
+                                        {{ 'ticket.admission.invalidSince' | translate: { date: (toLocalDate(ticket.timestamp) | date: 'mediumDate') } }}
+                                    }
+                                    @default {
+                                        {{ ticket.code }}
+                                        @if (result.position > 0) {
+                                            · {{ 'ticket.own.pager' | translate: { number: result.position, count: result.amount } }}
+                                        }
+                                    }
+                                }
+                            </span>
+                            <dl class="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+                                <div class="min-w-0">
+                                    <dt class="text-xs">{{ 'ticket.own.name' | translate }}</dt>
+                                    <dd class="text-[15px] font-medium break-words" data-testid="admission-name">{{ ticket.name || ('ticket.own.unnamed' | translate) }}</dd>
+                                </div>
+                                @if (ticket.place; as place) {
+                                    <div class="min-w-0">
+                                        <dt class="text-xs">{{ 'ticket.booking.place' | translate }}</dt>
+                                        <dd class="text-[15px] font-medium break-words" data-testid="admission-place">{{ 'ticket.place.type.' + place.type | translate: { label: place.label } }}</dd>
+                                    </div>
+                                }
+                                @if (result.bookedBy && result.bookedBy !== ticket.name) {
+                                    <div class="min-w-0">
+                                        <dt class="text-xs">{{ 'ticket.admission.bookedBy' | translate }}</dt>
+                                        <dd class="text-[15px] font-medium break-words">{{ result.bookedBy }}</dd>
+                                    </div>
+                                }
+                            </dl>
+                            @if (ticket.checkedIn && ticket.status === 'VALID') {
+                                <button (click)="revert(ticket)" [disabled]="processing()" class="-ml-3 mt-1 !text-inherit" data-testid="admission-revert" matButton="text" type="button">
+                                    <mat-icon>undo</mat-icon>
+                                    {{ 'ticket.admission.revert' | translate }}
+                                </button>
+                            }
+                        } @else {
+                            <span class="block text-[13px]">{{ 'ticket.admission.unknown' | translate }}</span>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+
+        <lib-board-search (searchChange)="query.set($event)" data-testid="admission-search" placeholder="ticket.admission.search"></lib-board-search>
+        @if (query().trim()) {
+            @if (searchFailed()) {
+                <p role="alert">{{ 'ticket.message.loadFailed' | translate }}</p>
+            } @else if (matches().length > 0) {
+                <ul class="panel !py-1 flex flex-col divide-y divide-outline-variant" data-testid="admission-matches">
+                    @for (ticket of matches(); track ticket.id) {
+                        <li class="flex items-center gap-3 py-2">
+                            <div class="flex-1 min-w-0">
+                                <span class="block font-medium text-on-surface break-words">{{ ticket.name || ('ticket.own.unnamed' | translate) }}</span>
+                                <span class="block text-[13px]">{{ ticket.code }}@if (ticket.place; as place) { · {{ 'ticket.place.type.' + place.type | translate: { label: place.label } }} }</span>
+                            </div>
+                            @if (ticket.status !== 'VALID') {
+                                <span>{{ 'ticket.admission.result.NOT_VALID' | translate }}</span>
+                            } @else if (ticket.checkedIn) {
+                                <span>{{ 'ticket.status.CHECKED_IN' | translate }}</span>
+                            } @else {
+                                <button (click)="checkIn(ticket.code)" [disabled]="processing()" matButton="tonal" type="button">{{ 'ticket.admission.checkIn' | translate }}</button>
+                            }
+                        </li>
+                    }
+                </ul>
+            } @else if (searched()) {
+                <p>{{ 'ticket.admission.noMatch' | translate }}</p>
+            }
+        }
+    </div>
+    <div class="page-bar !justify-end">
+        <button (click)="next()" [disabled]="!result() || processing()" data-testid="admission-next" matButton="filled" type="button">
+            <mat-icon>qr_code_scanner</mat-icon>
+            {{ 'ticket.admission.next' | translate }}
+        </button>
+    </div>
+}

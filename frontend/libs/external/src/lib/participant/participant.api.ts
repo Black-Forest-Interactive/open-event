@@ -7,7 +7,10 @@ export class ExternalParticipantAddRequest {
     public email: string,
     public phone: string,
     public mobile: string,
-    public size: number
+    public size: number,
+    public privacyConfirmed: boolean = false,
+    public names: string[] = [],
+    public seatHoldToken: string | null = null
   ) {}
 }
 

@@ -10,6 +10,7 @@ import de.sambalmueslie.openevent.core.module.event.participant.db.ParticipantSt
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.error.InvalidRequestException
+import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import jakarta.inject.Singleton
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -18,6 +19,8 @@ import org.slf4j.LoggerFactory
 class ParticipantCrudService(
     private val storage: ParticipantStorage,
     private val eventStorage: EventStorage,
+    private val holdService: ParticipantHoldService,
+    private val timeProvider: TimeProvider,
     private val config: AppConfig,
 ) : BaseCrudService<Long, Participant, ParticipantChangeRequest, ParticipantChangeListener>(storage) {
 
@@ -48,30 +51,35 @@ class ParticipantCrudService(
         registration: Registration,
         account: Account,
         request: ParticipateRequest,
-        status: ParticipantStatus = ParticipantStatus.ACCEPTED
+        status: ParticipantStatus = ParticipantStatus.ACCEPTED,
+        waitingListAllowed: Boolean = true,
+        confirmation: ParticipantConfirmation? = null,
     ): ParticipateResponse {
         if (request.size <= 0) return remove(actor, registration, account)
         // a participant itself is limited to a reasonable group size, the organizer can add up to the capacity
         validate(request, if (actor.id == account.id) config.maxParticipantSize.toLong() else moderationMaxSize(registration))
         val participant = storage.findByAccount(registration, account)
         if (participant != null) {
-            return change(actor, registration, participant, request)
+            return change(actor, registration, participant, request, waitingListAllowed)
         }
         validateEventAvailableForParticipation(registration)
         val participants = storage.get(registration)
 
-        val availableSpace = registration.maxGuestAmount
-        val usedSpace = participants.filter { it.status == ParticipantStatus.ACCEPTED }
+        val placesHeld = confirmation?.placesHeld ?: false
+        val availableSpace = if (placesHeld) registration.maxGuestAmount.toLong() else getAvailableSpace(registration)
+        val usedSpace = participants.filter { it.status == ParticipantStatus.ACCEPTED && !(placesHeld && it.waitingList) }
             .sumOf { it.size }
         val remainingSpace = availableSpace - usedSpace
         val waitingList = remainingSpace < 0 || request.size > remainingSpace
+        if (waitingList && !waitingListAllowed) throw InvalidRequestException("No places left")
 
         val changeRequest = ParticipantChangeRequest(
             request.size,
             request.note,
             status,
             participants.size,
-            waitingList
+            waitingList,
+            confirmation?.privacyConfirmed ?: timeProvider.now().takeIf { request.privacyConfirmed && actor.id == account.id }
         )
 
         val result = storage.create(changeRequest, account, registration)
@@ -81,6 +89,21 @@ class ParticipantCrudService(
         return getResponse(registration, status, true, result)
     }
 
+
+    fun issue(actor: Account, registration: Registration, account: Account, amount: Int): ParticipateResponse {
+        validateEventAvailableForParticipation(registration)
+        val existing = storage.findByAccount(registration, account)
+        if (existing?.waitingList == true) throw InvalidRequestException("Contact is on the waiting list")
+        val size = amount + (existing?.takeIf { it.status == ParticipantStatus.ACCEPTED }?.size ?: 0L)
+        val request = ParticipateRequest(size, existing?.note.orEmpty())
+        validate(request, moderationMaxSize(registration))
+
+        val changeRequest = ParticipantChangeRequest(size, request.note, ParticipantStatus.ACCEPTED, existing?.rank ?: storage.get(registration).size, false)
+        if (existing != null) return getResponse(registration, ParticipateStatus.ACCEPTED, false, storage.update(existing.id, changeRequest))
+        val result = storage.create(changeRequest, account, registration)
+        notifyCreated(actor, result)
+        return getResponse(registration, ParticipateStatus.ACCEPTED, true, result)
+    }
 
     fun remove(actor: Account, registration: Registration, account: Account): ParticipateResponse {
         val participants = storage.get(registration)
@@ -99,19 +122,21 @@ class ParticipantCrudService(
         actor: Account,
         registration: Registration,
         participantId: Long,
-        request: ParticipateRequest
+        request: ParticipateRequest,
+        waitingListAllowed: Boolean = true,
     ): ParticipateResponse {
         val status = ParticipateStatus.DECLINED
         val participant = findInRegistration(registration, participantId) ?: return getResponse(registration, status, false)
         validate(request, moderationMaxSize(registration))
-        return change(actor, registration, participant, request)
+        return change(actor, registration, participant, request, waitingListAllowed)
     }
 
     private fun change(
         actor: Account,
         registration: Registration,
         participant: Participant,
-        request: ParticipateRequest
+        request: ParticipateRequest,
+        waitingListAllowed: Boolean,
     ): ParticipateResponse {
 
         val sizeChanged = participant.size != request.size
@@ -126,15 +151,17 @@ class ParticipantCrudService(
 
         val participants = storage.get(registration)
 
-        val availableSpace = registration.maxGuestAmount
+        val availableSpace = getAvailableSpace(registration)
         val usedSpace = participants.filter { it.status == ParticipantStatus.ACCEPTED }
             .filter { it.id != participant.id }
             .sumOf { it.size }
         val remainingSpace = availableSpace - usedSpace
-        if (remainingSpace >= request.size) {
+        val keepsPlace = !participant.waitingList && request.size < participant.size
+        if (keepsPlace || remainingSpace >= request.size) {
             waitingList = false
             rank = participant.rank
         }
+        if (waitingList && !participant.waitingList && !waitingListAllowed) throw InvalidRequestException("No places left")
 
         val status = if (waitingList) ParticipateStatus.WAITING_LIST else ParticipateStatus.ACCEPTED
 
@@ -160,6 +187,8 @@ class ParticipantCrudService(
         return ParticipateResponse(registration, participant, result, status, false)
     }
 
+    private fun getAvailableSpace(registration: Registration) = registration.maxGuestAmount - holdService.getHeldPlaces(registration)
+
     private fun moderationMaxSize(registration: Registration) = maxOf(registration.maxGuestAmount, config.maxParticipantSize).toLong()
 
     private fun validate(request: ParticipateRequest, maxSize: Long) {
@@ -177,18 +206,18 @@ class ParticipantCrudService(
     }
 
     private fun updateWaitList(actor: Account, registration: Registration): List<Participant> {
-        val availableSpace = registration.maxGuestAmount
-        var remainingSpace = availableSpace.toLong()
+        val heldPlaces = holdService.getHeldPlaces(registration)
+        var remainingSpace = registration.maxGuestAmount.toLong()
 
         val acceptedParticipants = storage.get(registration)
             .filter { it.status == ParticipantStatus.ACCEPTED }
-            .sortedBy { it.rank }
+            .sortedWith(compareBy({ it.waitingList }, { it.rank }))
 
         val participantList = mutableListOf<Participant>()
         val waitList = mutableListOf<Participant>()
 
         acceptedParticipants.forEach { p ->
-            val suitable = remainingSpace >= p.size
+            val suitable = remainingSpace - (if (p.waitingList) heldPlaces else 0) >= p.size
             if (suitable) {
                 remainingSpace -= p.size
                 participantList.add(p)

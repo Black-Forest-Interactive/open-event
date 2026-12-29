@@ -1,5 +1,6 @@
 package de.sambalmueslie.openevent.gateway.backoffice.site
 
+import de.sambalmueslie.openevent.common.PatchRequest
 import de.sambalmueslie.openevent.core.base.permission.api.PermissionSetChangeRequest
 import de.sambalmueslie.openevent.core.module.site.api.SiteChangeRequest
 import de.sambalmueslie.openevent.core.module.site.room.api.RoomChangeRequest
@@ -33,6 +34,15 @@ class SiteController(private val service: SiteGuardService) {
 
     @Delete("/{id}")
     fun delete(auth: Authentication, id: Long) = service.delete(auth, id)
+
+    @Get("/{id}/group")
+    fun getGroups(auth: Authentication, id: Long) = service.getGroups(auth, id)
+
+    @Put("/{id}/group/{groupId}")
+    fun assignGroup(auth: Authentication, id: Long, groupId: Long, @Body value: PatchRequest<Boolean>) = service.assignGroup(auth, id, groupId, value.value)
+
+    @Delete("/{id}/group/{groupId}")
+    fun revokeGroup(auth: Authentication, id: Long, groupId: Long) = service.revokeGroup(auth, id, groupId)
 
     @Get("/{id}/room")
     fun getRooms(auth: Authentication, id: Long) = service.getRooms(auth, id)

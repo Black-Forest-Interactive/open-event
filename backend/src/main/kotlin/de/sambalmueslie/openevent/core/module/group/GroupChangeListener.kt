@@ -10,6 +10,10 @@ interface GroupChangeListener : BusinessObjectChangeListener<Long, Group> {
         // intentionally left empty
     }
 
+    fun handleSiteChanged(group: Group) {
+        // intentionally left empty
+    }
+
     fun announcementAdded(actor: Account, group: Group, announcement: Announcement) {
         // intentionally left empty
     }

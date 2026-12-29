@@ -6,7 +6,7 @@
     }
     <div class="text-xs font-normal text-on-surface-variant">{{ 'registration.free' | translate }}</div>
 </div>
-<button (click)="participate.emit()" [disabled]="reloading()" matButton="filled" type="button">
+<button (click)="participate.emit()" [disabled]="reloading() || soldOut()" matButton="filled" type="button">
     <mat-icon>confirmation_number</mat-icon>
-    {{ (remaining() > 0 ? 'registration.action.participate' : 'registration.action.joinWaitlist') | translate }}
+    {{ actionKey() | translate }}
 </button>

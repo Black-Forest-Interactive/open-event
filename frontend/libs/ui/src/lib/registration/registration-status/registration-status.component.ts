@@ -24,7 +24,7 @@ export class RegistrationStatusComponent {
   private space = computed(() => {
     const info = this.data()
     if (info) {
-      const taken = info.participants.filter((p) => !p.waitingList).reduce((sum: number, p: Participant) => sum + p.size, 0)
+      const taken = info.participants.filter((p) => !p.waitingList).reduce((sum: number, p: Participant) => sum + p.size, info.heldPlaces ?? 0)
       const available = info.registration.maxGuestAmount
       return { available, taken, remaining: available - taken }
     }

@@ -11,49 +11,6 @@
   }
 }
 
-.wizard-step {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 4px;
-  border-radius: 999px;
-  color: var(--mat-sys-on-surface-variant);
-  font-size: 14px;
-
-  b {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border: 1px solid var(--mat-sys-outline);
-    border-radius: 50%;
-    font-size: 13px;
-    font-weight: 500;
-  }
-
-  &.is-done {
-    cursor: pointer;
-
-    b {
-      border-color: transparent;
-      background: var(--mat-sys-surface-container);
-      color: var(--mat-sys-on-surface);
-    }
-  }
-
-  &[aria-current] {
-    color: var(--mat-sys-on-surface);
-    font-weight: 500;
-
-    b {
-      border-color: transparent;
-      background: var(--mat-sys-on-surface);
-      color: var(--mat-sys-surface-container-lowest);
-    }
-  }
-}
-
 .summary-row {
   display: grid;
   grid-template-columns: 170px minmax(0, 1fr) auto;

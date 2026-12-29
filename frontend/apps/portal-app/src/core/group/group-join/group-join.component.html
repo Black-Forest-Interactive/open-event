@@ -9,7 +9,7 @@
     </div>
     <button (click)="withdraw()" [disabled]="submitting()" matButton="outlined" type="button">{{ 'group.action.withdraw' | translate }}</button>
 } @else if (!info().canJoin) {
-    <p class="text-sm text-on-surface-variant">{{ 'group.join.' + info().availability | translate }}</p>
+    <p class="text-sm text-on-surface-variant">{{ scope() + '.join.' + info().availability | translate }}</p>
 } @else {
     <div class="flex flex-col gap-3 text-sm text-on-surface-variant">
         <p class="text-[13px] leading-[18px]">{{ 'group.join.hint' | translate }}</p>
@@ -22,7 +22,7 @@
         <mat-slide-toggle (change)="shareBirthday.set($event.checked)" [checked]="shareBirthday()">{{ 'group.sharing.birthday' | translate }}</mat-slide-toggle>
         <button (click)="join()" [disabled]="submitting()" matButton="filled" type="button">
             <mat-icon>waving_hand</mat-icon>
-            {{ 'group.action.join' | translate }}
+            {{ (scope() === 'team' ? 'team.request' : 'group.action.join') | translate }}
         </button>
     </div>
 }

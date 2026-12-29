@@ -2,6 +2,7 @@ package de.sambalmueslie.openevent.core.module.group.search.api
 
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.api.GroupType
+import de.sambalmueslie.openevent.core.module.group.api.GroupVisibility
 import de.sambalmueslie.openevent.core.platform.search.api.SearchRequest
 import java.time.DayOfWeek
 
@@ -19,5 +20,5 @@ data class GroupSearchRequest(
     val properties: List<GroupPropertyFilter> = emptyList(),
     val ownGroups: Boolean = false,
     val openOnly: Boolean = false,
-    val restrictToVisible: Boolean = false,
+    val visibility: GroupVisibility? = null,
 ) : SearchRequest

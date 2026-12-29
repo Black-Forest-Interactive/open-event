@@ -16,7 +16,7 @@
         </mat-menu>
     </div>
 } @else {
-    <h2>{{ 'registration.free' | translate }}</h2>
+    <h2>{{ (ticketsEnabled() ? 'ticket.free' : 'registration.free') | translate }}</h2>
 }
 <lib-registration-status [data]="registration()"></lib-registration-status>
 
@@ -30,27 +30,48 @@
             {{ 'registration.youAreRegistered' | translate }}
         }
     </div>
+    @if (ticketsEnabled() && !participant.waitingList) {
+        <a [routerLink]="'/event/tickets/' + event().id" class="w-full mt-3" data-testid="event-tickets" matButton="filled">
+            <mat-icon>confirmation_number</mat-icon>
+            {{ 'ticket.own.title' | translate }}
+        </a>
+    }
     @if (!readOnly()) {
         <div class="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-2 mt-3">
             <button (click)="edit.emit()" [disabled]="reloading()" matButton="tonal" type="button">
                 <mat-icon>manage_accounts</mat-icon>
                 {{ 'registration.action.edit' | translate }}
             </button>
-            <button (click)="cancelParticipation.emit()" [disabled]="reloading()" matButton="tonal" type="button">
-                <mat-icon>person_remove</mat-icon>
-                {{ 'registration.action.cancel' | translate }}
-            </button>
+            @if (cancelable()) {
+                <button (click)="cancelParticipation.emit()" [disabled]="reloading()" matButton="tonal" type="button">
+                    <mat-icon>person_remove</mat-icon>
+                    {{ 'registration.action.cancel' | translate }}
+                </button>
+            }
         </div>
     }
 } @else if (!canEdit() && !readOnly()) {
-    <button (click)="participate.emit()" [disabled]="reloading()" class="!hidden md:!inline-flex w-full mt-3" matButton="filled" type="button">
+    <button (click)="participate.emit()" [disabled]="reloading() || soldOut()" class="!hidden md:!inline-flex w-full mt-3" matButton="filled" type="button">
         <mat-icon>confirmation_number</mat-icon>
-        {{ (isFull() ? 'registration.action.joinWaitlist' : 'registration.action.participate') | translate }}
+        {{ actionKey() | translate }}
     </button>
+}
+
+@if (canScan()) {
+    <a [routerLink]="'/event/admission/' + event().id" class="w-full mt-3" data-testid="event-admission" matButton="tonal">
+        <mat-icon>qr_code_scanner</mat-icon>
+        {{ 'ticket.admission.title' | translate }}
+    </a>
 }
 
 @if (canEdit()) {
     <div class="grid grid-cols-2 gap-2 mt-3">
+        @if (ticketsEnabled()) {
+            <a [routerLink]="'/event/ticket-overview/' + event().id" class="col-span-2" data-testid="event-ticket-overview" matButton="tonal">
+                <mat-icon>confirmation_number</mat-icon>
+                {{ 'ticket.overview.title' | translate }}
+            </a>
+        }
         @if (!readOnly()) {
             @if (!published()) {
                 <button (click)="publish.emit()" class="col-span-2" matButton="filled" type="button">

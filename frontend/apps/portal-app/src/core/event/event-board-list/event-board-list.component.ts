@@ -49,7 +49,7 @@ export class EventBoardListComponent {
   private toast = inject(HotToastService)
   private translate = inject(TranslateService)
 
-  readonly mapped = computed(() => this.entries().map((e) => ({ ...toEventBoardEntry(e), bookmarked: this.localBookmarks().get(e.id) ?? e.bookmarked })))
+  readonly mapped = computed(() => this.entries().map((e) => ({ ...toEventBoardEntry(e), bookmarked: this.localBookmarks().get(e.id) ?? e.bookmarked, tickets: this.getTickets(e) })))
   readonly groups = computed(() => groupEventsByPeriod(this.entries()))
   readonly listLayout = computed(() => this.layout() === 'rows' ? 'rows' as const : 'cards' as const)
 
@@ -176,6 +176,11 @@ export class EventBoardListComponent {
         this.translate.get('event.message.update.failed').subscribe(msg => this.toast.error(msg))
       }
     })
+  }
+
+  private getTickets(entry: EventSearchEntry) {
+    if (this.navView() !== 'regs' || entry.ownTickets === 0) return undefined
+    return { count: entry.ownTickets, link: `/event/tickets/${entry.id}` }
   }
 
   // ── Misc helpers ───────────────────────────────────────────────────────────

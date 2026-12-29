@@ -41,7 +41,7 @@ export class RegistrationModerationComponent {
   private accepted = computed(() => this.participants().filter((p) => !p.waitingList))
   readonly registrations = computed(() => this.accepted().length)
   readonly persons = computed(() => this.accepted().reduce((sum, p) => sum + p.size, 0))
-  readonly remaining = computed(() => Math.max(0, (this.data()?.registration.maxGuestAmount ?? 0) - this.persons()))
+  readonly remaining = computed(() => Math.max(0, (this.data()?.registration.maxGuestAmount ?? 0) - (this.data()?.heldPlaces ?? 0) - this.persons()))
 
   editParticipant(part: Participant) {
     if (this.loading() || !this.data()) return

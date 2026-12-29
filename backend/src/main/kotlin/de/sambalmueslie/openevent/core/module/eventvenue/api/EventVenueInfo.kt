@@ -13,6 +13,9 @@ data class EventVenueInfo(
     val site: Site,
     val address: Address,
     val layout: VenueLayout?,
+    val capacity: LayoutCapacity?,
     val booking: RoomBooking?,
     val bookingAdopted: Boolean,
+    val seatSelection: SeatSelection,
+    val placesBooked: Boolean,
 )

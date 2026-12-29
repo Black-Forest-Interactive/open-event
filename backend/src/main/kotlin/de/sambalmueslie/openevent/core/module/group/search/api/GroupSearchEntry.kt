@@ -34,6 +34,7 @@ data class GroupSearchEntry(
     val requests: Set<Long>,
     val availability: GroupAvailability,
     val freeSeats: Int?,
+    val siteId: Long? = null,
 )
 
 data class GroupSearchEntryProperty(

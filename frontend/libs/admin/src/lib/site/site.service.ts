@@ -11,6 +11,7 @@ import {
   RoomChangeRequest,
   Site,
   SiteChangeRequest,
+  SiteGroup,
   Venue,
   VenueAccess,
   VenueChangeRequest,
@@ -55,6 +56,18 @@ export class SiteService extends BaseService {
 
   deleteSite(id: number): Observable<Site> {
     return this.delete(`${id}`)
+  }
+
+  getSiteGroups(id: number): Observable<SiteGroup[]> {
+    return this.get(`${id}/group`)
+  }
+
+  assignSiteGroup(id: number, groupId: number, visibleForAll: boolean): Observable<SiteGroup[]> {
+    return this.put(`${id}/group/${groupId}`, { value: visibleForAll })
+  }
+
+  revokeSiteGroup(id: number, groupId: number): Observable<SiteGroup[]> {
+    return this.delete(`${id}/group/${groupId}`)
   }
 
   getRooms(id: number): Observable<Room[]> {

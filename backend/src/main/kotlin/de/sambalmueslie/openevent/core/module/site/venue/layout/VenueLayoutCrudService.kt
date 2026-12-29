@@ -17,6 +17,7 @@ class VenueLayoutCrudService(
         private const val MAX_LENGTH = 255
         private val OPACITY = 0..100
         private val ROTATION = 0..359
+        private val STAGE_SIZE = 1..5000
     }
 
     fun get(venue: Venue): List<VenueLayout> {
@@ -44,7 +45,7 @@ class VenueLayoutCrudService(
     fun copy(actor: Account, venue: Venue, layout: VenueLayout, request: VenueLayoutCopyRequest): VenueLayout {
         val blocks = storage.getBlocks(layout).map { block ->
             val seats = block.seats.map { VenueLayoutSeatChangeRequest(null, it.rowLabel, it.seatNumber, it.type, it.posX, it.posY) }
-            VenueLayoutBlockChangeRequest(null, block.type, block.name, block.capacity, block.accessible, block.posX, block.posY, block.rotation, seats)
+            VenueLayoutBlockChangeRequest(null, block.type, block.name, block.capacity, block.accessible, block.posX, block.posY, block.rotation, seats, block.width, block.height)
         }
         return create(actor, venue, VenueLayoutChangeRequest(request.name, layout.floorUrl, layout.floorOpacity, layout.floorScale, layout.floorX, layout.floorY, blocks))
     }
@@ -70,6 +71,7 @@ class VenueLayoutCrudService(
     private fun validateBlock(block: VenueLayoutBlockChangeRequest) {
         validateName(block.name)
         if (block.rotation !in ROTATION) throw InvalidRequestException("Rotation must be between 0 and 359")
+        if (block.type != VenueLayoutBlockType.STAGE && (block.width != null || block.height != null)) throw InvalidRequestException("Only a stage has a size")
         when (block.type) {
             VenueLayoutBlockType.STANDING -> {
                 if (block.capacity == null || block.capacity < 0) throw InvalidRequestException("Standing block needs a capacity")
@@ -78,6 +80,11 @@ class VenueLayoutCrudService(
 
             VenueLayoutBlockType.SEATED -> {
                 if (block.capacity != null) throw InvalidRequestException("Capacity of a seated block results from its seats")
+            }
+
+            VenueLayoutBlockType.STAGE -> {
+                if (listOf(block.width, block.height).any { it == null || it !in STAGE_SIZE }) throw InvalidRequestException("Stage needs a width and height between ${STAGE_SIZE.first} and ${STAGE_SIZE.last}")
+                if (block.capacity != null || block.seats.isNotEmpty()) throw InvalidRequestException("Stage cannot have places")
             }
         }
         block.seats.forEach {

@@ -14,6 +14,9 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner'
 export class EventActionComponent {
   processing = input(false)
   status = input.required<string>()
+  actionKey = input('registration.action.participate')
+  icon = input('person_add')
+  disabled = input(false)
 
   readonly participationPossible = computed(() => this.status() !== 'UNCONFIRMED' && !this.processing())
 

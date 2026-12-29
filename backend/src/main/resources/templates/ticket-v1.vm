@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <title>$esc.xml($title)</title>
+    <style type="text/css">
+        @page { size: A4 portrait; margin: 18mm; }
+        body { font-family: 'Liberation Sans', sans-serif; font-size: 11pt; line-height: 1.4; color: #26262a; margin: 0; }
+        .page { page-break-after: always; }
+        .last { page-break-after: auto; }
+        .ticket { width: 174mm; border: 1pt solid #d0d0cb; border-collapse: collapse; }
+        .qr { width: 66mm; padding: 6mm; text-align: center; vertical-align: top; border-right: 1.5pt dashed #d0d0cb; }
+        .qr img { width: 54mm; height: 54mm; }
+        .code { font-size: 10pt; margin-top: 2mm; }
+        .info { padding: 8mm 7mm; vertical-align: top; }
+        .number { font-size: 10pt; color: #5f5f5a; }
+        h1 { font-size: 19pt; line-height: 1.2; margin: 1mm 0 6mm 0; word-wrap: break-word; }
+        .label { font-size: 9pt; color: #5f5f5a; }
+        .value { font-weight: bold; margin-bottom: 3mm; word-wrap: break-word; }
+        .hint { margin-top: 5mm; font-size: 10pt; color: #5f5f5a; }
+    </style>
+</head>
+<body>
+#foreach($ticket in $tickets)
+<div class="page#if(!$foreach.hasNext) last#end">
+    <table class="ticket" cellspacing="0" cellpadding="0">
+        <tr>
+            <td class="qr">
+                <img src="data:image/png;base64,$ticket.qrCode" alt=""/>
+                <div class="code">$esc.xml($ticket.code)</div>
+            </td>
+            <td class="info">
+                <div class="number">$esc.xml($ticket.title)</div>
+                <h1>$esc.xml($title)</h1>
+                <div class="label">Wann</div>
+                <div class="value">$esc.xml($date)</div>
+                #if($admission != "")
+                <div class="label">Einlass ab</div>
+                <div class="value">$esc.xml($admission)</div>
+                #end
+                #if($place != "")
+                <div class="label">Wo</div>
+                <div class="value">$esc.xml($place)</div>
+                #end
+                #if($ticket.name != "")
+                <div class="label">Name</div>
+                <div class="value">$esc.xml($ticket.name)</div>
+                #end
+                #if($ticket.place != "")
+                <div class="label">Platz</div>
+                <div class="value">$esc.xml($ticket.place)</div>
+                #end
+            </td>
+        </tr>
+    </table>
+    <div class="hint">Zeig den QR-Code am Einlass auf dem Handy oder ausgedruckt. Er gilt für eine Person.</div>
+</div>
+#end
+</body>
+</html>

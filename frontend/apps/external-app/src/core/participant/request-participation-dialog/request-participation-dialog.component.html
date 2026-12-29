@@ -31,7 +31,13 @@
 
             <mat-form-field class="dense-1 w-full">
                 <mat-label>{{ "registration.peopleAmount" | translate }}</mat-label>
-                <input formControlName="size" matInput min="1" required type="number" autocomplete="off">
+                <input [attr.max]="limit" formControlName="size" matInput min="1" required type="number" autocomplete="off">
+                @if (limit) {
+                    <mat-hint>{{ (limit === 1 ? 'registration.limit.one' : 'registration.limit.more') | translate: { count: limit } }}</mat-hint>
+                }
+                @if (limit) {
+                    <mat-error>{{ (limit === 1 ? 'registration.limit.one' : 'registration.limit.more') | translate: { count: limit } }}</mat-error>
+                }
             </mat-form-field>
         </div>
     </form>

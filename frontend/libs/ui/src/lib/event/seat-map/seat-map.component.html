@@ -1,0 +1,52 @@
+@if (blocks().length > 1) {
+    <div [attr.aria-label]="'ticket.place.block' | translate" class="flex flex-wrap gap-2 mb-3" role="group">
+        @for (block of blocks(); track block.id) {
+            <button (click)="blockId.set(block.id)" [attr.aria-pressed]="blockId() === block.id" class="choice-chip" type="button">
+                {{ block.name }}
+                @if (block.accessible) {
+                    <mat-icon [attr.aria-label]="'ticket.place.accessible' | translate" aria-hidden="false" role="img" style="font-size: 16px; width: 16px; height: 16px">accessible</mat-icon>
+                }
+            </button>
+        }
+    </div>
+}
+<div class="overflow-x-auto pt-1 pb-2" data-testid="seat-map">
+    <div class="w-max min-w-full">
+        <div class="mx-auto mb-3.5 grid place-items-center max-w-[420px] h-[30px] rounded-b-[40px] text-white text-[11px] uppercase tracking-widest" style="background: var(--ev-bar)">{{ 'ticket.place.front' | translate }}</div>
+        <div class="flex flex-col items-center gap-[5px]">
+            @for (row of rows(); track row.label) {
+                <div [attr.aria-label]="'ticket.place.row' | translate: { row: row.label }" class="flex items-center gap-[5px]" role="group">
+                    @if (rowsSelectable()) {
+                        <button (click)="toggleRow(row)" [attr.aria-label]="'ticket.reservation.row' | translate: { row: row.label }" [title]="'ticket.reservation.row' | translate: { row: row.label }" class="grid flex-none place-items-center w-6 h-[26px] rounded text-[11px] font-medium text-on-surface cursor-pointer hover:bg-surface-container-highest" type="button">{{ row.label }}</button>
+                    } @else {
+                        <span aria-hidden="true" class="w-6 text-center text-[11px]">{{ row.label }}</span>
+                    }
+                    @for (seat of row.seats; track seat.id) {
+                        @if (owners().get(seat.id); as owner) {
+                            <button (click)="toggled.emit(seat.id)" [attr.aria-label]="seat.name + ', ' + owner.name" [attr.aria-pressed]="owner.active" [style.background]="owner.background" [style.border-color]="owner.color" [style.color]="owner.color" [title]="seat.name + ' (' + owner.name + ')'" class="grid flex-none place-items-center size-[26px] rounded-t-lg rounded-b-[5px] border-[1.5px] text-xs font-bold cursor-pointer" type="button">{{ owner.letter }}</button>
+                        } @else {
+                            <button (click)="toggled.emit(seat.id)" [attr.aria-label]="seat.name + ', ' + ('ticket.place.mark.' + seat.mark | translate)" [attr.aria-pressed]="seat.mark === 'mine'" [class]="colors[seat.mark]" [disabled]="!isSelectable(seat.mark)" [title]="seat.name + ' (' + ('ticket.place.mark.' + seat.mark | translate) + ')'" class="grid flex-none place-items-center size-[26px] rounded-t-lg rounded-b-[5px] border-[1.5px] enabled:cursor-pointer enabled:hover:border-on-surface" type="button">
+                                @if (icons[seat.mark]; as icon) {
+                                    <mat-icon style="font-size: 16px; width: 16px; height: 16px">{{ icon }}</mat-icon>
+                                }
+                            </button>
+                        }
+                    }
+                    <span aria-hidden="true" class="w-6 text-center text-[11px]">{{ row.label }}</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div class="flex flex-wrap gap-x-4 gap-y-1.5 mt-2 text-xs">
+    @for (mark of legend(); track mark) {
+        <span class="inline-flex items-center gap-1.5">
+            <span [class]="colors[mark]" aria-hidden="true" class="grid place-items-center size-4 rounded-t-[5px] rounded-b-[3px] border-[1.5px]">
+                @if (icons[mark]; as icon) {
+                    <mat-icon style="font-size: 11px; width: 11px; height: 11px">{{ icon }}</mat-icon>
+                }
+            </span>
+            {{ 'ticket.place.mark.' + mark | translate }}
+        </span>
+    }
+</div>

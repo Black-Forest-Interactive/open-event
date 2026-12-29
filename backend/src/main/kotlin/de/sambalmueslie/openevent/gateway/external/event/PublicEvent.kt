@@ -29,6 +29,10 @@ data class PublicEvent(
     val amountAccepted: Int,
     val amountOnWaitingList: Int,
     val remainingSpace: Int,
+    val maxPerRegistration: Int?,
+    val ticketsEnabled: Boolean,
+    val waitingListAllowed: Boolean,
+    val admissionMinutes: Int?,
 
     // categories
     val categories: Set<String>,

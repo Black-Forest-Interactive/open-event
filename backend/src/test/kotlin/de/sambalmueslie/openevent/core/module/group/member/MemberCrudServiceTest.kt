@@ -31,7 +31,7 @@ class MemberCrudServiceTest {
     private val permissionService = mockk<GroupPermissionService> {
         every { syncAfter(any(), any<() -> Any?>()) } answers { secondArg<() -> Any?>().invoke() }
     }
-    private val service = MemberCrudService(storage, addressService, mockk(), permissionService).also { it.register(listener) }
+    private val service = MemberCrudService(storage, addressService, mockk(), permissionService, mockk { every { canManageMembers(any(), any()) } returns false }).also { it.register(listener) }
 
     private val group = Group(1, GroupType.TEAM, "title", "", "", GroupStatus.ACTIVE, 5)
     private val moderator = account(10)

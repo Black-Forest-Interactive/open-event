@@ -1,4 +1,5 @@
 import { EventVenueChangeRequest, EventVenueInfo, EventVenueOption, LocationChangeRequest } from '@open-event/core'
+import { getSeatSelection, SeatSelectionValue } from '../event-change-registration/seat-selection.model'
 
 export type AddressMode = 'saved' | 'new' | 'venue'
 
@@ -21,15 +22,15 @@ export function toLocationChangeRequest(value: EventLocationValue): LocationChan
   return new LocationChangeRequest(address.street, address.streetNumber, address.zip, address.city, address.country, address.additionalInfo, 0.0, 0.0, -1)
 }
 
-export function toEventVenueChangeRequest(value: EventLocationValue): EventVenueChangeRequest | null {
+export function toEventVenueChangeRequest(value: EventLocationValue, registration: SeatSelectionValue): EventVenueChangeRequest | null {
   const venue = getVenue(value)
-  return venue ? new EventVenueChangeRequest(venue.venue.id, value.layoutId, value.groupId ?? getDefaultGroupId(venue)) : null
+  return venue ? new EventVenueChangeRequest(venue.venue.id, value.layoutId, value.groupId ?? getDefaultGroupId(venue), getSeatSelection(value, registration)) : null
 }
 
 export function mergeVenueOptions(options: EventVenueOption[], assigned: EventVenueInfo | null | undefined): EventVenueOption[] {
   if (!assigned || options.some((o) => o.venue.id === assigned.venue.id)) return options
-  const { venue, room, site, address, layout } = assigned
-  return [{ venue, room, site, address, layouts: layout ? [layout] : [], groups: [] }, ...options]
+  const { venue, room, site, address, layout, capacity } = assigned
+  return [{ venue, room, site, address, layouts: layout ? [layout] : [], capacities: capacity ? [capacity] : [], groups: [] }, ...options]
 }
 
 export function getDefaultLayoutId(option: EventVenueOption): number | null {
@@ -44,6 +45,6 @@ function getDefaultGroupId(option: EventVenueOption): number | null {
   return option.groups.length === 1 ? option.groups[0].id : null
 }
 
-function getVenue(value: EventLocationValue): EventVenueOption | null {
+export function getVenue(value: EventLocationValue): EventVenueOption | null {
   return value.addressMode === 'venue' ? value.venue : null
 }

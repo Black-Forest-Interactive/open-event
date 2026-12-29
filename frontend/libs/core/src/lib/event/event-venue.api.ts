@@ -4,6 +4,14 @@ import { Group } from '../group'
 import { Room, RoomBookingStatus, Site, Venue, VenueLayout } from '../site'
 import { Event, EventChangeRequest } from './event.api'
 
+export type SeatSelection = 'OFF' | 'OPTIONAL' | 'REQUIRED'
+
+export interface LayoutCapacity {
+  layoutId: number
+  seats: number
+  standing: number
+}
+
 export interface EventVenueBooking {
   id: number
   groupId: number
@@ -19,8 +27,11 @@ export interface EventVenueInfo {
   site: Site
   address: Address
   layout: VenueLayout | null
+  capacity: LayoutCapacity | null
   booking: EventVenueBooking | null
   bookingAdopted: boolean
+  seatSelection: SeatSelection
+  placesBooked: boolean
 }
 
 export interface EventVenueAvailability {
@@ -33,6 +44,7 @@ export interface EventVenueOption {
   site: Site
   address: Address
   layouts: VenueLayout[]
+  capacities: LayoutCapacity[]
   groups: Group[]
 }
 
@@ -40,7 +52,8 @@ export class EventVenueChangeRequest {
   constructor(
     public venueId: number,
     public layoutId: number | null,
-    public groupId: number | null
+    public groupId: number | null,
+    public seatSelection: SeatSelection
   ) {}
 }
 

@@ -6,5 +6,8 @@ data class ExternalParticipantAddRequest(
     val email: String,
     val phone: String,
     val mobile: String,
-    val size: Long
+    val size: Long,
+    val privacyConfirmed: Boolean = false,
+    val names: List<String> = emptyList(),
+    val seatHoldToken: String? = null,
 )

@@ -11,6 +11,7 @@ class ExternalSettingsService(
 ) {
 
     fun getTitle() = TextResponse(settingsService.getTitle())
+    fun getTerms() = TextResponse(settingsService.getTerms())
     fun getPortalUrl() = UrlResponse(settingsService.getPortalUrl())
 
 }

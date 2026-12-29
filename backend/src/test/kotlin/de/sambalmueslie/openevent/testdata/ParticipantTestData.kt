@@ -8,6 +8,7 @@ import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateR
  */
 object ParticipantTestData {
 
-    fun participateRequest(size: Long = 2, note: String = "note") = ParticipateRequest(size, note)
+    fun participateRequest(size: Long = 2, note: String = "note", privacyConfirmed: Boolean = true, names: List<String> = emptyList()) =
+        ParticipateRequest(size, note, privacyConfirmed, names)
 
 }

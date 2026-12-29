@@ -30,7 +30,9 @@
     "bookmarkAdd": "Merken",
     "bookmarkRemove": "Von der Merkliste entfernen",
     "login": "Anmelden",
-    "language": "Sprache wählen"
+    "language": "Sprache wählen",
+    "decrease": "Verringern",
+    "increase": "Erhöhen"
   },
   "event": {
     "type": "Veranstaltung",
@@ -138,6 +140,10 @@
     },
     "bookbar": {
       "registered": "Angemeldet"
+    },
+    "limit": {
+      "one": "Höchstens 1 Ticket je Anmeldung.",
+      "more": "Höchstens {{count}} Tickets je Anmeldung."
     }
   },
   "account": {
@@ -186,5 +192,132 @@
       "title": "Dieser Link ist nicht gültig",
       "text": "Die Anfrage gibt es nicht mehr oder du verwaltest den Raum nicht mehr."
     }
+  },
+  "ticket": {
+    "title": "Welche Tickets möchtest du zurückgeben?",
+    "hint": "Die Plätze werden sofort für andere frei.",
+    "unnamed": "Ohne Namen",
+    "closed": "Diese Tickets können nicht mehr zurückgegeben werden.",
+    "empty": "Zu dieser Anmeldung gibt es keine gültigen Tickets.",
+    "failed": "Das hat nicht geklappt. Vielleicht wurden die Tickets schon zurückgegeben.",
+    "action": {
+      "all": "Alle zurückgeben",
+      "one": "1 Ticket zurückgeben",
+      "more": "{{count}} Tickets zurückgeben",
+      "none": "Tickets zurückgeben"
+    },
+    "returned": {
+      "one": "1 Ticket zurückgegeben",
+      "more": "{{count}} Tickets zurückgegeben",
+      "remaining": "Die übrigen Tickets bleiben gültig.",
+      "none": "Du bist nicht mehr angemeldet."
+    },
+    "unavailable": {
+      "title": "Dieser Link ist nicht gültig",
+      "text": "Die Anmeldung gibt es nicht mehr. Vielleicht hast du alle Tickets schon zurückgegeben."
+    },
+    "booking": {
+      "title": "Tickets buchen",
+      "step": {
+        "select": "Auswahl",
+        "data": "Daten",
+        "confirm": "Bestätigen"
+      },
+      "count": "Anzahl Tickets",
+      "selection": "Deine Auswahl",
+      "tickets": "Tickets",
+      "amount": "{{count}} × kostenlos",
+      "place": "Platz",
+      "freeSeating": "Freie Platzwahl vor Ort",
+      "free": "Du bekommst Tickets ohne festen Platz. Die Plätze sind vor Ort frei wählbar.",
+      "freeFrom": "Du bekommst Tickets ohne festen Platz. Einlass ab {{time}}, die Plätze sind dann frei wählbar.",
+      "noPlaces": "Dafür sind nicht genug Plätze frei. Eine Warteliste gibt es nicht.",
+      "waitingHint": "Für die Warteliste anmelden, da nicht genug Plätze frei sind.",
+      "waiting": "Du kommst auf die Warteliste. Sobald du nachrückst, schicken wir dir deine Tickets.",
+      "contact": "Deine Daten",
+      "phone": "Telefon (optional)",
+      "mail": "An diese Adresse schicken wir erst eine Bestätigung und danach die Tickets.",
+      "names": {
+        "title": "Wer kommt mit?",
+        "hint": "Jedes Ticket bekommt einen Namen. So klappt der Einlass schneller.",
+        "label": "Name für Ticket {{number}}"
+      },
+      "invalid": {
+        "name": "Bitte einen Namen angeben",
+        "email": "Bitte eine gültige Mailadresse angeben",
+        "phone": "Bitte eine gültige Telefonnummer angeben"
+      },
+      "privacy": {
+        "label": "Ich habe die Datenschutzhinweise gelesen.",
+        "hint": "Meine Daten werden nur für die Organisation dieses Events genutzt.",
+        "link": "Datenschutzhinweise öffnen"
+      },
+      "submit": "Tickets anfordern",
+      "joinWaitlist": "Auf die Warteliste",
+      "toEvent": "Zur Veranstaltung",
+      "sent": {
+        "title": "Bitte bestätige deine Anmeldung",
+        "text": "Wir haben eine Mail mit Link und Code an {{email}} geschickt.",
+        "held": "Deine Plätze sind 30 Minuten für dich gehalten. Danach werden sie wieder frei.",
+        "waiting": "Der Link gilt 30 Minuten. Erst nach der Bestätigung stehst du auf der Warteliste.",
+        "missing": "Keine Mail bekommen? Schau im Spam-Ordner nach. Nach 10 Minuten kannst du die Tickets noch einmal anfordern."
+      },
+      "accepted": {
+        "title": "Du bist dabei.",
+        "text": "Die Tickets schicken wir dir per Mail. Zeig am Einlass einfach den QR-Code.",
+        "waiting": "Du stehst auf der Warteliste. Sobald du nachrückst, schicken wir dir deine Tickets per Mail.",
+        "failed": "Das hat nicht geklappt. Vielleicht stimmt der Code nicht, die 30 Minuten sind vorbei oder du bist schon angemeldet."
+      },
+      "failed": "Die Buchung hat nicht geklappt. Bitte prüfe die Anzahl und deine Daten.",
+      "unavailable": "Für diese Veranstaltung gibt es keine Tickets"
+    },
+    "admission": "Einlass ab {{time}}",
+    "place": {
+      "block": "Block",
+      "accessible": "Barrierefrei erreichbar",
+      "front": "Vorne",
+      "row": "Reihe {{row}}",
+      "none": "noch keiner",
+      "progress": "{{selected}} von {{count}} gewählt",
+      "hold": "Noch {{time}} für dich reserviert. Danach werden die Plätze wieder frei.",
+      "mode": {
+        "SEAT": "Platz wählen",
+        "FREE": "Freie Platzwahl",
+        "STANDING": "Stehplatz"
+      },
+      "mark": {
+        "free": "frei",
+        "mine": "deine Wahl",
+        "taken": "vergeben",
+        "reserved": "vorreserviert",
+        "usher": "Ordner",
+        "wheelchair": "Rollstuhl",
+        "blocked": "gesperrt"
+      },
+      "standingCount": "{{count}} × Stehplatz, {{name}}",
+      "standingFree": "{{free}} von {{capacity}} frei",
+      "standingHint": "Ohne feste Platznummer",
+      "standingAccessible": "Ohne feste Platznummer · stufenlos erreichbar",
+      "tooFewStanding": "Hier sind nicht mehr genug Stehplätze für deine Tickets frei.",
+      "tooFewSeats": "So viele Sitzplätze sind nicht mehr frei. Wähle weniger Tickets oder eine andere Art von Platz.",
+      "message": {
+        "seatTaken": "Platz {{names}} wurde gerade vergeben. Bitte wähle einen anderen.",
+        "seatsTaken": "Die Plätze {{names}} wurden gerade vergeben. Bitte wähle andere.",
+        "standingFull": "So viele Stehplätze sind hier nicht mehr frei.",
+        "expired": "Die Zeit ist abgelaufen, deine Plätze sind wieder frei. Bitte wähle noch einmal.",
+        "failed": "Die Plätze konnten nicht reserviert werden. Bitte versuche es noch einmal."
+      },
+      "own": "Dein Platz: {{name}}",
+      "type": {
+        "SEAT": "{{label}}",
+        "WHEELCHAIR": "{{label}} (Rollstuhl)",
+        "STANDING": "Stehplatz, {{label}}",
+        "FREE": "Freie Platzwahl"
+      }
+    }
+  },
+  "privacy": {
+    "title": "Datenschutz",
+    "empty": "Es sind noch keine Datenschutzhinweise hinterlegt."
   }
 }

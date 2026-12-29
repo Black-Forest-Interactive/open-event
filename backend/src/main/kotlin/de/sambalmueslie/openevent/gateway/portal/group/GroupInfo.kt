@@ -32,4 +32,7 @@ data class GroupInfo(
     val canWriteAnnouncements: Boolean,
     val canMailMembers: Boolean,
     val canChangeReferences: Boolean,
+    val canChangeChannels: Boolean,
+    val canManageMembers: Boolean,
+    val site: GroupSiteInfo?,
 )

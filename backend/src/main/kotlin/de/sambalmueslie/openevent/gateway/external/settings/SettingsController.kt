@@ -16,6 +16,9 @@ class SettingsController(
     @Get("title")
     fun getTitle() = service.getTitle()
 
+    @Get("terms")
+    fun getTerms() = service.getTerms()
+
     @Get("portal-url")
     fun getPortalUrl() = service.getPortalUrl()
 }

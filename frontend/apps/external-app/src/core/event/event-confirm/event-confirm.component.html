@@ -1,10 +1,29 @@
 <div class="flex flex-col gap-2 items-center flex-auto">
-    <lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+    <lib-loading-bar [reloading]="loading() || processing()"></lib-loading-bar>
     @if (event()) {
         <div class="flex flex-col container gap-4 content-stretch w-full px-2 sm:px-4">
             <mat-card class="flex flex-col">
                 <app-event-info [event]="event()!!" class="flex-auto"/>
             </mat-card>
+            @if (result() === 'ACCEPTED') {
+                <div class="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-tertiary-container text-on-tertiary-container text-sm" data-testid="confirm-accepted" role="status">
+                    <mat-icon class="flex-none" style="font-size: 28px; width: 28px; height: 28px">check_circle</mat-icon>
+                    <div>
+                        <strong class="block text-base">{{ 'ticket.booking.accepted.title' | translate }}</strong>
+                        {{ 'ticket.booking.accepted.text' | translate }}
+                    </div>
+                </div>
+            } @else if (result() === 'WAITING_LIST') {
+                <p class="info-box" data-testid="confirm-waiting" role="status">
+                    <mat-icon>hourglass_top</mat-icon>
+                    <span>{{ 'ticket.booking.accepted.waiting' | translate }}</span>
+                </p>
+            } @else if (result() === 'FAILED') {
+                <p class="info-box" data-testid="confirm-failed" role="alert">
+                    <mat-icon>error_outline</mat-icon>
+                    <span>{{ 'ticket.booking.accepted.failed' | translate }}</span>
+                </p>
+            }
             @if (confirmationPossible() && requireValidateCode()) {
                 <mat-card>
                     <div class="header p-4 bg-gray-100 font-medium">{{ "registration.dialog.confirm.title" | translate }}</div>

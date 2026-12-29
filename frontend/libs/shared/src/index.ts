@@ -9,6 +9,7 @@ export * from './lib/patch-request'
 export * from './lib/scroll-near-end.directive'
 export * from './lib/scroll-restore'
 export * from './lib/to-promise'
+export * from './lib/csv'
 export * from './lib/download'
 export * from './lib/ics'
 

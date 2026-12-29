@@ -30,7 +30,9 @@
     "bookmarkAdd": "Bookmark",
     "bookmarkRemove": "Remove bookmark",
     "login": "Log in",
-    "language": "Choose language"
+    "language": "Choose language",
+    "decrease": "Decrease",
+    "increase": "Increase"
   },
   "event": {
     "type": "Event",
@@ -138,6 +140,10 @@
     },
     "bookbar": {
       "registered": "Registered"
+    },
+    "limit": {
+      "one": "1 ticket per registration at most.",
+      "more": "{{count}} tickets per registration at most."
     }
   },
   "account": {
@@ -186,5 +192,132 @@
       "title": "This link is not valid",
       "text": "The request no longer exists or you no longer manage the room."
     }
+  },
+  "ticket": {
+    "title": "Which tickets do you want to return?",
+    "hint": "The places become available to others right away.",
+    "unnamed": "No name",
+    "closed": "These tickets can no longer be returned.",
+    "empty": "There are no valid tickets for this registration.",
+    "failed": "That did not work. The tickets may have been returned already.",
+    "action": {
+      "all": "Return all",
+      "one": "Return 1 ticket",
+      "more": "Return {{count}} tickets",
+      "none": "Return tickets"
+    },
+    "returned": {
+      "one": "1 ticket returned",
+      "more": "{{count}} tickets returned",
+      "remaining": "The other tickets stay valid.",
+      "none": "You are no longer registered."
+    },
+    "unavailable": {
+      "title": "This link is not valid",
+      "text": "The registration no longer exists. You may have returned all tickets already."
+    },
+    "booking": {
+      "title": "Book tickets",
+      "step": {
+        "select": "Selection",
+        "data": "Details",
+        "confirm": "Confirm"
+      },
+      "count": "Number of tickets",
+      "selection": "Your selection",
+      "tickets": "Tickets",
+      "amount": "{{count}} × free",
+      "place": "Seat",
+      "freeSeating": "Free seating on site",
+      "free": "You get tickets without a fixed seat. You can choose your seat on site.",
+      "freeFrom": "You get tickets without a fixed seat. Admission from {{time}}, then you can choose your seat.",
+      "noPlaces": "There are not enough places left. This event has no waiting list.",
+      "waitingHint": "Join the waiting list, as there are not enough places left.",
+      "waiting": "You will be on the waiting list. As soon as you move up, we send you your tickets.",
+      "contact": "Your details",
+      "phone": "Phone (optional)",
+      "mail": "We first send a confirmation to this address, then the tickets.",
+      "names": {
+        "title": "Who is coming along?",
+        "hint": "Every ticket gets a name. That speeds up admission.",
+        "label": "Name for ticket {{number}}"
+      },
+      "invalid": {
+        "name": "Please enter a name",
+        "email": "Please enter a valid email address",
+        "phone": "Please enter a valid phone number"
+      },
+      "privacy": {
+        "label": "I have read the privacy notice.",
+        "hint": "My data is only used to organize this event.",
+        "link": "Open privacy notice"
+      },
+      "submit": "Request tickets",
+      "joinWaitlist": "Join waiting list",
+      "toEvent": "Back to the event",
+      "sent": {
+        "title": "Please confirm your registration",
+        "text": "We sent an email with a link and a code to {{email}}.",
+        "held": "Your places are held for 30 minutes. After that they become available again.",
+        "waiting": "The link is valid for 30 minutes. You are only on the waiting list once you confirmed.",
+        "missing": "No email? Check your spam folder. After 10 minutes you can request the tickets again."
+      },
+      "accepted": {
+        "title": "You are in.",
+        "text": "We send you the tickets by email. Just show the QR code at the entrance.",
+        "waiting": "You are on the waiting list. As soon as you move up, we send you your tickets by email.",
+        "failed": "That did not work. The code may be wrong, the 30 minutes may be over or you are already registered."
+      },
+      "failed": "The booking did not work. Please check the number and your details.",
+      "unavailable": "There are no tickets for this event"
+    },
+    "admission": "Admission from {{time}}",
+    "place": {
+      "block": "Block",
+      "accessible": "Step-free access",
+      "front": "Front",
+      "row": "Row {{row}}",
+      "none": "none yet",
+      "progress": "{{selected}} of {{count}} selected",
+      "hold": "Reserved for you for {{time}}. After that the places are released.",
+      "mode": {
+        "SEAT": "Choose a seat",
+        "FREE": "Free seating",
+        "STANDING": "Standing"
+      },
+      "mark": {
+        "free": "free",
+        "mine": "your choice",
+        "taken": "taken",
+        "reserved": "pre-reserved",
+        "usher": "usher",
+        "wheelchair": "wheelchair",
+        "blocked": "blocked"
+      },
+      "standingCount": "{{count}} × standing, {{name}}",
+      "standingFree": "{{free}} of {{capacity}} free",
+      "standingHint": "No fixed place number",
+      "standingAccessible": "No fixed place number · step-free access",
+      "tooFewStanding": "There are not enough standing places left here for your tickets.",
+      "tooFewSeats": "That many seats are no longer free. Choose fewer tickets or another kind of place.",
+      "message": {
+        "seatTaken": "Seat {{names}} has just been taken. Please choose another one.",
+        "seatsTaken": "The seats {{names}} have just been taken. Please choose others.",
+        "standingFull": "That many standing places are no longer free here.",
+        "expired": "The time is up and your places have been released. Please choose again.",
+        "failed": "The places could not be reserved. Please try again."
+      },
+      "own": "Your place: {{name}}",
+      "type": {
+        "SEAT": "{{label}}",
+        "WHEELCHAIR": "{{label}} (wheelchair)",
+        "STANDING": "Standing, {{label}}",
+        "FREE": "Free seating"
+      }
+    }
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "empty": "There is no privacy notice yet."
   }
 }

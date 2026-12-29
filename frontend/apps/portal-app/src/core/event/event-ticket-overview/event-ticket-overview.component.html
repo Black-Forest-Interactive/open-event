@@ -1,0 +1,179 @@
+<header class="page-head">
+    <button (click)="back()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'ticket.overview.title' | translate }}</h1>
+        @if (info(); as info) {
+            <p class="truncate">{{ info.event.title }} · {{ info.event.start | date: 'mediumDate' }} · {{ info.event.start | date: 'shortTime' }}</p>
+        }
+    </div>
+    @if (allowed()) {
+        @if (admissionRunning()) {
+            <span class="hidden md:inline-flex items-center gap-2 text-[13px] font-medium"><i aria-hidden="true" class="w-2 h-2 rounded-full bg-[var(--ev-ok)]"></i>{{ 'ticket.overview.running' | translate }}</span>
+        }
+        @if (seatSelection()) {
+            <a [routerLink]="'/event/reservation/' + info()?.event?.id" class="max-md:!hidden" data-testid="overview-reservation" matButton="outlined">
+                <mat-icon>event_seat</mat-icon>
+                {{ 'ticket.reservation.action' | translate }}
+            </a>
+            <a [attr.aria-label]="'ticket.reservation.action' | translate" [routerLink]="'/event/reservation/' + info()?.event?.id" class="md:!hidden" matIconButton>
+                <mat-icon>event_seat</mat-icon>
+            </a>
+        }
+        @if (active()) {
+            <a [routerLink]="'/event/admission/' + info()?.event?.id" class="max-md:!hidden" data-testid="overview-scanner" matButton="outlined">
+                <mat-icon>qr_code_scanner</mat-icon>
+                {{ 'ticket.overview.scanner' | translate }}
+            </a>
+            <a [attr.aria-label]="'ticket.overview.scanner' | translate" [routerLink]="'/event/admission/' + info()?.event?.id" class="md:!hidden" matIconButton>
+                <mat-icon>qr_code_scanner</mat-icon>
+            </a>
+        }
+        <button (click)="reload()" [attr.aria-label]="'ticket.overview.reload' | translate" [disabled]="reloading()" [matTooltip]="'ticket.overview.reload' | translate" data-testid="overview-reload" matIconButton type="button">
+            <mat-icon>refresh</mat-icon>
+        </button>
+        <button (click)="exportCsv()" [attr.aria-label]="'ticket.overview.export' | translate" [disabled]="rows().length === 0" [matTooltip]="'ticket.overview.export' | translate" data-testid="overview-export" matIconButton type="button">
+            <mat-icon>download</mat-icon>
+        </button>
+    }
+</header>
+<lib-loading-bar [reloading]="reloading() || processing()"></lib-loading-bar>
+
+@if (failed()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'ticket.message.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'ticket.action.retry' | translate }}</button>
+        </div>
+    </div>
+} @else if (info() && !allowed()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>lock</mat-icon>
+            <h2>{{ 'ticket.overview.denied.title' | translate }}</h2>
+            <p>{{ 'ticket.overview.denied.subtitle' | translate }}</p>
+        </div>
+    </div>
+} @else if (loaded()) {
+    <div class="page-content flex flex-col gap-4 text-sm text-on-surface-variant">
+        <div class="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-2 md:gap-3">
+            <div class="panel !px-4 !py-3" data-testid="kpi-issued">
+                <span class="flex items-center gap-1.5 text-[13px]"><mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">confirmation_number</mat-icon>{{ 'ticket.overview.kpi.issued' | translate }}</span>
+                <strong class="block text-2xl md:text-[28px] md:leading-9 text-on-surface tabular-nums">{{ statistic().issued }}</strong>
+                <small class="text-xs">{{ 'ticket.overview.sub.capacity' | translate: { count: capacity() } }}</small>
+            </div>
+            <div class="panel !px-4 !py-3" data-testid="kpi-checkedIn">
+                <span class="flex items-center gap-1.5 text-[13px]"><mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">how_to_reg</mat-icon>{{ 'ticket.overview.kpi.checkedIn' | translate }}</span>
+                <strong class="block text-2xl md:text-[28px] md:leading-9 text-on-surface tabular-nums">{{ statistic().checkedIn }}</strong>
+                <small class="text-xs">{{ 'ticket.overview.sub.percentage' | translate: { value: percentage() } }}</small>
+            </div>
+            <div class="panel !px-4 !py-3" data-testid="kpi-open">
+                <span class="flex items-center gap-1.5 text-[13px]"><mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">schedule</mat-icon>{{ 'ticket.overview.kpi.open' | translate }}</span>
+                <strong class="block text-2xl md:text-[28px] md:leading-9 text-on-surface tabular-nums">{{ statistic().open }}</strong>
+                <small class="text-xs">@if (admissionTime(); as time) { {{ 'ticket.own.admission' | translate: { time: time } }} }</small>
+            </div>
+            <div class="panel !px-4 !py-3" data-testid="kpi-canceled">
+                <span class="flex items-center gap-1.5 text-[13px]"><mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">event_busy</mat-icon>{{ 'ticket.overview.kpi.canceled' | translate }}</span>
+                <strong class="block text-2xl md:text-[28px] md:leading-9 text-on-surface tabular-nums">{{ statistic().canceled }}</strong>
+                <small class="text-xs">{{ 'ticket.overview.sub.byGuest' | translate }}</small>
+            </div>
+            <div class="panel !px-4 !py-3" data-testid="kpi-revoked">
+                <span class="flex items-center gap-1.5 text-[13px]"><mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">cancel</mat-icon>{{ 'ticket.overview.kpi.revoked' | translate }}</span>
+                <strong class="block text-2xl md:text-[28px] md:leading-9 text-on-surface tabular-nums">{{ statistic().revoked }}</strong>
+                <small class="text-xs">{{ 'ticket.overview.sub.byYou' | translate }}</small>
+            </div>
+            <div class="panel !px-4 !py-3" data-testid="kpi-waiting">
+                <span class="flex items-center gap-1.5 text-[13px]"><mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">hourglass_top</mat-icon>{{ 'ticket.overview.kpi.waiting' | translate }}</span>
+                <strong class="block text-2xl md:text-[28px] md:leading-9 text-on-surface tabular-nums">{{ statistic().waiting }}</strong>
+                <small class="text-xs">{{ (settings()?.waitingList === false ? 'ticket.overview.sub.waitingOff' : 'ticket.overview.sub.waiting') | translate }}</small>
+            </div>
+        </div>
+
+        <div [class.lg:grid-cols-2]="occupancy().blocks.length > 0" class="grid gap-4 items-start">
+            @if (occupancy().blocks.length > 0) {
+                <section class="panel" data-testid="overview-blocks">
+                    <h2 class="!mb-0">{{ 'ticket.overview.blocks.title' | translate }}</h2>
+                    <p class="mb-2.5 text-[13px]">{{ 'ticket.overview.blocks.hint' | translate }}</p>
+                    <ul class="flex flex-col gap-2">
+                        @for (block of occupancy().blocks; track block.id) {
+                            <li class="grid grid-cols-[minmax(0,110px)_minmax(0,1fr)_72px] items-center gap-3">
+                                <span class="break-words text-on-surface">{{ block.name }}</span>
+                                <span aria-hidden="true" class="block h-2 rounded-full overflow-hidden bg-surface-container"><span [style.width.%]="block.percentage" class="block h-full rounded-full bg-on-surface"></span></span>
+                                <small class="text-right text-[13px] tabular-nums">{{ block.booked }} / {{ block.capacity }}</small>
+                            </li>
+                        }
+                    </ul>
+                    @if (occupancy().free > 0) {
+                        <p class="mt-2 text-[13px]">{{ (occupancy().free === 1 ? 'ticket.overview.blocks.freeOne' : 'ticket.overview.blocks.free') | translate: { count: occupancy().free } }}</p>
+                    }
+                </section>
+            }
+            <section class="panel" data-testid="overview-history">
+                <div class="flex items-baseline justify-between gap-3">
+                    <h2>{{ 'ticket.overview.history.title' | translate: { count: history().minutes } }}</h2>
+                    <small class="text-[13px]">{{ 'ticket.overview.history.shown' | translate: { count: history().shown, total: statistic().issued } }}</small>
+                </div>
+                @if (history().columns.length > 0) {
+                    <ol [attr.aria-label]="'ticket.overview.history.title' | translate: { count: history().minutes }" class="flex items-end gap-1 md:gap-2 h-[170px] pt-1.5">
+                        @for (column of history().columns; track column.start.getTime()) {
+                            <li [matTooltip]="'ticket.overview.history.column' | translate: { from: (column.start | date: 'shortTime'), to: (column.end | date: 'shortTime'), count: column.amount }" class="flex-1 max-w-20 h-full min-w-0 flex flex-col items-center justify-end gap-1 text-[11px] leading-[14px] tabular-nums" matTooltipPosition="above">
+                                <span class="font-medium text-on-surface">{{ column.amount || '' }}</span>
+                                <span [style.height.px]="column.percentage * 1.2" aria-hidden="true" class="block w-full max-w-[34px] rounded-t bg-on-surface"></span>
+                                <span>{{ column.start | date: 'HH:mm' }}</span>
+                            </li>
+                        }
+                    </ol>
+                    @if (history().earlier > 0) {
+                        <p class="mt-2 text-[13px]">{{ (history().earlier === 1 ? 'ticket.overview.history.earlierOne' : 'ticket.overview.history.earlier') | translate: { count: history().earlier } }}</p>
+                    }
+                } @else {
+                    <p>{{ 'ticket.overview.history.empty' | translate }}</p>
+                }
+            </section>
+        </div>
+
+        <section class="panel">
+            <lib-ticket-list (revoke)="revoke($event)" [disabled]="!active()" [processing]="processing()" [rows]="rows()"></lib-ticket-list>
+        </section>
+
+        <section class="panel">
+            <h2>{{ 'ticket.overview.settings' | translate }}</h2>
+            <dl class="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-x-5 gap-y-3 mt-1 mb-2">
+                <div>
+                    <dt class="text-xs">{{ 'event.form.tickets.title' | translate }}</dt>
+                    <dd class="text-on-surface">{{ 'event.form.tickets.enabled' | translate }}</dd>
+                </div>
+                @if (maxOption(); as option) {
+                    <div>
+                        <dt class="text-xs">{{ 'event.form.tickets.max.label' | translate }}</dt>
+                        <dd class="text-on-surface">{{ option.key | translate: { count: option.count } }}</dd>
+                    </div>
+                }
+                @if (admissionOption(); as option) {
+                    <div>
+                        <dt class="text-xs">{{ 'event.form.tickets.admission.label' | translate }}</dt>
+                        <dd class="text-on-surface">{{ option.key | translate: { count: option.count } }}</dd>
+                    </div>
+                }
+                @if (cancelOption(); as option) {
+                    <div>
+                        <dt class="text-xs">{{ 'event.form.tickets.cancel.label' | translate }}</dt>
+                        <dd class="text-on-surface">{{ option.key | translate: { count: option.count } }}</dd>
+                    </div>
+                }
+                <div>
+                    <dt class="text-xs">{{ 'ticket.overview.kpi.waiting' | translate }}</dt>
+                    <dd class="text-on-surface">{{ (settings()?.waitingList === false ? 'ticket.overview.waitingList.off' : 'ticket.overview.waitingList.on') | translate }}</dd>
+                </div>
+            </dl>
+            @if (active()) {
+                <a [routerLink]="'/event/edit/' + info()?.event?.id" class="-ml-3" matButton="text">
+                    <mat-icon>edit</mat-icon>
+                    {{ 'ticket.overview.change' | translate }}
+                </a>
+            }
+        </section>
+    </div>
+}

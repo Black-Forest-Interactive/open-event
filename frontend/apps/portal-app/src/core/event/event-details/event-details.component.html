@@ -23,7 +23,7 @@
             @if (registration()) {
                 <portal-registration-details (admin)="openAdmin()" (broadcast)="openBroadcast()" (cancelEvent)="cancelEvent()" (cancelParticipation)="cancelSelf()"
                                               (deleteEvent)="deleteEvent()" (duplicate)="copyEvent()" (edit)="editSelf()" (participate)="participateSelf()" (promote)="shareEvent()"
-                                              (publish)="publishEvent()" [info]="info" [reloading]="registrationReloading()" [userParticipant]="userParticipant()"
+                                              (publish)="publishEvent()" [info]="info" [reloading]="registrationReloading()" [ticketSettings]="ticketSettings()" [cancelable]="cancelable()" [userParticipant]="userParticipant()"
                                               class="panel order-2" data-tour="details-registration"/>
             }
             @if (canViewAnnouncements()) {
@@ -38,6 +38,6 @@
         </div>
     </div>
     @if (canParticipate()) {
-        <portal-event-bookbar (participate)="participateSelf()" [info]="info" [reloading]="registrationReloading()" class="page-bar md:!hidden"/>
+        <portal-event-bookbar (participate)="participateSelf()" [info]="info" [ticketSettings]="ticketSettings()" [reloading]="registrationReloading()" class="page-bar md:!hidden"/>
     }
 }

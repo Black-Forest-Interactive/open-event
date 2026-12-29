@@ -25,7 +25,9 @@ export class EventVenueService implements EventVenueAPI {
   }
 
   getSelectableEventVenue(eventId: number): Observable<EventVenueInfo | null> {
-    return this.getEventVenue(eventId).pipe(switchMap((info) => (info ? this.getVenueOptions().pipe(map((options) => (options.some((o) => o.venue.id === info.venue.id) ? info : null))) : of(null))))
+    return this.getEventVenue(eventId).pipe(
+      switchMap((info) => (info ? this.getVenueOptions().pipe(map((options) => (options.some((o) => o.venue.id === info.venue.id) ? { ...info, placesBooked: false } : null))) : of(null)))
+    )
   }
 
   createEvent(request: EventChangeRequest): Observable<Event> {

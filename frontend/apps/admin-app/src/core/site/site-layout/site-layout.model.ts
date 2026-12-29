@@ -23,7 +23,11 @@ export const CANVAS_HEIGHT = 600
 export const SEAT_STEP = 28
 export const MAX_ROWS = 50
 export const MAX_SEATS = 100
+export const MAX_STAGE_SIZE = 2000
+export const GRID = 10
 const MAX_POSITION = 5000
+const STAGE_SIZE = { width: 400, height: 60 }
+const STAGE_TOP = 20
 const GAP = 40
 const LETTERS = 26
 const FIRST_LETTER = 65
@@ -44,13 +48,28 @@ export function toRequest(name: string, floor: LayoutFloor, blocks: LayoutDraftB
     floorScale,
     floorX,
     floorY,
-    blocks: blocks.map(({ id, type, name, capacity, accessible, posX, posY, rotation, seats }) => ({ id, type, name: name.trim(), capacity, accessible, posX, posY, rotation, seats }))
+    blocks: blocks.map(({ id, type, name, capacity, accessible, posX, posY, width, height, rotation, seats }) => ({
+      id,
+      type,
+      name: name.trim(),
+      capacity,
+      accessible,
+      posX,
+      posY,
+      width,
+      height,
+      rotation,
+      seats
+    }))
   }
 }
 
 export function createBlock(blocks: LayoutDraftBlock[], type: VenueLayoutBlockType, name: string): LayoutDraftBlock {
   const key = Math.max(-1, ...blocks.map((b) => b.key)) + 1
-  return { key, id: null, type, name, capacity: null, accessible: false, posX: null, posY: null, rotation: 0, seats: [] }
+  const block = { key, id: null, type, name, capacity: null, accessible: false, posX: null, posY: null, width: null, height: null, rotation: 0, seats: [] }
+  if (type !== 'STAGE') return block
+  const position = blocks.some((b) => isPlaced(b)) ? {} : { posX: (CANVAS_WIDTH - STAGE_SIZE.width) / 2, posY: STAGE_TOP }
+  return { ...block, ...STAGE_SIZE, ...position }
 }
 
 export function moveBlock(blocks: LayoutDraftBlock[], index: number, step: number): LayoutDraftBlock[] {
@@ -64,7 +83,7 @@ export function moveBlock(blocks: LayoutDraftBlock[], index: number, step: numbe
 
 export function isValidBlock(block: LayoutDraftBlock): boolean {
   if (!block.name.trim()) return false
-  return block.type === 'SEATED' || (block.capacity !== null && Number.isInteger(block.capacity) && block.capacity >= 0)
+  return block.type !== 'STANDING' || (block.capacity !== null && Number.isInteger(block.capacity) && block.capacity >= 0)
 }
 
 export function getRows(block: LayoutDraftBlock): LayoutRow[] {
@@ -113,6 +132,25 @@ export function resizeRow(block: LayoutDraftBlock, label: string, size: number):
   return { ...block, seats: [...block.seats, ...createSeats(label, next, size - row.length)] }
 }
 
+export function getRowSizes(block: LayoutDraftBlock): number[] {
+  return getRows(block).map((row) => row.seats.length)
+}
+
+export function parseRowSizes(text: string): number[] | undefined {
+  if (!/^\s*\d{1,3}(\s*[-–,;\s]\s*\d{1,3})*\s*$/.test(text)) return undefined
+  const sizes = (text.match(/\d+/g) ?? []).map(Number)
+  return sizes.length <= MAX_ROWS && sizes.every((size) => size >= 1 && size <= MAX_SEATS) ? sizes : undefined
+}
+
+export function setRowSizes(block: LayoutDraftBlock, sizes: number[]): LayoutDraftBlock | undefined {
+  const rows = getRows(block)
+  const added = sizes.slice(rows.length)
+  const labels = rows.length > 0 ? getRowLabels(rows[rows.length - 1].label, added.length + 1).slice(1) : getRowLabels('A', added.length)
+  if (labels.length < added.length) return undefined
+  const kept = rows.reduce((result, row, index) => (index < sizes.length ? resizeRow(result, row.label, sizes[index]) : removeRow(result, row.label)), block)
+  return added.reduce((result, size, index) => addRows(result, [labels[index]], size), kept)
+}
+
 export function setSeatType(block: LayoutDraftBlock, seat: VenueLayoutSeatChangeRequest, type: VenueLayoutSeatType): LayoutDraftBlock {
   return { ...block, seats: block.seats.map((s) => (s === seat ? { ...s, type } : s)) }
 }
@@ -123,6 +161,7 @@ export function getCapacity(blocks: LayoutDraftBlock[]): number {
 
 export function getSize(block: LayoutDraftBlock): { width: number; height: number } {
   if (block.type === 'STANDING') return { width: 180, height: 120 }
+  if (block.type === 'STAGE') return { width: block.width ?? STAGE_SIZE.width, height: block.height ?? STAGE_SIZE.height }
   const rows = getRows(block)
   const longest = Math.max(0, ...rows.map((row) => row.seats.length))
   return { width: Math.max(160, longest * SEAT_STEP + 96), height: Math.max(1, rows.length) * SEAT_STEP + 52 }
@@ -170,6 +209,11 @@ export function moveTo(block: LayoutDraftBlock, x: number, y: number, step = 1):
   const offset = getBounds({ ...block, posX: 0, posY: 0 })
   const limit = (value: number, shift: number) => Math.min(MAX_POSITION, Math.max(0 - shift, Math.round(value / step) * step))
   return { ...block, posX: limit(x, offset.left), posY: limit(y, offset.top) }
+}
+
+export function resizeTo(block: LayoutDraftBlock, size: { width?: number; height?: number }): LayoutDraftBlock {
+  const resized = { ...block, ...size }
+  return isPlaced(block) ? moveTo(resized, block.posX ?? 0, block.posY ?? 0) : resized
 }
 
 export function rotateTo(block: LayoutDraftBlock, rotation: number): LayoutDraftBlock {

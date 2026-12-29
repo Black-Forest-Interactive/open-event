@@ -24,6 +24,10 @@ export interface PublicEvent {
   amountAccepted: number
   amountOnWaitingList: number
   remainingSpace: number
+  maxPerRegistration: number | null
+  ticketsEnabled: boolean
+  waitingListAllowed: boolean
+  admissionMinutes: number | null
 
   // categories
   categories: string[]

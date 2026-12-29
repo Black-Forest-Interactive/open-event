@@ -20,6 +20,8 @@ data class VenueLayoutBlockData(
     @Column var accessible: Boolean,
     @Column var posX: Int?,
     @Column var posY: Int?,
+    @Column var width: Int?,
+    @Column var height: Int?,
     @Column var rotation: Int,
     @Column var sortOrder: Int,
 
@@ -38,6 +40,8 @@ data class VenueLayoutBlockData(
                 request.accessible,
                 request.posX,
                 request.posY,
+                request.width,
+                request.height,
                 request.rotation,
                 sortOrder,
                 timestamp
@@ -46,7 +50,7 @@ data class VenueLayoutBlockData(
     }
 
     fun convert(seats: List<VenueLayoutSeat>): VenueLayoutBlock {
-        return VenueLayoutBlock(id, type, name, capacity, accessible, posX, posY, rotation, seats)
+        return VenueLayoutBlock(id, type, name, capacity, accessible, posX, posY, rotation, seats, width, height)
     }
 
     fun update(sortOrder: Int, request: VenueLayoutBlockChangeRequest, timestamp: LocalDateTime): VenueLayoutBlockData {
@@ -57,6 +61,8 @@ data class VenueLayoutBlockData(
         accessible = request.accessible
         posX = request.posX
         posY = request.posY
+        width = request.width
+        height = request.height
         rotation = request.rotation
         updated = timestamp
         return this

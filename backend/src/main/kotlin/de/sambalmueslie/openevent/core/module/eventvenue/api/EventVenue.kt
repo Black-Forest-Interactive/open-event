@@ -6,4 +6,5 @@ data class EventVenue(
     val layoutId: Long?,
     val bookingId: Long,
     val bookingAdopted: Boolean,
+    val seatSelection: SeatSelection,
 )

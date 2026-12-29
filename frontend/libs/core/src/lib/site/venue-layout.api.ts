@@ -1,4 +1,4 @@
-export type VenueLayoutBlockType = 'SEATED' | 'STANDING'
+export type VenueLayoutBlockType = 'SEATED' | 'STANDING' | 'STAGE'
 export type VenueLayoutSeatType = 'BOOKABLE' | 'WHEELCHAIR' | 'USHER' | 'BLOCKED'
 
 export const VENUE_LAYOUT_SEAT_TYPES: VenueLayoutSeatType[] = ['BOOKABLE', 'WHEELCHAIR', 'USHER', 'BLOCKED']
@@ -32,6 +32,8 @@ export interface VenueLayoutBlock {
   accessible: boolean
   posX: number | null
   posY: number | null
+  width: number | null
+  height: number | null
   rotation: number
   seats: VenueLayoutSeat[]
 }

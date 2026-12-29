@@ -1,4 +1,5 @@
 import { Participant, ParticipantDetails } from '../participant/participant.api'
+import { TicketSettings } from '../ticket/ticket.api'
 
 export interface Registration {
   id: number
@@ -10,20 +11,26 @@ export interface Registration {
 export interface RegistrationInfo {
   registration: Registration
   participants: Participant[]
+  ticketSettings: TicketSettings | null
+  heldPlaces: number
 }
 
 export class RegistrationChangeRequest {
   constructor(
     public maxGuestAmount: number,
     public interestedAllowed: boolean,
-    public ticketsEnabled: boolean
+    public ticketsEnabled: boolean,
+    public ticketSettings: TicketSettings | null = null
   ) {}
 }
 
 export class ParticipateRequest {
   constructor(
     public size: number,
-    public note: string = ''
+    public note: string = '',
+    public privacyConfirmed: boolean = false,
+    public names: string[] = [],
+    public seatHoldToken: string | null = null
   ) {}
 }
 

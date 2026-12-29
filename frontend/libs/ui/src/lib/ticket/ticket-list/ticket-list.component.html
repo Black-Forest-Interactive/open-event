@@ -1,0 +1,55 @@
+<div class="@container">
+    <div class="flex items-baseline justify-between gap-3">
+        <h2 class="mb-2 text-base font-bold text-on-surface">{{ 'ticket.title' | translate }}</h2>
+        <small class="text-[13px]" data-testid="overview-shown">{{ 'ticket.overview.shown' | translate: { count: visible().length, total: rows().length } }}</small>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 mb-2.5">
+        @for (option of filters; track option) {
+            <button (click)="setFilter(option)" [attr.aria-pressed]="filter() === option" class="choice-chip" type="button">{{ 'ticket.overview.filter.' + option | translate }}</button>
+        }
+        @if (selected().length > 0 && !confirming()) {
+            <button (click)="confirming.set(true)" class="btn-danger ml-auto" data-testid="overview-revoke" matButton="text" type="button">
+                <mat-icon>cancel</mat-icon>
+                {{ 'ticket.overview.revoke.action' | translate: { count: selected().length } }}
+            </button>
+        }
+    </div>
+    @if (confirming() && selected().length > 0) {
+        <div class="info-box flex-wrap !items-center mb-2.5" data-testid="overview-confirm" role="alert">
+            <mat-icon>cancel</mat-icon>
+            <span class="flex-[1_1_260px]">{{ (selected().length === 1 ? 'ticket.overview.revoke.confirmOne' : 'ticket.overview.revoke.confirm') | translate: { count: selected().length } }}</span>
+            <span class="flex gap-1 ml-auto">
+                <button (click)="confirming.set(false)" [disabled]="processing()" matButton="text" type="button">{{ 'ticket.action.keep' | translate }}</button>
+                <button (click)="submit()" [disabled]="processing()" class="btn-danger" matButton="text" type="button">{{ 'ticket.overview.revoke.submit' | translate }}</button>
+            </span>
+        </div>
+    }
+
+    <div [attr.aria-label]="'ticket.title' | translate" role="table">
+        <div class="hidden @2xl:grid grid-cols-[40px_160px_minmax(0,1fr)_minmax(0,1fr)_120px_90px] gap-3 items-center min-h-[34px] text-xs font-medium" role="row">
+            <span [attr.aria-label]="'ticket.overview.column.select' | translate" role="columnheader"></span>
+            <span role="columnheader">{{ 'ticket.overview.column.ticket' | translate }}</span>
+            <span role="columnheader">{{ 'ticket.own.name' | translate }}</span>
+            <span role="columnheader">{{ (hasPlaces() ? 'ticket.overview.column.place' : 'ticket.admission.bookedBy') | translate }}</span>
+            <span role="columnheader">{{ 'ticket.overview.column.status' | translate }}</span>
+            <span role="columnheader">{{ 'ticket.overview.column.checkIn' | translate }}</span>
+        </div>
+        @for (row of visible(); track row.ticket.id) {
+            <div class="grid grid-cols-[40px_minmax(0,1fr)_auto] @2xl:grid-cols-[40px_160px_minmax(0,1fr)_minmax(0,1fr)_120px_90px] gap-x-2 @2xl:gap-3 items-center min-h-11 @max-2xl:py-2 border-t border-outline-variant" data-testid="overview-row" role="row">
+                <span class="@max-2xl:row-span-2" role="cell">
+                    <mat-checkbox (change)="toggle(row)" [aria-label]="'ticket.overview.select' | translate: { code: row.ticket.code }" [checked]="selected().includes(row.ticket.id)" [disabled]="row.state !== 'VALID' || disabled() || processing()"></mat-checkbox>
+                </span>
+                <span class="hidden @2xl:block font-mono text-[12.5px]" role="cell">{{ row.ticket.code }}</span>
+                <span [class.text-on-surface]="row.ticket.name" class="font-medium break-words min-w-0" role="cell">{{ row.ticket.name || ('ticket.own.unnamed' | translate) }}@if (hasPlaces() && row.bookedBy && (row.bookedBy | accountDisplayName) !== row.ticket.name) {<small class="block text-xs font-normal text-on-surface-variant">{{ 'ticket.overview.bookedBy' | translate: { name: (row.bookedBy | accountDisplayName) } }}</small>}</span>
+                <span class="@max-2xl:row-start-2 @max-2xl:col-start-2 @max-2xl:text-[13px] break-words min-w-0" role="cell"><span class="@2xl:hidden">{{ row.ticket.code }}{{ (hasPlaces() ? row.ticket.place : row.bookedBy) ? ' · ' : '' }}</span>@if (!hasPlaces()) { {{ row.bookedBy ? (row.bookedBy | accountDisplayName) : '' }} } @else if (row.ticket.place; as place) { {{ 'ticket.place.type.' + place.type | translate: { label: place.label } }} } @else {<span class="@max-2xl:hidden">—</span>}</span>
+                <span class="@max-2xl:justify-self-end" role="cell"><b [class]="'inline-block px-2 py-0.5 rounded-full text-xs font-medium ' + styles[row.state]">{{ 'ticket.overview.state.' + row.state | translate }}</b></span>
+                <span class="@max-2xl:justify-self-end @max-2xl:text-[13px] tabular-nums" role="cell">{{ row.ticket.checkedIn ? (toLocalDate(row.ticket.checkedIn) | date: 'shortTime') : '—' }}@if (row.ticket.entrance) {<small class="block text-xs break-words">{{ row.ticket.entrance }}</small>}</span>
+            </div>
+        } @empty {
+            <p class="py-3 border-t border-outline-variant">{{ (rows().length === 0 ? 'ticket.overview.empty' : 'ticket.overview.noMatch') | translate }}</p>
+        }
+    </div>
+    @if (visible().length < filtered().length) {
+        <button (click)="showMore()" class="mt-2" matButton="outlined" type="button">{{ 'action.loadMore' | translate }}</button>
+    }
+</div>

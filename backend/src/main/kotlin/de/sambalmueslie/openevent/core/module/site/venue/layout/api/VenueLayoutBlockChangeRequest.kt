@@ -10,4 +10,6 @@ data class VenueLayoutBlockChangeRequest(
     val posY: Int?,
     val rotation: Int,
     val seats: List<VenueLayoutSeatChangeRequest>,
+    val width: Int? = null,
+    val height: Int? = null,
 )

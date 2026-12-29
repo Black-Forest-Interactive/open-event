@@ -1,0 +1,134 @@
+<article class="flex gap-3 p-3 rounded-lg border border-outline-variant">
+    <lib-event-date-tile [date]="appointment().start" category="Gemeinschaft" class="flex-none"></lib-event-date-tile>
+    <div class="flex-1 min-w-0 flex flex-col gap-2.5">
+        <div>
+            <div class="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+                <strong [class.line-through]="canceled()" class="min-w-0 font-medium text-on-surface break-words">{{ appointment().title }}</strong>
+                @if (canceled()) {
+                    <span class="flex-none px-2 py-[3px] rounded-full bg-error-container text-on-error-container text-xs font-medium">{{ 'appointment.canceled' | translate }}</span>
+                } @else if (appointment().ownAnswer; as answer) {
+                    <span [class]="style()" class="flex-none px-2 py-[3px] rounded-full text-xs font-medium">{{ 'appointment.state.' + answer | translate }}</span>
+                }
+            </div>
+            <span class="block text-[13px] break-words">
+                {{ appointment().start | date: 'EEEE, d. MMMM y' }} · {{ appointment().start | date: 'HH:mm' }} – {{ appointment().finish | date: 'HH:mm' }}
+                @if (appointment().location) {
+                    · {{ appointment().location }}
+                }
+            </span>
+            @if (appointment().room; as room) {
+                <span class="flex flex-wrap items-center gap-1.5 mt-1 text-[13px] break-words">
+                    <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">meeting_room</mat-icon>
+                    {{ room.name }}{{ room.label ? ' · ' + room.label : '' }}
+                    @if (!canceled() && room.status !== 'CONFIRMED') {
+                        <lib-room-booking-status [status]="room.status"></lib-room-booking-status>
+                    }
+                </span>
+            }
+        </div>
+
+        @if (!canceled()) {
+            @if (appointment().needed; as needed) {
+                <div class="flex items-center gap-3">
+                    <span aria-hidden="true" class="flex-1 max-w-[240px] h-2 rounded-full overflow-hidden bg-surface-container">
+                        <span [style.width.%]="progress()" class="block h-full rounded-full bg-on-surface"></span>
+                    </span>
+                    <strong class="text-[13px] font-medium text-on-surface">{{ 'appointment.progress' | translate: { count: appointment().yes, needed } }}</strong>
+                </div>
+            } @else if (!appointment().canManage) {
+                <strong class="text-[13px] font-medium text-on-surface">{{ (appointment().yes === 1 ? 'appointment.acceptedOne' : 'appointment.accepted') | translate: { count: appointment().yes } }}</strong>
+            }
+        }
+
+        @if (appointment().message) {
+            <p class="max-w-[68ch] whitespace-pre-line break-words">
+                {{ appointment().message }}
+                @if (appointment().invitedBy; as author) {
+                    – {{ author | accountDisplayName }}
+                }
+            </p>
+        }
+
+        @if (appointment().canAnswer) {
+            <div class="flex flex-wrap items-center gap-2">
+                <div [attr.aria-label]="'appointment.answer.label' | translate: { title: appointment().title }" class="flex flex-wrap gap-1.5" role="group">
+                    @for (answer of answers(); track answer) {
+                        <button (click)="this.answer(answer)" [attr.aria-pressed]="appointment().ownAnswer === answer" [disabled]="processing()" class="choice-chip" type="button">
+                            <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ icons[answer] }}</mat-icon>
+                            {{ 'appointment.answer.' + answer | translate }}
+                        </button>
+                    }
+                </div>
+                @if (appointment().respondUntil; as date) {
+                    <span class="text-[13px]">{{ 'appointment.respondUntil' | translate: { date: date | date: 'EE, d. MMM' } }}</span>
+                }
+            </div>
+        }
+        @if (showReminder()) {
+            <mat-form-field class="dense-1 w-full max-w-[240px]" subscriptSizing="dynamic">
+                <mat-label>{{ 'appointment.reminder.label' | translate }}</mat-label>
+                <mat-select (valueChange)="setReminder($event)" [disabled]="processing()" [value]="appointment().ownReminder">
+                    @for (reminder of reminders; track reminder) {
+                        <mat-option [value]="reminder">{{ 'appointment.reminder.' + reminder | translate }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+        }
+
+        @if (appointment().canManage) {
+            <div class="flex flex-col gap-2 pt-2.5 border-t border-outline-variant">
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+                    @for (entry of counts(); track entry.answer) {
+                        <span class="inline-flex items-center gap-1">
+                            <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ icons[entry.answer] }}</mat-icon>
+                            {{ 'appointment.count.' + entry.answer | translate: { count: entry.count } }}
+                        </span>
+                    }
+                </div>
+                @if (asking()) {
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="flex-1 basis-40 text-on-surface">{{ (appointment().room ? 'appointment.cancel.questionRoom' : 'appointment.cancel.question') | translate }}</span>
+                        <button (click)="toggleCancel()" [disabled]="processing()" matButton="text" type="button">{{ 'appointment.cancel.keep' | translate }}</button>
+                        <button (click)="cancel()" [disabled]="processing()" matButton="filled" type="button">{{ 'appointment.cancel.confirm' | translate }}</button>
+                    </div>
+                } @else {
+                    @if (othersOpen() && !appointment().askable) {
+                        <span class="inline-flex items-center gap-1 text-[13px]">
+                            <mat-icon style="font-size: 18px; width: 18px; height: 18px">done</mat-icon>
+                            {{ 'appointment.asked' | translate }}
+                        </span>
+                    }
+                    <div class="flex flex-wrap gap-1 -ml-3">
+                        @if (appointment().askable) {
+                            <button (click)="askOpen()" [disabled]="processing()" matButton="text" type="button">
+                                <mat-icon>notifications_active</mat-icon>
+                                {{ 'appointment.action.ask' | translate }}
+                            </button>
+                        }
+                        <button (click)="toggleAnswers()" [attr.aria-expanded]="expanded()" matButton="text" type="button">
+                            <mat-icon>{{ expanded() ? 'expand_less' : 'list' }}</mat-icon>
+                            {{ (expanded() ? 'appointment.action.hideAnswers' : 'appointment.action.showAnswers') | translate }}
+                        </button>
+                        @if (canMail()) {
+                            <a [queryParams]="{ appointment: appointment().id }" [routerLink]="'/' + scope() + '/mail/' + appointment().groupId" matButton="text">
+                                <mat-icon>mail</mat-icon>
+                                {{ 'appointment.action.mail' | translate }}
+                            </a>
+                        }
+                        <a [routerLink]="'/' + scope() + '/appointment/' + appointment().groupId + '/' + appointment().id" matButton="text">
+                            <mat-icon>edit</mat-icon>
+                            {{ 'action.edit' | translate }}
+                        </a>
+                        <button (click)="toggleCancel()" class="btn-danger" matButton="text" type="button">
+                            <mat-icon>event_busy</mat-icon>
+                            {{ 'appointment.action.cancel' | translate }}
+                        </button>
+                    </div>
+                }
+                @if (expanded()) {
+                    <portal-group-appointment-answers [appointment]="appointment()"></portal-group-appointment-answers>
+                }
+            </div>
+        }
+    </div>
+</article>

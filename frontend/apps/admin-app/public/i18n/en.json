@@ -26,7 +26,8 @@
     "themeDark": "Dark",
     "themeLight": "Light",
     "menu": "Menu",
-    "reload": "Reload"
+    "reload": "Reload",
+    "loadMore": "Load more"
   },
   "event": {
     "type": "Event",
@@ -72,7 +73,8 @@
         "venueHint": "The event uses the address of the venue. The room is booked or requested on behalf of the host. A matching existing booking of the host is used.",
         "layout": "Layout",
         "noLayout": "No layout",
-        "group": "Book for group"
+        "group": "Book for group",
+        "locked": "Places have already been booked. The venue cannot be changed anymore."
       },
       "street": "Street",
       "nr": "Nr",
@@ -95,8 +97,7 @@
         "shortText": "Short description – what should you bring, what else is important?",
         "iconUrl": "URL of an icon for the event",
         "imageUrl": "URL of a banner image for the event",
-        "interestedAllowed": "May people sign up as interested without a firm commitment?",
-        "ticketsEnabled": "Should tickets be generated for the event?"
+        "interestedAllowed": "May people sign up as interested without a firm commitment?"
       },
       "error": {
         "title": "Please input some title",
@@ -108,9 +109,63 @@
       "iconUrl": "Icon URL",
       "imageUrl": "Image URL",
       "interestedAllowed": "Allow interested",
-      "ticketsEnabled": "Enable tickets",
       "audiences": "Audiences",
-      "categories": "Categories"
+      "categories": "Categories",
+      "tickets": {
+        "title": "Registration",
+        "open": "Open",
+        "enabled": "Tickets",
+        "hint": {
+          "open": "Without tickets: guests only register.",
+          "enabled": "Free tickets with a QR code, free choice of seats on site.",
+          "places": "Tickets with a choice of places from the seating plan of the venue."
+        },
+        "waitingList": {
+          "label": "Waiting list when booked out",
+          "hint": "Moves up automatically when someone cancels."
+        },
+        "cancel": {
+          "label": "Guests can cancel",
+          "none": "not allowed",
+          "start": "until the start",
+          "minutes": "until {{count}} minutes before the start",
+          "hour": "until 1 hour before the start",
+          "hours": "until {{count}} hours before the start"
+        },
+        "admission": {
+          "label": "Admission",
+          "none": "not specified",
+          "start": "at the start",
+          "minutes": "{{count}} minutes before the start",
+          "hour": "1 hour before the start",
+          "hours": "{{count}} hours before the start"
+        },
+        "max": {
+          "label": "Tickets per registration",
+          "none": "Default (10 at most)",
+          "one": "1 ticket",
+          "more": "{{count}} tickets at most"
+        },
+        "places": "Tickets + seats"
+      },
+      "seats": {
+        "title": "Choice of places",
+        "OPTIONAL": "Optional",
+        "REQUIRED": "Required",
+        "hint": {
+          "OPTIONAL": "Guests can choose a place or take a ticket without a fixed place.",
+          "REQUIRED": "Every ticket needs a place. Guests cannot continue without one."
+        },
+        "capacity": "{{seats}} seats and {{standing}} standing places",
+        "noLayout": "This venue has no seating plan yet, so places cannot be chosen.",
+        "lockHint": "The seating plan cannot be changed once places have been booked.",
+        "locked": "Places have already been booked. The seating plan is locked.",
+        "overbooked": "More guests are allowed than the plan has places. This is not possible if a place is required.",
+        "summary": {
+          "OPTIONAL": "tickets with optional places",
+          "REQUIRED": "tickets with required places"
+        }
+      }
     },
     "dialog": {
       "create": {
@@ -1024,12 +1079,12 @@
     },
     "name": {
       "event": "Events",
-      "group": "Home groups",
+      "group": "Home groups and groups",
       "site": "Sites"
     },
     "description": {
       "event": "Events, finder, registrations and share links",
-      "group": "Home groups with members, areas, properties and responsibilities",
+      "group": "Home groups and groups with members, areas, properties and responsibilities",
       "site": "Locations with address and permissions"
     },
     "disable": {
@@ -1037,8 +1092,8 @@
       "confirm": "Turn off",
       "text": {
         "event": "All event pages in the portal are locked immediately. Share links that were already sent stop working too. Reminders, newsletters and event emails are not sent.",
-        "group": "All home group pages in the portal are locked immediately. Emails and notifications about home groups are not sent.",
-        "site": "There are no site pages in the portal yet. Sites stay available in the backoffice."
+        "group": "All pages about home groups, groups and rooms in the portal are locked immediately. Emails and notifications about them are not sent.",
+        "site": "Rooms in the portal are locked immediately. Groups of a site are only visible to their members there. Sites stay available in the backoffice."
       }
     },
     "message": {
@@ -1123,6 +1178,9 @@
       },
       "imprint": {
         "title": "Imprint"
+      },
+      "team": {
+        "title": "Groups"
       }
     }
   },
@@ -1158,7 +1216,8 @@
       "saveFailed": "Site could not be saved",
       "deleted": "Site deleted",
       "deleteFailed": "Site could not be deleted",
-      "invalid": "The input was not accepted. Please check your entries."
+      "invalid": "The input was not accepted. Please check your entries.",
+      "inUse": "The site is still in use. It has groups or events with booked seats."
     },
     "role": {
       "group": {
@@ -1171,6 +1230,9 @@
       },
       "venue": {
         "manage": "Manage venues"
+      },
+      "ticket": {
+        "scan": "Scan tickets at admission"
       }
     },
     "permission": {
@@ -1299,17 +1361,19 @@
       },
       "block": {
         "title": "Blocks",
-        "empty": "No block yet. Add a seated block or a standing area.",
+        "empty": "No block yet. Add a seated block, a standing area or a stage.",
         "accessible": "Step-free access",
         "up": "Move {{ name }} up",
         "down": "Move {{ name }} down",
         "type": {
           "SEATED": "Seated block",
-          "STANDING": "Standing area"
+          "STANDING": "Standing area",
+          "STAGE": "Stage"
         },
         "name": {
           "SEATED": "Block {{ number }}",
-          "STANDING": "Standing area {{ number }}"
+          "STANDING": "Standing area {{ number }}",
+          "STAGE": "Stage"
         }
       },
       "row": {
@@ -1328,8 +1392,13 @@
         "create": "Add",
         "error": {
           "label": "Please enter letters (A, AA) or a number",
-          "exists": "At least one of these rows already exists"
-        }
+          "exists": "At least one of these rows already exists",
+          "pattern": "Please enter only numbers from 1 to 100 separated by hyphens, at most 50 rows",
+          "next": "The last row label cannot be continued automatically. Add the row below."
+        },
+        "hint": "From front to back, separated by hyphens. Each number is a row.",
+        "example": "e.g. 5-5-4-3-3",
+        "countHint": "A new row takes the size of the last one."
       },
       "seat": {
         "title": "Seat type",
@@ -1375,6 +1444,34 @@
         "x": "Distance from left",
         "y": "Distance from top",
         "reset": "Reset image"
+      },
+      "stage": {
+        "width": "Width",
+        "height": "Depth",
+        "hint": "Also for an altar, tech desk or railing. A stage has no places, you can move it in the floor plan."
+      }
+    },
+    "group": {
+      "title": "Groups",
+      "hint": "Groups of a site are only visible to their members and to people with the role to view groups. Turn on “Visible to everyone” if others should be able to find the group and ask to join.",
+      "archived": "This site is archived. Its groups are only visible to their members.",
+      "empty": "No group assigned yet.",
+      "inactive": "Not active",
+      "visible": "Visible to everyone",
+      "visibleLabel": "{{ name }} visible to everyone",
+      "move": {
+        "title": "Move “{{ name }}” here?",
+        "text": "The group already belongs to “{{ site }}”. A group can only belong to one site, so it will be removed there.",
+        "confirm": "Move"
+      },
+      "remove": {
+        "title": "Remove “{{ name }}” from this site?",
+        "text": "Without a site, everyone who may view groups in the portal can see this group.",
+        "confirm": "Remove"
+      },
+      "message": {
+        "loadFailed": "The groups could not be loaded.",
+        "assignFailed": "The assignment could not be changed"
       }
     }
   },
@@ -1385,6 +1482,73 @@
       "REJECTED": "Rejected",
       "EXPIRED": "Expired",
       "CANCELED": "Cancelled"
+    }
+  },
+  "ticket": {
+    "title": "Tickets",
+    "own": {
+      "name": "Name",
+      "unnamed": "No name yet"
+    },
+    "admission": {
+      "bookedBy": "Booked by"
+    },
+    "action": {
+      "keep": "Keep",
+      "retry": "Try again"
+    },
+    "message": {
+      "loadFailed": "The tickets could not be loaded"
+    },
+    "overview": {
+      "shown": "{{count}} of {{total}} shown",
+      "select": "Select {{code}}",
+      "empty": "No tickets booked yet.",
+      "noMatch": "No ticket with this status.",
+      "kpi": {
+        "issued": "Tickets issued",
+        "checkedIn": "Checked in",
+        "open": "Still open",
+        "canceled": "Returned",
+        "revoked": "Canceled"
+      },
+      "filter": {
+        "ALL": "All",
+        "CHECKED_IN": "Checked in",
+        "VALID": "Open",
+        "CANCELED": "Returned",
+        "REVOKED": "Canceled"
+      },
+      "state": {
+        "CHECKED_IN": "Checked in",
+        "VALID": "Valid",
+        "CANCELED": "Returned",
+        "REVOKED": "Canceled"
+      },
+      "column": {
+        "select": "Selection",
+        "ticket": "Ticket",
+        "status": "Status",
+        "checkIn": "Check-in",
+        "place": "Place"
+      },
+      "revoke": {
+        "action": "Cancel selection ({{count}})",
+        "confirmOne": "Cancel 1 ticket? The place becomes free right away and the guest is notified.",
+        "confirm": "Cancel {{count}} tickets? The places become free right away and the guests are notified.",
+        "submit": "Cancel tickets",
+        "done": "The selection has been canceled.",
+        "failed": "Canceling did not work. A ticket may have been checked in meanwhile."
+      },
+      "bookedBy": "Booked by {{name}}"
+    },
+    "place": {
+      "type": {
+        "SEAT": "{{label}}",
+        "WHEELCHAIR": "{{label}} (wheelchair)",
+        "STANDING": "Standing, {{label}}",
+        "FREE": "Free seating"
+      }
     }
   }
 }

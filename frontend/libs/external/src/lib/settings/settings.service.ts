@@ -12,6 +12,9 @@ export class SettingsService extends BaseService {
   getTitle(): Observable<TextResponse> {
     return this.get('title')
   }
+  getTerms(): Observable<TextResponse> {
+    return this.get('terms')
+  }
   getPortalUrl(): Observable<UrlResponse> {
     return this.get('portal-url')
   }

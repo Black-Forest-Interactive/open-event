@@ -18,9 +18,14 @@
                     <div class="font-medium text-on-surface">{{ 'registration.peopleAmount' | translate }}</div>
                     {{ remaining() }} {{ (remaining() === 1 ? 'registration.availability.spotFree' : 'registration.availability.spotsFree') | translate }}
                 </div>
-                <lib-stepper-input (changed)="persons.set($event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'registration.peopleAmount' | translate" [max]="maxPersons()" [value]="persons()"></lib-stepper-input>
+                <lib-stepper-input (changed)="persons.set($event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'registration.peopleAmount' | translate" [max]="maxPersons()" [min]="minPersons" [value]="persons()"></lib-stepper-input>
             </div>
-            @if (willWaitlist()) {
+            @if (ticketLimit(); as limit) {
+                <p class="mt-1 text-[13px]" data-testid="ticket-limit">{{ (limit === 1 ? 'ticket.limit.one' : 'ticket.limit.more') | translate: { count: limit } }}</p>
+            }
+            @if (blocked()) {
+                <p class="mt-2 text-error">{{ 'ticket.message.noPlaces' | translate }}</p>
+            } @else if (willWaitlist()) {
                 <p class="mt-2 text-error">{{ 'registration.sheet.waitlistHint' | translate }}</p>
             }
         </div>
@@ -32,7 +37,7 @@
 
         <div class="dialog-actions">
             <button (click)="close()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
-            <button (click)="submit()" [disabled]="submitting()" matButton="filled" type="button">
+            <button (click)="submit()" [disabled]="submitting() || blocked()" matButton="filled" type="button">
                 <mat-icon>check</mat-icon>
                 {{ 'registration.sheet.confirm' | translate }}
             </button>

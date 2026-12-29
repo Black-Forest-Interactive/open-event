@@ -10,5 +10,6 @@ import java.time.LocalDateTime
 @JdbcRepository(dialect = Dialect.POSTGRES)
 interface ExternalParticipantRepository : PageableRepository<ExternalParticipantData, String> {
     fun findByEventIdAndEmail(eventId: Long, email: String): ExternalParticipantData?
+    fun findByEventIdInListAndPlacesHeldTrueAndExpiresGreaterThan(eventIds: Set<Long>, timestamp: LocalDateTime): List<ExternalParticipantData>
     fun findByExpiresLessThanEquals(timestamp: LocalDateTime, pageable: Pageable): Page<ExternalParticipantData>
 }

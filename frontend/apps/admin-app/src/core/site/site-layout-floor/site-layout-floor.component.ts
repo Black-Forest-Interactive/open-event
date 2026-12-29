@@ -8,9 +8,8 @@ import { TranslatePipe } from '@ngx-translate/core'
 import { StepperInputComponent } from '@open-event/ui'
 import { debounceTime, distinctUntilChanged, map } from 'rxjs'
 import { SEAT_COLORS, SEAT_ICONS } from '../site-layout/site-layout-seat'
-import { getCanvasSize, getCapacity, getRows, getSize, LayoutDraftBlock, LayoutFloor, moveTo, placeBlocks, rotateTo } from '../site-layout/site-layout.model'
+import { getCanvasSize, getCapacity, getRows, getSize, GRID, LayoutDraftBlock, LayoutFloor, MAX_STAGE_SIZE, moveTo, placeBlocks, resizeTo, rotateTo } from '../site-layout/site-layout.model'
 
-const GRID = 10
 const ZOOM_STEP = 1.25
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
@@ -31,6 +30,8 @@ export class SiteLayoutFloorComponent {
   readonly icons = SEAT_ICONS
   readonly colors = SEAT_COLORS
   readonly step = GRID
+  readonly maxSize = MAX_STAGE_SIZE
+  readonly hasStage = computed(() => this.blocks().some((b) => b.type === 'STAGE'))
   readonly selected = signal<number | undefined>(undefined)
   readonly drag = signal<{ key: number; x: number; y: number } | undefined>(undefined)
   readonly placed = computed(() => placeBlocks(this.blocks()))
@@ -110,6 +111,10 @@ export class SiteLayoutFloorComponent {
 
   setRotation(key: number, rotation: number) {
     this.change(key, (block) => rotateTo(block, rotation))
+  }
+
+  resize(key: number, size: { width?: number; height?: number }) {
+    this.change(key, (block) => resizeTo(block, size))
   }
 
   changeFloor(change: Partial<LayoutFloor>) {

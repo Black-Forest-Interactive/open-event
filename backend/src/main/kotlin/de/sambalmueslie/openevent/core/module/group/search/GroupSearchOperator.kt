@@ -55,6 +55,7 @@ open class GroupSearchOperator(
             override fun handleCreated(actor: Account, obj: Group) = handleChanged(obj)
             override fun handleUpdated(actor: Account, obj: Group) = handleChanged(obj)
             override fun handleSchedulesChanged(group: Group) = handleChanged(group)
+            override fun handleSiteChanged(group: Group) = handleChanged(group)
             override fun handleDeleted(actor: Account, obj: Group) = deleteDocument(obj.id.toString())
         })
         memberService.register(object : MemberChangeListener {
@@ -94,7 +95,8 @@ open class GroupSearchOperator(
             service.getProperties(group),
             service.getCategories(group),
             service.getAudiences(group),
-            service.getMembers(group)
+            service.getMembers(group),
+            service.getSite(group)
         )
         return Pair(input.id, mapper.writeValueAsString(input))
     }

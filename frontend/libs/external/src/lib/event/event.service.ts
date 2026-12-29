@@ -37,8 +37,8 @@ export class EventService extends BaseService {
     return this.get('settings')
   }
 
-  requestParticipation(id: string, request: ExternalParticipantAddRequest): Observable<ExternalParticipantChangeResponse> {
-    return this.post(id + '/participant', request)
+  requestParticipation(id: string, request: ExternalParticipantAddRequest, lang: string): Observable<ExternalParticipantChangeResponse> {
+    return this.post(id + '/participant', request, new HttpParams().set('lang', lang))
   }
 
   changeParticipation(id: string, participantId: string, request: ExternalParticipantChangeRequest): Observable<ExternalParticipantChangeResponse> {

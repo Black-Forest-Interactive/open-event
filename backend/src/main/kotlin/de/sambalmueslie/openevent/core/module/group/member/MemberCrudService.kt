@@ -4,6 +4,7 @@ import de.sambalmueslie.openevent.common.BaseCrudService
 import de.sambalmueslie.openevent.core.base.address.AddressCrudService
 import de.sambalmueslie.openevent.core.base.responsibility.ResponsibilityCrudService
 import de.sambalmueslie.openevent.core.base.responsibility.api.Responsibility
+import de.sambalmueslie.openevent.core.module.group.GroupAccessService
 import de.sambalmueslie.openevent.core.module.group.GroupPermissionService
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.member.api.Member
@@ -26,6 +27,7 @@ class MemberCrudService(
     private val addressService: AddressCrudService,
     private val responsibilityService: ResponsibilityCrudService,
     private val permissionService: GroupPermissionService,
+    private val accessService: GroupAccessService,
 ) : BaseCrudService<Long, Member, MemberChangeRequest, MemberChangeListener>(storage) {
 
     companion object {
@@ -89,6 +91,15 @@ class MemberCrudService(
         }
     }
 
+    fun join(actor: Account, group: Group): Member {
+        val members = storage.get(group)
+        val existing = members.find { it.accountId == actor.id }
+        if (existing?.status == MemberStatus.ACTIVE) return existing
+        if (group.calculateFreeSeats(members.count { it.status == MemberStatus.ACTIVE }) == 0) throw InvalidRequestException("Group ${group.id} is full")
+        if (existing == null) return create(actor, group, actor, MemberChangeRequest(MemberRole.MEMBER, MemberStatus.ACTIVE, "", false, false, null))
+        return update(actor, existing.id, toChangeRequest(existing).copy(role = MemberRole.MEMBER, status = MemberStatus.ACTIVE))
+    }
+
     private fun notifyRequested(actor: Account, group: Group, member: Member) {
         notify { it.handleRequested(actor, group, member) }
     }
@@ -108,7 +119,7 @@ class MemberCrudService(
     }
 
     fun updateRole(actor: Account, group: Group, memberId: Long, role: MemberRole): Member {
-        if (!isActive(group, actor, setOf(MemberRole.LEADER))) throw IllegalAccessException("Only an active leader can change roles")
+        if (!isActive(group, actor, setOf(MemberRole.LEADER)) && !accessService.canManageMembers(actor, group)) throw IllegalAccessException("Only an active leader can change roles")
         val member = getActive(group, memberId)
         if (member.role == role) return member
         if (isLastLeader(group, member)) throw InvalidRequestException("The last leader of group ${group.id} cannot change the role")
@@ -183,7 +194,7 @@ class MemberCrudService(
     }
 
     private fun getRequested(actor: Account, group: Group, memberId: Long): Member {
-        if (!isActive(group, actor, MODERATOR_ROLES)) {
+        if (!isActive(group, actor, MODERATOR_ROLES) && !accessService.canManageMembers(actor, group)) {
             throw IllegalAccessException("Only an active leader or host can decide about member requests")
         }
         val member = storage.get(group).find { it.id == memberId }

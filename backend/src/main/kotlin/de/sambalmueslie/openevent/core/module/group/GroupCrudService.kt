@@ -26,13 +26,16 @@ import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupProperty
+import de.sambalmueslie.openevent.core.module.group.api.GroupSite
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
+import de.sambalmueslie.openevent.core.module.group.api.SiteGroup
 import de.sambalmueslie.openevent.core.module.group.db.GroupStorage
 import de.sambalmueslie.openevent.core.module.group.member.MemberCrudService
 import de.sambalmueslie.openevent.core.module.group.member.api.Member
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberChangeRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberRole
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberStatus
+import de.sambalmueslie.openevent.core.module.site.api.Site
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.error.InvalidRequestException
@@ -62,8 +65,17 @@ class GroupCrudService(
     }
 
     override fun create(actor: Account, request: GroupChangeRequest, properties: Map<String, Any>): Group {
+        return create(actor, request, properties, null)
+    }
+
+    fun create(actor: Account, site: Site, request: GroupChangeRequest): Group {
+        return create(actor, request, emptyMap(), site)
+    }
+
+    private fun create(actor: Account, request: GroupChangeRequest, properties: Map<String, Any>, site: Site?): Group {
         isValid(request)
         val result = storage.create(request, properties)
+        if (site != null) storage.assign(result, site, false)
         setRelations(result, request)
         memberService.create(actor, result, actor, LEADER_REQUEST)
         notifyCreated(actor, result)
@@ -83,10 +95,6 @@ class GroupCrudService(
         storage.setCategories(group, categoryService.getByIds(request.categoryIds))
         storage.setAudiences(group, audienceService.getByIds(request.audienceIds))
         storage.setProperties(group, request.properties)
-    }
-
-    fun getByStatus(status: GroupStatus, pageable: Pageable): Page<Group> {
-        return storage.getByStatus(status, pageable)
     }
 
     fun getByArea(area: Area): List<Group> {
@@ -182,6 +190,24 @@ class GroupCrudService(
 
     fun getPermissionSets(group: Group): List<PermissionSet> {
         return storage.getPermissionSets(listOf(group))
+    }
+
+    fun assign(group: Group, site: Site, visibleForAll: Boolean) {
+        storage.assign(group, site, visibleForAll)
+        notify { it.handleSiteChanged(group) }
+    }
+
+    fun revokeSite(group: Group) {
+        storage.revokeSite(group)
+        notify { it.handleSiteChanged(group) }
+    }
+
+    fun getSite(group: Group): GroupSite? {
+        return storage.getSite(group)
+    }
+
+    fun getBySite(site: Site): List<SiteGroup> {
+        return storage.getBySite(site)
     }
 
     fun getMembers(group: Group): List<Member> {

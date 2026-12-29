@@ -11,6 +11,9 @@
             <div class="flex flex-col gap-6 min-w-0">
                 <admin-event-details-info [event]="info"></admin-event-details-info>
                 <admin-event-details-registration (changeResponse)="reload()" [event]="info"></admin-event-details-registration>
+                @if (registration()?.registration?.ticketsEnabled) {
+                    <admin-event-details-tickets (changed)="reload()" [event]="info"></admin-event-details-tickets>
+                }
                 <admin-event-details-history [event]="info"></admin-event-details-history>
             </div>
 

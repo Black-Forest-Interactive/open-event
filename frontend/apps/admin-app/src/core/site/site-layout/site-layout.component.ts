@@ -116,6 +116,7 @@ export class SiteLayoutComponent {
     const block = createBlock(this.blocks(), type, this.translate.instant(`site.layout.block.name.${type}`, { number }))
     this.blocks.update((blocks) => [...blocks, block])
     this.opened.set(block.key)
+    if (type === 'STAGE') this.view.set('floor')
   }
 
   change(block: LayoutDraftBlock) {

@@ -45,6 +45,7 @@ data class EventSearchEntry(
     // user specific flags
     val ownEvent: Boolean,
     val participatingEvent: Boolean,
+    val ownTickets: Int,
 
     // categories
     val categories: Set<String>,

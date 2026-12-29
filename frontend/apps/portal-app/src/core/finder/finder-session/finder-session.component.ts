@@ -244,6 +244,7 @@ export class FinderSessionComponent {
     this.eventService.getEventInfo(+entry.id).subscribe((info) => {
       const registration = info.registration
       if (!registration) return
+      if (registration.registration.ticketsEnabled) return EventNavigationService.navigateToEventBooking(this.router, info.event.id)
       this.bottomSheet
         .open(RegistrationParticipateSheetComponent, {
           data: {

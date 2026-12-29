@@ -61,7 +61,7 @@ class MenuServiceTest : TimeBasedTest() {
         assertEquals(
             listOf(
                 "nav.group.main" to listOf("/event", "/finder", "/event/saved", "/event/regs", "/event/own"),
-                "nav.group.community" to listOf("/group", "/room"),
+                "nav.group.community" to listOf("/group", "/team", "/room"),
                 "nav.group.account" to listOf("/account", "/address", "/activity"),
                 "nav.group.info" to listOf("/feedback", "/imprint"),
             ), menu.urls()
@@ -97,7 +97,7 @@ class MenuServiceTest : TimeBasedTest() {
     @Test
     fun itemsAreFilteredByPermission() {
         assertEquals(listOf("imprint"), service.getMenu(PORTAL, emptySet()).keys())
-        assertEquals(listOf("group", "imprint"), service.getMenu(PORTAL, setOf("group.read", "group.admin")).keys())
+        assertEquals(listOf("group", "team", "imprint"), service.getMenu(PORTAL, setOf("group.read", "group.admin")).keys())
         assertTrue(service.getMenu(PORTAL, setOf("group.read")).tabs.isEmpty())
         assertEquals(emptyList<String>(), service.getMenu(BACKOFFICE, PORTAL_ROLES).keys())
         assertEquals(listOf("mail", "newsletter", "notification"), service.getMenu(BACKOFFICE, setOf("mail.admin")).keys())
@@ -108,7 +108,7 @@ class MenuServiceTest : TimeBasedTest() {
         moduleService.setEnabled("event", false)
 
         val menu = service.getMenu(PORTAL, PORTAL_ROLES)
-        assertEquals(listOf("group", "room", "account", "address", "activity", "feedback", "imprint"), menu.keys())
+        assertEquals(listOf("group", "team", "room", "account", "address", "activity", "feedback", "imprint"), menu.keys())
         assertTrue(menu.tabs.isEmpty())
         assertEquals(listOf("group", "site"), menu.modules)
     }
@@ -126,7 +126,7 @@ class MenuServiceTest : TimeBasedTest() {
 
     @Test
     fun hiddenItemsAreNotDelivered() {
-        layoutService.update(PORTAL, layoutService.getLayout(PORTAL).toRequest { if (it.key in setOf("finder", "group", "room")) it.copy(visible = false) else it })
+        layoutService.update(PORTAL, layoutService.getLayout(PORTAL).toRequest { if (it.key in setOf("finder", "group", "team", "room")) it.copy(visible = false) else it })
 
         val menu = service.getMenu(PORTAL, PORTAL_ROLES)
         assertFalse("finder" in menu.keys())
@@ -150,7 +150,7 @@ class MenuServiceTest : TimeBasedTest() {
         )
 
         val expected = listOf(
-            "Neu" to listOf("group", "room", "activity", "address", "account"),
+            "Neu" to listOf("group", "team", "room", "activity", "address", "account"),
             "Termine" to listOf("event-own", "event-regs", "event-saved", "finder", "event"),
             "nav.group.info" to listOf("feedback", "imprint"),
         )
@@ -187,7 +187,7 @@ class MenuServiceTest : TimeBasedTest() {
         assertEquals(
             listOf(
                 "Termine" to listOf("finder", "event-saved", "event-regs", "event-own", "event"),
-                "nav.group.account" to listOf("room", "account", "address", "activity"),
+                "nav.group.account" to listOf("team", "room", "account", "address", "activity"),
                 "nav.group.info" to listOf("feedback", "imprint"),
                 "nav.group.community" to listOf("group"),
             ), layoutService.getLayout(PORTAL).keys()

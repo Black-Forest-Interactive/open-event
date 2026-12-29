@@ -21,6 +21,7 @@ class MailService(
     private val jobRepository: MailJobRepository,
     private val jobContentRepository: MailJobContentRepository,
     private val jobHistoryRepository: MailJobHistoryRepository,
+    private val attachmentService: MailAttachmentService,
     private val client: MailClient,
     private val timeProvider: TimeProvider,
     private val config: MailConfig
@@ -49,10 +50,11 @@ class MailService(
         bcc: List<MailParticipant>,
         single: Boolean
     ) {
+        val stored = attachmentService.store(mail)
         if (single) {
-            to.forEach { send(mail, from, listOf(it), bcc) }
+            to.forEach { send(stored, from, listOf(it), bcc) }
         } else {
-            send(mail, from, to, bcc)
+            send(stored, from, to, bcc)
         }
     }
 
@@ -67,7 +69,7 @@ class MailService(
         val jobData = jobRepository.save(MailJobData.create(title, timeProvider.now()))
         val jobContent =
             jobContentRepository.save(MailJobContentData.create(mail, from, to, bcc, jobData.id)).convert()
-        val job = MailSendJob(jobData.id, jobContent, jobHistoryRepository, timeProvider)
+        val job = MailSendJob(jobData.id, jobContent, jobHistoryRepository, attachmentService, timeProvider)
         newJobs.add(job)
     }
 
@@ -200,7 +202,7 @@ class MailService(
         }
 
         data = jobRepository.update(data.updateStatus(MailJobStatus.RETRY, timeProvider.now()))
-        val job = MailSendJob(data.id, content, jobHistoryRepository, timeProvider)
+        val job = MailSendJob(data.id, content, jobHistoryRepository, attachmentService, timeProvider)
         logger.info("Retrying job ${job.jobId}")
         failedJobs.add(job)
 

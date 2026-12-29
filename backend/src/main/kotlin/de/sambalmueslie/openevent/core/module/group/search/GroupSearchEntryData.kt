@@ -8,6 +8,7 @@ import de.sambalmueslie.openevent.core.base.schedule.api.ScheduleOccurrence
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupAvailability
 import de.sambalmueslie.openevent.core.module.group.api.GroupProperty
+import de.sambalmueslie.openevent.core.module.group.api.GroupSite
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.api.GroupType
 import de.sambalmueslie.openevent.core.module.group.member.api.Member
@@ -46,6 +47,8 @@ data class GroupSearchEntryData(
     var memberAmount: Int,
     var availability: GroupAvailability = GroupAvailability.OPEN,
     var freeSeats: Int? = null,
+    var siteId: Long? = null,
+    var visibleForAll: Boolean = false,
 ) {
 
     fun convert(leaderInfos: List<AccountInfo>, hostInfos: List<AccountInfo>, next: ScheduleOccurrence?): GroupSearchEntry {
@@ -75,6 +78,7 @@ data class GroupSearchEntryData(
             requests,
             availability,
             freeSeats,
+            siteId,
         )
     }
 
@@ -87,6 +91,7 @@ data class GroupSearchEntryData(
             categories: List<Category>,
             audiences: List<Audience>,
             members: List<Member>,
+            site: GroupSite?,
         ): GroupSearchEntryData {
             val active = members.filter { it.status == MemberStatus.ACTIVE }
 
@@ -117,6 +122,8 @@ data class GroupSearchEntryData(
                 active.size,
                 group.calculateAvailability(active.size),
                 group.calculateFreeSeats(active.size),
+                site?.siteId,
+                site?.visibleForAll ?: false,
             )
         }
     }

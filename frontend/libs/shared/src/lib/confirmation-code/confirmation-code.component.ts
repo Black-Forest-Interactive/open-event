@@ -56,6 +56,7 @@ export class ConfirmationCodeComponent implements AfterViewInit {
   }
 
   onKeyDown(event: KeyboardEvent, index: number) {
+    if (event.ctrlKey || event.metaKey) return
     const currentInput = event.target as HTMLInputElement
 
     // Handle numeric input - replace existing digit

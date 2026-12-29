@@ -12,7 +12,7 @@
                         <span class="text-sm font-semibold">{{ 'event.property.registration' | translate }}</span>
                         <lib-registration-status [public]="e"></lib-registration-status>
                     </div>
-                    <app-event-action (participateEvent)="participate()" [processing]="processing()" [status]="status()"></app-event-action>
+                    <app-event-action (participateEvent)="participate()" [actionKey]="actionKey()" [disabled]="soldOut()" [icon]="e.ticketsEnabled ? 'confirmation_number' : 'person_add'" [processing]="processing()" [status]="e.ticketsEnabled ? '' : status()"></app-event-action>
                 </mat-card>
             </div>
         </div>

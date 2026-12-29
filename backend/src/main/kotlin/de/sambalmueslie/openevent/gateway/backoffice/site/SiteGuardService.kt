@@ -4,6 +4,7 @@ import de.sambalmueslie.openevent.core.base.permission.PermissionSetCrudService
 import de.sambalmueslie.openevent.core.base.permission.api.PermissionSet
 import de.sambalmueslie.openevent.core.base.permission.api.PermissionSetChangeRequest
 import de.sambalmueslie.openevent.core.checkPermission
+import de.sambalmueslie.openevent.core.module.eventvenue.EventPlaceService
 import de.sambalmueslie.openevent.core.module.group.GroupCrudService
 import de.sambalmueslie.openevent.core.module.group.RoomAccessService
 import de.sambalmueslie.openevent.core.module.group.VenueAccessService
@@ -15,6 +16,8 @@ import de.sambalmueslie.openevent.core.module.site.room.api.RoomChangeRequest
 import de.sambalmueslie.openevent.core.module.site.venue.VenueCrudService
 import de.sambalmueslie.openevent.core.module.site.venue.api.Venue
 import de.sambalmueslie.openevent.core.module.site.venue.api.VenueChangeRequest
+import de.sambalmueslie.openevent.core.module.site.venue.layout.VenueLayoutCrudService
+import de.sambalmueslie.openevent.core.module.site.venue.layout.api.VenueLayout
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
@@ -33,6 +36,8 @@ class SiteGuardService(
     private val permissionSetService: PermissionSetCrudService,
     private val groupService: GroupCrudService,
     private val accountService: AccountCrudService,
+    private val layoutService: VenueLayoutCrudService,
+    private val placeService: EventPlaceService,
     audit: AuditService,
 ) {
     companion object {
@@ -61,7 +66,35 @@ class SiteGuardService(
 
     fun delete(auth: Authentication, id: Long) =
         auth.checkPermission(PERMISSION_ADMIN) {
+            service.get(id)?.let { site ->
+                if (groupService.getBySite(site).isNotEmpty()) throw InvalidRequestException("Site $id still has groups")
+                validateUnused(getLayouts(roomService.get(site)))
+            }
             logger.traceDelete(auth) { service.delete(accountService.find(auth), id) }
+        }
+
+    fun getGroups(auth: Authentication, id: Long) = auth.checkPermission(PERMISSION_ADMIN) { service.get(id)?.let { groupService.getBySite(it) } }
+
+    fun assignGroup(auth: Authentication, id: Long, groupId: Long, visibleForAll: Boolean) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val site = service.get(id) ?: return@checkPermission null
+            val group = groupService.get(groupId) ?: return@checkPermission null
+            logger.traceAction(auth, AuditAction.SITE_GROUP_ADDED, id.toString(), groupId) {
+                groupService.assign(group, site, visibleForAll)
+                site
+            }
+            groupService.getBySite(site)
+        }
+
+    fun revokeGroup(auth: Authentication, id: Long, groupId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) {
+            val site = service.get(id) ?: return@checkPermission null
+            val group = groupService.get(groupId)?.takeIf { groupService.getSite(it)?.siteId == site.id } ?: return@checkPermission null
+            logger.traceAction(auth, AuditAction.SITE_GROUP_REMOVED, id.toString(), groupId) {
+                groupService.revokeSite(group)
+                site
+            }
+            groupService.getBySite(site)
         }
 
     fun getRooms(auth: Authentication, id: Long) = auth.checkPermission(PERMISSION_ADMIN) { service.get(id)?.let { roomService.get(it) } }
@@ -81,6 +114,7 @@ class SiteGuardService(
     fun deleteRoom(auth: Authentication, id: Long, roomId: Long) =
         auth.checkPermission(PERMISSION_ADMIN) {
             val room = findRoom(id, roomId) ?: return@checkPermission null
+            validateUnused(getLayouts(listOf(room)))
             logger.traceDelete(auth) { roomService.delete(accountService.find(auth), room.id) }
         }
 
@@ -126,6 +160,7 @@ class SiteGuardService(
     fun deleteVenue(auth: Authentication, id: Long, roomId: Long) =
         auth.checkPermission(PERMISSION_ADMIN) {
             val venue = findVenue(id, roomId) ?: return@checkPermission null
+            validateUnused(layoutService.get(venue))
             logger.traceDelete(auth) { venueService.delete(accountService.find(auth), venue.id) }
         }
 
@@ -254,5 +289,13 @@ class SiteGuardService(
     private fun findAccounts(permissionSet: PermissionSet): List<PermissionSetAccount> {
         val groups = groupService.getProvidingGroups(permissionSet)
         return permissionSetService.getAccounts(permissionSet).map { PermissionSetAccount(accountService.getInfo(it), groups[it.id].orEmpty()) }
+    }
+
+    private fun getLayouts(rooms: List<Room>): List<VenueLayout> {
+        return venueService.getByRooms(rooms).flatMap { layoutService.get(it) }
+    }
+
+    private fun validateUnused(layouts: List<VenueLayout>) {
+        if (placeService.isBooked(layouts)) throw InvalidRequestException("Places are already booked")
     }
 }

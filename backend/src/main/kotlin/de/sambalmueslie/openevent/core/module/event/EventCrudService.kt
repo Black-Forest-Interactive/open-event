@@ -25,6 +25,7 @@ import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCru
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
 import de.sambalmueslie.openevent.core.module.event.share.ShareCrudService
 import de.sambalmueslie.openevent.core.module.event.share.api.ShareChangeRequest
+import de.sambalmueslie.openevent.core.module.event.ticket.TicketCheckInService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.search.common.ChangeType
 import de.sambalmueslie.openevent.core.platform.search.common.SearchUpdateEvent
@@ -48,6 +49,7 @@ class EventCrudService(
     private val announcementCrudService: AnnouncementCrudService,
     private val shareCrudService: ShareCrudService,
     private val contactService: EventContactService,
+    private val ticketCheckInService: TicketCheckInService,
     private val bannerFiles: BannerFileStorage,
     private val locationProviders: List<EventLocationProvider>,
     private val reservations: List<EventReservation>,
@@ -65,6 +67,7 @@ class EventCrudService(
 
     fun create(actor: Account, request: EventChangeRequest): Event {
         isValid(request)
+        registrationCrudService.isValid(request.registration)
         val result = storage.create(request, actor)
         val categories = categoryCrudService.getByIds(request.categoryIds)
         if (categories.isNotEmpty()) storage.setCategories(result, categories)
@@ -96,6 +99,7 @@ class EventCrudService(
     override fun update(actor: Account, id: Long, request: EventChangeRequest): Event {
         val event = storage.get(id) ?: return super.update(actor, id, request)
         isValid(request)
+        registrationCrudService.validateUpdate(event, request.registration)
         if (request.status == EventStatus.CANCELED) release(actor, event) else reservations.forEach { it.move(actor, event, request) }
         val location = locationProviders.firstNotNullOfOrNull { it.getLocation(event) } ?: request.location
         return update(actor, event, request.copy(location = location))
@@ -273,7 +277,8 @@ class EventCrudService(
         val share = shareCrudService.getInfo(event, account)
         val bookmarked = account?.let { storage.isBookmarked(event, it) } ?: false
         val canEdit = event.owner.id == account?.id
-        return EventInfo(event, location, registration, audiences, categories, share, bookmarked, canEdit, bannerFiles.exists(event.id))
+        val canScanTickets = registration?.registration?.ticketsEnabled == true && account != null && ticketCheckInService.canScan(event, account)
+        return EventInfo(event, location, registration, audiences, categories, share, bookmarked, canEdit, bannerFiles.exists(event.id), canScanTickets)
     }
 
     fun getInfos(pageable: Pageable): Page<EventInfo> {

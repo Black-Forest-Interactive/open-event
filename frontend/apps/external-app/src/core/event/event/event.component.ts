@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core'
-import { ActivatedRoute } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import { Meta, Title } from '@angular/platform-browser'
 import { TranslateService } from '@ngx-translate/core'
 import { MatDialog } from '@angular/material/dialog'
@@ -13,6 +13,7 @@ import { RequestParticipationDialogComponent } from '../../participant/request-p
 import { RequestParticipationResponseDialogComponent } from '../../participant/request-participation-response-dialog/request-participation-response-dialog.component'
 import { EventLoadErrorComponent, isNotFound } from '../event-load-error/event-load-error.component'
 import { EventActionComponent } from '../event-action/event-action.component'
+import { isSoldOut, needsWaitingList } from '../event-booking/event-booking.util'
 import { MatCard } from '@angular/material/card'
 import { TranslatePipe } from '@ngx-translate/core'
 import { RegistrationStatusComponent } from '@open-event/ui'
@@ -30,6 +31,7 @@ export class EventComponent {
   private service = inject(EventService)
   private translate = inject(TranslateService)
   private route = inject(ActivatedRoute)
+  private router = inject(Router)
   private dialog = inject(MatDialog)
   private hotToast = inject(HotToastService)
   private meta = inject(Meta)
@@ -47,6 +49,16 @@ export class EventComponent {
     loader: (p) => toPromise(this.service.getVenue(p.params), p.abortSignal)
   })
   readonly venue = computed(() => (this.venueResource.hasValue() ? this.venueResource.value() : undefined))
+  readonly actionKey = computed(() => {
+    const event = this.event()
+    if (!event?.ticketsEnabled) return 'registration.action.participate'
+    if (isSoldOut(event)) return 'registration.availability.soldOut'
+    return needsWaitingList(event, 1) ? 'ticket.booking.joinWaitlist' : 'ticket.booking.title'
+  })
+  readonly soldOut = computed(() => {
+    const event = this.event()
+    return !!event && isSoldOut(event)
+  })
   readonly loading = this.eventResource.isLoading
   readonly error = this.eventResource.error
   readonly notFound = computed(() => isNotFound(this.error()))
@@ -83,7 +95,16 @@ export class EventComponent {
 
   participate() {
     if (this.processing()) return
-    const dialogRef = this.dialog.open(RequestParticipationDialogComponent, { disableClose: true, width: 'min(480px, 96vw)', maxWidth: '96vw' })
+    if (this.event()?.ticketsEnabled) {
+      this.router.navigate(['booking'], { relativeTo: this.route }).then()
+      return
+    }
+    const dialogRef = this.dialog.open(RequestParticipationDialogComponent, {
+      disableClose: true,
+      width: 'min(480px, 96vw)',
+      maxWidth: '96vw',
+      data: { limit: this.event()?.maxPerRegistration ?? null }
+    })
     dialogRef.afterClosed().subscribe((request) => {
       if (request) this.requestParticipate(request)
     })
@@ -94,9 +115,12 @@ export class EventComponent {
     const id = this.eventId()
     if (!id) return
     this.processing.set(true)
-    this.service.requestParticipation(id, request).subscribe({
+    this.service.requestParticipation(id, request, this.translate.currentLang() ?? '').subscribe({
       next: (value) => this.handleParticipateResponse(value),
-      error: () => this.translate.get('event.message.error').subscribe((t) => this.hotToast.error(t))
+      error: () => {
+        this.processing.set(false)
+        this.translate.get('event.message.error').subscribe((t) => this.hotToast.error(t))
+      }
     })
   }
 
@@ -106,11 +130,11 @@ export class EventComponent {
   }
 
   private handleParticipateResponse(response: ExternalParticipantChangeResponse) {
+    this.processing.set(false)
     if (response.status == 'FAILED') {
       this.translate.get('registration.message.error').subscribe((t) => this.hotToast.error(t))
     } else {
       this.dialog.open(RequestParticipationResponseDialogComponent, { width: 'min(480px, 96vw)', maxWidth: '96vw' })
-      this.processing.set(false)
       this.status.set(response.status)
       const eventId = this.eventId()
       if (eventId) sessionStorage.setItem(eventId, response.status)

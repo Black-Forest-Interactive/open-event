@@ -4,7 +4,7 @@ import { BaseService, Page } from '@open-event/shared'
 import { Group } from '@open-event/core'
 import { Observable } from 'rxjs'
 
-export type GroupSearchEntry = Pick<Group, 'id' | 'title'>
+export type GroupSearchEntry = Pick<Group, 'id' | 'title'> & { siteId?: number | null }
 
 @Injectable({
   providedIn: 'root'

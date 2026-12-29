@@ -1,0 +1,21 @@
+<mat-card>
+    <lib-loading-bar [reloading]="loading() || processing()"></lib-loading-bar>
+    <div class="flex flex-col gap-4 p-5 text-sm text-on-surface-variant" data-testid="event-tickets">
+        @if (failed()) {
+            <div class="flex flex-wrap items-center gap-3" role="alert">
+                <span>{{ 'ticket.message.loadFailed' | translate }}</span>
+                <button (click)="reload()" matButton="outlined" type="button">{{ 'ticket.action.retry' | translate }}</button>
+            </div>
+        } @else if (loaded()) {
+            <dl class="flex flex-wrap gap-x-8 gap-y-3">
+                @for (figure of figures(); track figure.key) {
+                    <div [attr.data-testid]="'kpi-' + figure.key" class="flex flex-col-reverse">
+                        <dt class="text-xs">{{ 'ticket.overview.kpi.' + figure.key | translate }}</dt>
+                        <dd class="text-2xl font-medium text-on-surface tabular-nums">{{ figure.value }}</dd>
+                    </div>
+                }
+            </dl>
+            <lib-ticket-list (revoke)="revoke($event)" [disabled]="!active()" [processing]="processing()" [rows]="rows()"></lib-ticket-list>
+        }
+    </div>
+</mat-card>

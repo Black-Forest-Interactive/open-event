@@ -69,7 +69,7 @@ data class EventSearchEntryData(
             val maxGuestAmount = r?.registration?.maxGuestAmount ?: 0
             val amountAccepted = accepted.sumOf { it.size }.toInt()
             val amountOnWaitingList = waitingList.sumOf { it.size }.toInt()
-            val remainingSpace = maxGuestAmount - amountAccepted
+            val remainingSpace = maxGuestAmount - amountAccepted - (r?.heldPlaces ?: 0).toInt()
             val hasSpaceLeft = remainingSpace > 0
 
             return EventSearchEntryData(
@@ -114,7 +114,7 @@ data class EventSearchEntryData(
     }
 
 
-    fun convert(actor: Account, owner: AccountInfo): EventSearchEntry {
+    fun convert(actor: Account, owner: AccountInfo, ownTickets: Int): EventSearchEntry {
         return EventSearchEntry(
             id,
             created,
@@ -145,6 +145,7 @@ data class EventSearchEntryData(
             remainingSpace,
             this.owner == actor.id,
             participant.contains(actor.id),
+            ownTickets,
             categories,
             audiences,
             tags

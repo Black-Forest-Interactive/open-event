@@ -1,4 +1,21 @@
-import { AccountInfo, Area, Audience, Category, Group, GroupAvailability, GroupProperty, GroupStatus, GroupType, Member, MemberRole, MemberStatus, PropertyType, Responsibility, Schedule, ScheduleOccurrence } from '@open-event/core'
+import {
+  AccountInfo,
+  Area,
+  Audience,
+  Category,
+  Group,
+  GroupAvailability,
+  GroupProperty,
+  GroupStatus,
+  GroupType,
+  Member,
+  MemberRole,
+  MemberStatus,
+  PropertyType,
+  Responsibility,
+  Schedule,
+  ScheduleOccurrence
+} from '@open-event/core'
 import { Page } from '@open-event/shared'
 
 export interface GroupInfo {
@@ -22,6 +39,39 @@ export interface GroupInfo {
   canWriteAnnouncements: boolean
   canMailMembers: boolean
   canChangeReferences: boolean
+  canChangeChannels: boolean
+  canManageMembers: boolean
+  site: GroupSiteInfo | null
+}
+
+export interface GroupSiteInfo {
+  id: number
+  name: string
+  visibleForAll: boolean
+  canChange: boolean
+}
+
+export interface GroupSiteOption {
+  id: number
+  name: string
+}
+
+export interface GroupInvitationLink {
+  token: string
+  expires: string
+}
+
+export type GroupInvitationState = 'OPEN' | 'MEMBER' | 'FULL' | 'NO_ACCESS'
+
+export interface GroupInvitationInfo {
+  groupId: number
+  type: GroupType
+  title: string
+  shortText: string
+  site: string | null
+  invitedBy: AccountInfo | null
+  expires: string
+  state: GroupInvitationState
 }
 
 export interface GroupMeetingPlace {
@@ -48,10 +98,32 @@ export interface GroupMemberInfo {
   canChangeResponsibilities: boolean
 }
 
-export interface GroupMailInfo {
-  link: string | undefined
-  recipientAmount: number
-  memberAmount: number
+export type GroupMailTarget = 'ALL' | 'LEADERS' | 'INVITED' | 'ACCEPTED' | 'OPEN'
+
+export interface GroupMailOption {
+  target: GroupMailTarget
+  amount: number
+  appointmentId: number | null
+  title: string | null
+  start: string | null
+}
+
+export interface GroupMailRequest {
+  target: GroupMailTarget
+  appointmentId: number | null
+  subject: string
+  message: string
+  copy: boolean
+  attachments: GroupMailAttachment[]
+}
+
+export interface GroupMailAttachment {
+  name: string
+  data: string
+}
+
+export interface GroupMailResult {
+  amount: number
 }
 
 export interface GroupAnnouncementInfo {

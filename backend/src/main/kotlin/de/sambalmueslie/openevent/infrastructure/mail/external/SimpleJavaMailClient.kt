@@ -52,7 +52,8 @@ class SimpleJavaMailClient(
         val builder = EmailBuilder.startingBlank()
         to.forEach { builder.withRecipients(Recipient(it.name, it.address, Message.RecipientType.TO, null)) }
         bcc.forEach { builder.withRecipients(Recipient(it.name, it.address, Message.RecipientType.BCC, null)) }
-        builder.withReplyTo(getReplyToAddress())
+        val replyTo = mail.replyTo
+        if (replyTo == null) builder.withReplyTo(getReplyToAddress()) else builder.withReplyTo(replyTo.name, replyTo.address)
 
         builder.withSubject(mail.subject)
         builder.from(from.name, from.address)

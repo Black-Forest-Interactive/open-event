@@ -1,0 +1,18 @@
+<header class="page-head">
+    <h1>{{ 'privacy.title' | translate }}</h1>
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content">
+    @if (failed()) {
+        <div class="empty-state" role="alert">
+            <h2>{{ 'event.loadFailed.title' | translate }}</h2>
+            <button (click)="reload()" class="underline" type="button">{{ 'event.loadFailed.retry' | translate }}</button>
+        </div>
+    } @else if (!loading()) {
+        @if (terms()) {
+            <article [innerHtml]="terms()" class="panel prose prose-sm max-w-none"></article>
+        } @else {
+            <p class="panel">{{ 'privacy.empty' | translate }}</p>
+        }
+    }
+</div>

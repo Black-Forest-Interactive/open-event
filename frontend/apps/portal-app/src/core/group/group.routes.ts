@@ -18,6 +18,18 @@ export const routes: Routes = [
     loadComponent: () => import('./group-members/group-members.component').then((m) => m.GroupMembersComponent)
   },
   {
+    path: 'appointment/:id',
+    loadComponent: () => import('./group-appointment-edit/group-appointment-edit.component').then((m) => m.GroupAppointmentEditComponent)
+  },
+  {
+    path: 'appointment/:id/:appointmentId',
+    loadComponent: () => import('./group-appointment-edit/group-appointment-edit.component').then((m) => m.GroupAppointmentEditComponent)
+  },
+  {
+    path: 'mail/:id',
+    loadComponent: () => import('./group-mail/group-mail.component').then((m) => m.GroupMailComponent)
+  },
+  {
     path: 'edit/:id',
     loadComponent: () => import('./group-edit/group-edit.component').then((m) => m.GroupEditComponent)
   }

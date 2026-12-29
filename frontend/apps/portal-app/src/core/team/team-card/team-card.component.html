@@ -1,0 +1,79 @@
+@let data = entry().data;
+@let state = entry().state;
+@let link = '/team/details/' + data.id;
+<div class="flex items-start gap-3">
+    <span class="grid place-items-center flex-none w-11 h-11 rounded-xl bg-[var(--cat-musik-tint)] text-[var(--cat-musik)]">
+        <mat-icon>{{ data.type === 'KIDS' ? 'child_care' : 'groups' }}</mat-icon>
+    </span>
+    <div class="flex-1 min-w-0">
+        <h3 class="text-base leading-[22px] font-medium text-on-surface break-words">
+            <a [routerLink]="link" class="underline decoration-outline underline-offset-[3px] hover:decoration-current">{{ data.title }}</a>
+        </h3>
+        <p class="text-[13px] leading-[18px]">{{ data.categories.length > 0 ? data.categories.join(', ') : data.areaName }}</p>
+    </div>
+    @switch (state) {
+        @case ('MEMBER') {
+            <span class="flex-none px-2 py-[3px] rounded-full bg-tertiary-container text-on-tertiary-container text-xs font-medium">{{ 'group.role.MEMBER' | translate }}</span>
+        }
+        @case ('REQUESTED') {
+            <span class="flex-none px-2 py-[3px] rounded-full bg-notice text-on-notice text-xs font-medium">{{ 'group.membership.requested' | translate }}</span>
+        }
+        @case ('INACTIVE') {
+            <span class="flex-none px-2 py-[3px] rounded-full bg-surface-container text-xs font-medium">{{ 'group.status.' + data.status | translate }}</span>
+        }
+        @default {
+            <span class="flex-none max-w-[45%] px-2 py-[3px] rounded-full bg-surface-container text-xs font-medium">{{ 'group.availability.' + state | translate }}</span>
+        }
+    }
+</div>
+@if (data.shortText) {
+    <p class="text-sm break-words">{{ data.shortText }}</p>
+}
+<div class="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] leading-[18px]">
+    @if (data.leaders.length > 0) {
+        <span class="flex items-center gap-1.5 min-w-0">
+            <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">shield_person</mat-icon>
+            <span class="min-w-0 break-words">
+                @for (leader of data.leaders; track leader.id) {{{ leader | accountDisplayName }}{{ $last ? '' : ', ' }}}
+            </span>
+        </span>
+    }
+    <span class="flex items-center gap-1.5">
+        <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">group</mat-icon>
+        {{ (data.memberAmount === 1 ? 'group.memberOne' : 'group.memberAmount') | translate: { count: data.memberAmount } }}
+    </span>
+    @if (data.requestAmount > 0) {
+        <span class="flex items-center gap-1.5 font-medium text-on-surface">
+            <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">person_add</mat-icon>
+            {{ (data.requestAmount === 1 ? 'group.requestOne' : 'group.requestAmount') | translate: { count: data.requestAmount } }}
+        </span>
+    }
+</div>
+@if (data.next; as next) {
+    <p class="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-surface-container-low text-[13px] leading-[18px] text-on-surface">
+        <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">event</mat-icon>
+        {{ next.start | date: 'EEEEEE, d. MMM · HH:mm' }}
+    </p>
+}
+@if (state === 'OPEN' || state === 'REQUESTED' || state === 'MEMBER') {
+    <div class="flex flex-wrap items-center gap-2 mt-auto pt-1">
+        @switch (state) {
+            @case ('OPEN') {
+                <button (click)="requested.emit()" [attr.aria-label]="'team.requestLabel' | translate: { name: data.title }" [disabled]="processing()" matButton="outlined" type="button">
+                    <mat-icon>person_add</mat-icon>
+                    {{ 'team.request' | translate }}
+                </button>
+            }
+            @case ('REQUESTED') {
+                <span class="flex-1 min-w-40 text-[13px] leading-[18px]">{{ 'team.requestHint' | translate }}</span>
+                <button (click)="withdrawn.emit()" [attr.aria-label]="'team.withdrawLabel' | translate: { name: data.title }" [disabled]="processing()" matButton="text" type="button">{{ 'team.withdraw' | translate }}</button>
+            }
+            @case ('MEMBER') {
+                <a [attr.aria-label]="'team.openLabel' | translate: { name: data.title }" [routerLink]="link" matButton="text">
+                    <mat-icon>arrow_forward</mat-icon>
+                    {{ 'team.open' | translate }}
+                </a>
+            }
+        }
+    </div>
+}

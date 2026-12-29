@@ -37,6 +37,7 @@ export class EventBoardRowComponent {
   readonly canceled = computed(() => this.data().status === 'CANCELED')
   readonly ended = computed(() => this.data().status === 'ENDED')
   readonly isRegistered = computed(() => this.data().isRegistered)
+  readonly tickets = computed(() => (this.canceled() ? undefined : this.data().tickets))
   readonly hasRegistration = computed(() => this.data().maxGuestAmount > 0)
   readonly remaining = computed(() => this.data().remainingSpace)
   readonly full = computed(() => this.hasRegistration() && !this.data().hasSpaceLeft)

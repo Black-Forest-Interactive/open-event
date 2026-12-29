@@ -1,3 +1,4 @@
+import { Group } from '../group'
 import { AddressChangeRequest } from '../address'
 
 export type SiteStatus = 'ACTIVE' | 'ARCHIVED'
@@ -21,4 +22,9 @@ export class SiteChangeRequest {
     public imageUrl: string,
     public address: AddressChangeRequest
   ) {}
+}
+
+export interface SiteGroup {
+  group: Group
+  visibleForAll: boolean
 }

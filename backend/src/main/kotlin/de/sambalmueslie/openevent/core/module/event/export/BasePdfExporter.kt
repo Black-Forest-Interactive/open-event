@@ -1,11 +1,5 @@
 package de.sambalmueslie.openevent.core.module.event.export
 
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.client.j2se.MatrixToImageWriter
-import com.google.zxing.qrcode.QRCodeWriter
-import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder.FontStyle
-import com.openhtmltopdf.pdfboxout.PdfRendererBuilder
-import com.openhtmltopdf.svgsupport.BatikSVGDrawer
 import de.sambalmueslie.openevent.api.SettingsAPI
 import de.sambalmueslie.openevent.core.base.category.api.Category
 import de.sambalmueslie.openevent.core.module.event.api.Event
@@ -15,21 +9,15 @@ import de.sambalmueslie.openevent.core.module.event.registration.api.Registratio
 import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationInfo
 import de.sambalmueslie.openevent.infrastructure.settings.SettingsService
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
-import de.sambalmueslie.openevent.logTimeMillis
 import de.sambalmueslie.openevent.logTimeMillisWithValue
 import io.micronaut.http.server.types.files.SystemFile
-import org.apache.velocity.VelocityContext
-import org.apache.velocity.app.VelocityEngine
 import org.apache.velocity.tools.generic.EscapeTool
 import org.slf4j.Logger
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.StringWriter
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
-import javax.imageio.ImageIO
 
 abstract class BasePdfExporter(
     private val template: String,
@@ -43,15 +31,8 @@ abstract class BasePdfExporter(
         private const val HEADER_PDF_FILE_SUFIX = ".pdf"
         private const val HEADER_PDF_FILE_PREFIX = "events"
         private const val TRANSPARENT_PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
-        private const val FONT_FAMILY = "Liberation Sans"
     }
 
-    private val ve = VelocityEngine().apply {
-        setProperty("resource.loader", "class")
-        setProperty("class.resource.loader.class", "org.apache.velocity.runtime.resource.loader.ClasspathResourceLoader")
-        init()
-    }
-    private val barcodeWriter = QRCodeWriter()
     private val htmlConverter = HtmlConverter()
 
     override fun exportEvents(provider: () -> Sequence<EventInfo>): SystemFile? {
@@ -66,12 +47,7 @@ abstract class BasePdfExporter(
     protected fun createQrCodeFromUrl(url: String): String {
         if (url.isBlank()) return ""
         return try {
-            val bitMatrix = barcodeWriter.encode(url, BarcodeFormat.QR_CODE, 250, 250)
-            val qrCodeImage = MatrixToImageWriter.toBufferedImage(bitMatrix)
-            ByteArrayOutputStream().use { qrCodeByteArray ->
-                ImageIO.write(qrCodeImage, "png", qrCodeByteArray)
-                Base64.getEncoder().encodeToString(qrCodeByteArray.toByteArray())
-            }
+            PdfRenderer.createQrCode(url)
         } catch (e: Exception) {
             logger.warn("Could not generate QR code for url $url: ${e.message}")
             ""
@@ -125,47 +101,22 @@ abstract class BasePdfExporter(
 
         additionalProperties?.forEach { (key, value) -> properties[key] = value }
 
-        val context = VelocityContext(properties)
-        val writer = StringWriter()
+        val result = logger.logTimeMillisWithValue("Run template engine") { PdfRenderer.createContent(template, properties) }
+        logger.info("Template result size ${result.length} characters")
+        val out = PdfRenderer.render(result)
 
-        logger.logTimeMillis("Run template engine") {
-            val t = ve.getTemplate(template)
-            t.merge(context, writer)
-        }
-        logger.info("Template result size ${writer.buffer.length} bytes")
-
-        val result = PdfTextSanitizer.sanitize(writer.toString())
-        val out = renderPdfContent(content, result)
-
-        return logger.logTimeMillisWithValue("Write result to file with ${out.size()} bytes")
+        return logger.logTimeMillisWithValue("Write result to file with ${out.size} bytes")
         {
             val file = File.createTempFile(
                 HEADER_PDF_FILE_PREFIX,
                 HEADER_PDF_FILE_SUFIX
             ).apply { deleteOnExit() }
-            file.writeBytes(out.toByteArray())
+            file.writeBytes(out)
             val date = timeProvider.now().toLocalDate()
             val filename = "${date}-event-export.pdf"
             SystemFile(file).attach(filename)
         }
     }
-
-    protected fun renderPdfContent(events: List<EventPdfContent>, content: String): ByteArrayOutputStream {
-        val out = ByteArrayOutputStream()
-        PdfRendererBuilder()
-            .useSVGDrawer(BatikSVGDrawer())
-            .useFont({ fontStream("LiberationSans-Regular.ttf") }, FONT_FAMILY, 400, FontStyle.NORMAL, true)
-            .useFont({ fontStream("LiberationSans-Bold.ttf") }, FONT_FAMILY, 700, FontStyle.NORMAL, true)
-            .useFont({ fontStream("LiberationSans-Italic.ttf") }, FONT_FAMILY, 400, FontStyle.ITALIC, true)
-            .useFont({ fontStream("LiberationSans-BoldItalic.ttf") }, FONT_FAMILY, 700, FontStyle.ITALIC, true)
-            .withHtmlContent(content, "about:blank")
-            .toStream(out)
-            .run()
-        return out
-    }
-
-    private fun fontStream(name: String) = javaClass.getResourceAsStream("/fonts/$name")
-        ?: throw IllegalStateException("Font /fonts/$name not found on classpath")
 
     private fun convertImageToBase64(imagePath: String): String {
         if (imagePath.isBlank()) return TRANSPARENT_PIXEL

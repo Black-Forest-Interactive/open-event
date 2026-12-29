@@ -13,6 +13,7 @@ internal class MailSendJob(
     val jobId: Long,
     private val jobContent: MailJobContent,
     private val jobHistoryRepository: MailJobHistoryRepository,
+    private val attachmentService: MailAttachmentService,
     private val timeProvider: TimeProvider,
     private var retryCounter: Int = 0
 ) {
@@ -33,7 +34,12 @@ internal class MailSendJob(
             addHistoryEntry("Mail sending started for the $retryCounter time")
         }
         retryCounter++
-        val result = client.send(jobContent.mail, jobContent.from, jobContent.to, jobContent.bcc)
+        val mail = attachmentService.load(jobContent.mail)
+        if (mail == null) {
+            addHistoryEntry("Mail sending failed, an attachment is no longer available")
+            return false
+        }
+        val result = client.send(mail, jobContent.from, jobContent.to, jobContent.bcc)
         if (result) {
             addHistoryEntry("Mail sending finished")
         } else {

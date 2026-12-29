@@ -1,0 +1,214 @@
+<lib-loading-bar [reloading]="loading() || processing()"></lib-loading-bar>
+@if (event(); as e) {
+    <header class="page-head">
+        <button (click)="back()" [attr.aria-label]="'action.back' | translate" [disabled]="processing()" class="-ml-2" matIconButton type="button">
+            <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="flex-1 min-w-0">
+            <h1>{{ 'ticket.booking.title' | translate }}</h1>
+            <p class="truncate">{{ e.title }} · {{ e.start | date: 'mediumDate' }} · {{ e.start | date: 'shortTime' }}</p>
+        </div>
+        @if (e.ticketsEnabled) {
+            <ol class="flex items-center gap-1.5">
+                @for (step of steps; track step) {
+                    <li class="flex items-center gap-1.5">
+                        @if ($index > 0) {
+                            <span class="w-2 lg:w-5 h-px bg-outline"></span>
+                        }
+                        <button (click)="stepIndex.set($index)" [attr.aria-current]="stepIndex() === $index ? 'step' : null" [attr.aria-label]="step | translate" [class.is-done]="$index < stepIndex()" [disabled]="$index > stepIndex() || !!sentTo() || processing()" class="wizard-step" type="button">
+                            <b>
+                                @if ($index < stepIndex()) {
+                                    <mat-icon style="font-size: 16px; width: 16px; height: 16px">check</mat-icon>
+                                } @else {
+                                    {{ $index + 1 }}
+                                }
+                            </b>
+                            <span class="hidden lg:inline">{{ step | translate }}</span>
+                        </button>
+                    </li>
+                }
+            </ol>
+        }
+    </header>
+
+    @if (e.ticketsEnabled) {
+        <div class="page-content text-sm text-on-surface-variant">
+            <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-4 items-start max-w-5xl mx-auto">
+                @if (sentTo()) {
+                    <section class="panel flex flex-col gap-3" data-testid="booking-sent" role="status">
+                        <div class="flex items-start gap-3">
+                            <mat-icon class="flex-none text-primary" style="font-size: 28px; width: 28px; height: 28px">mark_email_unread</mat-icon>
+                            <div class="min-w-0">
+                                <h2 class="!mb-0">{{ 'ticket.booking.sent.title' | translate }}</h2>
+                                <p class="break-words">{{ 'ticket.booking.sent.text' | translate: { email: sentTo() } }}</p>
+                            </div>
+                        </div>
+                        <p class="info-box">
+                            <mat-icon>schedule</mat-icon>
+                            <span>{{ (waiting() ? 'ticket.booking.sent.waiting' : 'ticket.booking.sent.held') | translate }}</span>
+                        </p>
+                        <p>{{ 'ticket.booking.sent.missing' | translate }}</p>
+                    </section>
+                } @else if (stepIndex() === 0) {
+                    <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                        <section class="panel flex flex-col gap-3">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <h2 class="!mb-0">{{ 'ticket.booking.count' | translate }}</h2>
+                                    <p>{{ (max() === 1 ? 'registration.limit.one' : 'registration.limit.more') | translate: { count: max() } }}</p>
+                                    <p data-testid="booking-remaining">{{ e.hasSpaceLeft ? e.remainingSpace : 0 }} {{ (e.remainingSpace === 1 ? 'registration.availability.spotFree' : 'registration.availability.spotsFree') | translate }}</p>
+                                </div>
+                                <lib-stepper-input (changed)="setCount($event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'ticket.booking.count' | translate" [max]="max()" [min]="1" [value]="count()"></lib-stepper-input>
+                            </div>
+                            @if (blocked()) {
+                                <p class="text-error" role="alert">{{ 'ticket.booking.noPlaces' | translate }}</p>
+                            } @else if (waiting()) {
+                                <p class="text-error" role="alert">{{ 'ticket.booking.waitingHint' | translate }}</p>
+                            }
+                            @if (!store.info() && !store.loading()) {
+                                <p class="info-box">
+                                    <mat-icon>info</mat-icon>
+                                    <span>{{ (admission() ? 'ticket.booking.freeFrom' : 'ticket.booking.free') | translate: { time: admission() } }}</span>
+                                </p>
+                            }
+                        </section>
+                        @if (placeMode()) {
+                            <lib-event-booking-place [admission]="admission()"></lib-event-booking-place>
+                        }
+                    </div>
+                } @else {
+                    <section [formGroup]="form" class="panel flex flex-col gap-3">
+                        @if (waiting()) {
+                            <p class="info-box" data-testid="booking-waiting">
+                                <mat-icon>hourglass_top</mat-icon>
+                                <span>{{ 'ticket.booking.waiting' | translate }}</span>
+                            </p>
+                        }
+                        <h2 class="!mb-0">{{ 'ticket.booking.contact' | translate }}</h2>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'account.form.firstName' | translate }}</mat-label>
+                                <input autocomplete="given-name" data-testid="booking-first-name" formControlName="firstName" matInput maxlength="100">
+                                <mat-error>{{ 'ticket.booking.invalid.name' | translate }}</mat-error>
+                            </mat-form-field>
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'account.form.lastName' | translate }}</mat-label>
+                                <input autocomplete="family-name" data-testid="booking-last-name" formControlName="lastName" matInput maxlength="100">
+                                <mat-error>{{ 'ticket.booking.invalid.name' | translate }}</mat-error>
+                            </mat-form-field>
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'account.form.email' | translate }}</mat-label>
+                                <input autocomplete="email" data-testid="booking-email" formControlName="email" matInput maxlength="255" type="email">
+                                <mat-error>{{ 'ticket.booking.invalid.email' | translate }}</mat-error>
+                            </mat-form-field>
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'ticket.booking.phone' | translate }}</mat-label>
+                                <input autocomplete="tel" data-testid="booking-phone" formControlName="phone" matInput maxlength="50" type="tel">
+                                <mat-error>{{ 'ticket.booking.invalid.phone' | translate }}</mat-error>
+                            </mat-form-field>
+                        </div>
+                        <p>{{ 'ticket.booking.mail' | translate }}</p>
+                        @if (store.names()[0]; as place) {
+                            <span class="flex items-center gap-1.5 text-[13px] text-on-surface" data-testid="booking-seat">
+                                <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">{{ placeMode() === 'STANDING' ? 'groups' : 'event_seat' }}</mat-icon>
+                                <span class="min-w-0 break-words">{{ 'ticket.place.own' | translate: { name: place } }}</span>
+                            </span>
+                        }
+                        @if (!waiting() && companions().length > 0) {
+                            <div>
+                                <h2 class="!mb-0">{{ 'ticket.booking.names.title' | translate }}</h2>
+                                <p>{{ 'ticket.booking.names.hint' | translate }}</p>
+                            </div>
+                            @for (name of companions(); track $index) {
+                                <div class="flex items-center gap-3">
+                                    <mat-form-field class="dense-1 flex-1" subscriptSizing="dynamic">
+                                        <mat-label>{{ 'ticket.booking.names.label' | translate: { number: $index + 2 } }}</mat-label>
+                                        <input (input)="setName($index, $any($event.target).value)" [attr.data-testid]="'booking-name-' + ($index + 2)" [value]="name" autocomplete="off" matInput maxlength="255">
+                                    </mat-form-field>
+                                    @if (store.names()[$index + 1]; as place) {
+                                        <span class="flex items-center gap-1.5 max-w-[40%] text-[13px] text-on-surface" data-testid="booking-seat">
+                                            <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">{{ placeMode() === 'STANDING' ? 'groups' : 'event_seat' }}</mat-icon>
+                                            <span class="min-w-0 break-words">{{ place }}</span>
+                                        </span>
+                                    }
+                                </div>
+                            }
+                        }
+                        <div>
+                            <mat-checkbox (change)="privacyConfirmed.set($event.checked)" [checked]="privacyConfirmed()" class="-ml-2.5" data-testid="booking-privacy">
+                                <span class="block font-medium">{{ 'ticket.booking.privacy.label' | translate }}</span>
+                                <span class="block text-[13px] text-on-surface-variant">{{ 'ticket.booking.privacy.hint' | translate }}</span>
+                            </mat-checkbox>
+                            <a class="block w-fit pl-[34px] text-[13px] underline" data-testid="booking-privacy-link" rel="noopener" routerLink="/privacy" target="_blank">{{ 'ticket.booking.privacy.link' | translate }}</a>
+                        </div>
+                    </section>
+                }
+
+                <aside class="panel flex flex-col gap-3">
+                    <h2 class="!mb-0">{{ 'ticket.booking.selection' | translate }}</h2>
+                    <lib-event-strip [category]="e.categories[0] ?? ''" [finish]="e.finish" [start]="e.start" [title]="e.title"></lib-event-strip>
+                    <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2">
+                        <dt>{{ 'ticket.booking.tickets' | translate }}</dt>
+                        <dd class="text-right font-medium text-on-surface" data-testid="booking-amount">{{ 'ticket.booking.amount' | translate: { count: count() } }}</dd>
+                        <dt>{{ 'ticket.booking.place' | translate }}</dt>
+                        <dd class="text-right font-medium text-on-surface" data-testid="booking-places">
+                            @if (placeMode() === 'SEAT') {
+                                {{ store.names().join(', ') || ('ticket.place.none' | translate) }}
+                            } @else if (placeMode() === 'STANDING') {
+                                {{ store.names()[0] ? ('ticket.place.standingCount' | translate: { count: count(), name: store.names()[0] }) : ('ticket.place.none' | translate) }}
+                            } @else {
+                                {{ (waiting() ? 'participant.property.waitingList' : 'ticket.booking.freeSeating') | translate }}
+                            }
+                        </dd>
+                    </dl>
+                    @if (timeLeft(); as time) {
+                        <p class="flex items-start gap-2 p-2.5 rounded-lg bg-notice text-on-notice text-[13px]" data-testid="booking-hold" role="timer">
+                            <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">timer</mat-icon>
+                            <span>{{ 'ticket.place.hold' | translate: { time } }}</span>
+                        </p>
+                    }
+                </aside>
+            </div>
+        </div>
+
+        <div class="page-bar">
+            @if (sentTo()) {
+                <button (click)="back()" matButton="outlined" type="button">{{ 'ticket.booking.toEvent' | translate }}</button>
+            } @else {
+                <button (click)="back()" [disabled]="processing()" matButton="text" type="button">{{ (stepIndex() === 0 ? 'action.cancel' : 'action.back') | translate }}</button>
+                @if (placeMode() === 'SEAT' || placeMode() === 'STANDING') {
+                    <div class="flex flex-col sm:flex-row sm:gap-3 items-center min-w-0 text-[13px] text-on-surface" data-testid="booking-progress">
+                        <span>{{ 'ticket.place.progress' | translate: { selected: store.names().length, count: count() } }}</span>
+                        @if (timeLeft(); as time) {
+                            <span class="flex items-center gap-1 tabular-nums">
+                                <mat-icon style="font-size: 16px; width: 16px; height: 16px">timer</mat-icon>
+                                {{ time }}
+                            </span>
+                        }
+                    </div>
+                }
+                @if (stepIndex() === 0) {
+                    <button (click)="next()" [disabled]="blocked() || !store.complete()" data-testid="booking-next" matButton="filled" type="button">
+                        {{ 'action.next' | translate }}
+                        <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+                    </button>
+                } @else {
+                    <button (click)="submit()" [disabled]="processing() || !privacyConfirmed() || blocked()" data-testid="booking-submit" matButton="filled" type="button">
+                        <mat-icon>confirmation_number</mat-icon>
+                        {{ (waiting() ? 'ticket.booking.joinWaitlist' : 'ticket.booking.submit') | translate }}
+                    </button>
+                }
+            }
+        </div>
+    } @else {
+        <div class="page-content">
+            <div class="empty-state">
+                <mat-icon>confirmation_number</mat-icon>
+                <h2>{{ 'ticket.booking.unavailable' | translate }}</h2>
+                <button (click)="back()" matButton="outlined" type="button">{{ 'ticket.booking.toEvent' | translate }}</button>
+            </div>
+        </div>
+    }
+} @else if (error()) {
+    <app-event-load-error (retry)="reload()" [notFound]="notFound()"></app-event-load-error>
+}

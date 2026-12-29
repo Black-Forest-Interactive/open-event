@@ -15,6 +15,7 @@ import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchEntry
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchRequest
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchResponse
 import de.sambalmueslie.openevent.core.module.event.search.api.StatusAggregationEntry
+import de.sambalmueslie.openevent.core.module.event.ticket.TicketService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.db.AccountStorageService
 import de.sambalmueslie.openevent.core.platform.search.api.SearchRequest
@@ -36,6 +37,7 @@ open class EventSearchOperator(
     private val service: EventCrudService,
     registrationService: RegistrationCrudService,
     private val accountService: AccountStorageService,
+    private val ticketService: TicketService,
 
     private val fieldMapping: EventFieldMappingProvider,
     private val queryBuilder: EventSearchQueryBuilder,
@@ -100,9 +102,10 @@ open class EventSearchOperator(
             .map { it.parse<TermsBucket>() }
             .map { StatusAggregationEntry(EventStatus.valueOf(it.key), it.docCount) }
 
+        val ownTickets = ticketService.countOwn(actor, data.filter { actor.id in it.participant }.map { it.id.toLong() }.toSet())
         val content = data.mapNotNull {
             val owner = accountService.getInfo(it.owner) ?: return@mapNotNull null
-            it.convert(actor, owner)
+            it.convert(actor, owner, ownTickets[it.id.toLong()] ?: 0)
         }
 
         return EventSearchResponse(Page.of(content, pageable, response.total), dateHistogram, statusAggregation)

@@ -8,6 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { MemberJoinRequest } from '@open-event/core'
 import { GroupInfo, GroupService } from '@open-event/portal'
+import { getGroupScope } from '../group-scope.util'
 
 @Component({
   selector: 'portal-group-join',
@@ -24,6 +25,7 @@ export class GroupJoinComponent {
   changed = output<void>()
 
   readonly requested = computed(() => this.info().membership?.status === 'REQUESTED')
+  readonly scope = computed(() => getGroupScope(this.info().group.type))
   readonly note = signal('')
   readonly sharePhone = signal(false)
   readonly shareEmail = signal(false)

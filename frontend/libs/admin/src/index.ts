@@ -47,3 +47,5 @@ export * from './lib/search/search.service'
 export * from './lib/settings/settings.service'
 
 export * from './lib/site/site.service'
+
+export * from './lib/ticket/ticket.service'
