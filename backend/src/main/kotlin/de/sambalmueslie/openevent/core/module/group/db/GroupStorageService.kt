@@ -123,6 +123,10 @@ class GroupStorageService(
         return referenceRelationService.get(group)
     }
 
+    override fun sortReferences(group: Group, referenceIds: List<Long>) {
+        referenceRelationService.sort(group, referenceIds)
+    }
+
     override fun assign(group: Group, permissionSet: PermissionSet) {
         permissionSetRelationService.assign(group, permissionSet)
     }

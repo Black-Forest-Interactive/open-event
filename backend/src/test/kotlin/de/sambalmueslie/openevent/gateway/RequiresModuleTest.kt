@@ -12,7 +12,7 @@ class RequiresModuleTest {
     companion object {
         private const val ROOT = "de.sambalmueslie.openevent"
         private const val MODULE = "$ROOT.core.module."
-        private val LINKED = mapOf("eventvenue" to setOf("event", "group", "site"))
+        private val LINKED = mapOf("eventvenue" to setOf("event", "group", "site"), "kids" to setOf("group", "site"))
     }
 
     private val classes = ClassFileImporter().withImportOption(ImportOption.DoNotIncludeTests()).importPackages("$ROOT.gateway")

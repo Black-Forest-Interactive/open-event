@@ -252,6 +252,65 @@ CREATE TABLE group_appointment
 );
 CREATE INDEX group_appointment_group_id_idx ON group_appointment (group_id);
 
+CREATE TABLE kids_group
+(
+    group_id BIGINT  NOT NULL PRIMARY KEY REFERENCES groups (id) ON DELETE CASCADE,
+    min_age  INTEGER NOT NULL,
+    max_age  INTEGER NOT NULL,
+    room_id  BIGINT REFERENCES room (id) ON DELETE SET NULL
+);
+
+CREATE TABLE kids_group_task
+(
+    group_id          BIGINT  NOT NULL REFERENCES kids_group (group_id) ON DELETE CASCADE,
+    responsibility_id BIGINT  NOT NULL REFERENCES responsibility (id) ON DELETE CASCADE,
+    position          INTEGER NOT NULL,
+    PRIMARY KEY (group_id, responsibility_id)
+);
+
+CREATE SEQUENCE kids_day_seq;
+CREATE TABLE kids_day
+(
+    id       BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('kids_day_seq'::regclass),
+    group_id BIGINT       NOT NULL REFERENCES kids_group (group_id) ON DELETE CASCADE,
+    date     DATE         NOT NULL,
+    theme    VARCHAR(255) NOT NULL,
+    program  VARCHAR(255) NOT NULL,
+    note     TEXT         NOT NULL,
+    canceled BOOLEAN      NOT NULL,
+    UNIQUE (group_id, date)
+);
+
+CREATE TABLE kids_day_reference
+(
+    day_id       BIGINT  NOT NULL REFERENCES kids_day (id) ON DELETE CASCADE,
+    reference_id BIGINT  NOT NULL REFERENCES reference (id) ON DELETE CASCADE,
+    position     INTEGER NOT NULL,
+    PRIMARY KEY (day_id, reference_id)
+);
+
+CREATE TABLE kids_appointment
+(
+    appointment_id BIGINT NOT NULL PRIMARY KEY REFERENCES appointment (id) ON DELETE CASCADE,
+    day_id         BIGINT NOT NULL REFERENCES kids_day (id) ON DELETE CASCADE,
+    children       INTEGER
+);
+CREATE INDEX kids_appointment_day_id_idx ON kids_appointment (day_id);
+
+CREATE SEQUENCE kids_assignment_seq;
+CREATE TABLE kids_assignment
+(
+    id                BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('kids_assignment_seq'::regclass),
+    appointment_id    BIGINT       NOT NULL REFERENCES kids_appointment (appointment_id) ON DELETE CASCADE,
+    responsibility_id BIGINT REFERENCES responsibility (id) ON DELETE SET NULL,
+    account_id        BIGINT REFERENCES account (id) ON DELETE CASCADE,
+    name              VARCHAR(255) NOT NULL,
+    amount            INTEGER      NOT NULL,
+    notified          TIMESTAMP WITHOUT TIME ZONE,
+    reminded          TIMESTAMP WITHOUT TIME ZONE
+);
+CREATE INDEX kids_assignment_appointment_id_idx ON kids_assignment (appointment_id);
+
 CREATE TABLE event_venue
 (
     event_id        BIGINT NOT NULL PRIMARY KEY REFERENCES event (id) ON DELETE CASCADE,

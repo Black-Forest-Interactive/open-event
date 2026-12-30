@@ -191,6 +191,10 @@ export class GroupService extends BaseService {
     return this.put(`${id}/reference/${referenceId}`, request)
   }
 
+  sortReferences(id: number, referenceIds: number[]): Observable<Reference[]> {
+    return this.put(`${id}/reference`, referenceIds)
+  }
+
   removeReference(id: number, referenceId: number): Observable<Reference> {
     return this.delete(`${id}/reference/${referenceId}`)
   }

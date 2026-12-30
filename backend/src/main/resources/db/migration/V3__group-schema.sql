@@ -71,18 +71,21 @@ CREATE TABLE group_announcement
 CREATE SEQUENCE reference_seq;
 CREATE TABLE reference
 (
-    id      BIGINT        NOT NULL PRIMARY KEY DEFAULT nextval('reference_seq'::regclass),
-    title   VARCHAR(255)  NOT NULL,
-    url     VARCHAR(2000) NOT NULL,
+    id          BIGINT        NOT NULL PRIMARY KEY DEFAULT nextval('reference_seq'::regclass),
+    title       VARCHAR(255)  NOT NULL,
+    url         VARCHAR(2000) NOT NULL,
+    section     VARCHAR(255)  NOT NULL,
+    description VARCHAR(255)  NOT NULL,
 
-    created TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-    updated TIMESTAMP WITHOUT TIME ZONE
+    created     TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    updated     TIMESTAMP WITHOUT TIME ZONE
 );
 
 CREATE TABLE group_reference
 (
-    group_id     BIGINT NOT NULL REFERENCES groups (id),
-    reference_id BIGINT NOT NULL REFERENCES reference (id) ON DELETE CASCADE,
+    group_id     BIGINT  NOT NULL REFERENCES groups (id),
+    reference_id BIGINT  NOT NULL REFERENCES reference (id) ON DELETE CASCADE,
+    position     INTEGER NOT NULL,
     PRIMARY KEY (group_id, reference_id)
 );
 

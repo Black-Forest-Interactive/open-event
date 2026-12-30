@@ -27,6 +27,9 @@ export * from './lib/image/image-upload.service'
 
 export * from './lib/issue/issue.service'
 
+export * from './lib/kids/kids.api'
+export * from './lib/kids/kids.service'
+
 export * from './lib/menu/menu.service'
 
 export * from './lib/property/property.service'

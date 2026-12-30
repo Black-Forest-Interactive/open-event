@@ -1,12 +1,15 @@
 package de.sambalmueslie.openevent.core.platform.notification
 
-import de.sambalmueslie.openevent.core.module.event.notification.TicketContent
+import de.sambalmueslie.openevent.core.base.appointment.api.Appointment
+import de.sambalmueslie.openevent.core.base.appointment.api.AppointmentReminder
+import de.sambalmueslie.openevent.core.base.appointment.api.AppointmentStatus
 import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.event.contact.EventContact
 import de.sambalmueslie.openevent.core.module.event.location.api.Location
 import de.sambalmueslie.openevent.core.module.event.notification.EventReminderContent
 import de.sambalmueslie.openevent.core.module.event.notification.RegistrationEventContent
+import de.sambalmueslie.openevent.core.module.event.notification.TicketContent
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantCancelRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantStatus
@@ -14,11 +17,11 @@ import de.sambalmueslie.openevent.core.module.event.registration.api.Registratio
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.api.GroupType
-import de.sambalmueslie.openevent.core.base.appointment.api.Appointment
-import de.sambalmueslie.openevent.core.base.appointment.api.AppointmentReminder
-import de.sambalmueslie.openevent.core.base.appointment.api.AppointmentStatus
 import de.sambalmueslie.openevent.core.module.group.appointment.notification.GroupAppointmentContent
 import de.sambalmueslie.openevent.core.module.group.booking.notification.RoomBookingContent
+import de.sambalmueslie.openevent.core.module.kids.notification.KidsAssignmentContent
+import de.sambalmueslie.openevent.core.module.kids.notification.KidsAssignmentContentEntry
+import de.sambalmueslie.openevent.core.module.kids.notification.KidsPollContent
 import de.sambalmueslie.openevent.core.module.site.api.Site
 import de.sambalmueslie.openevent.core.module.site.api.SiteStatus
 import de.sambalmueslie.openevent.core.module.site.room.api.Room
@@ -132,6 +135,34 @@ class MailTemplateRenderTest {
             val plain = render("group.appointment.$key.html", content.copy(place = "", respondUntil = "", link = ""))
             assertFalse(plain.contains("Bitte antworte bis"), key)
             listOf(html, plain).forEach { assertFalse(it.contains("\$content") || it.contains("\${") || it.contains("#if") || it.contains("#end") || it.contains("#{else}"), key) }
+        }
+    }
+
+    @Test
+    fun kidsPollMailsContainPeriodAndLink() {
+        val group = Group(1, GroupType.KIDS, "Entdecker <b>", "", "", GroupStatus.ACTIVE, 1)
+        val content = KidsPollContent(group, "Paula Participant", "Sonntag", "Montag", 8, "Mittwoch", "https://test/kids/poll/1")
+        listOf("started", "asked").forEach { key ->
+            val html = render("kids.poll.$key.html", content)
+            listOf("href=\"https://test/kids/poll/1\"", "Entdecker &lt;b&gt;", "8 Gottesdienste", "Sonntag bis Montag", "Bitte antworte bis Mittwoch").forEach { assertTrue(html.contains(it), "$key $it") }
+            val single = render("kids.poll.$key.html", content.copy(until = "Sonntag", amount = 1, respondUntil = "", link = ""))
+            assertTrue(single.contains("1 Gottesdienst am Sonntag"), key)
+            assertFalse(single.contains("Bitte antworte bis"), key)
+            listOf(html, single).forEach { assertFalse(it.contains("\$content") || it.contains("\${") || it.contains("#if") || it.contains("#end") || it.contains("#{else}"), key) }
+        }
+    }
+
+    @Test
+    fun kidsAssignmentMailsListAllServices() {
+        val group = Group(1, GroupType.KIDS, "Entdecker <b>", "", "", GroupStatus.ACTIVE, 1)
+        val entries = listOf(KidsAssignmentContentEntry("Sonntag", "Basteln <i>", "Jona"), KidsAssignmentContentEntry("Montag", "", ""))
+        val content = KidsAssignmentContent(group, "Paula Participant", "Arche", entries, "https://test/kids/details/1")
+        listOf("notified", "reminder").forEach { key ->
+            val html = render("kids.assignment.$key.html", content)
+            listOf("href=\"https://test/kids/details/1\"", "Entdecker &lt;b&gt;", "Arche", "Sonntag", "Montag", "Aufgabe: Basteln &lt;i&gt;", "Thema: Jona").forEach { assertTrue(html.contains(it), "$key $it") }
+            assertEquals(2, html.split("Aufgabe: ").size, key)
+            val plain = render("kids.assignment.$key.html", content.copy(room = "", link = ""))
+            listOf(html, plain).forEach { assertFalse(it.contains("\$content") || it.contains("\$entry") || it.contains("\${") || it.contains("#if") || it.contains("#end") || it.contains("#foreach") || it.contains("#{else}"), key) }
         }
     }
 

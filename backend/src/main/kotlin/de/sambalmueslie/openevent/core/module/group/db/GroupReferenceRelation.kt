@@ -10,4 +10,5 @@ import jakarta.persistence.Table
 data class GroupReferenceRelation(
     @Column val groupId: Long,
     @Column val referenceId: Long,
+    @Column val position: Int,
 )

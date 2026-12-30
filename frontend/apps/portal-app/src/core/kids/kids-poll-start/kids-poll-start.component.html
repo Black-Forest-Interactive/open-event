@@ -1,0 +1,37 @@
+<form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-3">
+    <div>
+        <h2 class="!mb-0">{{ 'kids.poll.startTitle' | translate }}</h2>
+        <p>{{ 'kids.poll.startHint' | translate }}</p>
+    </div>
+    <div class="grid gap-3 sm:grid-cols-3">
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'kids.poll.from' | translate }}</mat-label>
+            <input [matDatepicker]="fromPicker" [min]="today" formControlName="from" matInput>
+            <mat-datepicker-toggle [for]="fromPicker" matSuffix></mat-datepicker-toggle>
+            <mat-datepicker #fromPicker></mat-datepicker>
+            <mat-error>{{ 'room.form.error.date' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'kids.plan.until' | translate }}</mat-label>
+            <input [matDatepicker]="untilPicker" [min]="fg.controls.from.value" formControlName="until" matInput>
+            <mat-datepicker-toggle [for]="untilPicker" matSuffix></mat-datepicker-toggle>
+            <mat-datepicker #untilPicker></mat-datepicker>
+            <mat-error>{{ 'kids.poll.untilError' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'kids.poll.respondUntil' | translate }}</mat-label>
+            <input [matDatepicker]="respondUntilPicker" [max]="firstDate()" [min]="today" formControlName="respondUntil" matInput>
+            <mat-datepicker-toggle [for]="respondUntilPicker" matSuffix></mat-datepicker-toggle>
+            <mat-datepicker #respondUntilPicker></mat-datepicker>
+            <mat-error>{{ 'kids.poll.respondUntilError' | translate }}</mat-error>
+        </mat-form-field>
+    </div>
+    <p aria-live="polite">{{ (amount() === 1 ? 'kids.poll.amountOne' : 'kids.poll.amount') | translate: { count: amount() } }}</p>
+    <div class="flex justify-end gap-2">
+        <button (click)="canceled.emit()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+        <button [disabled]="saving() || amount() === 0" matButton="filled" type="submit">
+            <mat-icon>send</mat-icon>
+            {{ 'kids.poll.send' | translate }}
+        </button>
+    </div>
+</form>

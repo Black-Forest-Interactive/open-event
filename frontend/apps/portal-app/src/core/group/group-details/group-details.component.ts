@@ -22,6 +22,7 @@ import { GroupInvitationComponent } from '../group-invitation/group-invitation.c
 import { GroupMeetingPlacesComponent } from '../group-meeting-places/group-meeting-places.component'
 import { GroupJoinComponent } from '../group-join/group-join.component'
 import { GroupReferencesComponent } from '../group-references/group-references.component'
+import { toGroupSource } from '../group-references/reference-source.util'
 import { GroupPropertiesComponent } from '../group-properties/group-properties.component'
 import { isRating, toLabels } from '../group-property.util'
 import { getGroupScope, GroupScope } from '../group-scope.util'
@@ -81,7 +82,12 @@ export class GroupDetailsComponent {
     return type ? getGroupScope(type) : (this.route.snapshot.data['scope'] ?? 'group')
   })
   readonly home = computed(() => this.scope() === 'group')
-  readonly icon = computed(() => (this.home() ? 'diversity_3' : this.info()?.group.type === 'KIDS' ? 'child_care' : 'groups'))
+  readonly kids = computed(() => this.info()?.group.type === 'KIDS')
+  readonly referenceSource = computed(() => {
+    const id = this.groupId()
+    return id ? toGroupSource(this.service, id) : undefined
+  })
+  readonly icon = computed(() => (this.home() ? 'diversity_3' : this.kids() ? 'child_care' : 'groups'))
   readonly reloading = this.infoResource.isLoading
   readonly active = computed(() => this.info()?.membership?.status === 'ACTIVE')
   readonly canEdit = computed(() => this.info()?.canEdit ?? false)

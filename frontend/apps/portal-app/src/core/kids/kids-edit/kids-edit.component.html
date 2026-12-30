@@ -1,0 +1,92 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'kids.edit.title' | translate }}</h1>
+        <p class="truncate">{{ data()?.info?.group?.title }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="loading() || saving()"></lib-loading-bar>
+@if (ready() && data(); as data) {
+    <form (ngSubmit)="save()" [formGroup]="fg">
+        <div class="page-content flex flex-col gap-3 lg:gap-4 max-w-3xl text-sm text-on-surface-variant">
+            <section class="panel flex flex-col gap-3">
+                <h2 class="!mb-0">{{ 'kids.edit.group' | translate }}</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'kids.edit.minAge' | translate }}</mat-label>
+                        <input formControlName="minAge" inputmode="numeric" matInput max="99" min="0" type="number">
+                        <mat-error>{{ 'kids.edit.ageError' | translate }}</mat-error>
+                    </mat-form-field>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'kids.edit.maxAge' | translate }}</mat-label>
+                        <input formControlName="maxAge" inputmode="numeric" matInput max="99" min="0" type="number">
+                        <mat-error>{{ 'kids.edit.ageError' | translate }}</mat-error>
+                    </mat-form-field>
+                </div>
+                @if (fg.hasError('age')) {
+                    <p class="text-xs text-error" role="alert">{{ 'kids.edit.ageOrder' | translate }}</p>
+                }
+                @if (data.rooms.length > 0) {
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'kids.edit.room' | translate }}</mat-label>
+                        <mat-select formControlName="roomId">
+                            <mat-option [value]="null">{{ 'kids.edit.noRoom' | translate }}</mat-option>
+                            @for (room of data.rooms; track room.id) {
+                                <mat-option [value]="room.id">{{ room.name }}</mat-option>
+                            }
+                        </mat-select>
+                        <mat-hint>{{ 'kids.edit.roomHint' | translate }}</mat-hint>
+                    </mat-form-field>
+                }
+            </section>
+            <section class="panel flex flex-col gap-3">
+                <div>
+                    <h2 class="!mb-0">{{ 'kids.edit.tasks' | translate }}</h2>
+                    <p>{{ (data.tasks.length > 0 ? 'kids.edit.tasksHint' : 'kids.edit.noTasks') | translate }}</p>
+                </div>
+                @if (tasks().length > 0) {
+                    <ol class="flex flex-col gap-1.5">
+                        @for (task of tasks(); track task.id; let i = $index) {
+                            <li class="flex items-center pl-3 rounded-lg border border-outline-variant">
+                                <span class="flex-1 min-w-0 break-words text-on-surface">{{ task.name }}</span>
+                                <button (click)="moveTask(i, -1)" [attr.aria-label]="'group.reference.up' | translate: { name: task.name }" [disabled]="i === 0" matIconButton type="button">
+                                    <mat-icon>arrow_upward</mat-icon>
+                                </button>
+                                <button (click)="moveTask(i, 1)" [attr.aria-label]="'group.reference.down' | translate: { name: task.name }" [disabled]="i === tasks().length - 1" class="-ml-2.5" matIconButton type="button">
+                                    <mat-icon>arrow_downward</mat-icon>
+                                </button>
+                                <button (click)="removeTask(task.id)" [attr.aria-label]="'group.mail.removeFile' | translate: { name: task.name }" class="-ml-2.5" matIconButton type="button">
+                                    <mat-icon>close</mat-icon>
+                                </button>
+                            </li>
+                        }
+                    </ol>
+                }
+                @if (otherTasks().length > 0) {
+                    <div [attr.aria-label]="'kids.edit.addTask' | translate" class="flex flex-wrap gap-1.5" role="group">
+                        @for (task of otherTasks(); track task.id) {
+                            <button (click)="addTask(task.id)" class="choice-chip" type="button">+ {{ task.name }}</button>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+        <div class="page-bar !justify-end">
+            <button (click)="goBack()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+            <button [disabled]="saving()" matButton="filled" type="submit">
+                <mat-icon>check</mat-icon>
+                {{ 'action.save' | translate }}
+            </button>
+        </div>
+    </form>
+} @else if (!loading()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>lock</mat-icon>
+            <h2>{{ 'kids.notEditable' | translate }}</h2>
+            <a [routerLink]="'/team/details/' + groupId()" matButton="outlined">{{ 'kids.toGroup' | translate }}</a>
+        </div>
+    </div>
+}

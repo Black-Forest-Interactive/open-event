@@ -365,6 +365,12 @@ class GroupGuardService(
             logger.traceAction(auth, AuditAction.GROUP_REFERENCE_CHANGED, id.toString(), request) { referenceService.update(account, reference.id, request) }
         }
 
+    fun sortReferences(auth: Authentication, id: Long, referenceIds: List<Long>): List<Reference>? =
+        checkAccess(auth) {
+            val (group, account) = getIfLeader(auth, id) ?: return@checkAccess null
+            logger.traceAction(auth, AuditAction.GROUP_REFERENCE_CHANGED, id.toString(), referenceIds) { service.sortReferences(account, group, referenceIds) }
+        }
+
     fun removeReference(auth: Authentication, id: Long, referenceId: Long): Reference? =
         checkAccess(auth) {
             val (group, account) = getIfLeader(auth, id) ?: return@checkAccess null

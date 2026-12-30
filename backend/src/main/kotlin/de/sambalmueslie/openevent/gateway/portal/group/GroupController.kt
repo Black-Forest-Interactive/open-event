@@ -128,6 +128,9 @@ class GroupController(private val service: GroupGuardService) {
     @Post("/{id}/reference")
     fun addReference(auth: Authentication, id: Long, @Body request: ReferenceChangeRequest) = service.addReference(auth, id, request)
 
+    @Put("/{id}/reference")
+    fun sortReferences(auth: Authentication, id: Long, @Body referenceIds: List<Long>) = service.sortReferences(auth, id, referenceIds)
+
     @Put("/{id}/reference/{referenceId}")
     fun updateReference(auth: Authentication, id: Long, referenceId: Long, @Body request: ReferenceChangeRequest) = service.updateReference(auth, id, referenceId, request)
 

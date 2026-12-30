@@ -1,0 +1,73 @@
+@if (service().assignments.length > 0) {
+    <ul class="flex flex-col">
+        @for (entry of service().assignments; track entry.id) {
+            <li class="flex items-center gap-2 min-h-9">
+                <span class="flex-1 min-w-0 break-words">
+                    <span [class.line-through]="entry.declined" class="text-on-surface">{{ entry.account ? (entry.account | accountDisplayName) : entry.name }}{{ entry.amount > 1 ? ' (' + entry.amount + ')' : '' }}</span>
+                    @if (entry.responsibility; as task) {
+                        · {{ task.name }}
+                    }
+                    @if (entry.declined) {
+                        <span class="block text-xs font-medium text-error">{{ 'kids.assign.declined' | translate }}</span>
+                    } @else if (group().canManage && !entry.notified) {
+                        <span class="block text-xs">{{ 'kids.assign.unsent' | translate }}</span>
+                    }
+                </span>
+                @if (group().canManage) {
+                    <button (click)="remove(entry)" [attr.aria-label]="'kids.assign.remove' | translate: { name: entry.account ? (entry.account | accountDisplayName) : entry.name }" [disabled]="saving()" class="-mr-2" matIconButton type="button">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                }
+            </li>
+        }
+    </ul>
+}
+@if (group().canManage) {
+    <button (click)="open.set(!open())" [attr.aria-expanded]="open()" class="-ml-3" matButton="text" type="button">
+        <mat-icon>{{ open() ? 'expand_less' : 'person_add' }}</mat-icon>
+        {{ (open() ? 'kids.assign.close' : 'kids.assign.open') | translate }}
+    </button>
+    @if (open()) {
+        <lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+        <form (ngSubmit)="addName()" [formGroup]="fg" class="flex flex-col gap-3 pt-1 pb-2">
+            @if (group().responsibilities.length > 0) {
+                <mat-form-field class="dense-1 w-full max-w-[320px]" subscriptSizing="dynamic">
+                    <mat-label>{{ 'kids.assign.task' | translate }}</mat-label>
+                    <mat-select formControlName="responsibilityId">
+                        <mat-option [value]="null">{{ 'kids.assign.noTask' | translate }}</mat-option>
+                        @for (task of group().responsibilities; track task.id) {
+                            <mat-option [value]="task.id">{{ task.name }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            }
+            @if (failed()) {
+                <p>{{ 'action.error' | translate }}</p>
+            }
+            @for (list of candidates(); track list.answer) {
+                <div [attr.aria-label]="'kids.poll.answer.' + list.answer | translate" role="group">
+                    <span class="flex items-center gap-1 mb-1 text-[13px]">
+                        <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ icons[list.answer] }}</mat-icon>
+                        {{ 'kids.poll.answer.' + list.answer | translate }}
+                    </span>
+                    <div class="flex flex-wrap gap-1.5">
+                        @for (person of list.entries; track person.account.id) {
+                            <button (click)="addPerson(person.account.id)" [disabled]="saving()" class="choice-chip" type="button">+ {{ person.account | accountDisplayName }}</button>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="flex flex-wrap items-center gap-2">
+                <mat-form-field class="dense-1 flex-1 min-w-[160px]" subscriptSizing="dynamic">
+                    <mat-label>{{ 'kids.assign.name' | translate }}</mat-label>
+                    <input formControlName="name" matInput maxlength="255">
+                </mat-form-field>
+                <mat-form-field class="dense-1 w-[90px]" subscriptSizing="dynamic">
+                    <mat-label>{{ 'kids.assign.amount' | translate }}</mat-label>
+                    <input formControlName="amount" inputmode="numeric" matInput max="99" min="1" type="number">
+                </mat-form-field>
+                <button [disabled]="saving() || fg.invalid || !fg.controls.name.value.trim()" matButton="outlined" type="submit">{{ 'kids.assign.add' | translate }}</button>
+            </div>
+        </form>
+    }
+}

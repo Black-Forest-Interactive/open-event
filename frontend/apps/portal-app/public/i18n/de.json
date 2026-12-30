@@ -1752,7 +1752,14 @@
       "error": {
         "name": "Bitte eine Bezeichnung angeben",
         "url": "Bitte einen gültigen Link angeben (https://…)"
-      }
+      },
+      "description": "Beschreibung (optional)",
+      "section": "Überschrift (optional)",
+      "sectionHint": "Links mit derselben Überschrift stehen zusammen.",
+      "sort": "Reihenfolge ändern",
+      "sorted": "Fertig",
+      "up": "{{name}} nach oben",
+      "down": "{{name}} nach unten"
     },
     "day": {
       "MONDAY": "Montag",
@@ -2289,5 +2296,186 @@
       "asked": "Offene Rückmeldungen werden per E-Mail erinnert"
     },
     "asked": "Alle Offenen wurden in den letzten 24 Stunden gefragt"
+  },
+  "kids": {
+    "title": "Kinder & Jugend",
+    "age": "{{min}}–{{max}} Jahre",
+    "loadFailed": "Kinder & Jugend konnte nicht geladen werden",
+    "membersOnly": "Den Plan sehen nur Mitglieder der Gruppe",
+    "toGroup": "Zur Gruppe",
+    "groupLinks": "Links der Gruppe",
+    "notEditable": "Du kannst diesen Plan nicht bearbeiten",
+    "board": {
+      "count": "{{count}} Altersgruppen",
+      "countOne": "1 Altersgruppe",
+      "notPlanned": "Noch nichts geplant",
+      "empty": "Noch keine Altersgruppen",
+      "emptyHint": "Altersgruppen sind Gruppen der Art „Kinder“. Die Verantwortlichen richten sie auf der Seite der Gruppe ein."
+    },
+    "missing": {
+      "title": "Diese Gruppe ist noch nicht eingerichtet",
+      "text": "Es fehlen noch das Alter und die Aufgaben.",
+      "action": "Jetzt einrichten"
+    },
+    "plan": {
+      "title": "Kigo-Plan",
+      "hint": "Themen, Gottesdienste und Material für die nächsten Sonntage",
+      "open": "Plan öffnen",
+      "create": "Termine planen",
+      "days": "Termine",
+      "empty": "Noch keine Termine geplant.",
+      "showPast": "Vergangene anzeigen",
+      "hidePast": "Vergangene ausblenden",
+      "period": "Zeitraum",
+      "until": "Bis",
+      "untilError": "Bitte ein Datum nach dem ersten Termin angeben",
+      "amount": "{{count}} Termine, jede Woche am {{weekday}}. Schon geplante Tage bleiben unverändert.",
+      "amountOne": "1 Termin am {{weekday}}",
+      "tooMany": "Bitte höchstens ein Jahr auf einmal planen.",
+      "info": "Beim Planen wird noch niemand eingeladen und keine Mail verschickt.",
+      "submit": "Termine anlegen",
+      "from": "Erster Termin"
+    },
+    "day": {
+      "edit": "Thema und Hinweis bearbeiten",
+      "theme": "Thema",
+      "noTheme": "Noch kein Thema",
+      "program": "Programm",
+      "note": "Hinweis",
+      "canceled": "Kein Kigo",
+      "cancel": "Kein Kigo",
+      "reactivate": "Findet doch statt",
+      "delete": "Löschen",
+      "links": "Links für diesen Tag"
+    },
+    "service": {
+      "title": "Gottesdienste",
+      "add": "Gottesdienst hinzufügen",
+      "edit": "Gottesdienst bearbeiten",
+      "remove": "Gottesdienst entfernen",
+      "needed": "Mitarbeiter",
+      "neededError": "Bitte eine ganze Zahl von 1 bis 99 angeben oder leer lassen",
+      "children": "Kinder",
+      "canceled": "Fällt aus",
+      "sameStart": "Zwei Gottesdienste können nicht zur selben Zeit beginnen."
+    },
+    "edit": {
+      "title": "Altersgruppe einrichten",
+      "group": "Alter und Raum",
+      "minAge": "Alter von",
+      "maxAge": "Alter bis",
+      "ageError": "Bitte eine ganze Zahl von 0 bis 99 angeben",
+      "ageOrder": "Das zweite Alter muss mindestens so hoch sein wie das erste.",
+      "room": "Raum",
+      "noRoom": "Kein Raum",
+      "roomHint": "Nur zur Anzeige, der Raum wird dadurch nicht gebucht.",
+      "tasks": "Aufgaben",
+      "tasksHint": "Dafür lassen sich Mitarbeiter einteilen. Ohne Aufgaben teilst du nur Personen ein.",
+      "noTasks": "Noch keine Aufgaben vorhanden. Sie werden im Backoffice unter „Zuständigkeiten“ angelegt.",
+      "addTask": "Aufgabe hinzufügen"
+    },
+    "dialog": {
+      "cancelDay": {
+        "title": "Kein Kigo an diesem Tag?",
+        "question": "Alle Gottesdienste des Tages fallen für diese Gruppe aus. Findet er doch statt, beginnen Abfrage und Einteilung von vorn."
+      },
+      "cancelService": {
+        "title": "Gottesdienst absagen",
+        "question": "Soll der Kigo in diesem Gottesdienst ausfallen?"
+      },
+      "deleteDay": {
+        "title": "Termin löschen",
+        "question": "Thema, Hinweis und Links dieses Tages werden gelöscht."
+      }
+    },
+    "message": {
+      "saved": "Gespeichert",
+      "dayCanceled": "Der Kigo fällt an diesem Tag aus",
+      "dayDeleted": "Termin gelöscht",
+      "serviceCanceled": "Gottesdienst abgesagt",
+      "childrenSaved": "Anzahl der Kinder gespeichert",
+      "childrenInvalid": "Bitte eine ganze Zahl von 0 bis 999 angeben",
+      "planned": "{{count}} Termine angelegt",
+      "plannedOne": "1 Termin angelegt",
+      "planFailed": "Die Termine konnten nicht angelegt werden. Vielleicht sind alle Tage schon geplant."
+    },
+    "poll": {
+      "title": "Mitarbeiter-Abfrage",
+      "view": "Ansicht",
+      "filter": "Filter",
+      "own": "Meine Antworten",
+      "result": "Ergebnis",
+      "all": "Alle",
+      "time": "{{time}} Uhr",
+      "onlyMissing": "Nur wo noch jemand fehlt",
+      "person": "Name",
+      "yes": "Ja",
+      "unasked": "{{count}} Gottesdienste sind noch nicht abgefragt.",
+      "unaskedOne": "1 Gottesdienst ist noch nicht abgefragt.",
+      "allAsked": "Alle geplanten Gottesdienste sind abgefragt.",
+      "start": "Abfrage starten",
+      "extend": "Abfrage erweitern",
+      "ask": "{{count}} Personen erinnern",
+      "askOne": "1 Person erinnern",
+      "startTitle": "Wer kann wann?",
+      "startHint": "Alle aktiven Mitglieder bekommen eine einzige E-Mail mit dem Link zu dieser Seite. Wer schon gefragt wurde, bekommt keine zweite.",
+      "from": "Von",
+      "untilError": "Bitte ein Datum nach dem Beginn angeben",
+      "respondUntil": "Antwort bis",
+      "respondUntilError": "Bitte ein Datum ab heute und nicht nach dem ersten Gottesdienst angeben",
+      "amount": "{{count}} Gottesdienste in diesem Zeitraum",
+      "amountOne": "1 Gottesdienst in diesem Zeitraum",
+      "send": "Abfrage senden",
+      "open": "{{count}} Antworten fehlen noch. „Ja“ heißt: Ich kann. Eingeteilt wirst du erst danach.",
+      "openOne": "1 Antwort fehlt noch. „Ja“ heißt: Ich kann. Eingeteilt wirst du erst danach.",
+      "done": "Du hast alles beantwortet, danke! Bis zum Gottesdienst kannst du deine Antworten noch ändern.",
+      "nobody": "Noch niemand",
+      "reserve": "Wenn es sein muss: {{names}}",
+      "answerLabel": "Deine Antwort für {{date}}",
+      "nothing": "Kein Gottesdienst passt zu diesem Filter.",
+      "empty": "Noch keine Abfrage",
+      "emptyHint": "Sobald eine Abfrage startet, bekommst du eine E-Mail.",
+      "emptyManage": "Plane zuerst die nächsten Termine.",
+      "answer": {
+        "YES": "Ja",
+        "MAYBE": "Wenn es sein muss",
+        "NO": "Nein",
+        "OPEN": "Offen"
+      },
+      "message": {
+        "started": "Abfrage gespeichert, die E-Mails gehen raus",
+        "asked": "Die Erinnerungen gehen per E-Mail raus"
+      }
+    },
+    "assign": {
+      "open": "Einteilen",
+      "close": "Fertig",
+      "progress": "{{count}} von {{needed}} eingeteilt",
+      "task": "Aufgabe (optional)",
+      "noTask": "Ohne Aufgabe",
+      "name": "Anderer Name",
+      "amount": "Anzahl",
+      "add": "Hinzufügen",
+      "remove": "{{name}} entfernen",
+      "declined": "Hat inzwischen abgesagt",
+      "assigned": "Eingeteilt",
+      "own": "Du bist eingeteilt",
+      "send": "Einteilung an {{count}} Personen schicken",
+      "sendOne": "Einteilung an 1 Person schicken",
+      "sent": "Die Einteilung geht per E-Mail raus",
+      "unsent": "Noch nicht per E-Mail verschickt"
+    },
+    "staffing": {
+      "title": "Besetzung der nächsten vier Wochen",
+      "hint": "Es zählt, wer eingeteilt ist. Wer mit „Ja“ geantwortet hat und noch nicht eingeteilt ist, steht darunter.",
+      "service": "Gottesdienst",
+      "available": "+{{count}} möglich",
+      "missing": "Für {{date}} fehlen noch {{count}} Mitarbeiter",
+      "missingOne": "Für {{date}} fehlt noch 1 Mitarbeiter",
+      "empty": "{{title}} um {{time}} Uhr ist noch gar nicht besetzt.",
+      "assign": "Jetzt einteilen",
+      "answer": "Jetzt eintragen",
+      "failed": "Die Besetzung konnte nicht geladen werden."
+    }
   }
 }

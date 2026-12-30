@@ -1,6 +1,6 @@
 # Komplettplan Open Event
 
-Stand: 29.12.2026. Grundlage ist das Claude Design „Open Event im Black Forest Design“ mit den Bereichen Desktop, Zustände und Tour, Handy und Dunkel.
+Stand: 30.12.2026. Grundlage ist das Claude Design „Open Event im Black Forest Design“ mit den Bereichen Desktop, Zustände und Tour, Handy und Dunkel.
 Dieser Plan zeigt, was das Design verlangt, was davon fertig ist und was fehlt. Die Einzelheiten zu erledigten Schritten stehen in `PLAN.md`.
 
 **Zeichen:** ✅ fertig · 🟡 teilweise fertig · ⬜ offen · ➖ bewusst nicht vorgesehen
@@ -17,7 +17,7 @@ Dieser Plan zeigt, was das Design verlangt, was davon fertig ist und was fehlt. 
 | 6 | Tickets und Einlass | ✅ | – |
 | 7 | Sitzplätze | ✅ | – |
 | 8 | Gruppen, Termine und Rückmeldungen | ✅ | Push aufs Handy ist noch offen |
-| 9 | Kinder & Jugend, Mitarbeiterplan | ⬜ | alles |
+| 9 | Kinder & Jugend, Mitarbeiterplan | 🟡 | Abwesenheiten, Musikteam |
 | 10 | Lobpreis, Lieder und Ablauf | ⬜ | alles |
 | 11 | Schwarzes Brett | ⬜ | alles |
 | 12 | Restliche Abweichungen vom Design | ⬜ | Liste unten |
@@ -172,21 +172,29 @@ Design: Gruppen, Gruppe (Bauhelfer), Gruppe verwalten, Termin anlegen & einladen
 
 - „Push aufs Handy“ gibt es noch nicht. Zuerst nur App und Mail?
 
-## Phase 9: Kinder & Jugend, Mitarbeiterplan ⬜
+## Phase 9: Kinder & Jugend, Mitarbeiterplan 🟡
 
 Design: Kinder & Jugend, Mitarbeiterplan Kindergottesdienst, Musikteam Kindergottesdienst. Baut auf Phase 8 auf.
 
-- ⬜ 9.1 Datenmodell: Altersgruppen mit Raum, Teams, Gottesdienste, nötige Mitarbeiter je Gruppe
-- ⬜ 9.2 Mitarbeiterplan: eintragen mit Ja, Wenn es sein muss oder Nein, Abwesenheiten
-- ⬜ 9.3 Übersicht: Besetzung der nächsten Sonntage, Hinweis auf Lücken
-- ⬜ 9.4 Themen und Material je Altersgruppe
-- ⬜ 9.5 Status des Führungszeugnisses, nur für die Person selbst und die Verantwortlichen
+- ✅ 9.1 Altersgruppen und Sonntage
+  - ✅ Datenmodell und Backend: Alter, Raum, Aufgaben, Sonntage mit Gottesdiensten, Thema, Ausfall, Anzahl der Kinder
+  - ✅ Portal: Menüpunkt „Kinder & Jugend“, Übersicht, Plan mit Tagesansicht, Termine planen, Altersgruppe einrichten, Link auf der Gruppenseite
+- 🟡 9.2 Mitarbeiterplan
+  - ✅ Abfrage über alle Gottesdienste auf einer Seite (wie Doodle) mit Ja, Wenn es sein muss oder Nein, eine Sammelmail, Ergebnis als Tabelle, Offene erinnern
+  - ✅ Einteilung mit Aufgabe, als Person oder freier Name mit Anzahl
+  - ✅ Mail an Eingeteilte auf Knopfdruck und Erinnerung zwei Tage vorher
+  - ⬜ Abwesenheiten
+- ✅ 9.3 Übersicht: Besetzung der nächsten vier Wochen über alle Altersgruppen, Hinweis auf Lücken
+- ✅ 9.4 Themen und Links
+  - ✅ Linksammlung an der Gruppe mit Überschriften, Beschreibung und Reihenfolge
+  - ✅ Themen je Altersgruppe und zusätzliche Links je Kigo
+- 9.5 entfällt: Führungszeugnisse verwaltet das Büro, nicht die App
 - ⬜ 9.6 Musikteam: Lieder für den Sonntag, Statistik, Nachricht ans Team (braucht 10.3)
 
-**Zu klären**
+**Entschieden**
 
-- Das Führungszeugnis ist besonders schützenswert. Vorschlag: nur „liegt vor“ und „gültig bis“ speichern, kein Dokument.
-- „12 Kinder“ im Design: nur eine Zahl eintragen oder Kinder einzeln erfassen? Ich empfehle nur die Zahl.
+- Führungszeugnisse kommen gar nicht in die App.
+- Kinder werden nicht einzeln erfasst, nur die Anzahl.
 
 ## Phase 10: Lobpreis, Lieder und Ablauf ⬜
 
@@ -291,7 +299,7 @@ Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Insera
 | Plätze vorreservieren | 7 | ✅ |
 | Gruppen, Gruppe, Gruppe verwalten | 8 | ✅ |
 | Termin anlegen & einladen, E-Mail an die Gruppe | 8 | 🟡 Nextcloud und Push fehlen |
-| Kinder & Jugend, Mitarbeiterplan | 9 | ⬜ |
+| Kinder & Jugend, Mitarbeiterplan | 9 | 🟡 Abwesenheiten und Musikteam fehlen |
 | Musikteam Kindergottesdienst | 9 | ⬜ |
 | Lobpreis, Ablauf, Lieder & Material | 10 | ⬜ |
 | Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate | 11 | ⬜ |

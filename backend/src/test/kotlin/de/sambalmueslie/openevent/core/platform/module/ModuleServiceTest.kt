@@ -18,6 +18,10 @@ import org.junit.jupiter.api.Test
 @MicronautTest
 class ModuleServiceTest : TimeBasedTest() {
 
+    companion object {
+        private val LINKED = mapOf("kids" to "group")
+    }
+
     @Inject
     lateinit var service: ModuleService
 
@@ -98,6 +102,6 @@ class ModuleServiceTest : TimeBasedTest() {
 
     private fun getModule(handler: Any): BusinessModule? {
         val key = handler.javaClass.packageName.substringAfter(".core.module.", "").substringBefore('.')
-        return modules.find { it.key == key }
+        return modules.find { it.key == (LINKED[key] ?: key) }
     }
 }

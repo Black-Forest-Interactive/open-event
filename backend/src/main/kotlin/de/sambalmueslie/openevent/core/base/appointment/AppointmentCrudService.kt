@@ -88,10 +88,15 @@ class AppointmentCrudService(
     }
 
     fun invite(actor: Account, appointment: Appointment, accountIds: Set<Long>) {
+        val added = addInvitations(appointment, accountIds)
+        if (added.isNotEmpty()) notify { it.handleInvited(actor, appointment, added) }
+    }
+
+    fun addInvitations(appointment: Appointment, accountIds: Set<Long>): Set<Long> {
         val added = accountIds - getInvitations(appointment).map { it.accountId }.toSet()
-        if (added.isEmpty()) return
+        if (added.isEmpty()) return added
         invitationRepository.saveAll(added.map { AppointmentInvitationData(appointment.id, it, AppointmentAnswer.OPEN, null, appointment.reminder, timeProvider.now(), null) })
-        notify { it.handleInvited(actor, appointment, added) }
+        return added
     }
 
     fun revoke(appointment: Appointment, accountIds: Set<Long>) {
@@ -129,10 +134,16 @@ class AppointmentCrudService(
     }
 
     private fun ask(actor: Account, appointment: Appointment, limit: LocalDateTime) {
-        val now = timeProvider.now()
-        val asked = getInvitations(appointment).map { it.accountId }
-            .filter { it != actor.id && invitationRepository.markAsked(appointment.id, it, now, limit) > 0 }.toSet()
+        val asked = markAsked(actor, appointment, limit)
         if (asked.isNotEmpty()) notify { it.handleAsked(actor, appointment, asked) }
+    }
+
+    fun markAsked(actor: Account, appointment: Appointment): Set<Long> = markAsked(actor, appointment, getAskLimit())
+
+    private fun markAsked(actor: Account, appointment: Appointment, limit: LocalDateTime): Set<Long> {
+        val now = timeProvider.now()
+        return getInvitations(appointment).map { it.accountId }
+            .filter { it != actor.id && invitationRepository.markAsked(appointment.id, it, now, limit) > 0 }.toSet()
     }
 
     private fun getAskLimit() = timeProvider.now().minusDays(ASK_PAUSE_DAYS)

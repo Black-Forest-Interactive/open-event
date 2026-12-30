@@ -1,0 +1,81 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'kids.plan.create' | translate }}</h1>
+        <p class="truncate">{{ data()?.group?.title }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="loading() || saving()"></lib-loading-bar>
+@if (ready()) {
+    <form (ngSubmit)="save()" [formGroup]="fg">
+        <div class="page-content flex flex-col gap-3 lg:gap-4 max-w-3xl text-sm text-on-surface-variant">
+            <section class="panel flex flex-col gap-3">
+                <h2 class="!mb-0">{{ 'kids.plan.period' | translate }}</h2>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'kids.plan.from' | translate }}</mat-label>
+                        <input [matDatepicker]="fromPicker" [min]="today" formControlName="from" matInput>
+                        <mat-datepicker-toggle [for]="fromPicker" matSuffix></mat-datepicker-toggle>
+                        <mat-datepicker #fromPicker></mat-datepicker>
+                        <mat-error>{{ 'room.form.error.date' | translate }}</mat-error>
+                    </mat-form-field>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'kids.plan.until' | translate }}</mat-label>
+                        <input [matDatepicker]="untilPicker" [min]="fg.controls.from.value" formControlName="until" matInput>
+                        <mat-datepicker-toggle [for]="untilPicker" matSuffix></mat-datepicker-toggle>
+                        <mat-datepicker #untilPicker></mat-datepicker>
+                        <mat-error>{{ 'kids.plan.untilError' | translate }}</mat-error>
+                    </mat-form-field>
+                </div>
+                @if (amount() > maxDays) {
+                    <p class="text-xs text-error" role="alert">{{ 'kids.plan.tooMany' | translate }}</p>
+                } @else if (amount() > 0) {
+                    <p aria-live="polite">{{ (amount() === 1 ? 'kids.plan.amountOne' : 'kids.plan.amount') | translate: { count: amount(), weekday: weekday() } }}</p>
+                }
+            </section>
+            <section class="panel flex flex-col gap-3">
+                <h2 class="!mb-0">{{ 'kids.service.title' | translate }}</h2>
+                @for (service of fg.controls.services.controls; track service; let i = $index) {
+                    <div class="flex items-start gap-1">
+                        <portal-kids-service-form [form]="service" class="flex-1 min-w-0"></portal-kids-service-form>
+                        @if (fg.controls.services.length > 1) {
+                            <button (click)="fg.controls.services.removeAt(i)" [attr.aria-label]="'kids.service.remove' | translate" class="-mr-2" matIconButton type="button">
+                                <mat-icon>close</mat-icon>
+                            </button>
+                        }
+                    </div>
+                }
+                @if (sameStart()) {
+                    <p class="text-xs text-error" role="alert">{{ 'kids.service.sameStart' | translate }}</p>
+                }
+                @if (fg.controls.services.length < maxServices) {
+                    <button (click)="addService()" class="self-start" matButton="outlined" type="button">
+                        <mat-icon>add</mat-icon>
+                        {{ 'kids.service.add' | translate }}
+                    </button>
+                }
+            </section>
+            <p class="flex items-start gap-2 p-3 rounded-lg bg-notice text-on-notice">
+                <mat-icon class="flex-none" style="font-size: 20px; width: 20px; height: 20px">info</mat-icon>
+                {{ 'kids.plan.info' | translate }}
+            </p>
+        </div>
+        <div class="page-bar !justify-end">
+            <button (click)="goBack()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+            <button [disabled]="saving()" matButton="filled" type="submit">
+                <mat-icon>check</mat-icon>
+                {{ 'kids.plan.submit' | translate }}
+            </button>
+        </div>
+    </form>
+} @else if (!loading()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>lock</mat-icon>
+            <h2>{{ 'kids.notEditable' | translate }}</h2>
+            <a [routerLink]="'/team/details/' + groupId()" matButton="outlined">{{ 'kids.toGroup' | translate }}</a>
+        </div>
+    </div>
+}

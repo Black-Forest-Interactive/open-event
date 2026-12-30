@@ -417,6 +417,31 @@ class GroupGuardServiceTest : TimeBasedTest() {
     }
 
     @Test
+    fun leadersSortReferences() {
+        setup()
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val other = guard.create(leader, request(GroupStatus.ACTIVE))
+        val (plan, list, chat) = listOf("plan", "list", "chat").map {
+            guard.addReference(leader, group.id, ReferenceChangeRequest(it, "https://example.com/$it", "Material", "all about $it"))!!
+        }
+        val foreign = guard.addReference(leader, other.id, ReferenceChangeRequest("foreign", "https://example.com"))!!
+        assertEquals("Material" to "all about plan", plan.section to plan.description)
+        fun titles() = guard.getReferences(leader, group.id).map { it.title }
+        assertEquals(listOf("plan", "list", "chat"), titles())
+
+        assertEquals(listOf(chat, plan, list), guard.sortReferences(leader, group.id, listOf(chat.id, plan.id, list.id)))
+        assertEquals(listOf("chat", "plan", "list"), titles())
+        listOf(listOf(chat.id, plan.id), listOf(chat.id, plan.id, plan.id), listOf(chat.id, plan.id, list.id, foreign.id))
+            .forEach { assertThrows<InvalidRequestException> { guard.sortReferences(leader, group.id, it) } }
+        guard.confirmMember(leader, group.id, guard.join(user, group.id, MemberJoinRequest("", false, false))!!.id)
+        assertThrows<IllegalAccessException> { guard.sortReferences(user, group.id, listOf(plan.id, list.id, chat.id)) }
+
+        guard.removeReference(leader, group.id, plan.id)
+        guard.addReference(leader, group.id, ReferenceChangeRequest("new", "https://example.com/new"))
+        assertEquals(listOf("chat", "list", "new"), titles())
+    }
+
+    @Test
     fun birthdayIsOnlyVisibleWhenShared() {
         setup()
         val account = accountStorage.findByExternalId("user-id")!!

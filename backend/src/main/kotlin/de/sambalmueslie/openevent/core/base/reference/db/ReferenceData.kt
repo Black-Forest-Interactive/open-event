@@ -13,6 +13,8 @@ data class ReferenceData(
 
     @Column var title: String,
     @Column var url: String,
+    @Column var section: String,
+    @Column var description: String,
 
     @Column var created: LocalDateTime,
     @Column var updated: LocalDateTime? = null
@@ -24,18 +26,22 @@ data class ReferenceData(
                 0,
                 request.title,
                 request.url,
+                request.section,
+                request.description,
                 timestamp
             )
         }
     }
 
     fun convert(): Reference {
-        return Reference(id, title, url)
+        return Reference(id, title, url, section, description)
     }
 
     fun update(request: ReferenceChangeRequest, timestamp: LocalDateTime): ReferenceData {
         title = request.title
         url = request.url
+        section = request.section
+        description = request.description
         updated = timestamp
         return this
     }

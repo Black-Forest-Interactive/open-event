@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core'
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
+import { MatAutocompleteModule } from '@angular/material/autocomplete'
 import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatDialog } from '@angular/material/dialog'
 import { MatFormFieldModule } from '@angular/material/form-field'
@@ -8,38 +9,44 @@ import { MatInput } from '@angular/material/input'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { Reference, ReferenceChangeRequest } from '@open-event/core'
-import { GroupService } from '@open-event/portal'
 import { ConfirmDialogComponent, toPromise } from '@open-event/shared'
+import { move, ReferenceSection, toSections } from './reference-section.util'
+import { ReferenceSource } from './reference-source.util'
 
 @Component({
   selector: 'portal-group-references',
   templateUrl: './group-references.component.html',
-  imports: [ReactiveFormsModule, MatButton, MatIconButton, MatFormFieldModule, MatIcon, MatInput, TranslatePipe],
+  imports: [ReactiveFormsModule, MatAutocompleteModule, MatButton, MatIconButton, MatFormFieldModule, MatIcon, MatInput, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class GroupReferencesComponent {
-  private service = inject(GroupService)
   private dialog = inject(MatDialog)
   private toast = inject(HotToastService)
   private translate = inject(TranslateService)
 
-  groupId = input.required<number>()
+  source = input.required<ReferenceSource>()
+  heading = input('group.reference.title')
   canChange = input(false)
 
   readonly fg = inject(FormBuilder).nonNullable.group({
     title: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
-    url: ['', [Validators.required, Validators.pattern(/^\s*https:\/\/[^\s/]+\S*\s*$/), Validators.maxLength(2000)]]
+    url: ['', [Validators.required, Validators.pattern(/^\s*https:\/\/[^\s/]+\S*\s*$/), Validators.maxLength(2000)]],
+    section: ['', [Validators.maxLength(255)]],
+    description: ['', [Validators.maxLength(255)]]
   })
   readonly editing = signal(false)
+  readonly sorting = signal(false)
   readonly saving = signal(false)
   private selectedId = signal<number | undefined>(undefined)
 
   private referenceResource = resource({
-    params: this.groupId,
-    loader: (p) => toPromise(this.service.getReferences(p.params), p.abortSignal)
+    params: this.source,
+    loader: (p) => toPromise(p.params.load(), p.abortSignal)
   })
 
   readonly references = computed(() => (this.referenceResource.hasValue() ? this.referenceResource.value() : []))
+  readonly sections = computed(() => toSections(this.references()))
+  readonly sectionNames = computed(() => this.sections().flatMap((s) => s.name || []))
   readonly loading = this.referenceResource.isLoading
   readonly error = this.referenceResource.error
 
@@ -50,13 +57,21 @@ export class GroupReferencesComponent {
   }
 
   edit(reference: Reference) {
-    this.fg.reset({ title: reference.title, url: reference.url })
+    this.fg.reset({ title: reference.title, url: reference.url, section: reference.section, description: reference.description })
     this.selectedId.set(reference.id)
     this.editing.set(true)
   }
 
   close() {
     this.editing.set(false)
+  }
+
+  moveSection(index: number, offset: number) {
+    this.sort(move(this.sections(), index, offset))
+  }
+
+  moveReference(section: ReferenceSection, index: number, offset: number) {
+    this.sort(this.sections().map((s) => (s === section ? { ...s, references: move(s.references, index, offset) } : s)))
   }
 
   save() {
@@ -66,10 +81,10 @@ export class GroupReferencesComponent {
       return
     }
     const value = this.fg.getRawValue()
-    const request = new ReferenceChangeRequest(value.title.trim(), value.url.trim())
+    const request = new ReferenceChangeRequest(value.title.trim(), value.url.trim(), value.section.trim(), value.description.trim())
     const id = this.selectedId()
     this.saving.set(true)
-    const saved$ = id ? this.service.updateReference(this.groupId(), id, request) : this.service.addReference(this.groupId(), request)
+    const saved$ = id ? this.source().update(id, request) : this.source().add(request)
     saved$.subscribe({
       next: () => this.finish('group.message.referenceSaved'),
       error: () => this.handleError()
@@ -83,10 +98,30 @@ export class GroupReferencesComponent {
       .subscribe((result) => {
         if (!result) return
         this.saving.set(true)
-        this.service.removeReference(this.groupId(), reference.id).subscribe({
-          next: () => this.finish('group.message.referenceRemoved'),
-          error: () => this.handleError()
-        })
+        this.source()
+          .remove(reference.id)
+          .subscribe({
+            next: () => this.finish('group.message.referenceRemoved'),
+            error: () => this.handleError()
+          })
+      })
+  }
+
+  private sort(sections: ReferenceSection[]) {
+    if (this.saving()) return
+    this.saving.set(true)
+    const ids = sections.flatMap((s) => s.references.map((r) => r.id))
+    this.source()
+      .sort(ids)
+      .subscribe({
+        next: (references) => {
+          this.saving.set(false)
+          this.referenceResource.set(references)
+        },
+        error: () => {
+          this.handleError()
+          this.referenceResource.reload()
+        }
       })
   }
 

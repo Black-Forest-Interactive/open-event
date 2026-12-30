@@ -6,6 +6,10 @@ import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 
 interface GroupChangeListener : BusinessObjectChangeListener<Long, Group> {
+    fun handleDeleting(actor: Account, group: Group) {
+        // intentionally left empty
+    }
+
     fun handleSchedulesChanged(group: Group) {
         // intentionally left empty
     }

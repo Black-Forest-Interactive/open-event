@@ -165,6 +165,13 @@ class GroupCrudService(
         return storage.getReferences(group)
     }
 
+    fun sortReferences(actor: Account, group: Group, referenceIds: List<Long>): List<Reference> {
+        val existing = getReferences(actor, group).map { it.id }
+        if (referenceIds.sorted() != existing.sorted()) throw InvalidRequestException("References of group ${group.id} do not match")
+        storage.sortReferences(group, referenceIds)
+        return storage.getReferences(group)
+    }
+
     fun assign(group: Group, permissionSet: PermissionSet) {
         syncMembers(group) { storage.assign(group, permissionSet) }
     }
@@ -305,6 +312,7 @@ class GroupCrudService(
 
     override fun delete(actor: Account, id: Long): Group? {
         val group = storage.get(id) ?: return null
+        notify { it.handleDeleting(actor, group) }
         memberService.deleteByGroup(actor, group)
         return super.delete(actor, id)
     }

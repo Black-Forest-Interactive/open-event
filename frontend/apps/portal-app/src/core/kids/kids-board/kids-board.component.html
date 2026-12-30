@@ -1,0 +1,83 @@
+<header class="page-head">
+    <div>
+        <h1>{{ 'kids.title' | translate }}</h1>
+        <p>{{ (groups().length === 1 ? 'kids.board.countOne' : 'kids.board.count') | translate: { count: groups().length } }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content flex flex-col gap-3 lg:gap-4 text-sm text-on-surface-variant">
+    @if (gap(); as gap) {
+        <section class="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-notice text-on-notice">
+            <mat-icon class="flex-none">warning</mat-icon>
+            <div class="flex-1 basis-[200px] min-w-0">
+                <strong class="block font-medium">{{ (gap.missing === 1 ? 'kids.staffing.missingOne' : 'kids.staffing.missing') | translate: { count: gap.missing, date: gap.date | date: 'EEEE, d. MMMM' } }}</strong>
+                @for (service of gap.empty; track $index) {
+                    <span class="block break-words">{{ 'kids.staffing.empty' | translate: { title: service.title, time: service.start | date: 'HH:mm' } }}</span>
+                }
+            </div>
+            @if (gap.entry; as entry) {
+                @if (canAssign()) {
+                    <a [queryParams]="{ day: entry.dayId }" [routerLink]="'/kids/details/' + entry.groupId" matButton="filled">
+                        <mat-icon>person_add</mat-icon>
+                        {{ 'kids.staffing.assign' | translate }}
+                    </a>
+                } @else {
+                    <a [routerLink]="'/kids/poll/' + entry.groupId" matButton="filled">
+                        <mat-icon>how_to_reg</mat-icon>
+                        {{ 'kids.staffing.answer' | translate }}
+                    </a>
+                }
+            }
+        </section>
+    }
+    <div class="grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))]">
+        @for (group of groups(); track group.groupId) {
+            <a [routerLink]="(group.canRead ? '/kids/details/' : '/team/details/') + group.groupId" class="panel flex flex-col gap-3 !p-4">
+                <div class="flex items-start gap-3">
+                    <span class="grid place-items-center flex-none w-11 h-11 rounded-xl bg-[var(--cat-musik-tint)] text-[var(--cat-musik)]">
+                        <mat-icon>child_care</mat-icon>
+                    </span>
+                    <div class="flex-1 min-w-0">
+                        <h2 class="!mb-0 break-words">{{ group.title }}</h2>
+                        @if (group.room; as room) {
+                            <span class="text-[13px]">{{ room.name }}</span>
+                        }
+                    </div>
+                    <span class="flex-none px-2 py-[3px] rounded-full bg-tertiary-container text-on-tertiary-container text-xs font-medium">{{ 'kids.age' | translate: { min: group.minAge, max: group.maxAge } }}</span>
+                </div>
+                @if (group.canRead) {
+                    <div class="flex items-start gap-2 pt-3 border-t border-outline-variant">
+                        <mat-icon class="flex-none" style="font-size: 20px; width: 20px; height: 20px">menu_book</mat-icon>
+                        <span class="min-w-0 break-words">
+                            @if (group.next; as next) {
+                                <strong class="block font-medium text-on-surface">{{ next.date | date: 'EEEE, d. MMMM' }}</strong>
+                                {{ next.canceled ? ('kids.day.canceled' | translate) : next.theme || ('kids.day.noTheme' | translate) }}
+                            } @else {
+                                {{ 'kids.board.notPlanned' | translate }}
+                            }
+                        </span>
+                    </div>
+                }
+            </a>
+        } @empty {
+            @if (error()) {
+                <div class="empty-state col-span-full">
+                    <mat-icon>error_outline</mat-icon>
+                    <h2>{{ 'kids.loadFailed' | translate }}</h2>
+                    <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+                </div>
+            } @else if (!loading()) {
+                <div class="empty-state col-span-full">
+                    <mat-icon>child_care</mat-icon>
+                    <h2>{{ 'kids.board.empty' | translate }}</h2>
+                    <p>{{ 'kids.board.emptyHint' | translate }}</p>
+                </div>
+            }
+        }
+    </div>
+    @if (staffingFailed() && !error()) {
+        <p>{{ 'kids.staffing.failed' | translate }}</p>
+    } @else if (staffing().length > 0 && groups().length > 0) {
+        <portal-kids-staffing [entries]="staffing()" [groups]="groups()" class="panel block"></portal-kids-staffing>
+    }
+</div>

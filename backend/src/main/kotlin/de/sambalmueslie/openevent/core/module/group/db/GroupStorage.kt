@@ -37,6 +37,7 @@ interface GroupStorage : Storage<Long, Group, GroupChangeRequest> {
     fun assign(group: Group, reference: Reference)
     fun revoke(group: Group, reference: Reference)
     fun getReferences(group: Group): List<Reference>
+    fun sortReferences(group: Group, referenceIds: List<Long>)
     fun assign(group: Group, permissionSet: PermissionSet)
     fun revoke(group: Group, permissionSet: PermissionSet)
     fun getByPermissionSet(permissionSet: PermissionSet): List<Group>

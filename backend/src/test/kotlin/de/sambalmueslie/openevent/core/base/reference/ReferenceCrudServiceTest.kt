@@ -17,6 +17,8 @@ class ReferenceCrudServiceTest {
         listOf(
             link.copy(title = " "),
             link.copy(title = "a".repeat(256)),
+            link.copy(section = "a".repeat(256)),
+            link.copy(description = "a".repeat(256)),
             link.copy(url = ""),
             link.copy(url = "example.com"),
             link.copy(url = "http://example.com"),

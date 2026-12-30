@@ -1,0 +1,49 @@
+<h2>{{ 'kids.staffing.title' | translate }}</h2>
+<p class="mb-3">{{ 'kids.staffing.hint' | translate }}</p>
+<ng-template #content let-cell>
+    @if (cell.state === 'canceled') {
+        {{ 'kids.service.canceled' | translate }}
+    } @else {
+        <strong class="block text-[15px] font-medium">{{ cell.entry.assigned }}{{ cell.entry.needed ? ' / ' + cell.entry.needed : '' }}</strong>
+        @if (cell.entry.available) {
+            <span class="text-xs">{{ 'kids.staffing.available' | translate: { count: cell.entry.available } }}</span>
+        }
+    }
+</ng-template>
+<div [attr.aria-label]="'kids.staffing.title' | translate" class="overflow-x-auto" role="region" tabindex="0">
+    <table class="w-full border-separate border-spacing-1 text-[13px]">
+        <thead>
+            <tr>
+                <th class="sticky left-0 z-[1] bg-[var(--mat-sys-surface-container-lowest)] pr-2 text-left font-medium" scope="col">{{ 'kids.staffing.service' | translate }}</th>
+                @for (group of planned(); track group.groupId) {
+                    <th class="min-w-[96px] text-center font-medium text-on-surface break-words" scope="col">{{ group.title }}</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (row of rows(); track row.start) {
+                <tr>
+                    <th class="sticky left-0 z-[1] bg-[var(--mat-sys-surface-container-lowest)] pr-2 text-left font-normal whitespace-nowrap" scope="row">
+                        <strong class="block font-medium text-on-surface">{{ row.start | date: 'EEE, d. MMM' }}</strong>
+                        {{ row.start | date: 'HH:mm' }}
+                    </th>
+                    @for (cell of row.cells; track $index) {
+                        <td [class]="cell ? styles[cell.state] : ''" class="h-12 rounded-lg text-center">
+                            @if (cell) {
+                                @if (planned()[$index].canRead) {
+                                    <a [queryParams]="{ day: cell.entry.dayId }" [routerLink]="'/kids/details/' + cell.entry.groupId" class="flex flex-col justify-center min-h-12 px-2 rounded-lg hover:underline">
+                                        <ng-container [ngTemplateOutlet]="content" [ngTemplateOutletContext]="{ $implicit: cell }"></ng-container>
+                                    </a>
+                                } @else {
+                                    <ng-container [ngTemplateOutlet]="content" [ngTemplateOutletContext]="{ $implicit: cell }"></ng-container>
+                                }
+                            } @else {
+                                <span aria-hidden="true">–</span>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

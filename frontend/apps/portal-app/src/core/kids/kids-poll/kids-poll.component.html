@@ -1,0 +1,105 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'kids.poll.title' | translate }}</h1>
+        <p class="truncate">{{ poll()?.title }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content flex flex-col gap-3 lg:gap-4 text-sm text-on-surface-variant">
+    @if (failed()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'kids.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+        </div>
+    } @else if (poll(); as poll) {
+        @if (poll.canManage && poll.services.length > 0) {
+            <section class="panel flex flex-col gap-3">
+                @if (starting()) {
+                    <portal-kids-poll-start (canceled)="starting.set(false)" (started)="handleStarted($event)" [groupId]="groupId()" [services]="poll.services"></portal-kids-poll-start>
+                } @else {
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="flex-1 min-w-[200px]">
+                            @if (unasked(); as count) {
+                                {{ (count === 1 ? 'kids.poll.unaskedOne' : 'kids.poll.unasked') | translate: { count } }}
+                            } @else {
+                                {{ 'kids.poll.allAsked' | translate }}
+                            }
+                        </span>
+                        @if (poll.unnotified; as count) {
+                            <button (click)="notifyAssigned()" [disabled]="asking()" matButton="filled" type="button">
+                                <mat-icon>send</mat-icon>
+                                {{ (count === 1 ? 'kids.assign.sendOne' : 'kids.assign.send') | translate: { count } }}
+                            </button>
+                        }
+                        @if (poll.askable; as count) {
+                            <button (click)="askOpen()" [disabled]="asking()" matButton="outlined" type="button">
+                                <mat-icon>notifications_active</mat-icon>
+                                {{ (count === 1 ? 'kids.poll.askOne' : 'kids.poll.ask') | translate: { count } }}
+                            </button>
+                        }
+                        <button (click)="starting.set(true)" [matButton]="unasked() > 0 && !poll.unnotified ? 'filled' : 'outlined'" type="button">
+                            <mat-icon>how_to_reg</mat-icon>
+                            {{ (asked().length > 0 ? 'kids.poll.extend' : 'kids.poll.start') | translate }}
+                        </button>
+                    </div>
+                }
+            </section>
+        }
+        @if (asked().length > 0) {
+            @if (poll.canManage && own().length > 0) {
+                <div [attr.aria-label]="'kids.poll.view' | translate" class="flex flex-wrap gap-1.5" role="group">
+                    <button (click)="showResult.set(false)" [attr.aria-pressed]="!showResult()" class="choice-chip" type="button">{{ 'kids.poll.own' | translate }}</button>
+                    <button (click)="showResult.set(true)" [attr.aria-pressed]="showResult()" class="choice-chip" type="button">{{ 'kids.poll.result' | translate }}</button>
+                </div>
+            }
+            <div [attr.aria-label]="'kids.poll.filter' | translate" class="flex flex-wrap gap-1.5" role="group">
+                @if (times().length > 1) {
+                    <button (click)="time.set(undefined)" [attr.aria-pressed]="!time()" class="choice-chip" type="button">{{ 'kids.poll.all' | translate }}</button>
+                    @for (value of times(); track value) {
+                        <button (click)="time.set(value)" [attr.aria-pressed]="time() === value" class="choice-chip" type="button">{{ 'kids.poll.time' | translate: { time: value } }}</button>
+                    }
+                }
+                <button (click)="onlyMissing.set(!onlyMissing())" [attr.aria-pressed]="onlyMissing()" class="choice-chip" type="button">{{ 'kids.poll.onlyMissing' | translate }}</button>
+            </div>
+            @if (showResult()) {
+                @if (result().length > 0) {
+                    <portal-kids-poll-result [groupId]="groupId()" [services]="result()" class="panel block"></portal-kids-poll-result>
+                } @else {
+                    <p>{{ 'kids.poll.nothing' | translate }}</p>
+                }
+            } @else {
+                <p aria-live="polite" class="text-on-surface">
+                    {{ (open() === 0 ? 'kids.poll.done' : open() === 1 ? 'kids.poll.openOne' : 'kids.poll.open') | translate: { count: open() } }}
+                </p>
+                @for (day of days(); track day.id) {
+                    <section class="panel flex flex-col gap-3">
+                        <div>
+                            <h2 class="!mb-0">{{ day.date | date: 'EEEE, d. MMMM y' }}</h2>
+                            @if (day.theme) {
+                                <p>{{ day.theme }}</p>
+                            }
+                        </div>
+                        @for (service of day.services; track service.appointmentId) {
+                            <portal-kids-poll-service (answered)="answer(service, $event)" [saving]="saving().has(service.appointmentId)" [service]="service"></portal-kids-poll-service>
+                        }
+                    </section>
+                } @empty {
+                    <p>{{ 'kids.poll.nothing' | translate }}</p>
+                }
+            }
+        } @else if (poll.services.length === 0 || !poll.canManage) {
+            <div class="empty-state">
+                <mat-icon>how_to_reg</mat-icon>
+                <h2>{{ 'kids.poll.empty' | translate }}</h2>
+                <p>{{ (poll.canManage ? 'kids.poll.emptyManage' : 'kids.poll.emptyHint') | translate }}</p>
+                @if (poll.canManage) {
+                    <a [routerLink]="'/kids/plan/' + groupId()" matButton="filled">{{ 'kids.plan.create' | translate }}</a>
+                }
+            </div>
+        }
+    }
+</div>

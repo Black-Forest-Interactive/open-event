@@ -1,0 +1,146 @@
+<div class="flex flex-col gap-3 lg:gap-4">
+    <section class="panel">
+        <div class="flex items-start gap-2">
+            <div class="flex-1 min-w-0">
+                <h2 class="!mb-0 !text-lg">{{ day().date | date: 'EEEE, d. MMMM y' }}</h2>
+                @if (day().canceled) {
+                    <span class="inline-block mt-1 px-2 py-[3px] rounded-full bg-error-container text-on-error-container text-xs font-medium">{{ 'kids.day.canceled' | translate }}</span>
+                }
+            </div>
+            @if (group().canManage && !editing()) {
+                <button (click)="edit()" [attr.aria-label]="'kids.day.edit' | translate" [disabled]="saving()" class="-mt-1.5 -mr-1.5" matIconButton type="button">
+                    <mat-icon>edit</mat-icon>
+                </button>
+            }
+        </div>
+        @if (editing()) {
+            <form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-3 mt-3">
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                    <mat-label>{{ 'kids.day.theme' | translate }}</mat-label>
+                    <input formControlName="theme" matInput maxlength="255">
+                </mat-form-field>
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                    <mat-label>{{ 'kids.day.program' | translate }}</mat-label>
+                    <input formControlName="program" matInput maxlength="255">
+                </mat-form-field>
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                    <mat-label>{{ 'kids.day.note' | translate }}</mat-label>
+                    <textarea formControlName="note" matInput maxlength="2000" rows="3"></textarea>
+                </mat-form-field>
+                <div class="flex justify-end gap-2">
+                    <button (click)="editing.set(false)" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                    <button [disabled]="saving() || fg.invalid" matButton="filled" type="submit">{{ 'action.save' | translate }}</button>
+                </div>
+            </form>
+        } @else {
+            <dl class="grid gap-3 mt-3 sm:grid-cols-2">
+                <div class="min-w-0">
+                    <dt class="text-xs">{{ 'kids.day.theme' | translate }}</dt>
+                    <dd class="font-medium text-on-surface break-words">{{ day().theme || ('kids.day.noTheme' | translate) }}</dd>
+                </div>
+                @if (day().program) {
+                    <div class="min-w-0">
+                        <dt class="text-xs">{{ 'kids.day.program' | translate }}</dt>
+                        <dd class="font-medium text-on-surface break-words">{{ day().program }}</dd>
+                    </div>
+                }
+                @if (day().note) {
+                    <div class="min-w-0 sm:col-span-2">
+                        <dt class="text-xs">{{ 'kids.day.note' | translate }}</dt>
+                        <dd class="text-on-surface break-words whitespace-pre-line">{{ day().note }}</dd>
+                    </div>
+                }
+            </dl>
+        }
+    </section>
+
+    <section class="panel">
+        <h2>{{ 'kids.service.title' | translate }}</h2>
+        <div class="flex flex-col gap-2">
+            @for (service of services(); track service.data.appointmentId) {
+                @if (serviceForm(); as open) {
+                    @if (open.appointmentId === service.data.appointmentId) {
+                        <form (ngSubmit)="saveService()" [formGroup]="open.form" class="flex flex-col gap-2 p-3 rounded-lg bg-surface">
+                            <portal-kids-service-form [form]="open.form"></portal-kids-service-form>
+                            <div class="flex justify-end gap-2">
+                                <button (click)="serviceForm.set(undefined)" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                                <button [disabled]="saving() || open.form.invalid" matButton="filled" type="submit">{{ 'action.save' | translate }}</button>
+                            </div>
+                        </form>
+                    }
+                }
+                @if (serviceForm()?.appointmentId !== service.data.appointmentId) {
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-11 px-3 py-2 rounded-lg border border-outline-variant">
+                        <span class="flex-1 min-w-[150px]">
+                            <strong class="font-medium text-on-surface">{{ service.data.start | date: 'HH:mm' }} – {{ service.data.finish | date: 'HH:mm' }}</strong>
+                            @if (!service.active) {
+                                <span class="block font-medium text-error">{{ 'kids.service.canceled' | translate }}</span>
+                            } @else if (service.data.needed) {
+                                <span class="block">{{ 'kids.assign.progress' | translate: { count: service.assigned, needed: service.data.needed } }}</span>
+                            }
+                        </span>
+                        @if (service.active && service.started) {
+                            <label class="flex items-center gap-2">
+                                <mat-icon class="flex-none" style="font-size: 20px; width: 20px; height: 20px">face</mat-icon>
+                                {{ 'kids.service.children' | translate }}
+                                <input #children (change)="setChildren(service.data, children)" [disabled]="saving()" [value]="service.data.children ?? ''" class="w-16 px-2 py-1.5 rounded-lg border border-outline bg-transparent text-center text-on-surface" inputmode="numeric" max="999" min="0" step="1" type="number">
+                            </label>
+                        }
+                        @if (group().canManage && service.active && !service.started) {
+                            <span class="flex">
+                                <button (click)="openService(service.data)" [attr.aria-label]="'kids.service.edit' | translate" [disabled]="saving()" matIconButton type="button">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button (click)="cancelService(service.data)" [attr.aria-label]="'kids.dialog.cancelService.title' | translate" [disabled]="saving()" class="-ml-2.5" matIconButton type="button">
+                                    <mat-icon>event_busy</mat-icon>
+                                </button>
+                            </span>
+                        }
+                        @if (service.active) {
+                            <portal-kids-assignments (changed)="refresh()" [dayId]="day().id" [group]="group()" [service]="service.data" class="block basis-full empty:hidden"></portal-kids-assignments>
+                        }
+                    </div>
+                }
+            }
+            @if (serviceForm(); as open) {
+                @if (!open.appointmentId) {
+                    <form (ngSubmit)="saveService()" [formGroup]="open.form" class="flex flex-col gap-2 p-3 rounded-lg bg-surface">
+                            <portal-kids-service-form [form]="open.form"></portal-kids-service-form>
+                            <div class="flex justify-end gap-2">
+                                <button (click)="serviceForm.set(undefined)" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                                <button [disabled]="saving() || open.form.invalid" matButton="filled" type="submit">{{ 'action.save' | translate }}</button>
+                            </div>
+                        </form>
+                }
+            }
+        </div>
+        @if (group().canManage && upcoming()) {
+            <div class="flex flex-wrap gap-2 mt-3">
+                @if (day().canceled) {
+                    <button (click)="setCanceled(false)" [disabled]="saving()" matButton="outlined" type="button">
+                        <mat-icon>event_available</mat-icon>
+                        {{ 'kids.day.reactivate' | translate }}
+                    </button>
+                } @else {
+                    <button (click)="openService()" [disabled]="saving()" matButton="outlined" type="button">
+                        <mat-icon>add</mat-icon>
+                        {{ 'kids.service.add' | translate }}
+                    </button>
+                    <button (click)="setCanceled(true)" [disabled]="saving()" matButton="text" type="button">
+                        <mat-icon>event_busy</mat-icon>
+                        {{ 'kids.day.cancel' | translate }}
+                    </button>
+                }
+                <button (click)="removeDay()" [disabled]="saving()" matButton="text" type="button">
+                    <mat-icon>delete</mat-icon>
+                    {{ 'kids.day.delete' | translate }}
+                </button>
+            </div>
+        }
+    </section>
+
+    <portal-group-references [canChange]="group().canManage" [source]="daySource()" class="panel block" heading="kids.day.links"></portal-group-references>
+    @if (group().member) {
+        <portal-group-references [source]="groupSource()" class="panel block" heading="kids.groupLinks"></portal-group-references>
+    }
+</div>

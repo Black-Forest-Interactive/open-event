@@ -102,6 +102,18 @@
                     </section>
                 }
             </article>
+            @if (kids() && (active() || canManageMembers())) {
+                <section class="panel order-1 flex flex-wrap items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="!mb-0">{{ 'kids.plan.title' | translate }}</h2>
+                        <p>{{ 'kids.plan.hint' | translate }}</p>
+                    </div>
+                    <a [routerLink]="'/kids/details/' + info.group.id" matButton="outlined">
+                        <mat-icon>calendar_month</mat-icon>
+                        {{ 'kids.plan.open' | translate }}
+                    </a>
+                </section>
+            }
             @if (active() || canManageMembers()) {
                 <portal-group-appointments [canCreate]="canManageMembers() && info.group.status === 'ACTIVE'" [canMail]="info.canMailMembers" [canManage]="canManageMembers()" [groupId]="info.group.id" [scope]="scope()" class="block order-2 empty:hidden"></portal-group-appointments>
             }
@@ -229,12 +241,12 @@
                     </div>
                 </section>
             }
-            @if (active()) {
+            @if (active() && referenceSource()) {
                 @if (home()) {
                     <portal-group-meeting-places (changed)="reload()" [info]="info" [members]="members()" class="panel block order-4"></portal-group-meeting-places>
                 }
                 <portal-group-channels [groupId]="info.group.id" class="panel block order-4"></portal-group-channels>
-                <portal-group-references [canChange]="info.canChangeReferences" [groupId]="info.group.id" class="panel block order-4"></portal-group-references>
+                <portal-group-references [canChange]="info.canChangeReferences" [source]="referenceSource()!" class="panel block order-4"></portal-group-references>
             }
             @if (home() && info.area; as area) {
                 <section class="panel order-4">

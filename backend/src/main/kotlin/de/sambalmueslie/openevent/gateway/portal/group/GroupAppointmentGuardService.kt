@@ -12,6 +12,7 @@ import de.sambalmueslie.openevent.core.module.group.appointment.GroupAppointment
 import de.sambalmueslie.openevent.core.module.group.appointment.GroupAppointmentService
 import de.sambalmueslie.openevent.core.module.group.appointment.api.GroupAppointment
 import de.sambalmueslie.openevent.core.module.group.appointment.api.GroupAppointmentChangeRequest
+import de.sambalmueslie.openevent.core.module.kids.KidsServiceService
 import de.sambalmueslie.openevent.core.module.site.room.RoomCrudService
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
@@ -27,6 +28,7 @@ class GroupAppointmentGuardService(
     private val service: GroupAppointmentService,
     private val appointmentService: AppointmentCrudService,
     private val appointmentRoomService: GroupAppointmentRoomService,
+    private val kidsService: KidsServiceService,
     private val groupService: GroupCrudService,
     private val accessService: GroupAccessService,
     private val roomService: RoomCrudService,
@@ -42,7 +44,9 @@ class GroupAppointmentGuardService(
 
     fun getAppointments(auth: Authentication, id: Long): List<GroupAppointmentInfo>? {
         val (group, account) = getReadable(auth, id) ?: return null
-        return getInfo(account, group, service.getUpcoming(group))
+        val appointments = service.getUpcoming(group)
+        val planned = kidsService.getAppointmentIds(appointments.map { it.appointment.id }.toSet())
+        return getInfo(account, group, appointments.filter { it.appointment.id !in planned })
     }
 
     fun getAnswers(auth: Authentication, id: Long, appointmentId: Long): List<GroupAppointmentAnswerInfo>? {

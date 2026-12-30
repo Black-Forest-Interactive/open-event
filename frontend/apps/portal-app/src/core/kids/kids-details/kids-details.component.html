@@ -1,0 +1,86 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1 class="truncate">{{ group()?.title ?? ('kids.plan.title' | translate) }}</h1>
+        @if (group(); as group) {
+            <p class="truncate">{{ 'kids.age' | translate: { min: group.minAge, max: group.maxAge } }}{{ group.room ? ' · ' + group.room.name : '' }}</p>
+        }
+    </div>
+    @if (group()?.canManage) {
+        <a [attr.aria-label]="'kids.edit.title' | translate" [routerLink]="'/kids/edit/' + groupId()" matIconButton>
+            <mat-icon>settings</mat-icon>
+        </a>
+        <a [routerLink]="'/kids/plan/' + groupId()" class="max-md:!hidden" matButton="filled">
+            <mat-icon>add</mat-icon>
+            {{ 'kids.plan.create' | translate }}
+        </a>
+        <a [attr.aria-label]="'kids.plan.create' | translate" [routerLink]="'/kids/plan/' + groupId()" class="md:!hidden !bg-[var(--ev-filled)] !text-white" matIconButton>
+            <mat-icon>add</mat-icon>
+        </a>
+    }
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content text-sm text-on-surface-variant">
+    @if (missing()) {
+        <div class="empty-state">
+            <mat-icon>child_care</mat-icon>
+            <h2>{{ 'kids.missing.title' | translate }}</h2>
+            <p>{{ 'kids.missing.text' | translate }}</p>
+            <a [routerLink]="'/kids/edit/' + groupId()" matButton="filled">{{ 'kids.missing.action' | translate }}</a>
+        </div>
+    } @else if (failed()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'kids.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+        </div>
+    } @else if (group(); as group) {
+        @if (group.canRead) {
+            <div class="lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-4 lg:items-start">
+                <section [class]="selected() ? 'max-lg:hidden' : ''" class="panel">
+                    <h2>{{ 'kids.plan.days' | translate }}</h2>
+                    @if (days().length > 0) {
+                        <a [routerLink]="'/kids/poll/' + group.groupId" class="mb-2" matButton="outlined">
+                            <mat-icon>how_to_reg</mat-icon>
+                            {{ 'kids.poll.title' | translate }}
+                        </a>
+                    }
+                    <div class="flex flex-col gap-1">
+                        @for (day of days(); track day.id) {
+                            <a [attr.aria-current]="shown()?.id === day.id ? 'true' : null" [class]="shown()?.id === day.id ? 'lg:bg-surface-container' : ''" [queryParams]="{ day: day.id }" class="flex items-center gap-2 px-3 py-2 -mx-1 rounded-lg hover:bg-surface-container" routerLink=".">
+                                <span class="flex-1 min-w-0">
+                                    <strong class="block font-medium text-on-surface">{{ day.date | date: 'EEE, d. MMM y' }}</strong>
+                                    @if (day.canceled) {
+                                        <span class="font-medium text-error">{{ 'kids.day.canceled' | translate }}</span>
+                                    } @else {
+                                        <span class="block truncate">{{ day.theme || ('kids.day.noTheme' | translate) }}</span>
+                                    }
+                                </span>
+                                <mat-icon class="flex-none lg:!hidden">chevron_right</mat-icon>
+                            </a>
+                        } @empty {
+                            @if (!loading()) {
+                                <p>{{ 'kids.plan.empty' | translate }}</p>
+                            }
+                        }
+                    </div>
+                    <button (click)="showPast.set(!showPast())" [attr.aria-pressed]="showPast()" class="mt-2 -ml-3" matButton="text" type="button">
+                        <mat-icon>history</mat-icon>
+                        {{ (showPast() ? 'kids.plan.hidePast' : 'kids.plan.showPast') | translate }}
+                    </button>
+                </section>
+                @if (shown(); as day) {
+                    <portal-kids-day (changed)="replace($event)" (removed)="remove($event)" [class]="selected() ? '' : 'max-lg:hidden'" [day]="day" [group]="group" class="block"></portal-kids-day>
+                }
+            </div>
+        } @else {
+            <div class="empty-state">
+                <mat-icon>lock</mat-icon>
+                <h2>{{ 'kids.membersOnly' | translate }}</h2>
+                <a [routerLink]="'/team/details/' + group.groupId" matButton="outlined">{{ 'kids.toGroup' | translate }}</a>
+            </div>
+        }
+    }
+</div>

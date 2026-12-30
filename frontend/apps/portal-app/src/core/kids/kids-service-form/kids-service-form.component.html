@@ -1,0 +1,20 @@
+<div [formGroup]="form()" class="grid grid-cols-3 gap-2">
+    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+        <mat-label>{{ 'room.form.startTime' | translate }}</mat-label>
+        <input formControlName="start" matInput type="time">
+    </mat-form-field>
+    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+        <mat-label>{{ 'room.form.endTime' | translate }}</mat-label>
+        <input formControlName="finish" matInput type="time">
+    </mat-form-field>
+    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+        <mat-label>{{ 'kids.service.needed' | translate }}</mat-label>
+        <input formControlName="needed" inputmode="numeric" matInput max="99" min="1" type="number">
+    </mat-form-field>
+</div>
+@if (form().hasError('endBeforeStart')) {
+    <p class="mt-1 text-xs text-error" role="alert">{{ 'room.form.error.endTime' | translate }}</p>
+}
+@if (form().controls.needed.invalid) {
+    <p class="mt-1 text-xs text-error" role="alert">{{ 'kids.service.neededError' | translate }}</p>
+}

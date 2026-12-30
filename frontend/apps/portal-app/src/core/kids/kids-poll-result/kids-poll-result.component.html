@@ -1,0 +1,52 @@
+<div [attr.aria-label]="'kids.poll.result' | translate" class="overflow-x-auto" role="region" tabindex="0">
+    <table class="border-separate border-spacing-1 text-[13px]">
+        <thead>
+            <tr>
+                <th class="sticky left-0 z-[1] bg-[var(--mat-sys-surface-container-lowest)] pr-2 text-left font-medium" scope="col">{{ 'kids.poll.person' | translate }}</th>
+                @for (column of columns(); track column.service.appointmentId) {
+                    <th class="min-w-[60px] text-center font-medium text-on-surface" scope="col">
+                        <a [queryParams]="{ day: column.service.dayId }" [routerLink]="'/kids/details/' + groupId()" class="underline">{{ column.service.start | date: 'd. MMM' }}</a>
+                        <span class="block font-normal text-on-surface-variant">{{ column.service.start | date: 'HH:mm' }}</span>
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (row of rows(); track row.account.id) {
+                <tr>
+                    <th class="sticky left-0 z-[1] bg-[var(--mat-sys-surface-container-lowest)] max-w-[150px] pr-2 text-left font-normal text-on-surface break-words" scope="row">{{ row.account | accountDisplayName }}</th>
+                    @for (answer of row.answers; track $index) {
+                        <td [class]="answer ? styles[answer.answer] : ''" class="h-9 rounded-lg text-center">
+                            @if (answer) {
+                                <mat-icon [attr.aria-label]="'kids.poll.answer.' + answer.answer | translate" aria-hidden="false" class="align-middle" role="img" style="font-size: 18px; width: 18px; height: 18px">{{ icons[answer.answer] }}</mat-icon>
+                                @if (answer.assigned) {
+                                    <mat-icon [attr.aria-label]="'kids.assign.assigned' | translate" aria-hidden="false" class="align-middle" role="img" style="font-size: 18px; width: 18px; height: 18px">how_to_reg</mat-icon>
+                                }
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th class="sticky left-0 z-[1] bg-[var(--mat-sys-surface-container-lowest)] pr-2 text-left font-medium text-on-surface" scope="row">{{ 'kids.poll.yes' | translate }}</th>
+                @for (column of columns(); track column.service.appointmentId) {
+                    <td [class]="column.missing ? 'text-error' : 'text-on-surface'" class="text-center font-medium">{{ column.yes }}{{ column.service.needed ? ' / ' + column.service.needed : '' }}</td>
+                }
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<div class="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[13px]">
+    @for (entry of legend; track entry) {
+        <span class="inline-flex items-center gap-1">
+            <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ icons[entry] }}</mat-icon>
+            {{ 'kids.poll.answer.' + entry | translate }}
+        </span>
+    }
+    <span class="inline-flex items-center gap-1">
+        <mat-icon style="font-size: 18px; width: 18px; height: 18px">how_to_reg</mat-icon>
+        {{ 'kids.assign.assigned' | translate }}
+    </span>
+</div>

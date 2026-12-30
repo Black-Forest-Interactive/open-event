@@ -1752,7 +1752,14 @@
       "error": {
         "name": "Please enter a label",
         "url": "Please enter a valid link (https://…)"
-      }
+      },
+      "description": "Description (optional)",
+      "section": "Heading (optional)",
+      "sectionHint": "Links with the same heading are shown together.",
+      "sort": "Change order",
+      "sorted": "Done",
+      "up": "Move {{name}} up",
+      "down": "Move {{name}} down"
     },
     "day": {
       "MONDAY": "Monday",
@@ -2289,5 +2296,186 @@
       "asked": "Open answers are reminded by email"
     },
     "asked": "Everyone still open was asked within the last 24 hours"
+  },
+  "kids": {
+    "title": "Children & youth",
+    "age": "{{min}}–{{max}} years",
+    "loadFailed": "Children & youth could not be loaded",
+    "membersOnly": "Only members of the group can see the plan",
+    "toGroup": "To the group",
+    "groupLinks": "Links of the group",
+    "notEditable": "You cannot edit this plan",
+    "board": {
+      "count": "{{count}} age groups",
+      "countOne": "1 age group",
+      "notPlanned": "Nothing planned yet",
+      "empty": "No age groups yet",
+      "emptyHint": "Age groups are groups of the type “Children”. The leaders set them up on the page of the group."
+    },
+    "missing": {
+      "title": "This group is not set up yet",
+      "text": "Age and tasks are still missing.",
+      "action": "Set up now"
+    },
+    "plan": {
+      "title": "Children’s church plan",
+      "hint": "Themes, services and material for the coming Sundays",
+      "open": "Open plan",
+      "create": "Plan dates",
+      "days": "Dates",
+      "empty": "No dates planned yet.",
+      "showPast": "Show past dates",
+      "hidePast": "Hide past dates",
+      "period": "Period",
+      "until": "Until",
+      "untilError": "Please enter a date after the first one",
+      "amount": "{{count}} dates, every week on {{weekday}}. Days already planned stay unchanged.",
+      "amountOne": "1 date on {{weekday}}",
+      "tooMany": "Please plan no more than one year at once.",
+      "info": "Planning does not invite anybody and sends no emails.",
+      "submit": "Create dates",
+      "from": "First date"
+    },
+    "day": {
+      "edit": "Edit theme and note",
+      "theme": "Theme",
+      "noTheme": "No theme yet",
+      "program": "Programme",
+      "note": "Note",
+      "canceled": "No children’s church",
+      "cancel": "No children’s church",
+      "reactivate": "Takes place after all",
+      "delete": "Delete",
+      "links": "Links for this day"
+    },
+    "service": {
+      "title": "Services",
+      "add": "Add service",
+      "edit": "Edit service",
+      "remove": "Remove service",
+      "needed": "Helpers",
+      "neededError": "Please enter a whole number from 1 to 99 or leave it empty",
+      "children": "Children",
+      "canceled": "Canceled",
+      "sameStart": "Two services cannot start at the same time."
+    },
+    "edit": {
+      "title": "Set up age group",
+      "group": "Age and room",
+      "minAge": "Age from",
+      "maxAge": "Age to",
+      "ageError": "Please enter a whole number from 0 to 99",
+      "ageOrder": "The second age must not be lower than the first.",
+      "room": "Room",
+      "noRoom": "No room",
+      "roomHint": "For display only, this does not book the room.",
+      "tasks": "Tasks",
+      "tasksHint": "Helpers can be assigned to these. Without tasks you only assign people.",
+      "noTasks": "No tasks yet. They are created in the back office under “Responsibilities”.",
+      "addTask": "Add task"
+    },
+    "dialog": {
+      "cancelDay": {
+        "title": "No children’s church on this day?",
+        "question": "All services of the day are canceled for this group. If it takes place after all, poll and assignment start over."
+      },
+      "cancelService": {
+        "title": "Cancel service",
+        "question": "Should children’s church be canceled in this service?"
+      },
+      "deleteDay": {
+        "title": "Delete date",
+        "question": "Theme, note and links of this day will be deleted."
+      }
+    },
+    "message": {
+      "saved": "Saved",
+      "dayCanceled": "Children’s church is canceled on this day",
+      "dayDeleted": "Date deleted",
+      "serviceCanceled": "Service canceled",
+      "childrenSaved": "Number of children saved",
+      "childrenInvalid": "Please enter a whole number from 0 to 999",
+      "planned": "{{count}} dates created",
+      "plannedOne": "1 date created",
+      "planFailed": "The dates could not be created. All days may already be planned."
+    },
+    "poll": {
+      "title": "Helper poll",
+      "view": "View",
+      "filter": "Filter",
+      "own": "My answers",
+      "result": "Result",
+      "all": "All",
+      "time": "{{time}}",
+      "onlyMissing": "Only where helpers are missing",
+      "person": "Name",
+      "yes": "Yes",
+      "unasked": "{{count}} services have not been asked about yet.",
+      "unaskedOne": "1 service has not been asked about yet.",
+      "allAsked": "All planned services have been asked about.",
+      "start": "Start poll",
+      "extend": "Extend poll",
+      "ask": "Remind {{count}} people",
+      "askOne": "Remind 1 person",
+      "startTitle": "Who is available when?",
+      "startHint": "All active members get one single email with the link to this page. Anyone already asked does not get a second one.",
+      "from": "From",
+      "untilError": "Please enter a date after the start",
+      "respondUntil": "Answer by",
+      "respondUntilError": "Please enter a date from today and not after the first service",
+      "amount": "{{count}} services in this period",
+      "amountOne": "1 service in this period",
+      "send": "Send poll",
+      "open": "{{count}} answers are still missing. “Yes” means: I am available. You are assigned later.",
+      "openOne": "1 answer is still missing. “Yes” means: I am available. You are assigned later.",
+      "done": "You have answered everything, thank you! You can still change your answers until the service.",
+      "nobody": "Nobody yet",
+      "reserve": "If need be: {{names}}",
+      "answerLabel": "Your answer for {{date}}",
+      "nothing": "No service matches this filter.",
+      "empty": "No poll yet",
+      "emptyHint": "You will get an email as soon as a poll starts.",
+      "emptyManage": "Please plan the next dates first.",
+      "answer": {
+        "YES": "Yes",
+        "MAYBE": "If need be",
+        "NO": "No",
+        "OPEN": "Open"
+      },
+      "message": {
+        "started": "Poll saved, the emails are on their way",
+        "asked": "The reminders are on their way by email"
+      }
+    },
+    "assign": {
+      "open": "Assign",
+      "close": "Done",
+      "progress": "{{count}} of {{needed}} assigned",
+      "task": "Task (optional)",
+      "noTask": "No task",
+      "name": "Other name",
+      "amount": "Amount",
+      "add": "Add",
+      "remove": "Remove {{name}}",
+      "declined": "Has declined in the meantime",
+      "assigned": "Assigned",
+      "own": "You are assigned",
+      "send": "Send assignments to {{count}} people",
+      "sendOne": "Send assignments to 1 person",
+      "sent": "The assignments are on their way by email",
+      "unsent": "Not sent by email yet"
+    },
+    "staffing": {
+      "title": "Staffing for the next four weeks",
+      "hint": "Assigned people count. Anyone who answered “Yes” and is not assigned yet is shown below.",
+      "service": "Service",
+      "available": "+{{count}} available",
+      "missing": "{{count}} helpers are still missing on {{date}}",
+      "missingOne": "1 helper is still missing on {{date}}",
+      "empty": "{{title}} at {{time}} has nobody yet.",
+      "assign": "Assign now",
+      "answer": "Sign up now",
+      "failed": "The staffing could not be loaded."
+    }
   }
 }
