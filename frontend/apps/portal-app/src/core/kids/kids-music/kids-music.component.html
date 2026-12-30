@@ -1,0 +1,186 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'kids.music.title' | translate }}</h1>
+        <p class="truncate">{{ music()?.site?.name }}</p>
+    </div>
+    @if (music()?.canSelectSongs) {
+        <a class="max-md:!hidden" matButton="outlined" routerLink="/song">
+            <mat-icon>library_music</mat-icon>
+            {{ 'song.title' | translate }}
+        </a>
+    }
+</header>
+<lib-loading-bar [reloading]="loading() || saving()"></lib-loading-bar>
+<div class="page-content text-sm text-on-surface-variant">
+    @if (failed()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'kids.music.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+        </div>
+    } @else if (music(); as music) {
+        <div [attr.aria-label]="'kids.music.days' | translate" class="flex flex-wrap gap-1.5 mb-3" role="group">
+            @for (entry of music.days; track entry.date) {
+                <button (click)="select(entry.date)" [attr.aria-pressed]="entry.date === day()?.date" class="choice-chip" type="button">
+                    {{ entry.date | date: 'EE, d. MMM' }} · {{ (entry.songs.length === 1 ? 'program.song' : 'program.songs') | translate: { count: entry.songs.length } }}
+                </button>
+            } @empty {
+                <p>{{ 'kids.music.noDays' | translate }}</p>
+            }
+        </div>
+        <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-4 items-start">
+            <div class="contents lg:flex lg:flex-col lg:gap-4 lg:min-w-0">
+                @if (day(); as day) {
+                    <section class="panel min-w-0 order-1">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-3 mb-2">
+                            <h2 class="!mb-0">{{ 'kids.music.songs' | translate: { date: day.date | date: 'EE, d. MMMM' } }}</h2>
+                            <small class="text-[13px]">{{ 'kids.music.allAges' | translate }}</small>
+                        </div>
+                        @if (day.songs.length > 0) {
+                            <ol class="flex flex-col divide-y divide-outline-variant">
+                                @for (song of day.songs; track song.id; let i = $index) {
+                                    <li class="flex items-center gap-2 py-2">
+                                        <span class="flex-none w-6 text-center font-medium text-on-surface">{{ i + 1 }}</span>
+                                        <span class="flex-1 min-w-0 break-words">
+                                            <strong class="block font-medium text-on-surface">{{ song.title }}</strong>
+                                            <span class="block text-[13px]">{{ song.author }}</span>
+                                            @if (song.references.length > 0) {
+                                                <span class="flex flex-wrap gap-x-3">
+                                                    @for (reference of song.references; track reference.id) {
+                                                        <a [href]="reference.url" class="inline-flex items-center gap-1 py-1 text-[13px] text-on-surface underline" rel="noopener noreferrer" target="_blank">{{ reference.title }}</a>
+                                                    }
+                                                </span>
+                                            }
+                                        </span>
+                                        @if (song.key) {
+                                            <span [attr.aria-label]="('song.key' | translate) + ' ' + song.key" class="flex-none max-w-20 truncate px-2 py-0.5 rounded-md bg-surface-container font-medium text-on-surface">{{ song.key }}</span>
+                                        }
+                                        @if (music.canManage) {
+                                            <span class="flex flex-none">
+                                                <button (click)="move(i, -1)" [attr.aria-label]="'group.reference.up' | translate: { name: song.title }" [disabled]="saving() || $first" class="-mr-2.5" matIconButton type="button">
+                                                    <mat-icon>arrow_upward</mat-icon>
+                                                </button>
+                                                <button (click)="move(i, 1)" [attr.aria-label]="'group.reference.down' | translate: { name: song.title }" [disabled]="saving() || $last" class="-mr-2.5" matIconButton type="button">
+                                                    <mat-icon>arrow_downward</mat-icon>
+                                                </button>
+                                                <button (click)="remove(song.id)" [attr.aria-label]="'song.removeTag' | translate: { name: song.title }" [disabled]="saving()" matIconButton type="button">
+                                                    <mat-icon>remove_circle_outline</mat-icon>
+                                                </button>
+                                            </span>
+                                        }
+                                    </li>
+                                }
+                            </ol>
+                        } @else {
+                            <p>{{ (music.canSelectSongs ? 'kids.music.emptyManage' : 'kids.music.empty') | translate }}</p>
+                        }
+                        @if (music.canSelectSongs) {
+                            <div class="mt-4 pt-4 border-t border-outline-variant">
+                                <h3 class="mb-2 font-medium text-on-surface">{{ 'kids.music.suggestions' | translate }}</h3>
+                                <lib-board-search (searchChange)="query.set($event)" placeholder="song.search"></lib-board-search>
+                                @if (songsFailed()) {
+                                    <p class="mt-2">{{ 'song.loadFailed' | translate }}</p>
+                                } @else {
+                                    <ul class="flex flex-col mt-2">
+                                        @for (song of suggestions(); track song.id) {
+                                            <li>
+                                                <button (click)="add(song.id)" [attr.aria-label]="'program.add' | translate: { name: song.title }" [disabled]="saving()" class="flex items-center gap-3 w-full px-2 py-2 rounded-lg text-left cursor-pointer hover:bg-surface-container-low" type="button">
+                                                    <mat-icon class="flex-none">library_music</mat-icon>
+                                                    <span class="flex-1 min-w-0 break-words">
+                                                        <strong class="block font-medium text-on-surface">{{ song.title }}</strong>
+                                                        <span class="block text-[13px]">{{ song.author }}{{ song.key ? ' · ' + song.key : '' }}</span>
+                                                    </span>
+                                                    <mat-icon class="flex-none">add</mat-icon>
+                                                </button>
+                                            </li>
+                                        } @empty {
+                                            @if (!loading()) {
+                                                <li>{{ 'song.empty.search' | translate }}</li>
+                                            }
+                                        }
+                                    </ul>
+                                }
+                            </div>
+                        } @else if (music.canManage) {
+                            <p class="mt-3 text-[13px]">{{ 'kids.music.noPermission' | translate }}</p>
+                        }
+                    </section>
+                }
+                <section class="panel min-w-0 order-3">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-3 mb-2">
+                        <h2 class="!mb-0">{{ 'song.usage.title' | translate }}</h2>
+                        <small class="text-[13px]">{{ 'song.usage.months' | translate: { count: 6 } }}</small>
+                    </div>
+                    <portal-song-usage [songs]="usage()"></portal-song-usage>
+                </section>
+            </div>
+            <div class="contents lg:flex lg:flex-col lg:gap-4 lg:min-w-0">
+                @if (music.canManage || day()?.text) {
+                    <section class="panel min-w-0 order-2">
+                        <h2>{{ 'kids.music.message' | translate }}</h2>
+                        @if (day()?.text; as text) {
+                            <p class="p-3 rounded-lg bg-surface whitespace-pre-line break-words text-on-surface">{{ text }}</p>
+                            <div class="flex flex-wrap gap-2 mt-3">
+                                @if (music.canManage && music.recipients > 0) {
+                                    <button (click)="send()" [disabled]="saving()" matButton="filled" type="button">
+                                        <mat-icon>send</mat-icon>
+                                        {{ (music.recipients === 1 ? 'group.mail.sendOne' : 'group.mail.send') | translate: { count: music.recipients } }}
+                                    </button>
+                                }
+                                <button (click)="copy()" matButton="outlined" type="button">
+                                    <mat-icon>content_copy</mat-icon>
+                                    {{ 'kids.music.copy' | translate }}
+                                </button>
+                            </div>
+                            <p class="mt-2 text-[13px]">{{ 'kids.music.copyHint' | translate }}</p>
+                        } @else {
+                            <p>{{ 'kids.music.noMessage' | translate }}</p>
+                        }
+                        @if (music.settings; as settings) {
+                            <div class="mt-4 pt-4 border-t border-outline-variant">
+                                @if (settingsOpen()) {
+                                    <portal-kids-music-settings (canceled)="settingsOpen.set(false)" (saved)="updated($event)" [music]="music" [settings]="settings"></portal-kids-music-settings>
+                                } @else {
+                                    <p>
+                                        @if (!music.team) {
+                                            {{ 'kids.music.noTeam' | translate }}
+                                        } @else if (settings.sendDays === null) {
+                                            {{ 'kids.music.manual' | translate }}
+                                        } @else {
+                                            {{ (settings.sendDays === 0 ? 'worship.settings.sameDay' : settings.sendDays === 1 ? 'worship.settings.dayBefore' : 'worship.settings.daysBefore') | translate: { count: settings.sendDays } }}, {{ 'worship.time' | translate: { time: settings.sendTime.slice(0, 5) } }}: {{ 'kids.music.automatic' | translate }}
+                                        }
+                                    </p>
+                                    <button (click)="settingsOpen.set(true)" class="mt-1 -ml-3" matButton="text" type="button">
+                                        <mat-icon>settings</mat-icon>
+                                        {{ 'kids.music.settings' | translate }}
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </section>
+                }
+                @if (music.team; as team) {
+                    <section class="panel min-w-0 order-4">
+                        <h2>{{ team.title }}</h2>
+                        <ul class="flex flex-col gap-2">
+                            @for (member of music.members; track member.account.id) {
+                                <li class="flex items-center gap-2.5">
+                                    <lib-avatar [name]="member.account | accountDisplayName" size="sm"></lib-avatar>
+                                    <span class="min-w-0 break-words">
+                                        <strong class="block font-medium text-on-surface">{{ member.account | accountDisplayName }}</strong>
+                                        <small class="block text-xs">
+                                            {{ member.role === 'MEMBER' ? '' : ('group.role.' + member.role | translate) }}{{ member.role !== 'MEMBER' && member.responsibilities.length > 0 ? ' · ' : '' }}@for (task of member.responsibilities; track task.id) {{{ task.name }}{{ $last ? '' : ', ' }}}
+                                        </small>
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+        </div>
+    }
+</div>

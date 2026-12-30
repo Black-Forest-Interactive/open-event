@@ -8,6 +8,7 @@ import de.sambalmueslie.openevent.core.base.schedule.api.ScheduleChangeRequest
 import de.sambalmueslie.openevent.core.module.group.GroupModule
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupSiteChangeRequest
+import de.sambalmueslie.openevent.core.module.group.member.api.MemberAddRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberJoinRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberRole
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberSharingRequest
@@ -88,6 +89,12 @@ class GroupController(private val service: GroupGuardService) {
 
     @Delete("/{id}/member/address")
     fun clearAddress(auth: Authentication, id: Long) = service.setAddress(auth, id, null)
+
+    @Post("/{id}/member/account")
+    fun addMember(auth: Authentication, id: Long, @Body request: MemberAddRequest) = service.addMember(auth, id, request)
+
+    @Delete("/{id}/member/{memberId}")
+    fun removeMember(auth: Authentication, id: Long, memberId: Long) = service.removeMember(auth, id, memberId)
 
     @Put("/{id}/member/{memberId}/confirm")
     fun confirmMember(auth: Authentication, id: Long, memberId: Long) = service.confirmMember(auth, id, memberId)

@@ -36,6 +36,7 @@ import { AuthService, ConfirmDialogComponent, LoadingBarComponent, toPromise } f
 import { AreaMapComponent } from '@open-event/ui'
 import { Roles } from '../../../shared/roles'
 import { isRating, toSteps } from '../group-property.util'
+import { DashboardService } from '../../../shared/dashboard/dashboard.service'
 import { getGroupScope, GroupScope } from '../group-scope.util'
 
 const MAX_OPTIONS = 200
@@ -80,8 +81,8 @@ export class GroupEditComponent {
   private toast = inject(HotToastService)
   private translate = inject(TranslateService)
   private authService = inject(AuthService)
+  private dashboardService = inject(DashboardService)
 
-  readonly teamTypes: GroupType[] = ['TEAM', 'KIDS']
   readonly withoutSite = this.authService.hasRole(Roles.GROUP_READ)
   readonly statusOptions = GROUP_STATUS
   readonly frequencies = SCHEDULE_FREQUENCIES
@@ -137,6 +138,7 @@ export class GroupEditComponent {
     const type = this.info()?.group.type
     return type ? getGroupScope(type) : (this.route.snapshot.data['scope'] ?? 'group')
   })
+  readonly teamTypes = computed<GroupType[]>(() => (this.dashboardService.isModuleActive('worship') || this.info()?.group.type === 'KIDS' ? ['TEAM', 'KIDS'] : ['TEAM']))
   readonly options = computed(() => (this.optionResource.hasValue() ? this.optionResource.value() : undefined))
   readonly reloading = computed(() => this.infoResource.isLoading() || this.channelResource.isLoading() || this.optionResource.isLoading())
   readonly ready = signal(false)

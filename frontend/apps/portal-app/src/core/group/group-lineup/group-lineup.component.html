@@ -1,0 +1,50 @@
+<section class="flex flex-col gap-2 p-3 rounded-lg bg-surface">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-[13px] font-medium text-on-surface">{{ 'appointment.lineup.title' | translate }}</h3>
+        @if (appointment().canManage && !editing()) {
+            <button (click)="edit()" matButton="text" type="button">
+                <mat-icon>assignment_ind</mat-icon>
+                {{ 'appointment.lineup.edit' | translate }}
+            </button>
+        }
+    </div>
+    @if (editing()) {
+        <ul class="flex flex-col divide-y divide-outline-variant">
+            @for (person of people(); track person.account.id) {
+                <li class="flex flex-col gap-1.5 py-2.5 first:pt-0">
+                    <span class="flex items-center gap-1.5 min-w-0 text-on-surface">
+                        <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">{{ icons[person.answer] }}</mat-icon>
+                        <span class="min-w-0 break-words">{{ person.account | accountDisplayName }}</span>
+                        <small class="text-xs text-on-surface-variant">{{ 'appointment.state.' + person.answer | translate }}</small>
+                    </span>
+                    <div [attr.aria-label]="'appointment.lineup.tasks' | translate: { name: person.account | accountDisplayName }" class="flex flex-wrap gap-1.5" role="group">
+                        @for (task of appointment().tasks; track task.responsibility.id) {
+                            <button (click)="toggle(person.account.id, task.responsibility.id)" [attr.aria-pressed]="isSelected(person.account.id, task.responsibility.id)" [disabled]="saving()" class="choice-chip" type="button">{{ task.responsibility.name }}</button>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+        <p class="text-[13px]">{{ 'appointment.lineup.hint' | translate }}</p>
+        <div class="flex flex-wrap justify-end gap-2">
+            <button (click)="close()" [disabled]="saving()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+            <button (click)="save()" [disabled]="saving() || changes().length === 0" matButton="filled" type="button">{{ 'appointment.lineup.save' | translate }}</button>
+        </div>
+    } @else {
+        <dl class="grid gap-x-4 gap-y-1.5 sm:grid-cols-[auto_1fr]">
+            @for (task of appointment().tasks; track task.responsibility.id) {
+                <dt class="text-[13px] break-words">{{ task.responsibility.name }} · {{ 'appointment.lineup.progress' | translate: { count: task.confirmed, needed: task.needed } }}</dt>
+                <dd class="flex flex-wrap gap-x-3 gap-y-1 text-on-surface">
+                    @for (person of task.people; track person.account.id) {
+                        <span class="inline-flex items-center gap-1 min-w-0 break-words">
+                            <mat-icon [attr.aria-label]="'appointment.state.' + person.answer | translate" aria-hidden="false" role="img" style="font-size: 18px; width: 18px; height: 18px">{{ icons[person.answer] }}</mat-icon>
+                            {{ person.account | accountDisplayName }}
+                        </span>
+                    } @empty {
+                        <span class="text-on-surface-variant">{{ 'appointment.lineup.nobody' | translate }}</span>
+                    }
+                </dd>
+            }
+        </dl>
+    }
+</section>

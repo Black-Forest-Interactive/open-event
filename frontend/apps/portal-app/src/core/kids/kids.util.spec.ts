@@ -19,7 +19,7 @@ describe('kids plan', () => {
   })
 
   it('counts everybody who still comes', () => {
-    const entry = (amount: number, declined = false) => ({ id: amount, responsibility: null, account: null, name: '', amount, declined, notified: true })
+    const entry = (amount: number, declined = false) => ({ id: amount, responsibility: null, account: null, name: '', amount, declined, notified: true, absent: false })
     expect(countAssigned([entry(1), entry(3), entry(1, true)])).toBe(4)
     expect(countAssigned([])).toBe(0)
   })

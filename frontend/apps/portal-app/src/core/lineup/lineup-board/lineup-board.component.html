@@ -1,0 +1,125 @@
+<header class="page-head">
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'lineup.title' | translate }}</h1>
+        @if (teams().length > 0) {
+            <p>{{ (teams().length === 1 ? 'lineup.teamOne' : 'lineup.teamAmount') | translate: { count: teams().length } }} · {{ (memberCount() === 1 ? 'group.memberOne' : 'group.memberAmount') | translate: { count: memberCount() } }}</p>
+        }
+    </div>
+    @if (managed().length === 1) {
+        <a [queryParams]="{ type: 'SERVICE' }" [routerLink]="'/team/appointment/' + managed()[0].groupId" matButton="filled">
+            <mat-icon>add</mat-icon>
+            {{ 'lineup.create' | translate }}
+        </a>
+    } @else if (managed().length > 1) {
+        <button [matMenuTriggerFor]="teamMenu" matButton="filled" type="button">
+            <mat-icon>add</mat-icon>
+            {{ 'lineup.create' | translate }}
+        </button>
+        <mat-menu #teamMenu="matMenu">
+            @for (team of managed(); track team.groupId) {
+                <a [queryParams]="{ type: 'SERVICE' }" [routerLink]="'/team/appointment/' + team.groupId" mat-menu-item>{{ team.title }}</a>
+            }
+        </mat-menu>
+    }
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content text-sm text-on-surface-variant">
+    @if (failed()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'lineup.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+        </div>
+    } @else if (teams().length > 0) {
+        <div class="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-4 lg:items-start">
+            <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                <section class="panel">
+                    <h2>{{ 'lineup.next' | translate }}</h2>
+                    <ul class="flex flex-col gap-1">
+                        @for (entry of services(); track entry.appointment.id) {
+                            @let appointment = entry.appointment;
+                            <li>
+                                <button
+                                    (click)="select(appointment.id)"
+                                    [attr.aria-pressed]="selected()?.appointment?.id === appointment.id"
+                                    class="flex flex-wrap items-center gap-x-4 gap-y-2 w-full p-2 rounded-lg text-left cursor-pointer hover:bg-surface-container-low aria-pressed:bg-surface-container"
+                                    type="button"
+                                >
+                                    <lib-event-date-tile [date]="appointment.start" category="Musik" class="flex-none"></lib-event-date-tile>
+                                    <span class="flex-1 basis-40 min-w-0 break-words">
+                                        <strong class="block text-[15px] font-medium text-on-surface">{{ appointment.title }} · {{ appointment.start | date: 'HH:mm' }}</strong>
+                                        <span class="block text-[13px]">
+                                            {{ entry.team.title }}
+                                            @if (appointment.service) {
+                                                · {{ (appointment.songs === 0 ? 'lineup.noSongs' : appointment.songs === 1 ? 'lineup.song' : 'lineup.songs') | translate: { count: appointment.songs } }}
+                                            }
+                                        </span>
+                                    </span>
+                                    @if (appointment.status === 'CANCELED') {
+                                        <span class="flex-none px-2 py-[3px] rounded-full bg-error-container text-on-error-container text-xs font-medium">{{ 'appointment.canceled' | translate }}</span>
+                                    } @else if (entry.staffing; as staffing) {
+                                        <span class="flex flex-none items-center gap-2.5 max-sm:basis-full">
+                                            <span aria-hidden="true" class="w-24 max-sm:flex-1 h-2 rounded-full overflow-hidden bg-surface-container-highest">
+                                                <span [class]="staffing.count < staffing.needed ? 'bg-on-notice' : 'bg-on-surface'" [style.width.%]="entry.progress" class="block h-full rounded-full"></span>
+                                            </span>
+                                            <strong class="text-[13px] font-medium text-on-surface">{{ 'lineup.staffing' | translate: staffing }}</strong>
+                                        </span>
+                                    } @else {
+                                        <span class="flex-none text-[13px]">{{ (appointment.yes === 1 ? 'appointment.acceptedOne' : 'appointment.accepted') | translate: { count: appointment.yes } }}</span>
+                                    }
+                                </button>
+                            </li>
+                        } @empty {
+                            <li>{{ 'lineup.noServices' | translate }}</li>
+                        }
+                    </ul>
+                </section>
+                @if (selected(); as entry) {
+                    <section #detail class="panel scroll-mt-4">
+                        <h2>{{ entry.team.title }}</h2>
+                        @for (appointment of [entry.appointment]; track appointment.id) {
+                            <portal-group-appointment-card (changed)="replace($event)" (failed)="reload()" [appointment]="appointment" [canMail]="entry.team.canMail" scope="team"></portal-group-appointment-card>
+                        }
+                    </section>
+                }
+            </div>
+            <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                @if (rehearsals().length > 0) {
+                    <section class="panel">
+                        <h2>{{ (rehearsals().length === 1 ? 'lineup.rehearsal' : 'lineup.rehearsals') | translate }}</h2>
+                        <div class="flex flex-col gap-2">
+                            @for (entry of rehearsals(); track entry.appointment.id) {
+                                <portal-group-appointment-card (changed)="replace($event)" (failed)="reload()" [appointment]="entry.appointment" [canMail]="entry.team.canMail" scope="team"></portal-group-appointment-card>
+                            }
+                        </div>
+                    </section>
+                }
+                <section class="panel">
+                    <h2>{{ 'lineup.teams' | translate }}</h2>
+                    <ul class="flex flex-col">
+                        @for (team of teams(); track team.groupId) {
+                            <li>
+                                <a [routerLink]="'/team/details/' + team.groupId" class="flex items-center gap-2.5 -mx-2 px-2 py-2 rounded-lg hover:bg-surface-container-low">
+                                    <lib-avatar [name]="team.title" size="sm"></lib-avatar>
+                                    <span class="flex-1 min-w-0 break-words">
+                                        <strong class="block font-medium text-on-surface">{{ team.title }}</strong>
+                                        <small class="block text-xs">
+                                            @for (leader of team.leaders; track leader.id) {{{ leader | accountDisplayName }}{{ $last ? ' · ' : ', ' }}}{{ (team.memberCount === 1 ? 'group.memberOne' : 'group.memberAmount') | translate: { count: team.memberCount } }}
+                                        </small>
+                                    </span>
+                                    <mat-icon class="flex-none">chevron_right</mat-icon>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            </div>
+        </div>
+    } @else if (!loading()) {
+        <div class="empty-state">
+            <mat-icon>assignment_ind</mat-icon>
+            <h2>{{ 'lineup.empty.title' | translate }}</h2>
+            <p>{{ 'lineup.empty.text' | translate }}</p>
+        </div>
+    }
+</div>

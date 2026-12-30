@@ -1,5 +1,6 @@
 import { AccountInfo, Reference, Responsibility } from '@open-event/core'
 import { AppointmentAnswer, AppointmentStatus } from '../group/group-appointment.api'
+import { WorshipSongInfo } from '../worship/worship.api'
 
 export interface KidsRoomInfo {
   id: number
@@ -28,6 +29,7 @@ export interface KidsAssignmentInfo {
   amount: number
   declined: boolean
   notified: boolean
+  absent: boolean
 }
 
 export interface KidsAssignmentChangeRequest {
@@ -105,6 +107,7 @@ export interface KidsPollAnswerInfo {
   account: AccountInfo
   answer: AppointmentAnswer
   assigned: boolean
+  absent: boolean
 }
 
 export interface KidsPollServiceInfo {
@@ -119,6 +122,7 @@ export interface KidsPollServiceInfo {
   ownAnswer: AppointmentAnswer | null
   canAnswer: boolean
   ownAssigned: boolean
+  ownAbsent: boolean
   asked: boolean
   answers: KidsPollAnswerInfo[]
 }
@@ -129,4 +133,52 @@ export interface KidsPollInfo {
   askable: number
   unnotified: number
   canManage: boolean
+}
+
+export interface KidsMusicSiteInfo {
+  id: number
+  name: string
+}
+
+export interface KidsMusicTeamInfo {
+  id: number
+  title: string
+}
+
+export interface KidsMusicMemberInfo {
+  account: AccountInfo
+  role: 'LEADER' | 'HOST' | 'MEMBER'
+  responsibilities: Responsibility[]
+}
+
+export interface KidsMusicDayInfo {
+  date: string
+  songs: WorshipSongInfo[]
+  text: string
+}
+
+export interface KidsMusicUsageInfo {
+  songId: number
+  title: string
+  count: number
+  lastSung: string
+}
+
+export interface KidsMusicSettings {
+  groupId: number | null
+  sendDays: number | null
+  sendTime: string
+}
+
+export interface KidsMusicInfo {
+  site: KidsMusicSiteInfo
+  team: KidsMusicTeamInfo | null
+  members: KidsMusicMemberInfo[]
+  recipients: number
+  days: KidsMusicDayInfo[]
+  usage: KidsMusicUsageInfo[]
+  settings: KidsMusicSettings | null
+  teams: KidsMusicTeamInfo[]
+  canManage: boolean
+  canSelectSongs: boolean
 }

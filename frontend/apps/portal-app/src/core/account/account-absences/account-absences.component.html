@@ -1,0 +1,55 @@
+<div class="flex items-start gap-2">
+    <div class="flex-1 min-w-0">
+        <h2 class="!mb-0">{{ 'absence.title' | translate }}</h2>
+        <p>{{ 'absence.hint' | translate }}</p>
+    </div>
+    <button (click)="closed.emit()" [attr.aria-label]="'absence.close' | translate" class="-mt-2 -mr-2" matIconButton type="button">
+        <mat-icon>close</mat-icon>
+    </button>
+</div>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+@if (failed()) {
+    <p>{{ 'action.error' | translate }}</p>
+}
+@if (absences().length > 0) {
+    <ul class="flex flex-col">
+        @for (absence of absences(); track absence.id) {
+            <li class="flex items-center gap-2 min-h-11 border-t border-outline-variant">
+                <span class="flex-1 min-w-0 break-words">
+                    <strong class="font-medium text-on-surface">{{ absence.start | date: 'EE, d. MMM y' }}{{ absence.finish !== absence.start ? ' – ' + (absence.finish | date: 'EE, d. MMM y') : '' }}</strong>
+                    @if (absence.note) {
+                        <span class="block text-[13px]">{{ absence.note }}</span>
+                    }
+                </span>
+                <button (click)="remove(absence)" [attr.aria-label]="'absence.remove' | translate: { date: absence.start | date: 'd. MMMM' }" [disabled]="saving()" class="-mr-2" matIconButton type="button">
+                    <mat-icon>delete</mat-icon>
+                </button>
+            </li>
+        }
+    </ul>
+}
+<form #form="ngForm" (ngSubmit)="save(form)" [formGroup]="fg" class="flex flex-col gap-3">
+    <div class="grid gap-3 sm:grid-cols-3">
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'absence.start' | translate }}</mat-label>
+            <input [matDatepicker]="startPicker" formControlName="start" matInput>
+            <mat-datepicker-toggle [for]="startPicker" matSuffix></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+            <mat-error>{{ 'absence.startError' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'absence.finish' | translate }}</mat-label>
+            <input [matDatepicker]="finishPicker" [min]="fg.controls.start.value ?? today" formControlName="finish" matInput>
+            <mat-datepicker-toggle [for]="finishPicker" matSuffix></mat-datepicker-toggle>
+            <mat-datepicker #finishPicker></mat-datepicker>
+            <mat-error>{{ 'absence.finishError' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'absence.note' | translate }}</mat-label>
+            <input formControlName="note" matInput maxlength="255">
+        </mat-form-field>
+    </div>
+    <div class="flex justify-end">
+        <button [disabled]="saving()" matButton="filled" type="submit">{{ 'absence.save' | translate }}</button>
+    </div>
+</form>

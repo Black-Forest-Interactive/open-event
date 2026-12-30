@@ -16,24 +16,25 @@ import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.member.MemberCrudService
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberStatus
-import de.sambalmueslie.openevent.core.module.kids.KidsAssignmentMailService
-import de.sambalmueslie.openevent.core.module.kids.KidsAssignmentService
-import de.sambalmueslie.openevent.core.module.kids.KidsDayReferenceService
-import de.sambalmueslie.openevent.core.module.kids.KidsDayService
-import de.sambalmueslie.openevent.core.module.kids.KidsGroupService
-import de.sambalmueslie.openevent.core.module.kids.KidsPollService
-import de.sambalmueslie.openevent.core.module.kids.KidsServiceService
-import de.sambalmueslie.openevent.core.module.kids.api.KidsAssignment
-import de.sambalmueslie.openevent.core.module.kids.api.KidsAssignmentChangeRequest
-import de.sambalmueslie.openevent.core.module.kids.api.KidsDay
-import de.sambalmueslie.openevent.core.module.kids.api.KidsDayChangeRequest
-import de.sambalmueslie.openevent.core.module.kids.api.KidsDayPlanRequest
-import de.sambalmueslie.openevent.core.module.kids.api.KidsGroup
-import de.sambalmueslie.openevent.core.module.kids.api.KidsGroupChangeRequest
-import de.sambalmueslie.openevent.core.module.kids.api.KidsPollRequest
-import de.sambalmueslie.openevent.core.module.kids.api.KidsService
-import de.sambalmueslie.openevent.core.module.kids.api.KidsServiceChangeRequest
 import de.sambalmueslie.openevent.core.module.site.room.RoomCrudService
+import de.sambalmueslie.openevent.core.module.worship.kids.KidsAbsenceService
+import de.sambalmueslie.openevent.core.module.worship.kids.KidsAssignmentMailService
+import de.sambalmueslie.openevent.core.module.worship.kids.KidsAssignmentService
+import de.sambalmueslie.openevent.core.module.worship.kids.KidsDayReferenceService
+import de.sambalmueslie.openevent.core.module.worship.kids.KidsDayService
+import de.sambalmueslie.openevent.core.module.worship.kids.KidsGroupService
+import de.sambalmueslie.openevent.core.module.worship.kids.KidsPollService
+import de.sambalmueslie.openevent.core.module.worship.kids.KidsServiceService
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsAssignment
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsAssignmentChangeRequest
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsDay
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsDayChangeRequest
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsDayPlanRequest
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsGroup
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsGroupChangeRequest
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsPollRequest
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsService
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsServiceChangeRequest
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
@@ -54,6 +55,7 @@ class KidsGuardService(
     private val assignmentService: KidsAssignmentService,
     private val assignmentMailService: KidsAssignmentMailService,
     private val dayReferenceService: KidsDayReferenceService,
+    private val absenceService: KidsAbsenceService,
     private val referenceService: ReferenceCrudService,
     private val responsibilityService: ResponsibilityCrudService,
     private val groupService: GroupCrudService,
@@ -131,28 +133,28 @@ class KidsGuardService(
 
     fun getDays(auth: Authentication, id: Long, from: LocalDate?): List<KidsDayInfo>? {
         val access = getMember(auth, id) ?: return null
-        return getInfo(dayService.getFrom(access.kidsGroup, from))
+        return getInfo(dayService.getFrom(access.kidsGroup, from), accessService.canInvite(access.account, access.group))
     }
 
     fun getDay(auth: Authentication, id: Long, dayId: Long): KidsDayInfo? {
         val access = getMember(auth, id) ?: return null
-        return dayService.get(access.kidsGroup, dayId)?.let { getInfo(it) }
+        return dayService.get(access.kidsGroup, dayId)?.let { getInfo(it, accessService.canInvite(access.account, access.group)) }
     }
 
     fun planDays(auth: Authentication, id: Long, request: KidsDayPlanRequest): List<KidsDayInfo>? {
         val access = getManaged(auth, id) ?: return null
         val result = logger.traceAction(auth, AuditAction.KIDS_DAY_ADDED, id.toString(), request) { dayService.plan(access.account, access.group, access.kidsGroup, request) }
-        return result?.let { getInfo(it) }
+        return result?.let { getInfo(it, true) }
     }
 
     fun updateDay(auth: Authentication, id: Long, dayId: Long, request: KidsDayChangeRequest): KidsDayInfo? =
         withDay(auth, id, dayId) { _, day ->
-            logger.traceAction(auth, AuditAction.KIDS_DAY_CHANGED, dayId.toString(), request) { dayService.update(day, request) }?.let { getInfo(it) }
+            logger.traceAction(auth, AuditAction.KIDS_DAY_CHANGED, dayId.toString(), request) { dayService.update(day, request) }?.let { getInfo(it, true) }
         }
 
     fun setCanceled(auth: Authentication, id: Long, dayId: Long, canceled: Boolean): KidsDayInfo? =
         withDay(auth, id, dayId) { access, day ->
-            logger.traceAction(auth, AuditAction.KIDS_DAY_CANCELED, dayId.toString(), canceled) { dayService.setCanceled(access.account, access.group, day, canceled) }?.let { getInfo(it) }
+            logger.traceAction(auth, AuditAction.KIDS_DAY_CANCELED, dayId.toString(), canceled) { dayService.setCanceled(access.account, access.group, day, canceled) }?.let { getInfo(it, true) }
         }
 
     fun deleteDay(auth: Authentication, id: Long, dayId: Long): KidsDayInfo? =
@@ -188,8 +190,10 @@ class KidsGuardService(
             val service = serviceService.get(day, appointmentId) ?: return@withDay null
             val answers = appointmentService.getInvitations(service.appointment).associate { it.accountId to it.answer }
             val assigned = assignmentService.get(service).mapNotNull { it.accountId }.toSet()
-            getAccounts(memberService.get(access.group).filter { it.status == MemberStatus.ACTIVE }.map { it.accountId }.toSet())
-                .map { (accountId, info) -> KidsPollAnswerInfo(info, answers[accountId] ?: AppointmentAnswer.OPEN, accountId in assigned) }
+            val memberIds = memberService.get(access.group).filter { it.status == MemberStatus.ACTIVE }.map { it.accountId }.toSet()
+            val absent = absenceService.get(listOf(service.appointment), memberIds)[appointmentId].orEmpty()
+            getAccounts(memberIds)
+                .map { (accountId, info) -> KidsPollAnswerInfo(info, answers[accountId] ?: AppointmentAnswer.OPEN, accountId in assigned, accountId in absent) }
                 .sortedBy { it.account.getTitle().lowercase() }
         }
 
@@ -256,7 +260,7 @@ class KidsGuardService(
     private fun withService(auth: Authentication, id: Long, dayId: Long, appointmentId: Long, action: (Access, KidsDay, KidsService) -> KidsService?): KidsServiceInfo? =
         withDay(auth, id, dayId) { access, day ->
             val value = serviceService.get(day, appointmentId) ?: return@withDay null
-            action(access, day, value)?.let { getInfo(it) }
+            action(access, day, value)?.let { getInfo(it, true) }
         }
 
     private fun getInfo(account: Account, group: Group, kidsGroup: KidsGroup): KidsGroupInfo {
@@ -279,30 +283,33 @@ class KidsGuardService(
         )
     }
 
-    private fun getInfo(day: KidsDay): KidsDayInfo = getInfo(listOf(day)).first()
+    private fun getInfo(day: KidsDay, canManage: Boolean = false): KidsDayInfo = getInfo(listOf(day), canManage).first()
 
-    private fun getInfo(days: List<KidsDay>): List<KidsDayInfo> {
+    private fun getInfo(days: List<KidsDay>, canManage: Boolean): List<KidsDayInfo> {
         val services = serviceService.get(days)
-        val infos = getServiceInfo(services.values.flatten()).groupBy({ it.first }, { it.second })
+        val infos = getServiceInfo(services.values.flatten(), canManage).groupBy({ it.first }, { it.second })
         val references = dayReferenceService.get(days)
         return days.map { day ->
             KidsDayInfo(day.id, day.date, day.theme, day.program, day.note, day.canceled, infos[day.id].orEmpty(), references[day.id].orEmpty())
         }
     }
 
-    private fun getInfo(value: KidsService): KidsServiceInfo = getServiceInfo(listOf(value)).first().second
+    private fun getInfo(value: KidsService, canManage: Boolean = false): KidsServiceInfo = getServiceInfo(listOf(value), canManage).first().second
 
-    private fun getServiceInfo(services: List<KidsService>): List<Pair<Long, KidsServiceInfo>> {
+    private fun getServiceInfo(services: List<KidsService>, canManage: Boolean): List<Pair<Long, KidsServiceInfo>> {
         val assignments = assignmentService.get(services)
         val assigned = assignments.values.flatten()
-        val accounts = getAccounts(assigned.mapNotNull { it.accountId }.toSet())
+        val accountIds = assigned.mapNotNull { it.accountId }.toSet()
+        val accounts = getAccounts(accountIds)
+        val absences = if (canManage) absenceService.get(services.map { it.appointment }, accountIds) else emptyMap()
         val responsibilities = responsibilityService.getByIds(assigned.mapNotNull { it.responsibilityId }.toSet()).associateBy { it.id }
         val invitations = if (assigned.isEmpty()) emptyMap() else appointmentService.getInvitations(services.map { it.appointment })
         return services.map { service ->
             val appointment = service.appointment
             val declined = invitations[appointment.id].orEmpty().filter { it.answer == AppointmentAnswer.NO }.map { it.accountId }.toSet()
+            val absent = absences[appointment.id].orEmpty()
             val infos = assignments[appointment.id].orEmpty().map {
-                KidsAssignmentInfo(it.id, responsibilities[it.responsibilityId], accounts[it.accountId], it.name, it.amount, it.accountId in declined, it.accountId == null || it.notified != null)
+                KidsAssignmentInfo(it.id, responsibilities[it.responsibilityId], accounts[it.accountId], it.name, it.amount, it.accountId in declined, it.accountId == null || it.notified != null, it.accountId in absent)
             }
             service.dayId to KidsServiceInfo(appointment.id, appointment.start, appointment.finish, appointment.needed, appointment.status, service.children, infos)
         }
@@ -320,20 +327,21 @@ class KidsGuardService(
         val invitations = appointmentService.getInvitations(services.map { it.appointment })
         val accounts = getAccounts(invitations.values.flatten().map { it.accountId }.toSet())
         val assignments = assignmentService.get(services).mapValues { (_, value) -> value.mapNotNull { it.accountId }.toSet() }
+        val absences = absenceService.get(services.map { it.appointment }, accounts.keys)
         val infos = services.mapNotNull { service ->
-            days[service.dayId]?.let { getPollInfo(account, it, service.appointment, invitations[service.appointment.id].orEmpty(), accounts, assignments[service.appointment.id].orEmpty(), canManage) }
+            days[service.dayId]?.let { getPollInfo(account, it, service.appointment, invitations[service.appointment.id].orEmpty(), accounts, assignments[service.appointment.id].orEmpty(), absences[service.appointment.id].orEmpty(), canManage) }
         }
-        val open = services.map { it.appointment }.filter { appointmentService.isOpen(it) }.flatMap { invitations[it.id].orEmpty() }
+        val open = services.map { it.appointment }.filter { appointmentService.isOpen(it) }.flatMap { invitations[it.id].orEmpty() }.filter { it.accountId !in absences[it.appointmentId].orEmpty() }
         val askable = if (canManage) appointmentService.getAskable(open).map { it.accountId }.toSet() - account.id else emptySet()
         val unnotified = if (canManage) assignmentMailService.getUnnotified(kidsGroup) else emptySet()
         return KidsPollInfo(group.title, infos, askable.size, unnotified.size, canManage)
     }
 
-    private fun getPollInfo(account: Account, day: KidsDay, appointment: Appointment, invitations: List<AppointmentInvitation>, accounts: Map<Long, AccountInfo>, assigned: Set<Long>, canManage: Boolean): KidsPollServiceInfo? {
+    private fun getPollInfo(account: Account, day: KidsDay, appointment: Appointment, invitations: List<AppointmentInvitation>, accounts: Map<Long, AccountInfo>, assigned: Set<Long>, absent: Set<Long>, canManage: Boolean): KidsPollServiceInfo? {
         val own = invitations.find { it.accountId == account.id }
         if (own == null && !canManage) return null
         val answers = invitations.filter { canManage || it.answer in VISIBLE_ANSWERS }
-            .mapNotNull { invitation -> accounts[invitation.accountId]?.let { KidsPollAnswerInfo(it, invitation.answer, invitation.accountId in assigned) } }
+            .mapNotNull { invitation -> accounts[invitation.accountId]?.let { KidsPollAnswerInfo(it, invitation.answer, invitation.accountId in assigned, canManage && invitation.accountId in absent) } }
             .sortedBy { it.account.getTitle().lowercase() }
         return KidsPollServiceInfo(
             day.id,
@@ -347,6 +355,7 @@ class KidsGuardService(
             own?.answer,
             own != null && appointmentService.isOpen(appointment),
             account.id in assigned,
+            account.id in absent,
             invitations.isNotEmpty(),
             answers,
         )

@@ -25,6 +25,9 @@
                                         · {{ 'group.members.birthday' | translate: { date: member.birthday | date: 'd. MMMM' } }}
                                     }
                                 </small>
+                                @if (member.withoutLogin) {
+                                    <small class="block text-xs">{{ 'group.members.withoutLogin' | translate }}</small>
+                                }
                                 @if (member.responsibilities.length > 0) {
                                     <span class="flex flex-wrap gap-1.5 mt-1">
                                         @for (responsibility of member.responsibilities; track responsibility.id) {
@@ -45,7 +48,7 @@
                                         <mat-icon>mail</mat-icon>
                                     </a>
                                 }
-                                @if (member.canChangeRole || member.canChangeResponsibilities) {
+                                @if (member.canChangeRole || member.canChangeResponsibilities || member.canRemove) {
                                     <button (click)="toggleEdit(member)" [attr.aria-expanded]="editId() === member.id" [attr.aria-label]="'group.members.edit' | translate: { name: member.account | accountDisplayName }" matIconButton type="button">
                                         <mat-icon>{{ editId() === member.id ? 'expand_less' : 'edit' }}</mat-icon>
                                     </button>
@@ -76,6 +79,12 @@
                                         </div>
                                     </div>
                                 }
+                                @if (member.canRemove) {
+                                    <button (click)="removeMember(member)" [disabled]="saving()" class="self-start" matButton="outlined" type="button">
+                                        <mat-icon>person_remove</mat-icon>
+                                        {{ 'group.members.remove' | translate }}
+                                    </button>
+                                }
                             </div>
                         }
                     </div>
@@ -85,6 +94,46 @@
             </div>
         </article>
         <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+            @if (info()?.canAddMembers) {
+                <section class="panel">
+                    <h2>{{ 'group.members.add' | translate }}</h2>
+                    <p class="mb-3 text-[13px] leading-[18px]">{{ 'group.members.addHint' | translate }}</p>
+                    @if (adding()) {
+                        <form (ngSubmit)="addMember()" [formGroup]="form" class="flex flex-col gap-3">
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'group.members.form.firstName' | translate }}</mat-label>
+                                <input autocomplete="off" formControlName="firstName" matInput type="text" />
+                                @if (form.controls.firstName.invalid) {
+                                    <mat-error>{{ 'group.members.form.nameError' | translate }}</mat-error>
+                                }
+                            </mat-form-field>
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'group.members.form.lastName' | translate }}</mat-label>
+                                <input autocomplete="off" formControlName="lastName" matInput type="text" />
+                                @if (form.controls.lastName.invalid) {
+                                    <mat-error>{{ 'group.members.form.nameError' | translate }}</mat-error>
+                                }
+                            </mat-form-field>
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'group.members.form.email' | translate }}</mat-label>
+                                <input autocomplete="off" formControlName="email" matInput type="email" />
+                                @if (form.controls.email.invalid) {
+                                    <mat-error>{{ 'group.members.form.emailError' | translate }}</mat-error>
+                                }
+                            </mat-form-field>
+                            <div class="flex flex-wrap justify-end gap-2">
+                                <button (click)="adding.set(false)" matButton type="button">{{ 'action.cancel' | translate }}</button>
+                                <button [disabled]="saving()" matButton="filled" type="submit">{{ 'group.members.addSubmit' | translate }}</button>
+                            </div>
+                        </form>
+                    } @else {
+                        <button (click)="adding.set(true)" matButton="outlined" type="button">
+                            <mat-icon>person_add</mat-icon>
+                            {{ 'group.members.addOpen' | translate }}
+                        </button>
+                    }
+                </section>
+            }
             @if (info()?.canMailMembers) {
                 <section class="panel">
                     <h2>{{ 'group.mail.title' | translate }}</h2>

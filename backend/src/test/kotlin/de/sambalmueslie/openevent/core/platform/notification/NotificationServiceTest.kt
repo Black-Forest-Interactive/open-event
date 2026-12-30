@@ -1,8 +1,10 @@
 package de.sambalmueslie.openevent.core.platform.notification
 
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.core.platform.account.ProfileCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
+import de.sambalmueslie.openevent.core.platform.account.api.AccountStatus
 import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.core.platform.notification.api.NotificationTemplate
 import de.sambalmueslie.openevent.core.platform.notification.api.NotificationType
@@ -26,15 +28,18 @@ class NotificationServiceTest {
     private val sender = mockk<MailSender>(relaxed = true)
     private val moduleService = mockk<ModuleService>()
 
+    private val accountStorage = mockk<AccountStorage>()
+
     private val service = NotificationService(
         mockk<ProfileCrudService>(relaxed = true), typeService, templateService, schemeService,
-        mockk<SettingsService>(relaxed = true), renderer, sender, moduleService
+        mockk<SettingsService>(relaxed = true), renderer, sender, moduleService, accountStorage
     )
 
     private val recipient = AccountInfo(1, "user", "", "user@test.de", "First", "Last", "de")
     private val event = NotificationEvent("test.key", mockk<Account>(relaxed = true), "content")
 
     private fun setup(enabled: Boolean, moduleEnabled: Boolean = true) {
+        every { accountStorage.get(any<Long>()) } returns null
         every { moduleService.isNotificationEnabled("test.key") } returns moduleEnabled
         every { typeService.findByKey("test.key") } returns NotificationType(1, "test.key", "Test", "", enabled)
         every { templateService.find(any(), Locale.GERMAN) } returns NotificationTemplate(1, "subject", "de", "content", false)
@@ -47,6 +52,17 @@ class NotificationServiceTest {
         setup(true)
         service.process(event, listOf(recipient))
         verify(exactly = 1) { sender.send(any<Mail>(), any<List<MailParticipant>>(), any<List<MailParticipant>>(), any<Boolean>()) }
+    }
+
+    @Test
+    fun disabledAccountsGetNoMail() {
+        setup(true)
+        every { accountStorage.get(1) } returns mockk { every { status } returns AccountStatus.DISABLED }
+        service.process(event, listOf(recipient))
+        service.processPersonal(event, recipient)
+        verify(exactly = 0) { sender.send(any<Mail>(), any<List<MailParticipant>>(), any<List<MailParticipant>>(), any<Boolean>()) }
+        service.process(event, listOf(recipient, recipient.copy(id = 2, email = "other@test.de")))
+        verify(exactly = 1) { sender.send(any<Mail>(), listOf(MailParticipant("First Last", "other@test.de")), any<List<MailParticipant>>(), any<Boolean>()) }
     }
 
     @Test

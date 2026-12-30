@@ -18,7 +18,7 @@ import org.junit.jupiter.api.assertThrows
 class MenuServiceTest : TimeBasedTest() {
 
     companion object {
-        private val PORTAL_ROLES = setOf("event.read", "group.read", "account.read", "address.read", "activity.read", "feedback.write", "room.book", "kids.member")
+        private val PORTAL_ROLES = setOf("event.read", "group.read", "account.read", "address.read", "activity.read", "feedback.write", "room.book", "kids.member", "group.lineup", "song.read", "service.read")
         private val BACKOFFICE_ROLES = setOf(
             "site.admin",
             "event.admin", "account.admin", "category.admin", "audience.admin", "group.admin", "activity.admin", "mail.admin", "feedback.admin",
@@ -61,13 +61,13 @@ class MenuServiceTest : TimeBasedTest() {
         assertEquals(
             listOf(
                 "nav.group.main" to listOf("/event", "/finder", "/event/saved", "/event/regs", "/event/own"),
-                "nav.group.community" to listOf("/group", "/team", "/kids", "/room"),
+                "nav.group.community" to listOf("/group", "/team", "/lineup", "/kids", "/room", "/song", "/service"),
                 "nav.group.account" to listOf("/account", "/address", "/activity"),
                 "nav.group.info" to listOf("/feedback", "/imprint"),
             ), menu.urls()
         )
         assertEquals(listOf("nav.item.discover", "nav.item.finder", "nav.item.saved", "event.board.regs"), menu.tabs.map { it.text })
-        assertEquals(listOf("event", "group", "site"), menu.modules)
+        assertEquals(listOf("event", "group", "site", "worship"), menu.modules)
     }
 
     @Test
@@ -108,9 +108,19 @@ class MenuServiceTest : TimeBasedTest() {
         moduleService.setEnabled("event", false)
 
         val menu = service.getMenu(PORTAL, PORTAL_ROLES)
-        assertEquals(listOf("group", "team", "kids", "room", "account", "address", "activity", "feedback", "imprint"), menu.keys())
+        assertEquals(listOf("group", "team", "lineup", "kids", "room", "song", "service", "account", "address", "activity", "feedback", "imprint"), menu.keys())
         assertTrue(menu.tabs.isEmpty())
-        assertEquals(listOf("group", "site"), menu.modules)
+        assertEquals(listOf("group", "site", "worship"), menu.modules)
+    }
+
+    @Test
+    fun worshipCanBeSwitchedOff() {
+        moduleService.setEnabled("worship", false)
+
+        val menu = service.getMenu(PORTAL, PORTAL_ROLES)
+        assertTrue(menu.keys().containsAll(listOf("group", "team", "room")))
+        assertTrue(menu.keys().none { it in setOf("kids", "song", "service") })
+        assertEquals(listOf("event", "group", "site"), menu.modules)
     }
 
     @Test
@@ -121,12 +131,12 @@ class MenuServiceTest : TimeBasedTest() {
         val menu = service.getMenu(BACKOFFICE, BACKOFFICE_ROLES)
         assertEquals(before.keys(), menu.keys())
         assertEquals(listOf("area", "property", "responsibility"), menu.groups.flatMap { it.items }.filter { !it.active }.map { it.key })
-        assertEquals(listOf("event", "site"), menu.modules)
+        assertEquals(listOf("event", "site", "worship"), menu.modules)
     }
 
     @Test
     fun hiddenItemsAreNotDelivered() {
-        layoutService.update(PORTAL, layoutService.getLayout(PORTAL).toRequest { if (it.key in setOf("finder", "group", "team", "kids", "room")) it.copy(visible = false) else it })
+        layoutService.update(PORTAL, layoutService.getLayout(PORTAL).toRequest { if (it.key in setOf("finder", "group", "team", "lineup", "kids", "room", "song", "service")) it.copy(visible = false) else it })
 
         val menu = service.getMenu(PORTAL, PORTAL_ROLES)
         assertFalse("finder" in menu.keys())
@@ -150,7 +160,7 @@ class MenuServiceTest : TimeBasedTest() {
         )
 
         val expected = listOf(
-            "Neu" to listOf("group", "team", "kids", "room", "activity", "address", "account"),
+            "Neu" to listOf("group", "team", "lineup", "kids", "room", "song", "service", "activity", "address", "account"),
             "Termine" to listOf("event-own", "event-regs", "event-saved", "finder", "event"),
             "nav.group.info" to listOf("feedback", "imprint"),
         )
@@ -187,7 +197,7 @@ class MenuServiceTest : TimeBasedTest() {
         assertEquals(
             listOf(
                 "Termine" to listOf("finder", "event-saved", "event-regs", "event-own", "event"),
-                "nav.group.account" to listOf("team", "kids", "room", "account", "address", "activity"),
+                "nav.group.account" to listOf("team", "lineup", "kids", "room", "song", "service", "account", "address", "activity"),
                 "nav.group.info" to listOf("feedback", "imprint"),
                 "nav.group.community" to listOf("group"),
             ), layoutService.getLayout(PORTAL).keys()

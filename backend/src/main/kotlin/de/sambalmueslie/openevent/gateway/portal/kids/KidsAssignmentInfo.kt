@@ -11,4 +11,5 @@ data class KidsAssignmentInfo(
     val amount: Int,
     val declined: Boolean,
     val notified: Boolean,
+    val absent: Boolean,
 )

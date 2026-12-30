@@ -1,0 +1,216 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1 class="truncate">{{ 'program.title' | translate }}{{ program() ? ' · ' + program()!.title : '' }}</h1>
+        @if (program(); as program) {
+            <p class="truncate">{{ program.start | date: 'EE, d. MMMM y, HH:mm' }}</p>
+        }
+    </div>
+    @if (program(); as program) {
+        <button (click)="exportPdf()" [disabled]="saving()" class="max-md:!hidden" matButton="outlined" type="button">
+            <mat-icon>picture_as_pdf</mat-icon>
+            {{ 'worship.pdf' | translate }}
+        </button>
+        <button (click)="exportPdf()" [attr.aria-label]="'worship.pdf' | translate" [disabled]="saving()" class="md:!hidden" matIconButton type="button">
+            <mat-icon>picture_as_pdf</mat-icon>
+        </button>
+        <button (click)="exportExcel()" [disabled]="saving()" class="max-md:!hidden" matButton="outlined" type="button">
+            <mat-icon>download</mat-icon>
+            {{ 'worship.excel' | translate }}
+        </button>
+        <button (click)="exportExcel()" [attr.aria-label]="'worship.excel' | translate" [disabled]="saving()" class="md:!hidden" matIconButton type="button">
+            <mat-icon>download</mat-icon>
+        </button>
+        @if (program.canManage) {
+            <a [queryParams]="{ copy: program.id }" class="max-md:!hidden" matButton="outlined" routerLink="/service/create">
+                <mat-icon>content_copy</mat-icon>
+                {{ 'worship.copy' | translate }}
+            </a>
+            <a [attr.aria-label]="'worship.copy' | translate" [queryParams]="{ copy: program.id }" class="md:!hidden" matIconButton routerLink="/service/create">
+                <mat-icon>content_copy</mat-icon>
+            </a>
+        }
+    }
+</header>
+<lib-loading-bar [reloading]="loading() || saving()"></lib-loading-bar>
+<div class="page-content text-sm text-on-surface-variant">
+    @if (failed()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'program.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+        </div>
+    } @else if (program(); as program) {
+        @if (facts().length > 0 || program.canManage) {
+            <section class="panel flex items-start gap-3 mb-3 lg:mb-4">
+                <dl class="flex-1 min-w-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-3">
+                    @for (fact of facts(); track $index) {
+                        <div class="min-w-0">
+                            <dt class="text-xs break-words">{{ fact.label }}</dt>
+                            <dd [class]="fact.value ? 'font-medium text-on-surface' : ''" class="break-words">{{ fact.value || ('worship.open' | translate) }}</dd>
+                        </div>
+                    }
+                </dl>
+                @if (program.canManage) {
+                    <a [attr.aria-label]="'worship.edit' | translate" [routerLink]="'/service/edit/' + program.id" class="-my-1.5 -mr-2.5" matIconButton>
+                        <mat-icon>edit</mat-icon>
+                    </a>
+                }
+            </section>
+        }
+        <div [class]="program.canEditSongs ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]' : ''" class="grid gap-3 lg:gap-4 items-start">
+            <section class="panel min-w-0">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
+                    <h2 class="!mb-0 flex-1">{{ 'program.list' | translate }}</h2>
+                    @if (program.status === 'CANCELED') {
+                        <span class="px-2 py-[3px] rounded-full bg-error-container text-on-error-container text-xs font-medium">{{ 'appointment.canceled' | translate }}</span>
+                    }
+                    <small class="text-[13px]">{{ (songCount() === 1 ? 'program.song' : 'program.songs') | translate: { count: songCount() } }}</small>
+                </div>
+                @if (preparation().length > 0) {
+                    <h3 class="mt-1 mb-1 text-[13px] font-medium">{{ 'program.preparation' | translate }}</h3>
+                    <ul class="flex flex-col gap-1 mb-3">
+                        @for (item of preparation(); track item.id) {
+                            <li><ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ item }"></ng-container></li>
+                        }
+                    </ul>
+                    <h3 class="mb-1 text-[13px] font-medium">{{ 'program.program' | translate }}</h3>
+                }
+                <ol class="flex flex-col gap-1">
+                    @for (item of items(); track item.id; let i = $index) {
+                        <li><ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ item, index: i }"></ng-container></li>
+                    } @empty {
+                        <li>{{ (program.canEditSongs ? 'program.emptyManage' : 'program.empty') | translate }}</li>
+                    }
+                </ol>
+                @if (program.minutes > 0) {
+                    <p class="flex justify-between gap-3 mt-2 pt-2 px-3 border-t border-outline-variant font-medium text-on-surface">
+                        <span>{{ 'program.finish' | translate: { time: program.finish | date: 'HH:mm' } }}</span>
+                        <span>{{ 'program.duration' | translate: { duration: toDuration(program.minutes) } }}</span>
+                    </p>
+                }
+                <ng-template #entry let-index="index" let-item="item">
+                    @if (editingId() === item.id) {
+                        <portal-program-item-form (canceled)="editingId.set(undefined)" (removed)="remove(item)" (saved)="update(item, $event)" [item]="item" [people]="program.people" [saving]="saving()" class="block p-3 rounded-lg border border-outline-variant"></portal-program-item-form>
+                    } @else {
+                        <div [class]="item.song ? '' : 'bg-surface-container-low'" class="flex items-start gap-3 min-h-12 py-2 pl-3 rounded-lg">
+                            <span class="flex-none w-10 pt-px font-medium tabular-nums text-on-surface">{{ toTime(item.time) }}</span>
+                            <span class="flex-1 min-w-0 break-words">
+                                <strong class="text-[15px] font-medium text-on-surface">{{ item.title }}</strong>
+                                @if (item.who) {
+                                    <span class="block text-[13px] text-on-surface">{{ item.who }}</span>
+                                }
+                                @if (getDetails(item); as details) {
+                                    <span class="block text-[13px]">{{ details }}</span>
+                                }
+                                @if (item.note || item.technique) {
+                                    <span class="block text-[13px]">{{ item.note }}{{ item.note && item.technique ? ' · ' : '' }}{{ item.technique ? ('program.techniqueValue' | translate: { value: item.technique }) : '' }}</span>
+                                }
+                                @if (!sorting() && item.song?.references?.length) {
+                                    <span class="flex flex-wrap gap-1.5 mt-1.5">
+                                        @for (reference of item.song.references; track reference.id) {
+                                            <a [href]="reference.url" class="inline-flex items-center gap-1 max-w-full min-h-8 px-2.5 rounded-full border border-outline-variant text-[13px] text-on-surface hover:bg-surface-container-low" rel="noopener noreferrer" target="_blank">
+                                                <mat-icon class="flex-none" style="font-size: 16px; width: 16px; height: 16px">link</mat-icon>
+                                                <span class="truncate">{{ reference.title }}</span>
+                                            </a>
+                                        }
+                                    </span>
+                                }
+                            </span>
+                            <span class="flex-none flex flex-col items-end gap-1 max-w-24 mr-3 text-[13px]">
+                                @if (item.minutes) {
+                                    <span class="whitespace-nowrap">{{ 'program.minutes' | translate: { count: item.minutes } }}</span>
+                                }
+                                @if (item.key; as key) {
+                                    <span [attr.aria-label]="('song.key' | translate) + ' ' + key" class="max-w-full truncate px-2 py-0.5 rounded-md bg-surface-container font-medium text-on-surface">{{ key }}</span>
+                                }
+                            </span>
+                            @if (sorting()) {
+                                @if (index !== undefined && canChange(item)) {
+                                    <button (click)="moveItem(index, -1)" [attr.aria-label]="'group.reference.up' | translate: { name: item.title }" [disabled]="index === 0 || saving()" class="-my-1.5 -ml-3" matIconButton type="button">
+                                        <mat-icon>arrow_upward</mat-icon>
+                                    </button>
+                                    <button (click)="moveItem(index, 1)" [attr.aria-label]="'group.reference.down' | translate: { name: item.title }" [disabled]="index === items().length - 1 || saving()" class="-my-1.5 -ml-5" matIconButton type="button">
+                                        <mat-icon>arrow_downward</mat-icon>
+                                    </button>
+                                }
+                            } @else if (canChange(item)) {
+                                <button (click)="editingId.set(item.id)" [attr.aria-label]="'program.edit' | translate: { name: item.title }" [disabled]="saving()" class="-my-1.5 -ml-3" matIconButton type="button">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                            }
+                        </div>
+                    }
+                </ng-template>
+                @if (sorting()) {
+                    <button (click)="sorting.set(false)" class="mt-3" matButton="outlined" type="button">
+                        <mat-icon>check</mat-icon>
+                        {{ 'group.reference.sorted' | translate }}
+                    </button>
+                } @else if (program.canEditSongs && items().length > 1) {
+                    <button (click)="startSorting()" class="mt-3" matButton="outlined" type="button">
+                        <mat-icon>swap_vert</mat-icon>
+                        {{ 'group.reference.sort' | translate }}
+                    </button>
+                }
+            </section>
+            @if (program.canEditSongs) {
+                <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                    <section class="panel">
+                        <h2>{{ 'program.addSong' | translate }}</h2>
+                        @if (program.canSelectSongs) {
+                            <lib-board-search (searchChange)="query.set($event)" class="block" placeholder="song.search"></lib-board-search>
+                            <ul class="flex flex-col mt-2">
+                                @for (song of songs(); track song.id) {
+                                    <li class="flex items-center gap-2 py-1.5 not-first:border-t not-first:border-outline-variant">
+                                        <span class="flex-1 min-w-0 break-words">
+                                            <strong class="block font-medium text-on-surface">{{ song.title }}</strong>
+                                            <span class="block text-[13px]">
+                                                {{ song.author }}{{ song.key ? ' · ' + song.key : '' }}{{ song.lastSung ? ' · ' + ('program.last' | translate: { date: song.lastSung | date: 'd. MMM y' }) : '' }}
+                                            </span>
+                                            @if (isUsed(song)) {
+                                                <span class="block text-[13px] text-on-surface">{{ 'program.used' | translate }}</span>
+                                            }
+                                        </span>
+                                        <button (click)="addSong(song)" [attr.aria-label]="'program.add' | translate: { name: song.title }" [disabled]="saving()" class="-mr-2" matIconButton type="button">
+                                            <mat-icon>add</mat-icon>
+                                        </button>
+                                    </li>
+                                } @empty {
+                                    @if (songsFailed()) {
+                                        <li>{{ 'song.loadFailed' | translate }}</li>
+                                    } @else if (songsReady()) {
+                                        <li>{{ (query() ? 'song.empty.search' : 'song.empty.title') | translate }}</li>
+                                    }
+                                }
+                            </ul>
+                            @if (moreSongs() > 0) {
+                                <p class="mt-1 text-[13px]">{{ 'program.more' | translate: { count: moreSongs() } }}</p>
+                            }
+                        } @else {
+                            <p>{{ 'program.noPermission' | translate }}</p>
+                        }
+                    </section>
+                    @if (program.canManage) {
+                        <section class="panel">
+                            <h2>{{ 'program.addPoint' | translate }}</h2>
+                            @if (adding()) {
+                                <portal-program-item-form (canceled)="adding.set(false)" (saved)="add($event)" [people]="program.people" [saving]="saving()" class="block"></portal-program-item-form>
+                            } @else {
+                                <div class="flex flex-wrap gap-1.5">
+                                    @for (point of points; track point) {
+                                        <button (click)="addPoint(point)" [disabled]="saving()" class="choice-chip" type="button">+ {{ 'program.point.' + point | translate }}</button>
+                                    }
+                                    <button (click)="adding.set(true)" class="choice-chip" type="button">{{ 'program.otherPoint' | translate }}</button>
+                                </div>
+                            }
+                        </section>
+                        <portal-worship-mail (sent)="setProgram($event)" [worship]="program" class="panel block"></portal-worship-mail>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

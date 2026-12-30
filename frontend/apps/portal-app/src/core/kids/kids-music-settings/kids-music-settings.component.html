@@ -1,0 +1,38 @@
+<form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-3">
+    @if (music().teams.length > 0) {
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'kids.music.team' | translate }}</mat-label>
+            <mat-select formControlName="groupId">
+                <mat-option [value]="null">{{ 'kids.music.nobody' | translate }}</mat-option>
+                @for (team of music().teams; track team.id) {
+                    <mat-option [value]="team.id">{{ team.title }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+    } @else if (!music().team) {
+        <p>{{ 'kids.music.createTeam' | translate }}</p>
+    }
+    <mat-slide-toggle formControlName="automatic">{{ 'worship.settings.automatic' | translate }}</mat-slide-toggle>
+    @if (fg.controls.automatic.value) {
+        <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
+            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                <mat-label>{{ 'worship.settings.day' | translate }}</mat-label>
+                <mat-select formControlName="sendDays">
+                    @for (day of days; track day) {
+                        <mat-option [value]="day">{{ (day === 0 ? 'worship.settings.sameDay' : day === 1 ? 'worship.settings.dayBefore' : 'worship.settings.daysBefore') | translate: { count: day } }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                <mat-label>{{ 'program.start' | translate }}</mat-label>
+                <input formControlName="sendTime" matInput required type="time">
+                <mat-error>{{ 'program.startError' | translate }}</mat-error>
+            </mat-form-field>
+        </div>
+        <p class="text-[13px]">{{ 'kids.music.automaticHint' | translate }}</p>
+    }
+    <div class="flex justify-end gap-2">
+        <button (click)="canceled.emit()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+        <button [disabled]="saving()" matButton="filled" type="submit">{{ 'action.save' | translate }}</button>
+    </div>
+</form>

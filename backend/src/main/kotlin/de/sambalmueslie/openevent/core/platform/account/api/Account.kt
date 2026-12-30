@@ -15,4 +15,7 @@ data class Account(
 
     val serviceAccount: Boolean,
     val idpLinked: Boolean,
+    val status: AccountStatus = AccountStatus.NEW,
+    val confirmed: LocalDateTime? = null,
+    val confirmedBy: Long? = null,
 ) : BusinessObject<Long>

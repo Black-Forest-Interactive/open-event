@@ -1,0 +1,30 @@
+<h2>{{ 'worship.mail.title' | translate }}</h2>
+@if (worship().sent; as date) {
+    <p>{{ 'worship.mail.sent' | translate: { date: date | date: 'EE, d. MMM, HH:mm' } }}</p>
+    @if (worship().changedSinceSent) {
+        <p class="flex items-center gap-1.5 mt-1 font-medium text-on-surface">
+            <mat-icon class="flex-none" style="font-size: 18px; width: 18px; height: 18px">info</mat-icon>
+            {{ 'worship.mail.changed' | translate }}
+        </p>
+    }
+} @else {
+    <p>{{ 'worship.mail.notSent' | translate }}</p>
+}
+@if (settings(); as settings) {
+    @if (settings.recipients.length > 0) {
+        @if (due(); as due) {
+            <p class="mt-1">{{ 'worship.mail.due' | translate: { date: due | date: 'EE, d. MMM, HH:mm' } }}</p>
+        }
+        <p class="mt-1 text-[13px] break-words">{{ 'worship.mail.recipients' | translate: { names: names() } }}</p>
+        <div class="flex flex-wrap gap-2 mt-3">
+            <button (click)="send()" [disabled]="sending()" matButton="outlined" type="button">
+                <mat-icon>send</mat-icon>
+                {{ (worship().sent ? 'worship.mail.again' : 'worship.mail.send') | translate }}
+            </button>
+            <a [queryParams]="{ site: worship().siteId }" matButton="text" routerLink="/service/settings">{{ 'worship.mail.settings' | translate }}</a>
+        </div>
+    } @else {
+        <p class="mt-1">{{ 'worship.mail.noRecipients' | translate }}</p>
+        <a [queryParams]="{ site: worship().siteId }" class="mt-3" matButton="outlined" routerLink="/service/settings">{{ 'worship.mail.addRecipients' | translate }}</a>
+    }
+}

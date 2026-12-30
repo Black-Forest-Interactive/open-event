@@ -60,7 +60,9 @@ export class EventTicketsComponent {
   readonly changedNames = computed(() => this.tickets().filter((t) => this.getName(t).length > 0 && this.getName(t) !== t.name))
   readonly place = computed(() => {
     const location = this.info()?.location
-    return location ? `${location.street} ${location.streetNumber}, ${location.zip} ${location.city}` : ''
+    if (!location) return ''
+    const city = `${location.zip} ${location.city}`
+    return location.addressHidden ? city : `${location.street} ${location.streetNumber}, ${city}`
   })
   readonly admission = computed(() => {
     const info = this.info()

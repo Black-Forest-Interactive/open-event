@@ -1,5 +1,7 @@
 @if (service.isValidated()) {
     <portal-dashboard></portal-dashboard>
+} @else if (service.denied(); as code) {
+    <lib-account-denied [code]="code"></lib-account-denied>
 } @else {
     <router-outlet></router-outlet>
 }

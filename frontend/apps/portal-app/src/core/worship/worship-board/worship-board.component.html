@@ -1,0 +1,69 @@
+<header class="page-head">
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'worship.title' | translate }}</h1>
+        <p><b class="font-medium text-on-surface">{{ entries().length }}</b> {{ (showPast() ? 'worship.past' : 'worship.upcoming') | translate }}</p>
+    </div>
+    @if (canManage()) {
+        <a class="max-md:!hidden" matButton="outlined" routerLink="settings">
+            <mat-icon>mail</mat-icon>
+            {{ 'worship.settings.title' | translate }}
+        </a>
+        <a class="max-md:!hidden" matButton="filled" routerLink="create">
+            <mat-icon>add</mat-icon>
+            {{ 'worship.create' | translate }}
+        </a>
+        <a [attr.aria-label]="'worship.settings.title' | translate" class="md:!hidden" matIconButton routerLink="settings">
+            <mat-icon>mail</mat-icon>
+        </a>
+        <a [attr.aria-label]="'worship.create' | translate" class="md:!hidden !bg-[var(--ev-filled)] !text-white" matIconButton routerLink="create">
+            <mat-icon>add</mat-icon>
+        </a>
+    }
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content text-sm text-on-surface-variant">
+    @if (failed()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'worship.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+        </div>
+    } @else {
+        <div [attr.aria-label]="'worship.period' | translate" class="flex flex-wrap gap-1.5 mb-3" role="group">
+            <button (click)="showPast.set(false)" [attr.aria-pressed]="!showPast()" class="choice-chip" type="button">{{ 'worship.upcomingShort' | translate }}</button>
+            <button (click)="showPast.set(true)" [attr.aria-pressed]="showPast()" class="choice-chip" type="button">{{ 'worship.pastShort' | translate }}</button>
+        </div>
+        @if (entries().length > 0) {
+            <ul class="panel-list">
+                @for (entry of entries(); track entry.id) {
+                    <li>
+                        <a [routerLink]="'' + entry.id" class="flex items-center gap-4 px-4 py-2.5 hover:bg-surface-container-low">
+                            <span class="flex-none w-24">
+                                <strong class="block font-medium text-on-surface">{{ entry.start | date: 'EE, d. MMM' }}</strong>
+                                <span class="block text-[13px]">{{ 'worship.time' | translate: { time: entry.start | date: 'HH:mm' } }}</span>
+                            </span>
+                            <span class="flex-1 min-w-0 break-words">
+                                <strong class="block text-[15px] font-medium text-on-surface">{{ entry.title }}</strong>
+                                <span class="block text-[13px]">{{ entry.theme }}{{ entry.theme && getSiteName(entry) ? ' · ' : '' }}{{ getSiteName(entry) }}</span>
+                            </span>
+                            @if (entry.status === 'CANCELED') {
+                                <span class="flex-none px-2 py-[3px] rounded-full bg-error-container text-on-error-container text-xs font-medium">{{ 'appointment.canceled' | translate }}</span>
+                            } @else {
+                                <span class="flex-none text-[13px]">{{ (entry.items === 0 ? 'worship.noItems' : entry.items === 1 ? 'worship.item' : 'worship.items') | translate: { count: entry.items } }}</span>
+                            }
+                            <mat-icon class="flex-none max-md:!hidden">chevron_right</mat-icon>
+                        </a>
+                    </li>
+                }
+            </ul>
+        } @else if (!loading()) {
+            <div class="empty-state">
+                <mat-icon>church</mat-icon>
+                <h2>{{ (showPast() ? 'worship.empty.past' : 'worship.empty.title') | translate }}</h2>
+                @if (!showPast()) {
+                    <p>{{ (canManage() ? 'worship.empty.create' : 'worship.empty.text') | translate }}</p>
+                }
+            </div>
+        }
+    }
+</div>

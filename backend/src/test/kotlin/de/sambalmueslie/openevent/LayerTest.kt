@@ -20,7 +20,11 @@ class LayerTest {
         private const val GROUP = "$ROOT.core.module.group.."
         private const val SITE = "$ROOT.core.module.site.."
         private const val EVENT_VENUE = "$ROOT.core.module.eventvenue.."
-        private const val KIDS = "$ROOT.core.module.kids.."
+        private const val KIDS = "$ROOT.core.module.worship.kids.."
+        private const val SONG = "$ROOT.core.module.worship.song.."
+        private const val SERVICE = "$ROOT.core.module.worship.service.."
+        private const val MUSIC = "$ROOT.core.module.worship.music.."
+        private const val WORSHIP = "$ROOT.core.module.worship.."
         private const val BASE = "$ROOT.core.base.."
         private const val PLATFORM = "$ROOT.core.platform.."
         private const val COMMON = "$ROOT.common.."
@@ -43,16 +47,28 @@ class LayerTest {
     fun platformKnowsNoBusinessObjects() = forbid(PLATFORM, BASE, MODULE, GATEWAY)
 
     @Test
-    fun eventDoesNotKnowOtherModules() = forbid(EVENT, GROUP, SITE, EVENT_VENUE, KIDS)
+    fun eventDoesNotKnowOtherModules() = forbid(EVENT, GROUP, SITE, EVENT_VENUE, WORSHIP)
 
     @Test
-    fun siteDoesNotKnowOtherModules() = forbid(SITE, EVENT, GROUP, EVENT_VENUE, KIDS)
+    fun siteDoesNotKnowOtherModules() = forbid(SITE, EVENT, GROUP, EVENT_VENUE, WORSHIP)
 
     @Test
-    fun groupDoesNotKnowEventVenuesAndKids() = forbid(GROUP, EVENT_VENUE, KIDS)
+    fun groupDoesNotKnowEventVenuesAndWorship() = forbid(GROUP, EVENT_VENUE, WORSHIP)
 
     @Test
-    fun kidsDoNotKnowEvents() = forbid(KIDS, EVENT, EVENT_VENUE)
+    fun kidsDoNotKnowEventsAndSongs() = forbid(KIDS, EVENT, EVENT_VENUE, SONG, SERVICE, MUSIC)
+
+    @Test
+    fun songsOnlyKnowTheSite() = forbid(SONG, EVENT, GROUP, EVENT_VENUE, KIDS, SERVICE, MUSIC)
+
+    @Test
+    fun servicesOnlyKnowSitesAndSongs() = forbid(SERVICE, EVENT, GROUP, EVENT_VENUE, KIDS, MUSIC)
+
+    @Test
+    fun kidsMusicDoesNotKnowEventsAndServices() = forbid(MUSIC, EVENT, EVENT_VENUE, SERVICE)
+
+    @Test
+    fun eventVenuesDoNotKnowWorship() = forbid(EVENT_VENUE, WORSHIP)
 
     @Test
     fun technicalPackagesDoNotKnowTheCore() {

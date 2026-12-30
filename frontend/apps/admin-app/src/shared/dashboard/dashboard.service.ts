@@ -28,7 +28,7 @@ export class DashboardService {
     loader: (param) => toPromise(this.settingsService.getTitle(), param.abortSignal)
   })
 
-  title = computed(() => this.titleResource.value()?.text ?? 'Backoffice')
+  title = computed(() => (this.titleResource.hasValue() ? this.titleResource.value().text : undefined) ?? 'Backoffice')
 
   constructor() {
     effect(() => this.pageTitle.setTitle(this.title()))

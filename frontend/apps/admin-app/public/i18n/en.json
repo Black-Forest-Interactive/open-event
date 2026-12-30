@@ -1,7 +1,18 @@
 {
   "app": {
     "title": "Welcome to open event",
-    "loading": "Loading app, please wait"
+    "loading": "Loading app, please wait",
+    "denied": {
+      "logout": "Sign out and sign in again",
+      "EMAIL_NOT_VERIFIED": {
+        "title": "Please verify your email address first",
+        "text": "Click the link in the email you got when you registered. Then sign in again."
+      },
+      "ACCOUNT_DISABLED": {
+        "title": "This account is disabled",
+        "text": "Please contact the office if you think this is a mistake."
+      }
+    }
   },
   "action": {
     "next": "Next",
@@ -476,14 +487,109 @@
       "name": "Name",
       "registered": "Registered",
       "login": "Last Login",
-      "linked": "IDP Linked"
+      "linked": "IDP Linked",
+      "status": "Status"
     },
     "details": {
       "events": "Events",
       "address": "Locations",
       "title": "Common",
       "profile": "Profile",
-      "preferences": "Preferences"
+      "preferences": "Preferences",
+      "idp": "Access"
+    },
+    "status": {
+      "NEW": "New",
+      "CONFIRMED": "Confirmed",
+      "INACTIVE": "Inactive",
+      "DISABLED": "Disabled"
+    },
+    "review": {
+      "title": "Review accounts",
+      "filter": "Status",
+      "hint": {
+        "NEW": "These accounts signed in, but nobody has confirmed yet that the person is known. Accounts without a login are not listed here.",
+        "CONFIRMED": "These people are known.",
+        "INACTIVE": "Not signed in for a long time. The account becomes active again at the next login.",
+        "DISABLED": "Disabled accounts cannot sign in and get no emails."
+      },
+      "selectAll": "All on this page",
+      "select": "Select {{name}}",
+      "confirm": "Confirm {{count}}",
+      "confirmOne": "Confirm",
+      "disable": "Disable",
+      "enable": "Enable",
+      "noEmail": "No email address",
+      "registered": "Created on {{date}}",
+      "lastLogin": "last sign-in on {{date}}",
+      "withoutLogin": "without login",
+      "groups": "Groups: {{groups}}",
+      "confirmedBy": "Confirmed by {{name}} on {{date}}",
+      "empty": "No accounts with this status.",
+      "message": {
+        "confirmed": "Confirmed",
+        "disabled": "Account disabled",
+        "enabled": "Account enabled",
+        "failed": "That did not work",
+        "loadFailed": "The accounts could not be loaded"
+      },
+      "knownBy": "Personally known to: {{names}}",
+      "visited": "Scanned on site: {{site}}, {{date}}"
+    },
+    "disabled": {
+      "reason": "Reason",
+      "reasonMissing": "Please choose a reason",
+      "note": "Note",
+      "noteHint": "Only visible in the back office",
+      "by": "Disabled by {{name}} on {{date}}",
+      "reasons": {
+        "UNKNOWN_PERSON": "Person is not known",
+        "MISUSE": "Misuse",
+        "DUPLICATE": "Duplicate account",
+        "LEFT": "No longer involved",
+        "REQUESTED": "At their own request",
+        "OTHER": "Other"
+      }
+    },
+    "idp": {
+      "state": "Login",
+      "username": "User name: {{name}}",
+      "enabled": "Login is possible",
+      "disabled": "Login is blocked in Keycloak",
+      "verified": "Email is verified",
+      "notVerified": "Email is not verified yet",
+      "person": "Name and email",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "emailHint": "The person has to verify a new address first. Until then they cannot use the portal.",
+      "groups": "Groups",
+      "noGroups": "No groups. The configuration defines which groups are listed here.",
+      "groupHint": "New permissions apply after the next login.",
+      "own": "You cannot change your own groups.",
+      "roles": "Roles",
+      "loadFailed": "Keycloak cannot be reached right now.",
+      "withoutLogin": "This person has no login yet.",
+      "unavailable": "There is no Keycloak data for this account.",
+      "action": {
+        "verification": "Send verification email",
+        "password": "Send email for a new password",
+        "logout": "Sign out everywhere",
+        "sync": "Sync status",
+        "save": "Save",
+        "saveGroups": "Save groups",
+        "retry": "Try again"
+      },
+      "error": {
+        "name": "Please enter a name",
+        "email": "Please enter a valid email address"
+      },
+      "message": {
+        "saved": "Saved",
+        "mailSent": "Email sent",
+        "loggedOut": "Signed out everywhere",
+        "failed": "That did not work"
+      }
     }
   },
   "backoffice": {
@@ -1080,20 +1186,23 @@
     "name": {
       "event": "Events",
       "group": "Home groups and groups",
-      "site": "Sites"
+      "site": "Sites",
+      "worship": "Worship, kids and services"
     },
     "description": {
       "event": "Events, finder, registrations and share links",
       "group": "Home groups and groups with members, areas, properties and responsibilities",
-      "site": "Locations with address and permissions"
+      "site": "Locations with address and permissions",
+      "worship": "Kids and youth, songs, and church services with their program"
     },
     "disable": {
       "title": "Turn off “{{ name }}”?",
       "confirm": "Turn off",
       "text": {
         "event": "All event pages in the portal are locked immediately. Share links that were already sent stop working too. Reminders, newsletters and event emails are not sent.",
-        "group": "All pages about home groups, groups and rooms in the portal are locked immediately. Emails and notifications about them are not sent.",
-        "site": "Rooms in the portal are locked immediately. Groups of a site are only visible to their members there. Sites stay available in the backoffice."
+        "group": "All pages about home groups, groups, rooms, and kids and youth in the portal are locked immediately. Emails and notifications about them are not sent.",
+        "site": "Rooms, songs and church services in the portal are locked immediately. Groups of a site are only visible to their members there. Sites stay available in the backoffice.",
+        "worship": "Kids and youth, songs and church services in the portal are locked immediately. Emails about them, including the service program, are not sent. Groups and their appointments stay available."
       }
     },
     "message": {
@@ -1184,6 +1293,15 @@
       },
       "kids": {
         "title": "Children & youth"
+      },
+      "song": {
+        "title": "Songs & material"
+      },
+      "worship": {
+        "title": "Services"
+      },
+      "lineup": {
+        "title": "Rota"
       }
     }
   },
@@ -1220,7 +1338,7 @@
       "deleted": "Site deleted",
       "deleteFailed": "Site could not be deleted",
       "invalid": "The input was not accepted. Please check your entries.",
-      "inUse": "The site is still in use. It has groups or events with booked seats."
+      "inUse": "The site is still in use. It has groups, songs, services or events with booked seats."
     },
     "role": {
       "group": {
@@ -1236,6 +1354,14 @@
       },
       "ticket": {
         "scan": "Scan tickets at admission"
+      },
+      "song": {
+        "read": "View songs",
+        "manage": "Manage songs"
+      },
+      "service": {
+        "read": "View services",
+        "manage": "Plan services"
       }
     },
     "permission": {
@@ -1475,6 +1601,28 @@
       "message": {
         "loadFailed": "The groups could not be loaded.",
         "assignFailed": "The assignment could not be changed"
+      }
+    },
+    "visitCode": {
+      "title": "QR code on site",
+      "hint": "Put the code up at the site. If someone with a new account scans it, you will see that under “Review accounts”. It does not confirm anyone.",
+      "created": "Created on {{date}}",
+      "create": "Create code",
+      "print": "Download poster",
+      "renew": {
+        "title": "Create a new code?",
+        "text": "The old poster will stop working and has to be replaced.",
+        "confirm": "New code"
+      },
+      "remove": {
+        "title": "Turn off the code?",
+        "text": "The poster will stop working. Existing notes are kept.",
+        "confirm": "Turn off"
+      },
+      "message": {
+        "loadFailed": "The code could not be loaded",
+        "createFailed": "The code could not be created. Is the portal address (url.portal) set in the settings?",
+        "failed": "That did not work"
       }
     }
   },

@@ -102,7 +102,7 @@
                     </section>
                 }
             </article>
-            @if (kids() && (active() || canManageMembers())) {
+            @if (showKidsPlan()) {
                 <section class="panel order-1 flex flex-wrap items-center justify-between gap-3">
                     <div class="min-w-0">
                         <h2 class="!mb-0">{{ 'kids.plan.title' | translate }}</h2>
@@ -205,6 +205,9 @@
                         }
                     </div>
                 </section>
+            }
+            @if (showTasks()) {
+                <portal-group-tasks (changed)="reload()" [groupId]="info.group.id" class="panel block order-2"></portal-group-tasks>
             }
             @if (canManageMembers() && info.group.status === 'ACTIVE') {
                 <portal-group-invitation [groupId]="info.group.id" class="panel block order-2"></portal-group-invitation>

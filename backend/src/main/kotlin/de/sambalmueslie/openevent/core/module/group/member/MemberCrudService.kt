@@ -15,6 +15,7 @@ import de.sambalmueslie.openevent.core.module.group.member.api.MemberSharingRequ
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberStatus
 import de.sambalmueslie.openevent.core.module.group.member.db.MemberStorage
 import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.core.platform.account.api.AccountStatus
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import jakarta.inject.Singleton
@@ -91,12 +92,29 @@ class MemberCrudService(
         }
     }
 
-    fun join(actor: Account, group: Group): Member {
+    fun join(actor: Account, group: Group): Member = activate(actor, group, actor)
+
+    fun add(actor: Account, group: Group, account: Account): Member {
+        if (storage.findByAccount(group, account)?.status == MemberStatus.ACTIVE) throw InvalidRequestException("Account ${account.id} is already member of group ${group.id}")
+        if (account.serviceAccount || account.status == AccountStatus.DISABLED) throw InvalidRequestException("Account ${account.id} cannot be added")
+        return activate(actor, group, account).also { member -> notify { it.handleAdded(actor, group, member) } }
+    }
+
+    fun remove(actor: Account, group: Group, memberId: Long): Member? {
+        val member = getActive(group, memberId)
+        if (isLastLeader(group, member)) throw InvalidRequestException("The last leader of group ${group.id} cannot be removed")
+        if (member.role != MemberRole.MEMBER && !isActive(group, actor, setOf(MemberRole.LEADER)) && !accessService.canManageMembers(actor, group)) {
+            throw IllegalAccessException("Only an active leader can remove a leader or host")
+        }
+        return delete(actor, member.id)
+    }
+
+    private fun activate(actor: Account, group: Group, account: Account): Member {
         val members = storage.get(group)
-        val existing = members.find { it.accountId == actor.id }
+        val existing = members.find { it.accountId == account.id }
         if (existing?.status == MemberStatus.ACTIVE) return existing
         if (group.calculateFreeSeats(members.count { it.status == MemberStatus.ACTIVE }) == 0) throw InvalidRequestException("Group ${group.id} is full")
-        if (existing == null) return create(actor, group, actor, MemberChangeRequest(MemberRole.MEMBER, MemberStatus.ACTIVE, "", false, false, null))
+        if (existing == null) return create(actor, group, account, MemberChangeRequest(MemberRole.MEMBER, MemberStatus.ACTIVE, "", false, false, null))
         return update(actor, existing.id, toChangeRequest(existing).copy(role = MemberRole.MEMBER, status = MemberStatus.ACTIVE))
     }
 
@@ -132,6 +150,7 @@ class MemberCrudService(
         val responsibilities = responsibilityService.getByIds(responsibilityIds)
         if (responsibilities.size != responsibilityIds.size) throw InvalidRequestException("Cannot find all responsibilities")
         storage.setResponsibilities(member, responsibilities)
+        notifyUpdated(actor, member)
         return member
     }
 

@@ -3,7 +3,7 @@ import { LangChangeEvent, TranslateService } from '@ngx-translate/core'
 import { map } from 'rxjs'
 import { MatDialog } from '@angular/material/dialog'
 import { Account, AccountInfo, AccountValidationResult, Profile } from '@open-event/core'
-import { AuthService, ConfirmDialogComponent, toPromise } from '@open-event/shared'
+import { AuthService, ConfirmDialogComponent, getDeniedCode, toPromise } from '@open-event/shared'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { AccountService } from '@open-event/portal'
 
@@ -21,14 +21,20 @@ export class AppService {
     loader: ({ params: lang, abortSignal }) => toPromise(this.accountService.validate(lang), abortSignal)
   })
 
-  readonly account = computed<Account | undefined>(() => this.validationResource.value()?.account)
-  readonly profile = computed<Profile | undefined>(() => this.validationResource.value()?.profile)
-  readonly info = computed<AccountInfo | undefined>(() => this.validationResource.value()?.info)
-  readonly isValidated = computed(() => !!this.validationResource.value())
+  private readonly validation = computed(() => (this.validationResource.hasValue() ? this.validationResource.value() : undefined))
+
+  readonly denied = computed(() => getDeniedCode(this.validationResource.error()))
+  readonly account = computed<Account | undefined>(() => this.validation()?.account)
+  readonly profile = computed<Profile | undefined>(() => this.validation()?.profile)
+  readonly info = computed<AccountInfo | undefined>(() => this.validation()?.info)
+  readonly isValidated = computed(() => !!this.validation())
 
   constructor() {
     effect(() => {
-      const result = this.validationResource.value()
+      if (this.denied()) this.translate.use(navigator.language.startsWith('en') ? 'en' : 'de')
+    })
+    effect(() => {
+      const result = this.validation()
       if (!result) return
       this.translate.setFallbackLang('en')
       this.translate.use(result.profile.language)

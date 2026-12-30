@@ -37,6 +37,20 @@
                     <textarea formControlName="message" matInput maxlength="5000" rows="8"></textarea>
                     <mat-error>{{ 'group.mail.error.message' | translate }}</mat-error>
                 </mat-form-field>
+                @if (data.references.length > 0) {
+                    <div>
+                        <h2 id="mail-links">{{ 'group.mail.links' | translate }}</h2>
+                        <div aria-labelledby="mail-links" class="flex flex-wrap gap-2" role="group">
+                            @for (reference of data.references; track reference.id) {
+                                <button (click)="toggleLink(reference)" [attr.aria-pressed]="hasLink(reference)" [disabled]="sending()" class="choice-chip" type="button">
+                                    <mat-icon style="font-size: 18px; width: 18px; height: 18px">link</mat-icon>
+                                    {{ reference.title }}
+                                </button>
+                            }
+                        </div>
+                        <p class="mt-1.5 text-xs">{{ 'group.mail.linkHint' | translate }}</p>
+                    </div>
+                }
                 <div>
                     <h2>{{ 'group.mail.attachments' | translate }}</h2>
                     @if (files().length > 0) {

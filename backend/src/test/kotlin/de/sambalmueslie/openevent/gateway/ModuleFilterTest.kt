@@ -84,6 +84,7 @@ class ModuleFilterTest : TimeBasedTest() {
 
         assertEquals(HttpStatus.OK, setEnabled("group", false))
         groupPaths.forEach { assertEquals(HttpStatus.NOT_FOUND, get(it), it) }
+        assertEquals(HttpStatus.NOT_FOUND, get("/api/external/appointment/unknown", false))
         assertEquals(HttpStatus.OK, get("/api/portal/finder"))
         assertEquals(HttpStatus.OK, get("/api/backoffice/group"))
 
@@ -115,6 +116,24 @@ class ModuleFilterTest : TimeBasedTest() {
         assertEquals(HttpStatus.OK, get(eventPath))
         assertEquals(HttpStatus.OK, get("/api/portal/finder"))
         assertEquals(HttpStatus.OK, get("/api/external/event/settings", false))
+    }
+
+    @Test
+    fun worshipEndpointsAreLockedWhileTheModuleIsDisabled() {
+        val paths = listOf("/api/portal/kids", "/api/portal/song", "/api/portal/service")
+        paths.forEach { assertEquals(HttpStatus.OK, get(it), it) }
+
+        assertEquals(HttpStatus.OK, setEnabled("worship", false))
+        paths.forEach { assertEquals(HttpStatus.NOT_FOUND, get(it), it) }
+        assertEquals(HttpStatus.NOT_FOUND, get("/api/external/kids/unknown", false))
+        assertEquals(HttpStatus.OK, get("/api/portal/group"))
+
+        assertEquals(HttpStatus.OK, setEnabled("worship", true))
+        assertEquals(HttpStatus.OK, setEnabled("group", false))
+        assertEquals(listOf(HttpStatus.NOT_FOUND, HttpStatus.OK, HttpStatus.OK), paths.map { get(it) })
+        assertEquals(HttpStatus.OK, setEnabled("group", true))
+        assertEquals(HttpStatus.OK, setEnabled("site", false))
+        assertEquals(listOf(HttpStatus.OK, HttpStatus.NOT_FOUND, HttpStatus.NOT_FOUND), paths.map { get(it) })
     }
 
     @Test

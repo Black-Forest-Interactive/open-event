@@ -18,6 +18,10 @@ export const routes: Routes = [
     loadComponent: () => import('./kids-poll/kids-poll.component').then((m) => m.KidsPollComponent)
   },
   {
+    path: 'music/:siteId',
+    loadComponent: () => import('./kids-music/kids-music.component').then((m) => m.KidsMusicComponent)
+  },
+  {
     path: 'edit/:id',
     loadComponent: () => import('./kids-edit/kids-edit.component').then((m) => m.KidsEditComponent)
   }

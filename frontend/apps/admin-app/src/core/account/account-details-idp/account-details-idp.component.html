@@ -1,0 +1,73 @@
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="flex flex-col gap-5 p-4 max-w-2xl text-sm">
+    @if (user(); as u) {
+        <section class="flex flex-col gap-2">
+            <h3 class="font-medium">{{ 'account.idp.state' | translate }}</h3>
+            <div>{{ 'account.idp.username' | translate: { name: u.username } }}</div>
+            <div>{{ (u.enabled ? 'account.idp.enabled' : 'account.idp.disabled') | translate }}</div>
+            <div>{{ (u.emailVerified ? 'account.idp.verified' : 'account.idp.notVerified') | translate }}</div>
+            <div class="flex flex-wrap gap-2">
+                @if (!u.emailVerified) {
+                    <button (click)="sendVerification()" [disabled]="processing()" matButton="outlined" type="button">{{ 'account.idp.action.verification' | translate }}</button>
+                }
+                <button (click)="sendPasswordReset()" [disabled]="processing()" matButton="outlined" type="button">{{ 'account.idp.action.password' | translate }}</button>
+                <button (click)="logout()" [disabled]="processing()" matButton="outlined" type="button">{{ 'account.idp.action.logout' | translate }}</button>
+                <button (click)="syncEnabled()" [disabled]="processing()" matButton="text" type="button">{{ 'account.idp.action.sync' | translate }}</button>
+            </div>
+        </section>
+
+        <form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-3">
+            <h3 class="font-medium">{{ 'account.idp.person' | translate }}</h3>
+            <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'account.idp.firstName' | translate }}</mat-label>
+                <input formControlName="firstName" matInput maxlength="255">
+                <mat-error>{{ 'account.idp.error.name' | translate }}</mat-error>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'account.idp.lastName' | translate }}</mat-label>
+                <input formControlName="lastName" matInput maxlength="255">
+                <mat-error>{{ 'account.idp.error.name' | translate }}</mat-error>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'account.idp.email' | translate }}</mat-label>
+                <input formControlName="email" matInput type="email">
+                <mat-hint>{{ 'account.idp.emailHint' | translate }}</mat-hint>
+                <mat-error>{{ 'account.idp.error.email' | translate }}</mat-error>
+            </mat-form-field>
+            <button [disabled]="processing() || fg.pristine" class="self-start" matButton="filled" type="submit">{{ 'account.idp.action.save' | translate }}</button>
+        </form>
+
+        <section class="flex flex-col gap-2">
+            <h3 class="font-medium">{{ 'account.idp.groups' | translate }}</h3>
+            @if (info()?.own) {
+                <p class="text-on-surface-variant">{{ 'account.idp.own' | translate }}</p>
+            }
+            @for (group of u.groups; track group.id) {
+                <div>
+                    <mat-checkbox (change)="toggle(group.id)" [checked]="selected().includes(group.id)" [disabled]="processing() || !editable().includes(group.id)">{{ group.path }}</mat-checkbox>
+                    @if (group.roles.length > 0) {
+                        <div class="pl-10 text-xs text-on-surface-variant break-words">{{ group.roles.join(', ') }}</div>
+                    }
+                </div>
+            } @empty {
+                <p class="text-on-surface-variant">{{ 'account.idp.noGroups' | translate }}</p>
+            }
+            @if (editable().length > 0) {
+                <button (click)="saveGroups()" [disabled]="processing() || !groupsChanged()" class="self-start" matButton="filled" type="button">{{ 'account.idp.action.saveGroups' | translate }}</button>
+                <p class="text-xs text-on-surface-variant">{{ 'account.idp.groupHint' | translate }}</p>
+            }
+        </section>
+
+        <section class="flex flex-col gap-1">
+            <h3 class="font-medium">{{ 'account.idp.roles' | translate }}</h3>
+            <p class="text-on-surface-variant break-words">{{ u.roles.join(', ') || '–' }}</p>
+        </section>
+    } @else if (failed()) {
+        <div class="flex flex-wrap items-center gap-2" role="alert">
+            <p>{{ 'account.idp.loadFailed' | translate }}</p>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'account.idp.action.retry' | translate }}</button>
+        </div>
+    } @else if (info(); as i) {
+        <p class="text-on-surface-variant">{{ (i.available ? 'account.idp.withoutLogin' : 'account.idp.unavailable') | translate }}</p>
+    }
+</div>

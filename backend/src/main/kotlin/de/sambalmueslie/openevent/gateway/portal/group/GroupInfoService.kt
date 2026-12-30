@@ -67,6 +67,7 @@ class GroupInfoService(
             membership != null && !memberService.isLastLeader(group, membership),
             membership.isLeader(),
             accessService.canMail(account, group),
+            accessService.canAddMembers(account, group),
             membership.isLeader(),
             membership.isModerator(),
             membership.isModerator() || accessService.canManageMembers(account, group),
@@ -116,6 +117,8 @@ class GroupInfoService(
             responsibilities,
             (viewer.isLeader() || manager) && member.isActive() && !memberService.isLastLeader(group, member),
             viewer.isModerator() && member.isActive(),
+            !self && member.isActive() && (viewer.isLeader() || manager || viewer.isModerator() && member.role == MemberRole.MEMBER) && !memberService.isLastLeader(group, member),
+            (viewer.isModerator() || manager) && account.externalId == null,
         )
     }
 

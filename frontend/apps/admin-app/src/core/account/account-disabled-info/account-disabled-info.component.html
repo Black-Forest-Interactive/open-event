@@ -1,0 +1,5 @@
+<div class="font-medium text-on-surface">{{ 'account.disabled.reasons.' + info().reason | translate }}</div>
+@if (info().note) {
+    <p class="whitespace-pre-line break-words">{{ info().note }}</p>
+}
+<div class="text-xs">{{ 'account.disabled.by' | translate: { name: info().by || '–', date: info().timestamp | date: 'mediumDate' } }}</div>

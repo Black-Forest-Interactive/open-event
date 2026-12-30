@@ -9,6 +9,8 @@
                     }
                     @if (entry.declined) {
                         <span class="block text-xs font-medium text-error">{{ 'kids.assign.declined' | translate }}</span>
+                    } @else if (entry.absent) {
+                        <span class="block text-xs font-medium text-error">{{ 'kids.absent.assigned' | translate }}</span>
                     } @else if (group().canManage && !entry.notified) {
                         <span class="block text-xs">{{ 'kids.assign.unsent' | translate }}</span>
                     }
@@ -44,15 +46,15 @@
             @if (failed()) {
                 <p>{{ 'action.error' | translate }}</p>
             }
-            @for (list of candidates(); track list.answer) {
-                <div [attr.aria-label]="'kids.poll.answer.' + list.answer | translate" role="group">
+            @for (list of candidates(); track list.label) {
+                <div [attr.aria-label]="list.label | translate" role="group">
                     <span class="flex items-center gap-1 mb-1 text-[13px]">
-                        <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ icons[list.answer] }}</mat-icon>
-                        {{ 'kids.poll.answer.' + list.answer | translate }}
+                        <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ list.icon }}</mat-icon>
+                        {{ list.label | translate }}
                     </span>
                     <div class="flex flex-wrap gap-1.5">
                         @for (person of list.entries; track person.account.id) {
-                            <button (click)="addPerson(person.account.id)" [disabled]="saving()" class="choice-chip" type="button">+ {{ person.account | accountDisplayName }}</button>
+                            <button (click)="addPerson(person.account.id)" [disabled]="saving()" class="choice-chip" type="button">+ {{ person.account | accountDisplayName }}{{ person.absent && person.answer !== 'OPEN' ? ' (' + ('kids.absent.label' | translate) + ')' : '' }}</button>
                         }
                     </div>
                 </div>

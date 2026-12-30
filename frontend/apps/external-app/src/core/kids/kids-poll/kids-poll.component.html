@@ -1,0 +1,74 @@
+<lib-loading-bar [reloading]="loading() || saving() !== undefined"></lib-loading-bar>
+<div class="w-full max-w-[640px] mx-auto px-3 py-6 flex flex-col gap-3 text-sm text-on-surface-variant">
+    @if (poll(); as p) {
+        <header>
+            <h1 class="text-xl font-semibold text-on-surface break-words">{{ 'kids.title' | translate }}</h1>
+            <p class="break-words">{{ p.title }}</p>
+        </header>
+        @if (days().length > 0) {
+            <p aria-live="polite" class="text-on-surface">{{ (open() === 0 ? 'kids.done' : open() === 1 ? 'kids.openOne' : 'kids.open') | translate: { count: open() } }}</p>
+        }
+        @for (day of days(); track day.id) {
+            <section class="panel flex flex-col gap-3">
+                <header>
+                    <h2 class="font-medium text-on-surface">{{ day.start | date: 'fullDate' }}</h2>
+                    @if (day.theme) {
+                        <p class="break-words">{{ day.theme }}</p>
+                    }
+                </header>
+                @for (service of day.services; track service.appointmentId) {
+                    <div class="flex flex-col gap-2 not-first-of-type:pt-3 not-first-of-type:border-t not-first-of-type:border-outline-variant">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <strong class="font-medium text-on-surface">{{ service.start | date: 'HH:mm' }} – {{ service.finish | date: 'HH:mm' }}</strong>
+                            @if (service.needed; as needed) {
+                                <span>{{ 'kids.progress' | translate: { count: service.accepted, needed } }}</span>
+                            }
+                        </div>
+                        @if (service.assigned) {
+                            <span class="self-start inline-flex items-center gap-1 px-2 py-[3px] rounded-full bg-tertiary-container text-on-tertiary-container text-xs font-medium">
+                                <mat-icon style="font-size: 16px; width: 16px; height: 16px">how_to_reg</mat-icon>
+                                {{ (service.task ? 'kids.assignedTask' : 'kids.assigned') | translate: { task: service.task } }}
+                            </span>
+                        }
+                        @if (service.absent) {
+                            <span class="self-start inline-flex items-center gap-1 px-2 py-[3px] rounded-full bg-surface-container-highest text-on-surface text-xs font-medium">
+                                <mat-icon style="font-size: 16px; width: 16px; height: 16px">event_busy</mat-icon>
+                                {{ 'kids.absent' | translate }}
+                            </span>
+                        }
+                        @if (service.canAnswer) {
+                            <div [attr.aria-label]="'kids.answerLabel' | translate: { date: service.start | date: 'd. MMMM, HH:mm' }" class="flex flex-wrap gap-1.5" role="group">
+                                @for (value of answers; track value) {
+                                    <button (click)="answer(service, value)" [attr.aria-pressed]="service.answer === value" [disabled]="saving() !== undefined" class="choice-chip" type="button">
+                                        <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ icons[value] }}</mat-icon>
+                                        {{ 'kids.answer.' + value | translate }}
+                                    </button>
+                                }
+                            </div>
+                            @if (service.respondUntil && service.answer === 'OPEN') {
+                                <p class="text-xs">{{ 'appointment.respondUntil' | translate: { date: service.respondUntil | date: 'fullDate' } }}</p>
+                            }
+                        }
+                    </div>
+                }
+            </section>
+        } @empty {
+            <div class="empty-state">
+                <mat-icon>event_available</mat-icon>
+                <h2>{{ 'kids.empty' | translate }}</h2>
+            </div>
+        }
+    } @else if (failed()) {
+        <div class="empty-state" role="alert">
+            @if (notFound()) {
+                <mat-icon>link_off</mat-icon>
+                <h2>{{ 'kids.unavailable.title' | translate }}</h2>
+                <p>{{ 'kids.unavailable.text' | translate }}</p>
+            } @else {
+                <mat-icon>cloud_off</mat-icon>
+                <h2>{{ 'event.loadFailed.title' | translate }}</h2>
+                <button (click)="reload()" matButton="filled" type="button">{{ 'event.loadFailed.retry' | translate }}</button>
+            }
+        </div>
+    }
+</div>

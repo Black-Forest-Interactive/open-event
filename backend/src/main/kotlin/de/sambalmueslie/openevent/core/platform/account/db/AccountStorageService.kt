@@ -4,12 +4,16 @@ package de.sambalmueslie.openevent.core.platform.account.db
 import de.sambalmueslie.openevent.common.BaseStorageService
 import de.sambalmueslie.openevent.common.PatchRequest
 import de.sambalmueslie.openevent.common.SimpleDataObjectConverter
+import de.sambalmueslie.openevent.common.findByIdOrNull
 import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.core.platform.account.ProfileStorage
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountChangeRequest
 import de.sambalmueslie.openevent.core.platform.account.api.AccountDetails
+import de.sambalmueslie.openevent.core.platform.account.api.AccountDisableRequest
+import de.sambalmueslie.openevent.core.platform.account.api.AccountDisabledInfo
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
+import de.sambalmueslie.openevent.core.platform.account.api.AccountStatus
 import de.sambalmueslie.openevent.infrastructure.cache.CacheService
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import io.micronaut.data.model.Page
@@ -17,6 +21,7 @@ import io.micronaut.data.model.Pageable
 import jakarta.inject.Singleton
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import java.time.LocalDateTime
 
 @Singleton
 class AccountStorageService(
@@ -90,6 +95,38 @@ class AccountStorageService(
 
     override fun setExternalId(id: Long, value: PatchRequest<String>): Account? {
         return patchData(id) { it.setExternalId(value.value, timeProvider.now()) }
+    }
+
+    override fun getByStatus(status: AccountStatus, pageable: Pageable): Page<Account> {
+        val page = when (status) {
+            AccountStatus.NEW -> repository.findByStatusAndExternalIdIsNotNullAndServiceAccountFalseOrderByCreatedDesc(status, pageable)
+            else -> repository.findByStatusAndServiceAccountFalseOrderByCreatedDesc(status, pageable)
+        }
+        return page.map { it.convert() }
+    }
+
+    override fun getUnusedSince(date: LocalDateTime): List<Account> {
+        return repository.findByStatusInAndExternalIdIsNotNullAndServiceAccountFalseAndLastLoginDateBefore(setOf(AccountStatus.NEW, AccountStatus.CONFIRMED), date).map { it.convert() }
+    }
+
+    override fun confirm(id: Long, actor: Account): Account? {
+        return patchData(id) { it.confirm(actor.id, timeProvider.now()) }
+    }
+
+    override fun disable(id: Long, actor: Account, request: AccountDisableRequest): Account? {
+        return patchData(id) { it.disable(actor.id, request, timeProvider.now()) }
+    }
+
+    override fun enable(id: Long): Account? {
+        return patchData(id) { it.enable(timeProvider.now()) }
+    }
+
+    override fun getDisabledInfo(id: Long): AccountDisabledInfo? {
+        return repository.findByIdOrNull(id)?.toDisabledInfo()
+    }
+
+    override fun setInactive(id: Long): Account? {
+        return patchData(id) { it.markInactive(timeProvider.now()) }
     }
 
     override fun updateLastLoginDate(account: Account): Account? {

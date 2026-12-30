@@ -13,5 +13,6 @@ data class LocationChangeRequest(
     val lat: Double,
     val lon: Double,
 
-    val size: Int
+    val size: Int,
+    val publicAddress: Boolean = false,
 ) : BusinessObjectChangeRequest

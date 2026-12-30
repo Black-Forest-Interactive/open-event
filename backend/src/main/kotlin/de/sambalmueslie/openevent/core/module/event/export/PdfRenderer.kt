@@ -42,8 +42,8 @@ object PdfRenderer {
         out.toByteArray()
     }
 
-    fun createQrCode(text: String): String = ByteArrayOutputStream().use { out ->
-        val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, QR_CODE_SIZE, QR_CODE_SIZE)
+    fun createQrCode(text: String, size: Int = QR_CODE_SIZE): String = ByteArrayOutputStream().use { out ->
+        val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size)
         ImageIO.write(MatrixToImageWriter.toBufferedImage(matrix), "png", out)
         Base64.getEncoder().encodeToString(out.toByteArray())
     }

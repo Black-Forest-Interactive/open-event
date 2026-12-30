@@ -25,6 +25,7 @@ data class LocationData(
     @Column var lon: Double,
 
     @Column var size: Int,
+    @Column var publicAddress: Boolean,
 
     @Column var created: LocalDateTime = LocalDateTime.now(),
     @Column var updated: LocalDateTime? = null
@@ -47,13 +48,14 @@ data class LocationData(
                 request.lat,
                 request.lon,
                 request.size,
+                request.publicAddress,
                 timestamp
             )
         }
     }
 
     override fun convert(): Location {
-        return Location(id, eventId, street, streetNumber, zip, city, country, additionalInfo, lat, lon, size)
+        return Location(id, eventId, street, streetNumber, zip, city, country, additionalInfo, lat, lon, size, publicAddress)
     }
 
     fun update(request: LocationChangeRequest, timestamp: LocalDateTime): LocationData {
@@ -66,6 +68,7 @@ data class LocationData(
         lat = request.lat
         lon = request.lon
         size = request.size
+        publicAddress = request.publicAddress
         updated = timestamp
         return this
     }

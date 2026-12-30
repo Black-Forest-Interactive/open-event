@@ -5,6 +5,7 @@ import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantChangeRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantDetails
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantStatus
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountDetails
@@ -29,6 +30,8 @@ data class ParticipantData(
     @Column var waitingList: Boolean,
     @Column var privacyConfirmed: LocalDateTime? = null,
     @Column var cancelToken: String,
+    @Column @Enumerated(EnumType.STRING) var trust: ParticipantTrust,
+    @Column var reviewToken: String,
 
     @Column var created: LocalDateTime = LocalDateTime.now(),
     @Column var updated: LocalDateTime? = null
@@ -51,17 +54,19 @@ data class ParticipantData(
                 request.waitingList,
                 request.privacyConfirmed,
                 UUID.randomUUID().toString(),
+                request.trust,
+                UUID.randomUUID().toString(),
                 timestamp
             )
         }
     }
 
     fun convert(account: AccountInfo): Participant {
-        return Participant(id, size, note, status, rank, waitingList, account, updated ?: created)
+        return Participant(id, size, note, status, rank, waitingList, account, updated ?: created, trust)
     }
 
     fun convert(account: AccountDetails): ParticipantDetails {
-        return ParticipantDetails(id, size, note, status, rank, waitingList, account, updated ?: created)
+        return ParticipantDetails(id, size, note, status, rank, waitingList, account, updated ?: created, trust)
     }
 
     fun update(request: ParticipantChangeRequest, timestamp: LocalDateTime): ParticipantData {
@@ -70,6 +75,12 @@ data class ParticipantData(
         status = request.status
         rank = request.rank
         waitingList = request.waitingList
+        updated = timestamp
+        return this
+    }
+
+    fun changeTrust(value: ParticipantTrust, timestamp: LocalDateTime): ParticipantData {
+        trust = value
         updated = timestamp
         return this
     }

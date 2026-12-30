@@ -19,9 +19,9 @@
             <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
                 <section class="panel flex flex-col gap-4">
                     <h2 class="!mb-0">{{ scope() + '.edit.about' | translate }}</h2>
-                    @if (!home()) {
+                    @if (!home() && teamTypes().length > 1) {
                         <mat-button-toggle-group [aria-label]="'team.form.type' | translate" [hideSingleSelectionIndicator]="true" class="self-start max-w-full" formControlName="type">
-                            @for (type of teamTypes; track type) {
+                            @for (type of teamTypes(); track type) {
                                 <mat-button-toggle [value]="type">{{ 'team.type.' + type | translate }}</mat-button-toggle>
                             }
                         </mat-button-toggle-group>

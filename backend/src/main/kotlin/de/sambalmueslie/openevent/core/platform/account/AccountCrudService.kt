@@ -2,6 +2,7 @@ package de.sambalmueslie.openevent.core.platform.account
 
 
 import de.sambalmueslie.openevent.common.BaseCrudService
+import de.sambalmueslie.openevent.common.EmailValidator
 import de.sambalmueslie.openevent.common.PatchRequest
 import de.sambalmueslie.openevent.core.*
 import de.sambalmueslie.openevent.core.platform.account.api.*
@@ -12,6 +13,7 @@ import io.micronaut.security.authentication.Authentication
 import jakarta.inject.Singleton
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import java.time.LocalDateTime
 
 @Singleton
 class AccountCrudService(
@@ -23,6 +25,8 @@ class AccountCrudService(
     companion object {
         private val logger: Logger = LoggerFactory.getLogger(AccountCrudService::class.java)
         private const val SYSTEM_ACCOUNT = "system-account"
+        private const val MAX_NAME_LENGTH = 100
+        private const val MAX_NOTE_LENGTH = 2000
     }
 
     fun findByExternalId(externalId: String): Account? {
@@ -51,7 +55,7 @@ class AccountCrudService(
             storage.updateLastLoginDate(account)
         }
         var profile = profileService.getForAccount(account) ?: createNewProfile(auth, account, lang)
-        if (profile.email.isNullOrBlank() && getAvailableEmail(auth) != null) {
+        if (!profile.email.equals(auth.getEmail(), true) && getAvailableEmail(auth) != null) {
             profile = syncEmail(profile, auth)
         }
         val info = AccountInfo.create(account, profile)
@@ -66,6 +70,17 @@ class AccountCrudService(
             profile.language
         )
         return profileService.update(getSystemAccount(), profile.id, request)
+    }
+
+    fun rename(actor: Account, id: Long, firstName: String, lastName: String) {
+        val profile = storage.get(id)?.let { profileService.getForAccount(it) } ?: return
+        val request = ProfileChangeRequest(
+            profile.email, profile.phone, profile.mobile,
+            firstName, lastName,
+            profile.dateOfBirth, profile.gender, profile.profilePicture, profile.website,
+            profile.language
+        )
+        profileService.update(actor, profile.id, request)
     }
 
     private fun findExistingAccount(auth: Authentication) = get(auth)
@@ -166,6 +181,40 @@ class AccountCrudService(
         notifyCreated(actor, account)
 
         return AccountInfo.create(account, profile)
+    }
+
+    fun getByStatus(status: AccountStatus, pageable: Pageable): Page<Account> = storage.getByStatus(status, pageable)
+
+    fun getUnusedSince(date: LocalDateTime): List<Account> = storage.getUnusedSince(date)
+
+    fun confirm(actor: Account, id: Long): Account? = storage.confirm(id, actor)?.also { notifyUpdated(actor, it) }
+
+    fun disable(actor: Account, id: Long, request: AccountDisableRequest): Account? {
+        if (request.note.length > MAX_NOTE_LENGTH) throw InvalidRequestException("Note is too long")
+        return storage.disable(id, actor, request)?.also { notifyUpdated(actor, it) }
+    }
+
+    fun enable(actor: Account, id: Long): Account? = storage.enable(id)?.also { notifyUpdated(actor, it) }
+
+    fun getDisabledInfo(id: Long): AccountDisabledInfo? = storage.getDisabledInfo(id)
+
+    fun setInactive(actor: Account, id: Long): Account? = storage.setInactive(id)?.also { notifyUpdated(actor, it) }
+
+    fun isDisabled(auth: Authentication): Boolean {
+        val accounts = listOfNotNull(storage.findByExternalId(auth.getExternalId()), storage.findByEmail(auth.getEmail()))
+        return accounts.any { it.status == AccountStatus.DISABLED }
+    }
+
+    fun getOrCreate(actor: Account, firstName: String, lastName: String, email: String): Account {
+        val address = email.trim()
+        val names = listOf(firstName.trim(), lastName.trim())
+        if (!EmailValidator.isValid(address)) throw InvalidRequestException("Email is invalid")
+        if (names.any { it.isBlank() || it.length > MAX_NAME_LENGTH }) throw InvalidRequestException("Name is invalid")
+        val existing = storage.findByEmail(address) ?: storage.findByEmail(address.lowercase())
+        if (existing != null) return existing
+        val profile = ProfileChangeRequest(address.lowercase(), null, null, names[0], names[1], null, null, null, null, "")
+        val info = setup(actor, AccountSetupRequest(AccountChangeRequest(names.joinToString(" "), "", null), profile))
+        return storage.get(info.id) ?: throw InvalidRequestException("Cannot create account")
     }
 
     private fun findExisting(request: AccountSetupRequest): Account? {

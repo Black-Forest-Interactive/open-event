@@ -319,5 +319,90 @@
   "privacy": {
     "title": "Datenschutz",
     "empty": "Es sind noch keine Datenschutzhinweise hinterlegt."
+  },
+  "appointment": {
+    "canceled": "Dieser Termin fällt aus",
+    "state": {
+      "OPEN": "Deine Antwort fehlt noch",
+      "YES": "Du bist dabei",
+      "MAYBE": "Du bist vielleicht dabei",
+      "NO": "Du bist nicht dabei"
+    },
+    "answer": {
+      "YES": "Dabei",
+      "MAYBE": "Vielleicht",
+      "NO": "Nicht dabei"
+    },
+    "task": "Deine Aufgabe:",
+    "question": "Bist du dabei?",
+    "respondUntil": "Bitte antworte bis {{date}}.",
+    "changeHint": "Du kannst deine Antwort bis zum Beginn ändern.",
+    "closed": "Zu diesem Termin kannst du nicht mehr antworten.",
+    "failed": "Das hat nicht geklappt. Vielleicht hat sich der Termin geändert.",
+    "unavailable": {
+      "title": "Dieser Link ist nicht gültig",
+      "text": "Den Termin gibt es nicht mehr oder du bist nicht mehr eingeladen."
+    },
+    "program": {
+      "title": "Ablauf",
+      "preparation": "Vorlauf",
+      "program": "Programm",
+      "finish": "Ende {{time}} Uhr",
+      "minutes": "{{count}} Min.",
+      "technique": "Technik: {{value}}",
+      "key": "Tonart {{key}}"
+    }
+  },
+  "kids": {
+    "title": "Wann kannst du?",
+    "open": "{{count}} Antworten fehlen noch. „Ja“ heißt: Ich kann. Eingeteilt wirst du erst danach.",
+    "openOne": "1 Antwort fehlt noch. „Ja“ heißt: Ich kann. Eingeteilt wirst du erst danach.",
+    "done": "Du hast alles beantwortet, danke! Bis zum Gottesdienst kannst du deine Antworten noch ändern.",
+    "progress": "{{count}} von {{needed}} können",
+    "assigned": "Du bist eingeteilt",
+    "assignedTask": "Du bist eingeteilt: {{task}}",
+    "absent": "Du bist abwesend",
+    "answerLabel": "Deine Antwort für {{date}}",
+    "answer": {
+      "YES": "Ja",
+      "MAYBE": "Wenn es sein muss",
+      "NO": "Nein"
+    },
+    "empty": "Gerade gibt es nichts zu beantworten",
+    "failed": "Das hat nicht geklappt. Vielleicht hat sich der Termin geändert.",
+    "unavailable": {
+      "title": "Dieser Link ist nicht gültig",
+      "text": "Die Abfrage gibt es nicht mehr oder du gehörst nicht mehr zur Gruppe."
+    }
+  },
+  "participantReview": {
+    "event": "Veranstaltung",
+    "size": "Personen",
+    "waitingList": "Warteliste",
+    "note": "Nachricht",
+    "hint": "Dieses Konto ist neu und sieht bisher nur PLZ und Ort. Wenn du zustimmst, bekommt die Person die genaue Adresse für diese Veranstaltung.",
+    "rejectHint": "Die Anmeldung wird entfernt und die Person bekommt eine Absage per E-Mail.",
+    "failed": "Das hat nicht geklappt",
+    "status": {
+      "OPEN": "Kennst du diese Person?",
+      "ACCEPTED": "Darf kommen",
+      "KNOWN": "Persönlich bekannt",
+      "REJECTED": "Abgelehnt"
+    },
+    "done": {
+      "OPEN": "Die Veranstaltung ist vorbei oder abgesagt. Es ist keine Antwort mehr nötig.",
+      "ACCEPTED": "Die Person darf kommen und bekommt die genaue Adresse. Du musst nichts mehr tun.",
+      "KNOWN": "Danke! Die Person bekommt die genaue Adresse.",
+      "REJECTED": "Die Anmeldung wurde entfernt."
+    },
+    "action": {
+      "known": "Kenne ich",
+      "accept": "Kenne ich nicht, darf aber kommen",
+      "reject": "Ablehnen"
+    },
+    "unavailable": {
+      "title": "Dieser Link ist nicht gültig",
+      "text": "Die Anmeldung gibt es nicht mehr."
+    }
   }
 }

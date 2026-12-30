@@ -1,7 +1,18 @@
 {
   "app": {
     "title": "Willkommen bei open event",
-    "loading": "App lädt, bitte wraten"
+    "loading": "App lädt, bitte wraten",
+    "denied": {
+      "logout": "Abmelden und neu anmelden",
+      "EMAIL_NOT_VERIFIED": {
+        "title": "Bitte bestätige zuerst deine E-Mail-Adresse",
+        "text": "Klick auf den Link in der E-Mail, die du bei der Registrierung bekommen hast. Melde dich danach neu an."
+      },
+      "ACCOUNT_DISABLED": {
+        "title": "Dieses Konto ist gesperrt",
+        "text": "Bitte wende dich an das Büro, wenn du das für einen Fehler hältst."
+      }
+    }
   },
   "action": {
     "next": "Weiter",
@@ -515,7 +526,20 @@
     "person": "Person",
     "single": "Anmeldung",
     "ownEvent": "Deine Veranstaltung",
-    "youAreRegistered": "Du bist angemeldet"
+    "youAreRegistered": "Du bist angemeldet",
+    "trust": {
+      "known": "Persönlich bekannt",
+      "hint": "Dieses Konto ist neu und sieht nur PLZ und Ort. Kennst du die Person?",
+      "action": {
+        "known": "Kenne ich",
+        "accept": "Kenne ich nicht, darf aber kommen",
+        "reject": "Ablehnen"
+      },
+      "message": {
+        "saved": "Gespeichert. Die Person bekommt die genaue Adresse per E-Mail.",
+        "failed": "Das hat nicht geklappt"
+      }
+    }
   },
   "category": {
     "type": "Kategorien",
@@ -853,7 +877,8 @@
     "action": {
       "calendar": "Im Kalender hinzufügen",
       "routing": "Routenplaner öffnen"
-    }
+    },
+    "addressHidden": "Die genaue Adresse bekommst du nach der Anmeldung, sobald der Veranstalter dich bestätigt hat."
   },
   "imprint": {
     "title": "Datenschutz",
@@ -1567,7 +1592,20 @@
       "responsibilities": "Zuständigkeiten",
       "noResponsibilities": "Die Gemeinde hat noch keine Zuständigkeiten angelegt.",
       "joined": "dabei seit {{date}}",
-      "birthday": "Geburtstag {{date}}"
+      "birthday": "Geburtstag {{date}}",
+      "add": "Person hinzufügen",
+      "addHint": "Mit Name und E-Mail-Adresse, auch ohne Konto. Die Person bekommt eine E-Mail und danach alle Einladungen der Gruppe.",
+      "addOpen": "Per E-Mail hinzufügen",
+      "addSubmit": "Hinzufügen",
+      "withoutLogin": "Noch ohne Konto, nur per E-Mail",
+      "remove": "Aus der Gruppe entfernen",
+      "form": {
+        "firstName": "Vorname",
+        "lastName": "Nachname",
+        "email": "E-Mail-Adresse",
+        "nameError": "Bitte ausfüllen",
+        "emailError": "Bitte eine gültige E-Mail-Adresse angeben"
+      }
     },
     "edit": {
       "title": "Hauskreis bearbeiten",
@@ -1651,6 +1689,10 @@
       "reference": {
         "title": "Link löschen",
         "question": "Soll dieser Link wirklich gelöscht werden?"
+      },
+      "removeMember": {
+        "title": "Person entfernen",
+        "question": "Die Person bekommt keine Einladungen mehr und ihre Links gelten nicht mehr. Wirklich entfernen?"
       }
     },
     "message": {
@@ -1673,7 +1715,10 @@
       "responsibilitiesSaved": "Zuständigkeiten gespeichert",
       "referenceSaved": "Link gespeichert",
       "referenceRemoved": "Link gelöscht",
-      "deleted": "Hauskreis gelöscht"
+      "deleted": "Hauskreis gelöscht",
+      "memberAdded": "Person hinzugefügt",
+      "memberAddFailed": "Das hat nicht geklappt. Vielleicht ist die Person schon dabei oder die Gruppe ist voll.",
+      "memberRemoved": "Person entfernt"
     },
     "meetingPlace": {
       "title": "Treffpunkte",
@@ -1740,7 +1785,9 @@
         "empty": "Die Datei ist leer.",
         "amount": "Mehr als 5 Dateien sind nicht möglich.",
         "size": "Die Dateien sind zusammen größer als 5 MB."
-      }
+      },
+      "links": "Links aus der Gruppe",
+      "linkHint": "Der Link wird unten an die Nachricht angehängt. Dateien aus der Nextcloud fügst du auf der Seite der Gruppe als Link hinzu."
     },
     "reference": {
       "title": "Links & Material",
@@ -2193,6 +2240,18 @@
       },
       "invalid": "Diese Einladung gilt nicht mehr",
       "invalidHint": "Der Link ist abgelaufen oder wurde gesperrt. Bitte lass dir einen neuen schicken."
+    },
+    "task": {
+      "title": "Aufgaben bei Einsätzen",
+      "hint": "Leg fest, was ihr bei einem Einsatz braucht, zum Beispiel Gesang oder Technik. Danach kannst du am Termin einteilen, wer was macht.",
+      "create": "Aufgaben festlegen",
+      "edit": "Aufgaben ändern",
+      "add": "Aufgabe hinzufügen",
+      "more": "Mehr Personen für {{name}}",
+      "less": "Weniger Personen für {{name}}",
+      "none": "Es gibt noch keine Aufgaben. Sie werden im Backoffice unter „Zuständigkeiten“ angelegt.",
+      "saved": "Aufgaben gespeichert",
+      "loadFailed": "Die Aufgaben konnten nicht geladen werden"
     }
   },
   "appointment": {
@@ -2209,18 +2268,18 @@
     "state": {
       "OPEN": "Rückmeldung offen",
       "YES": "Zugesagt",
-      "MAYBE": "Wenn es sein muss",
+      "MAYBE": "Vielleicht",
       "NO": "Abgesagt"
     },
     "answer": {
       "label": "Deine Antwort zu {{title}}",
       "YES": "Zusagen",
-      "MAYBE": "Wenn es sein muss",
+      "MAYBE": "Vielleicht",
       "NO": "Absagen"
     },
     "count": {
       "YES": "{{count}} zugesagt",
-      "MAYBE": "{{count}} wenn es sein muss",
+      "MAYBE": "{{count}} vielleicht",
       "NO": "{{count}} abgesagt",
       "OPEN": "{{count}} offen"
     },
@@ -2264,20 +2323,23 @@
       "selection": "Auswahl",
       "searching": "Helfer gesucht",
       "needed": "Anzahl der gesuchten Helfer",
-      "maybeAllowed": "Auch „Wenn es sein muss“ anbieten",
+      "maybeAllowed": "Auch „Vielleicht“ anbieten",
       "respondUntil": "Rückmeldung bis (optional)",
       "askAgain": "Offene am Tag vorher noch einmal fragen",
       "reminder": "Erinnerung an alle mit Zusage",
       "hint": {
         "location": "Zusätzlich zum Raum, zum Beispiel ein Treffpunkt",
         "allMembers": "Wer später dazukommt, wird automatisch eingeladen.",
-        "reminder": "Jede Person kann das für sich ändern"
+        "reminder": "Jede Person kann das für sich ändern",
+        "message": "Steht so in der E-Mail, zum Beispiel was zu tun ist oder was man mitbringen soll"
       },
       "error": {
         "title": "Bitte einen Titel angeben",
         "respondUntil": "Bitte ein Datum ab heute und nicht nach dem Termin angeben",
         "selection": "Bitte mindestens eine Person auswählen"
-      }
+      },
+      "service": "Gottesdienst",
+      "noService": "Kein Gottesdienst"
     },
     "room": {
       "free": "Der Raum ist frei und wird direkt gebucht.",
@@ -2288,14 +2350,31 @@
     "message": {
       "loadFailed": "Die Termine konnten nicht geladen werden",
       "answered": "Antwort gespeichert",
-      "created": "Termin angelegt, die Einladungen gehen per E-Mail raus",
+      "created": "Termin angelegt, die Einladungen gehen per E-Mail raus, auch an dich",
       "saved": "Termin gespeichert",
       "canceled": "Termin abgesagt",
       "saveFailed": "Der Termin konnte nicht gespeichert werden",
       "notEditable": "Diesen Termin kannst du nicht bearbeiten",
       "asked": "Offene Rückmeldungen werden per E-Mail erinnert"
     },
-    "asked": "Alle Offenen wurden in den letzten 24 Stunden gefragt"
+    "asked": "Alle Offenen wurden in den letzten 24 Stunden gefragt",
+    "type": {
+      "label": "Art des Termins",
+      "GENERAL": "Termin",
+      "SERVICE": "Einsatz",
+      "REHEARSAL": "Probe",
+      "hint": "Nur ein Einsatz hat eine Besetzung. Den Ablauf bekommt er über den Gottesdienst."
+    },
+    "lineup": {
+      "title": "Besetzung",
+      "edit": "Einteilen",
+      "tasks": "Aufgaben für {{name}}",
+      "progress": "{{count}} von {{needed}} zugesagt",
+      "nobody": "Noch niemand",
+      "hint": "Wer neue oder andere Aufgaben hat, bekommt nach dem Speichern automatisch eine E-Mail.",
+      "save": "Speichern und informieren",
+      "saved": "Besetzung gespeichert, die E-Mails gehen raus"
+    }
   },
   "kids": {
     "title": "Kinder & Jugend",
@@ -2476,6 +2555,299 @@
       "assign": "Jetzt einteilen",
       "answer": "Jetzt eintragen",
       "failed": "Die Besetzung konnte nicht geladen werden."
+    },
+    "absent": {
+      "label": "Abwesend",
+      "own": "Du bist abwesend",
+      "assigned": "Ist an diesem Tag abwesend"
+    },
+    "music": {
+      "title": "Musikteam Kindergottesdienst",
+      "hint": "Lieder auswählen, Statistik und Nachricht ans Team",
+      "loadFailed": "Die Musikseite konnte nicht geladen werden",
+      "days": "Termine",
+      "noDays": "Gerade ist kein Termin geplant.",
+      "songs": "Lieder für {{date}}",
+      "allAges": "für alle Altersgruppen",
+      "empty": "Noch keine Lieder gewählt.",
+      "emptyManage": "Noch keine Lieder gewählt. Füge unten welche hinzu.",
+      "suggestions": "Aus Lieder & Material hinzufügen",
+      "noPermission": "Zum Auswählen brauchst du das Recht „Lieder ansehen“ an dieser Site.",
+      "message": "Nachricht ans Team",
+      "noMessage": "Sobald Lieder gewählt sind, steht hier die fertige Nachricht.",
+      "copy": "Text kopieren",
+      "copied": "Text kopiert",
+      "copyHint": "Den Text kannst du auch in euren Gruppenchat einfügen.",
+      "noTeam": "Noch kein Musikteam festgelegt.",
+      "manual": "Die Nachricht geht nur raus, wenn du sie sendest.",
+      "automatic": "Nachricht geht automatisch ans Team",
+      "settings": "Team und Versand",
+      "team": "Musikteam",
+      "nobody": "Kein Team",
+      "createTeam": "Leg zuerst unter „Gruppen“ ein Team in dieser Site an.",
+      "automaticHint": "Geht einmal pro Termin raus, wenn bis dahin Lieder gewählt sind. Spätere Änderungen schickst du von Hand."
+    }
+  },
+  "absence": {
+    "add": "Abwesenheit eintragen",
+    "title": "Deine Abwesenheiten",
+    "hint": "In dieser Zeit wirst du nicht an offene Antworten erinnert. Die Verantwortlichen sehen, dass du abwesend bist. Die Notiz siehst nur du.",
+    "start": "Von",
+    "finish": "Bis (optional)",
+    "note": "Notiz (optional)",
+    "startError": "Bitte ein Datum angeben",
+    "finishError": "Bitte ein Datum ab heute und nicht vor dem Beginn angeben",
+    "save": "Eintragen",
+    "remove": "Abwesenheit ab {{date}} löschen",
+    "close": "Abwesenheiten schließen"
+  },
+  "song": {
+    "title": "Lieder & Material",
+    "result": "Lied",
+    "results": "Lieder",
+    "search": "Titel, Autor oder Tonart",
+    "create": "Lied anlegen",
+    "edit": "Lied bearbeiten",
+    "back": "Alle Lieder",
+    "all": "Alle",
+    "tags": "Schlagworte",
+    "name": "Titel",
+    "author": "Autor",
+    "key": "Tonart",
+    "meter": "Taktart",
+    "tempo": "Tempo",
+    "site": "Site",
+    "optional": "Alles Weitere ist freiwillig.",
+    "tagHint": "Mit Enter hinzufügen",
+    "addTag": "Schlagwort hinzufügen",
+    "removeTag": "{{name}} entfernen",
+    "link": "1 Link",
+    "linkCount": "{{count}} Links",
+    "links": "Noten, Akkorde und Aufnahmen",
+    "loadFailed": "Die Lieder konnten nicht geladen werden",
+    "empty": {
+      "title": "Noch keine Lieder",
+      "text": "Sobald jemand Lieder anlegt, stehen sie hier.",
+      "create": "Leg das erste Lied an. Titel und Autor reichen.",
+      "search": "Kein Lied gefunden",
+      "searchHint": "Probier einen anderen Suchbegriff."
+    },
+    "error": {
+      "title": "Bitte einen Titel angeben",
+      "author": "Bitte einen Autor angeben",
+      "tempo": "Bitte eine Zahl zwischen 1 und 400 angeben",
+      "duration": "Bitte eine Zahl zwischen 1 und 99 angeben"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Lied löschen",
+        "question": "Soll das Lied mit allen Links wirklich gelöscht werden? Die Dateien in der Nextcloud bleiben erhalten."
+      }
+    },
+    "message": {
+      "saved": "Lied gespeichert",
+      "deleted": "Lied gelöscht",
+      "used": "Das Lied steht in einem Ablauf oder ist für den Kindergottesdienst gewählt und lässt sich deshalb nicht löschen"
+    },
+    "last": "Zuletzt",
+    "lastSung": "Zuletzt gesungen",
+    "duration": "Dauer in Minuten",
+    "usage": {
+      "title": "Statistik",
+      "hint": "Wie oft eure Lieder in Gottesdiensten dran waren",
+      "months": "Letzte {{count}} Monate",
+      "times": "{{count}}×",
+      "all": "Alle {{count}} Lieder anzeigen",
+      "empty": "In diesem Zeitraum wurde noch kein Lied gesungen.",
+      "forgotten": "Lange nicht gesungen",
+      "loadFailed": "Die Statistik konnte nicht geladen werden"
+    },
+    "folders": "Ordner in der Nextcloud"
+  },
+  "program": {
+    "title": "Ablauf",
+    "open": "Ablauf & Lieder",
+    "list": "Lieder & Ablauf",
+    "song": "1 Lied",
+    "songs": "{{count}} Lieder",
+    "empty": "Noch kein Ablauf geplant.",
+    "emptyManage": "Noch leer. Füge Lieder und Programmpunkte hinzu.",
+    "edit": "{{name}} bearbeiten",
+    "loadFailed": "Der Ablauf konnte nicht geladen werden",
+    "addSong": "Lied hinzufügen",
+    "add": "{{name}} hinzufügen",
+    "used": "Steht schon im Ablauf",
+    "last": "zuletzt {{date}}",
+    "more": "{{count}} weitere, grenze die Suche ein",
+    "noPermission": "Zum Auswählen brauchst du das Recht „Lieder ansehen“ an der Site dieses Gottesdienstes.",
+    "addPoint": "Programmpunkt hinzufügen",
+    "otherPoint": "Eigener Punkt …",
+    "point": {
+      "welcome": "Begrüßung",
+      "prayer": "Gebet",
+      "reading": "Lesung",
+      "sermon": "Predigt",
+      "blessing": "Segen"
+    },
+    "name": "Bezeichnung",
+    "nameError": "Bitte eine Bezeichnung angeben",
+    "start": "Uhrzeit",
+    "note": "Notiz",
+    "original": "Original: {{key}}",
+    "remove": "Entfernen",
+    "insert": "Hinzufügen",
+    "message": {
+      "added": "Zum Ablauf hinzugefügt",
+      "saved": "Ablauf gespeichert",
+      "removed": "Aus dem Ablauf entfernt"
+    },
+    "preparation": "Vorlauf",
+    "program": "Programm",
+    "section": "Bereich",
+    "minutes": "{{count}} Min.",
+    "minutesLabel": "Dauer in Minuten",
+    "minutesError": "Bitte eine Zahl zwischen 0 und 600 angeben",
+    "startError": "Bitte eine Uhrzeit angeben",
+    "finish": "Ende {{time}} Uhr",
+    "duration": "Dauer {{duration}} Std.",
+    "person": "Wer",
+    "noPerson": "Niemand",
+    "who": "Wer",
+    "otherWho": "Wer (abweichend)",
+    "technique": "Technik",
+    "techniqueValue": "Technik: {{value}}"
+  },
+  "worship": {
+    "title": "Gottesdienste",
+    "defaultTitle": "Gottesdienst",
+    "upcoming": "kommende Gottesdienste",
+    "past": "vergangene Gottesdienste",
+    "upcomingShort": "Kommende",
+    "pastShort": "Vergangene",
+    "period": "Zeitraum",
+    "time": "{{time}} Uhr",
+    "noItems": "Noch leer",
+    "item": "1 Punkt",
+    "items": "{{count}} Punkte",
+    "create": "Gottesdienst anlegen",
+    "edit": "Gottesdienst bearbeiten",
+    "copy": "Als Vorlage",
+    "excel": "Excel",
+    "loadFailed": "Die Gottesdienste konnten nicht geladen werden",
+    "facts": "Eckdaten",
+    "people": "Wer macht was",
+    "open": "Noch offen",
+    "theme": "Thema",
+    "special": "Besonderes",
+    "offering": "Opfer",
+    "teams": "Teams",
+    "task": {
+      "host": "Moderation",
+      "band": "Band",
+      "sermon": "Predigt"
+    },
+    "empty": {
+      "title": "Keine Gottesdienste geplant",
+      "text": "Sobald etwas geplant ist, steht es hier.",
+      "create": "Leg den ersten Gottesdienst an.",
+      "past": "Keine Gottesdienste in den letzten 90 Tagen"
+    },
+    "form": {
+      "title": "Titel",
+      "startTime": "Beginn",
+      "copyFrom": "Vorlage",
+      "noCopy": "Keine Vorlage",
+      "task": "Aufgabe",
+      "person": "Name",
+      "linked": "Mit Konto verknüpft",
+      "addPerson": "Aufgabe hinzufügen",
+      "removePerson": "{{name}} entfernen",
+      "submit": "Anlegen",
+      "hint": {
+        "copyFrom": "Übernimmt Vorlauf und feste Punkte. Am selben Tag kommen auch Lieder und Namen mit.",
+        "people": "Alles freiwillig. Wähle jemanden aus den Teams oder trag einen Namen ein. Ausgewählte Personen sehen den Ablauf im Portal."
+      },
+      "error": {
+        "date": "Bitte ein Datum angeben",
+        "task": "Bitte eine Aufgabe angeben"
+      }
+    },
+    "cancel": {
+      "action": "Fällt aus",
+      "title": "Gottesdienst fällt aus",
+      "question": "Soll der Gottesdienst wirklich ausfallen? Er lässt sich danach nicht mehr ändern. Eine E-Mail geht nicht raus."
+    },
+    "message": {
+      "saved": "Gottesdienst gespeichert",
+      "created": "Gottesdienst angelegt",
+      "canceled": "Gottesdienst fällt aus",
+      "saveFailed": "Der Gottesdienst konnte nicht gespeichert werden",
+      "templateFailed": "Die Vorlage konnte nicht geladen werden",
+      "notEditable": "Du kannst diesen Gottesdienst nicht bearbeiten"
+    },
+    "mail": {
+      "title": "Versand",
+      "sent": "Verschickt am {{date}} Uhr.",
+      "notSent": "Noch nicht verschickt.",
+      "changed": "Seitdem geändert",
+      "due": "Geht automatisch raus am {{date}} Uhr.",
+      "recipients": "An: {{names}}",
+      "send": "Jetzt senden",
+      "again": "Erneut senden",
+      "settings": "Einstellungen",
+      "noRecipients": "Es sind noch keine Empfänger eingetragen.",
+      "addRecipients": "Empfänger eintragen",
+      "success": "Minutenprogramm verschickt"
+    },
+    "settings": {
+      "title": "E-Mail-Versand",
+      "recipients": "Empfänger",
+      "recipientsHint": "Bekommen das Minutenprogramm jedes Gottesdienstes als Excel.",
+      "email": "E-Mail-Adresse",
+      "emailError": "Bitte eine gültige E-Mail-Adresse angeben",
+      "duplicate": "Diese Adresse steht schon in der Liste",
+      "name": "Name (optional)",
+      "add": "Hinzufügen",
+      "remove": "{{name}} entfernen",
+      "automatic": "Automatisch verschicken",
+      "toggle": "Minutenprogramm automatisch verschicken",
+      "day": "Wann",
+      "sameDay": "Am selben Tag",
+      "dayBefore": "Am Tag vorher",
+      "daysBefore": "{{count}} Tage vorher",
+      "automaticHint": "Jedes Programm geht einmal raus, spätere Änderungen schickst du von Hand. Leere Programme werden nicht verschickt.",
+      "saved": "Einstellungen gespeichert",
+      "notEditable": "Du kannst den Versand nicht einstellen"
+    },
+    "pdf": "PDF"
+  },
+  "visit": {
+    "pageTitle": "Vor Ort",
+    "title": "Willkommen in {{site}}",
+    "text": "Danke fürs Scannen! Du musst nichts weiter tun.",
+    "continue": "Zu den Veranstaltungen",
+    "failed": "Das hat nicht geklappt",
+    "invalid": "Dieser Code gilt nicht mehr",
+    "invalidHint": "Bitte sprich jemanden vor Ort an."
+  },
+  "lineup": {
+    "title": "Einsätze",
+    "create": "Einsatz planen",
+    "teamOne": "1 Team",
+    "teamAmount": "{{count}} Teams",
+    "next": "Nächste Einsätze",
+    "staffing": "{{count}} / {{needed}} besetzt",
+    "noSongs": "Lieder offen",
+    "song": "1 Lied",
+    "songs": "{{count}} Lieder",
+    "noServices": "Gerade ist kein Einsatz geplant.",
+    "rehearsal": "Nächste Probe",
+    "rehearsals": "Nächste Proben",
+    "teams": "Teams",
+    "loadFailed": "Die Einsätze konnten nicht geladen werden",
+    "empty": {
+      "title": "Noch keine Einsätze",
+      "text": "Hier erscheinen die Einsätze und Proben deiner Teams."
     }
   }
 }

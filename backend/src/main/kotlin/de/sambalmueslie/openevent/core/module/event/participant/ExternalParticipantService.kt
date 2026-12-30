@@ -11,9 +11,10 @@ import de.sambalmueslie.openevent.core.module.event.participant.db.ExternalParti
 import de.sambalmueslie.openevent.core.module.event.participant.db.ExternalParticipantRepository
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
 import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationInfo
-import de.sambalmueslie.openevent.core.module.event.ticket.TicketService
 import de.sambalmueslie.openevent.core.module.event.share.api.Share
+import de.sambalmueslie.openevent.core.module.event.ticket.TicketService
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.common.EmailValidator
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountChangeRequest
 import de.sambalmueslie.openevent.core.platform.account.api.AccountSetupRequest
@@ -23,10 +24,10 @@ import de.sambalmueslie.openevent.infrastructure.settings.SettingsService
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import jakarta.inject.Singleton
 import org.slf4j.LoggerFactory
+import java.security.SecureRandom
 import java.time.Duration
 import java.time.format.DateTimeParseException
 import java.util.*
-import java.security.SecureRandom
 
 @Singleton
 class ExternalParticipantService(
@@ -43,13 +44,11 @@ class ExternalParticipantService(
 
     companion object {
         private val logger = LoggerFactory.getLogger(ExternalParticipantService::class.java)
-        private val emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$".toRegex()
         private val phoneRegex = "^[0-9+()/\\-. ]*$".toRegex()
         private val invalidNameChars = "[<>\\p{Cntrl}]".toRegex()
         private const val MAX_NAME_LENGTH = 100
-        private const val MAX_EMAIL_LENGTH = 255
         private const val MAX_PHONE_LENGTH = 50
-        internal fun isValidEmail(email: String) = email.length <= MAX_EMAIL_LENGTH && emailRegex.matches(email)
+        internal fun isValidEmail(email: String) = EmailValidator.isValid(email)
 
         private val RESEND_DELAY: Duration = Duration.ofMinutes(10)
         private val HOLD_DURATION: Duration = Duration.ofMinutes(30)

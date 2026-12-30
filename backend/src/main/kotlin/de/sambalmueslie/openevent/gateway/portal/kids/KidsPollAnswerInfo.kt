@@ -7,4 +7,5 @@ data class KidsPollAnswerInfo(
     val account: AccountInfo,
     val answer: AppointmentAnswer,
     val assigned: Boolean,
+    val absent: Boolean,
 )

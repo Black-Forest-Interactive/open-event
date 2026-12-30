@@ -12,6 +12,7 @@ import { APPOINTMENT_REMINDERS, AppointmentAnswer, AppointmentReminder, GroupApp
 import { AccountDisplayNamePipe, EventDateTileComponent, RoomBookingStatusComponent } from '@open-event/ui'
 import { GroupAppointmentAnswersComponent } from '../group-appointment-answers/group-appointment-answers.component'
 import { getProgress } from '../group-appointment.util'
+import { GroupLineupComponent } from '../group-lineup/group-lineup.component'
 import { GroupScope } from '../group-scope.util'
 
 const ANSWER_ICONS: Record<AppointmentAnswer, string> = { OPEN: 'schedule', YES: 'check', MAYBE: 'help', NO: 'close' }
@@ -37,7 +38,8 @@ const ANSWER_STYLES: Record<AppointmentAnswer, string> = {
     AccountDisplayNamePipe,
     EventDateTileComponent,
     RoomBookingStatusComponent,
-    GroupAppointmentAnswersComponent
+    GroupAppointmentAnswersComponent,
+    GroupLineupComponent
   ],
   changeDetection: ChangeDetectionStrategy.Eager
 })
@@ -59,6 +61,7 @@ export class GroupAppointmentCardComponent {
   readonly expanded = signal(false)
 
   readonly canceled = computed(() => this.appointment().status === 'CANCELED')
+  readonly worship = computed(() => this.appointment().service)
   readonly answers = computed<AppointmentAnswer[]>(() => (this.appointment().maybeAllowed ? ['YES', 'MAYBE', 'NO'] : ['YES', 'NO']))
   readonly style = computed(() => ANSWER_STYLES[this.appointment().ownAnswer ?? 'OPEN'])
   readonly progress = computed(() => getProgress(this.appointment().yes, this.appointment().needed ?? 1))

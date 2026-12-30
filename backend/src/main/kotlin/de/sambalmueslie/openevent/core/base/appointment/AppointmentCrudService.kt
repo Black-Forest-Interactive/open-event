@@ -20,6 +20,7 @@ import de.sambalmueslie.openevent.forEachWithTryCatch
 import jakarta.inject.Singleton
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.util.UUID
 
 @Singleton
 class AppointmentCrudService(
@@ -87,15 +88,28 @@ class AppointmentCrudService(
         return getInvitations(listOf(appointment))[appointment.id].orEmpty()
     }
 
+    fun getInvitation(token: String): AppointmentInvitation? = invitationRepository.findByToken(token)?.convert()
+
+    fun getTokens(appointment: Appointment): Map<Long, String> = getTokens(listOf(appointment))
+
+    fun getTokens(appointments: List<Appointment>): Map<Long, String> {
+        if (appointments.isEmpty()) return emptyMap()
+        val starts = appointments.associate { it.id to it.start }
+        return invitationRepository.findByAppointmentIdIn(starts.keys).sortedBy { starts[it.appointmentId] }.associate { it.accountId to it.token }
+    }
+
     fun invite(actor: Account, appointment: Appointment, accountIds: Set<Long>) {
-        val added = addInvitations(appointment, accountIds)
-        if (added.isNotEmpty()) notify { it.handleInvited(actor, appointment, added) }
+        notifyInvited(actor, appointment, addInvitations(appointment, accountIds))
+    }
+
+    fun notifyInvited(actor: Account, appointment: Appointment, accountIds: Set<Long>) {
+        if (accountIds.isNotEmpty()) notify { it.handleInvited(actor, appointment, accountIds) }
     }
 
     fun addInvitations(appointment: Appointment, accountIds: Set<Long>): Set<Long> {
         val added = accountIds - getInvitations(appointment).map { it.accountId }.toSet()
         if (added.isEmpty()) return added
-        invitationRepository.saveAll(added.map { AppointmentInvitationData(appointment.id, it, AppointmentAnswer.OPEN, null, appointment.reminder, timeProvider.now(), null) })
+        invitationRepository.saveAll(added.map { AppointmentInvitationData(appointment.id, it, AppointmentAnswer.OPEN, null, appointment.reminder, timeProvider.now(), null, UUID.randomUUID().toString()) })
         return added
     }
 
@@ -138,12 +152,12 @@ class AppointmentCrudService(
         if (asked.isNotEmpty()) notify { it.handleAsked(actor, appointment, asked) }
     }
 
-    fun markAsked(actor: Account, appointment: Appointment): Set<Long> = markAsked(actor, appointment, getAskLimit())
+    fun markAsked(actor: Account, appointment: Appointment, excluded: Set<Long>): Set<Long> = markAsked(actor, appointment, getAskLimit(), excluded)
 
-    private fun markAsked(actor: Account, appointment: Appointment, limit: LocalDateTime): Set<Long> {
+    private fun markAsked(actor: Account, appointment: Appointment, limit: LocalDateTime, excluded: Set<Long> = emptySet()): Set<Long> {
         val now = timeProvider.now()
         return getInvitations(appointment).map { it.accountId }
-            .filter { it != actor.id && invitationRepository.markAsked(appointment.id, it, now, limit) > 0 }.toSet()
+            .filter { it != actor.id && it !in excluded && invitationRepository.markAsked(appointment.id, it, now, limit) > 0 }.toSet()
     }
 
     private fun getAskLimit() = timeProvider.now().minusDays(ASK_PAUSE_DAYS)

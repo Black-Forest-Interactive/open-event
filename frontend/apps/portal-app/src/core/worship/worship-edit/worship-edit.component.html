@@ -1,0 +1,127 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ (id ? 'worship.edit' : 'worship.create') | translate }}</h1>
+    </div>
+</header>
+<lib-loading-bar [reloading]="loading() || saving()"></lib-loading-bar>
+@if (ready() && data(); as data) {
+    <form (ngSubmit)="save()" [formGroup]="fg">
+        <div class="page-content grid gap-3 lg:grid-cols-2 lg:gap-4 items-start text-sm text-on-surface-variant">
+            <section class="panel flex flex-col gap-4 min-w-0">
+                <h2 class="!mb-0">{{ 'worship.facts' | translate }}</h2>
+                @if (!id && data.sites.length > 1) {
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'song.site' | translate }}</mat-label>
+                        <mat-select (selectionChange)="selectSite()" formControlName="siteId">
+                            @for (site of data.sites; track site.id) {
+                                <mat-option [value]="site.id">{{ site.name }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                }
+                @if (!id && templates().length > 0) {
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'worship.form.copyFrom' | translate }}</mat-label>
+                        <mat-select formControlName="copyFrom">
+                            <mat-option [value]="null">{{ 'worship.form.noCopy' | translate }}</mat-option>
+                            @for (entry of templates(); track entry.id) {
+                                <mat-option [value]="entry.id">{{ entry.start | date: 'EE, d. MMM y, HH:mm' }} · {{ entry.title }}</mat-option>
+                            }
+                        </mat-select>
+                        <mat-hint>{{ 'worship.form.hint.copyFrom' | translate }}</mat-hint>
+                    </mat-form-field>
+                }
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                    <mat-label>{{ 'worship.form.title' | translate }}</mat-label>
+                    <input formControlName="title" matInput maxlength="255" required>
+                    <mat-error>{{ 'appointment.form.error.title' | translate }}</mat-error>
+                </mat-form-field>
+                <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'room.form.date' | translate }}</mat-label>
+                        <input [matDatepicker]="datePicker" formControlName="date" matInput required>
+                        <mat-datepicker-toggle [for]="datePicker" matSuffix></mat-datepicker-toggle>
+                        <mat-datepicker #datePicker></mat-datepicker>
+                        <mat-error>{{ 'worship.form.error.date' | translate }}</mat-error>
+                    </mat-form-field>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'worship.form.startTime' | translate }}</mat-label>
+                        <input formControlName="startTime" matInput required type="time">
+                        <mat-error>{{ 'program.startError' | translate }}</mat-error>
+                    </mat-form-field>
+                </div>
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                    <mat-label>{{ 'worship.theme' | translate }}</mat-label>
+                    <input formControlName="theme" matInput maxlength="255">
+                </mat-form-field>
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                    <mat-label>{{ 'worship.special' | translate }}</mat-label>
+                    <input formControlName="special" matInput maxlength="255">
+                </mat-form-field>
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                    <mat-label>{{ 'worship.offering' | translate }}</mat-label>
+                    <input formControlName="offering" matInput maxlength="255">
+                </mat-form-field>
+            </section>
+            <section class="panel flex flex-col gap-3 min-w-0">
+                <div>
+                    <h2 class="!mb-1">{{ 'worship.people' | translate }}</h2>
+                    <p class="text-[13px]">{{ 'worship.form.hint.people' | translate }}</p>
+                </div>
+                <ul class="flex flex-col gap-2" formArrayName="people">
+                    @for (person of fg.controls.people.controls; track person; let i = $index) {
+                        <li [formGroupName]="i" class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] items-start gap-2">
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'worship.form.task' | translate }}</mat-label>
+                                <input formControlName="task" matInput maxlength="255">
+                                <mat-error>{{ 'worship.form.error.task' | translate }}</mat-error>
+                            </mat-form-field>
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'worship.form.person' | translate }}</mat-label>
+                                <input [matAutocomplete]="names" formControlName="person" matInput maxlength="255">
+                                @if (isLinked(person)) {
+                                    <mat-icon [attr.aria-label]="'worship.form.linked' | translate" matSuffix>account_circle</mat-icon>
+                                }
+                                <mat-autocomplete #names="matAutocomplete" [displayWith]="getPersonName">
+                                    @for (option of getOptions(person); track option.id) {
+                                        <mat-option [value]="option">{{ option.name }}</mat-option>
+                                    }
+                                </mat-autocomplete>
+                            </mat-form-field>
+                            <button (click)="removePerson(i)" [attr.aria-label]="'worship.form.removePerson' | translate: { name: person.controls.task.value }" class="-mx-1.5" matIconButton type="button">
+                                <mat-icon>close</mat-icon>
+                            </button>
+                        </li>
+                    }
+                </ul>
+                @if (fg.controls.people.length < maxPeople) {
+                    <button (click)="addPerson()" class="self-start" matButton="outlined" type="button">
+                        <mat-icon>add</mat-icon>
+                        {{ 'worship.form.addPerson' | translate }}
+                    </button>
+                }
+            </section>
+        </div>
+        <div class="page-bar !justify-end">
+            @if (id) {
+                <button (click)="cancel(id)" [disabled]="saving()" class="btn-danger mr-auto" matButton="text" type="button">{{ 'worship.cancel.action' | translate }}</button>
+            }
+            <button (click)="goBack()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+            <button [disabled]="saving()" matButton="filled" type="submit">
+                <mat-icon>check</mat-icon>
+                {{ (id ? 'action.save' : 'worship.form.submit') | translate }}
+            </button>
+        </div>
+    </form>
+} @else if (!loading()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>lock</mat-icon>
+            <h2>{{ 'worship.message.notEditable' | translate }}</h2>
+            <a matButton="outlined" routerLink="/service">{{ 'action.back' | translate }}</a>
+        </div>
+    </div>
+}

@@ -1,10 +1,12 @@
 package de.sambalmueslie.openevent.gateway.portal.ticket
 
 import de.sambalmueslie.openevent.core.checkPermission
+import de.sambalmueslie.openevent.core.module.event.EventCrudService
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
 import de.sambalmueslie.openevent.core.module.event.ticket.TicketCheckInService
 import de.sambalmueslie.openevent.core.module.event.ticket.TicketPdfService
+import de.sambalmueslie.openevent.gateway.portal.registration.redactFor
 import de.sambalmueslie.openevent.core.module.event.ticket.TicketService
 import de.sambalmueslie.openevent.core.module.event.ticket.TicketSettingsService
 import de.sambalmueslie.openevent.core.module.event.ticket.api.Ticket
@@ -32,6 +34,7 @@ class TicketGuardService(
     private val pdfService: TicketPdfService,
     private val registrationService: RegistrationCrudService,
     private val eventGuard: EventGuardService,
+    private val eventService: EventCrudService,
     private val accountService: AccountCrudService,
     audit: AuditService,
 ) {
@@ -52,8 +55,10 @@ class TicketGuardService(
     fun getOwnPdf(auth: Authentication, id: Long) =
         auth.checkPermission(PERMISSION_READ) {
             val registration = registrationService.get(id) ?: return@checkPermission null
-            val tickets = service.getOwn(registration, accountService.find(auth)).filter { it.status == TicketStatus.VALID }
-            pdfService.create(registration, tickets)?.let { StreamedFile(it.inputStream(), MediaType.APPLICATION_OCTET_STREAM_TYPE).attach(TicketPdfService.FILE_NAME) }
+            val account = accountService.find(auth)
+            val location = eventService.getInfo(registration.eventId, account)?.redactFor(account)?.location
+            val tickets = service.getOwn(registration, account).filter { it.status == TicketStatus.VALID }
+            pdfService.create(registration, tickets, location)?.let { StreamedFile(it.inputStream(), MediaType.APPLICATION_OCTET_STREAM_TYPE).attach(TicketPdfService.FILE_NAME) }
         }
 
     fun returnTickets(auth: Authentication, id: Long, request: TicketRevokeRequest) =

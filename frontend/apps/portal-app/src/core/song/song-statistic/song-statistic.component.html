@@ -1,0 +1,40 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'song.usage.title' | translate }}</h1>
+        <p>{{ 'song.usage.hint' | translate }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content text-sm text-on-surface-variant">
+    @if (failed()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'song.usage.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+        </div>
+    } @else {
+        <div class="flex flex-wrap gap-x-4 gap-y-1.5 mb-3">
+            <div [attr.aria-label]="'worship.period' | translate" class="flex flex-wrap gap-1.5" role="group">
+                @for (period of periods; track period) {
+                    <button (click)="months.set(period)" [attr.aria-pressed]="months() === period" class="choice-chip" type="button">{{ 'song.usage.months' | translate: { count: period } }}</button>
+                }
+            </div>
+            @if (sites().length > 1) {
+                <div [attr.aria-label]="'song.site' | translate" class="flex flex-wrap gap-1.5" role="group">
+                    <button (click)="siteId.set(undefined)" [attr.aria-pressed]="!siteId()" class="choice-chip" type="button">{{ 'song.all' | translate }}</button>
+                    @for (site of sites(); track site.id) {
+                        <button (click)="siteId.set(site.id)" [attr.aria-pressed]="siteId() === site.id" class="choice-chip" type="button">{{ site.name }}</button>
+                    }
+                </div>
+            }
+        </div>
+        @if (songs(); as songs) {
+            <section class="panel max-w-[760px]">
+                <portal-song-usage [songs]="songs"></portal-song-usage>
+            </section>
+        }
+    }
+</div>

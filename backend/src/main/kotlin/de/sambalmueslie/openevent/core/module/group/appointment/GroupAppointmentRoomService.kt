@@ -31,6 +31,11 @@ class GroupAppointmentRoomService(
         return appointment.roomBookingId?.let { bookingService.get(it) }
     }
 
+    fun getPlace(appointment: GroupAppointment): String {
+        val room = get(appointment)?.takeIf { it.status in ACTIVE }?.let { roomService.get(it.roomId) }
+        return listOfNotNull(room?.name, room?.label, appointment.appointment.location).filter { it.isNotBlank() }.joinToString(", ")
+    }
+
     fun book(actor: Account, group: Group, request: GroupAppointmentChangeRequest, existing: GroupAppointment? = null): RoomBooking? {
         val current = existing?.let { get(it) }?.takeIf { it.status in ACTIVE }
         if (request.roomId == null) {

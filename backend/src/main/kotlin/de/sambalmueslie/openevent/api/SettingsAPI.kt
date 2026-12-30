@@ -16,4 +16,5 @@ object SettingsAPI {
     const val SETTINGS_REGISTRATION_VALIDATE_CODE = "registration.validate-code"
     const val SETTINGS_KEY_PUBLIC_EVENT_LIST = "key.public-event-list"
     const val SETTINGS_URL_PORTAL = "url.portal"
+    const val SETTINGS_ACCOUNT_INACTIVE_DAYS = "account.inactive-days"
 }

@@ -75,6 +75,18 @@
             }
         }
     </div>
+    @for (site of musicSites(); track site.id) {
+        <a [routerLink]="'/kids/music/' + site.id" class="panel flex items-center gap-3 !p-4">
+            <span class="grid place-items-center flex-none w-11 h-11 rounded-xl bg-[var(--cat-musik-tint)] text-[var(--cat-musik)]">
+                <mat-icon>music_note</mat-icon>
+            </span>
+            <span class="flex-1 min-w-0 break-words">
+                <strong class="block font-medium text-on-surface">{{ 'kids.music.title' | translate }}</strong>
+                {{ musicSites().length > 1 ? site.name : ('kids.music.hint' | translate) }}
+            </span>
+            <mat-icon class="flex-none">chevron_right</mat-icon>
+        </a>
+    }
     @if (staffingFailed() && !error()) {
         <p>{{ 'kids.staffing.failed' | translate }}</p>
     } @else if (staffing().length > 0 && groups().length > 0) {

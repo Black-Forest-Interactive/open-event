@@ -20,6 +20,22 @@ export interface PollRow {
   answers: (KidsPollAnswerInfo | undefined)[]
 }
 
+export interface CandidateGroup {
+  label: string
+  icon: string
+  entries: KidsPollAnswerInfo[]
+}
+
+const CANDIDATE_ORDER: (AppointmentAnswer | 'ABSENT')[] = ['YES', 'MAYBE', 'OPEN', 'ABSENT', 'NO']
+
+export function toCandidateGroups(candidates: KidsPollAnswerInfo[]): CandidateGroup[] {
+  return CANDIDATE_ORDER.map((key) => ({
+    label: key === 'ABSENT' ? 'kids.absent.label' : `kids.poll.answer.${key}`,
+    icon: key === 'ABSENT' ? 'event_busy' : POLL_ICONS[key],
+    entries: candidates.filter((c) => (c.answer === 'OPEN' && c.absent ? 'ABSENT' : c.answer) === key)
+  })).filter((group) => group.entries.length > 0)
+}
+
 export function getTime(service: KidsPollServiceInfo): string {
   return DateTime.fromISO(service.start).toFormat('HH:mm')
 }

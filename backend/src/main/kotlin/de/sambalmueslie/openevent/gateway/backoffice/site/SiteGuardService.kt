@@ -18,6 +18,9 @@ import de.sambalmueslie.openevent.core.module.site.venue.api.Venue
 import de.sambalmueslie.openevent.core.module.site.venue.api.VenueChangeRequest
 import de.sambalmueslie.openevent.core.module.site.venue.layout.VenueLayoutCrudService
 import de.sambalmueslie.openevent.core.module.site.venue.layout.api.VenueLayout
+import de.sambalmueslie.openevent.core.module.worship.service.WorshipService
+import de.sambalmueslie.openevent.core.module.worship.song.SongFolderService
+import de.sambalmueslie.openevent.core.module.worship.song.SongService
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
@@ -38,6 +41,9 @@ class SiteGuardService(
     private val accountService: AccountCrudService,
     private val layoutService: VenueLayoutCrudService,
     private val placeService: EventPlaceService,
+    private val songService: SongService,
+    private val folderService: SongFolderService,
+    private val worshipService: WorshipService,
     audit: AuditService,
 ) {
     companion object {
@@ -66,11 +72,17 @@ class SiteGuardService(
 
     fun delete(auth: Authentication, id: Long) =
         auth.checkPermission(PERMISSION_ADMIN) {
-            service.get(id)?.let { site ->
+            val site = service.get(id)?.also { site ->
                 if (groupService.getBySite(site).isNotEmpty()) throw InvalidRequestException("Site $id still has groups")
+                if (songService.hasSongs(site)) throw InvalidRequestException("Site $id still has songs")
+                if (worshipService.hasServices(site)) throw InvalidRequestException("Site $id still has services")
                 validateUnused(getLayouts(roomService.get(site)))
             }
-            logger.traceDelete(auth) { service.delete(accountService.find(auth), id) }
+            logger.traceDelete(auth) {
+                val account = accountService.find(auth)
+                site?.let { folderService.deleteAll(account, it) }
+                service.delete(account, id)
+            }
         }
 
     fun getGroups(auth: Authentication, id: Long) = auth.checkPermission(PERMISSION_ADMIN) { service.get(id)?.let { groupService.getBySite(it) } }

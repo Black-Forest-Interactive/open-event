@@ -1,6 +1,7 @@
 import { AppointmentAnswer, KidsPollServiceInfo } from '@open-event/portal'
+import { AccountInfo } from '@open-event/core'
 import { DateTime } from 'luxon'
-import { getPollPeriod, isMissing, toDays, toRows } from './kids-poll.util'
+import { getPollPeriod, isMissing, toDays, toRows, toCandidateGroups } from './kids-poll.util'
 
 const service = (id: number, date: string, answers: Record<string, AppointmentAnswer> = {}, needed: number | null = 2): KidsPollServiceInfo => ({
   dayId: Number(date.slice(-2)),
@@ -14,11 +15,13 @@ const service = (id: number, date: string, answers: Record<string, AppointmentAn
   ownAnswer: null,
   canAnswer: false,
   ownAssigned: false,
+  ownAbsent: false,
   asked: Object.keys(answers).length > 0,
   answers: Object.entries(answers).map(([firstName, answer]) => ({
     account: { id: firstName.charCodeAt(0), externalId: '', iconUrl: '', email: '', firstName, lastName: '', language: 'de' },
     answer,
-    assigned: false
+    assigned: false,
+    absent: false
   }))
 })
 
@@ -47,5 +50,16 @@ describe('kids poll', () => {
     expect(period('2027-01-01')).toEqual(['2027-01-17', '2027-01-17', '2027-01-15'])
     expect(period('2027-01-08')).toEqual(['2027-01-17', '2027-01-17', '2027-01-17'])
     expect(getPollPeriod([], DateTime.now())).toBeUndefined()
+  })
+
+  it('separates absent people unless they answered', () => {
+    const person = (id: number, answer: AppointmentAnswer, absent: boolean) => ({ account: { id } as AccountInfo, answer, assigned: false, absent })
+    const groups = toCandidateGroups([person(1, 'NO', true), person(2, 'OPEN', true), person(3, 'YES', true), person(4, 'OPEN', false)])
+    expect(groups.map((g) => [g.label, ...g.entries.map((e) => e.account.id)])).toEqual([
+      ['kids.poll.answer.YES', 3],
+      ['kids.poll.answer.OPEN', 4],
+      ['kids.absent.label', 2],
+      ['kids.poll.answer.NO', 1]
+    ])
   })
 })

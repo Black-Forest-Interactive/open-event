@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core'
 
+import { RouterLink } from '@angular/router'
 import { MatButton } from '@angular/material/button'
 import { MatCard } from '@angular/material/card'
 import { MatIcon } from '@angular/material/icon'
@@ -17,7 +18,7 @@ import { EventCreateDialogComponent } from '../event/event-create-dialog/event-c
 
 @Component({
   selector: 'admin-account',
-  imports: [MatButton, MatCard, MatIcon, TranslatePipe, AccountTableComponent, BoardComponent, BoardToolbarActions],
+  imports: [RouterLink, MatButton, MatCard, MatIcon, TranslatePipe, AccountTableComponent, BoardComponent, BoardToolbarActions],
   templateUrl: './account.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './account.component.scss'

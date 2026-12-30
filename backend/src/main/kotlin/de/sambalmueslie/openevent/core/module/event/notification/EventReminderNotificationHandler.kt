@@ -6,6 +6,7 @@ import de.sambalmueslie.openevent.core.module.event.api.EventInfo
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantStatus
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.module.ModuleService
@@ -92,8 +93,10 @@ class EventReminderNotificationHandler(
 
         val contact = eventService.getContact(info.event.id)
         participants.forEach { participant ->
-            val content = EventReminderContent(info.event, registration.registration, participant, info.location, contact)
-            val attachment = EventCalendarAttachment.create(info.event, info.location)
+            val open = participant.trust == ParticipantTrust.OPEN
+            val location = if (open) info.location?.hideAddress() else info.location
+            val content = EventReminderContent(info.event, registration.registration, participant, location, contact.takeUnless { open })
+            val attachment = EventCalendarAttachment.create(info.event, location)
             service.process(NotificationEvent(KEY_EVENT_REMINDER, actor, content, attachments = listOf(attachment)), listOf(participant.author))
         }
         logger.debug("[${info.event.id}] Sent reminder to ${participants.size} participants")

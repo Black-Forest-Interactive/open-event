@@ -23,10 +23,15 @@
         </div>
     }
 }
-<p class="text-sm text-on-surface-variant">
-    {{ info().location?.street }} {{ info().location?.streetNumber }}, {{ info().location?.zip }} {{ info().location?.city }}, {{ info().location?.country }}
-    @if (info().location?.additionalInfo?.length) {
-        <br>{{ info().location?.additionalInfo }}
-    }
-</p>
-<lib-location-map [location]="info().location!" [scrollWheelZoom]="false" class="block mt-2.5 rounded-lg overflow-hidden isolate [--location-map-height:150px]"></lib-location-map>
+@if (info().location?.addressHidden) {
+    <p class="text-sm font-medium">{{ info().location?.zip }} {{ info().location?.city }}</p>
+    <p class="text-sm text-on-surface-variant" data-testid="event-address-hidden">{{ 'location.addressHidden' | translate }}</p>
+} @else {
+    <p class="text-sm text-on-surface-variant">
+        {{ info().location?.street }} {{ info().location?.streetNumber }}, {{ info().location?.zip }} {{ info().location?.city }}, {{ info().location?.country }}
+        @if (info().location?.additionalInfo?.length) {
+            <br>{{ info().location?.additionalInfo }}
+        }
+    </p>
+    <lib-location-map [location]="info().location!" [scrollWheelZoom]="false" class="block mt-2.5 rounded-lg overflow-hidden isolate [--location-map-height:150px]"></lib-location-map>
+}

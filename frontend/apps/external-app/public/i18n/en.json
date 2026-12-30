@@ -319,5 +319,90 @@
   "privacy": {
     "title": "Privacy notice",
     "empty": "There is no privacy notice yet."
+  },
+  "appointment": {
+    "canceled": "This appointment is canceled",
+    "state": {
+      "OPEN": "Your answer is still missing",
+      "YES": "You are in",
+      "MAYBE": "You might be there",
+      "NO": "You are not coming"
+    },
+    "answer": {
+      "YES": "I'm in",
+      "MAYBE": "Maybe",
+      "NO": "Not this time"
+    },
+    "task": "Your task:",
+    "question": "Will you be there?",
+    "respondUntil": "Please answer by {{date}}.",
+    "changeHint": "You can change your answer until the appointment starts.",
+    "closed": "You can no longer answer this appointment.",
+    "failed": "That did not work. The appointment may have changed.",
+    "unavailable": {
+      "title": "This link is not valid",
+      "text": "The appointment no longer exists or you are no longer invited."
+    },
+    "program": {
+      "title": "Program",
+      "preparation": "Preparation",
+      "program": "Program",
+      "finish": "Ends at {{time}}",
+      "minutes": "{{count}} min",
+      "technique": "Tech: {{value}}",
+      "key": "Key {{key}}"
+    }
+  },
+  "kids": {
+    "title": "When are you available?",
+    "open": "{{count}} answers are still missing. “Yes” means: I am available. You are assigned later.",
+    "openOne": "1 answer is still missing. “Yes” means: I am available. You are assigned later.",
+    "done": "You have answered everything, thank you! You can still change your answers until the service.",
+    "progress": "{{count}} of {{needed}} available",
+    "assigned": "You are assigned",
+    "assignedTask": "You are assigned: {{task}}",
+    "absent": "You are absent",
+    "answerLabel": "Your answer for {{date}}",
+    "answer": {
+      "YES": "Yes",
+      "MAYBE": "If need be",
+      "NO": "No"
+    },
+    "empty": "There is nothing to answer right now",
+    "failed": "That did not work. The date may have changed.",
+    "unavailable": {
+      "title": "This link is not valid",
+      "text": "The poll no longer exists or you are no longer part of the group."
+    }
+  },
+  "participantReview": {
+    "event": "Event",
+    "size": "People",
+    "waitingList": "Waiting list",
+    "note": "Message",
+    "hint": "This account is new and only sees postcode and city so far. If you agree, the person will get the exact address for this event.",
+    "rejectHint": "The registration will be removed and the person will be told by email.",
+    "failed": "That did not work",
+    "status": {
+      "OPEN": "Do you know this person?",
+      "ACCEPTED": "May come",
+      "KNOWN": "Personally known",
+      "REJECTED": "Declined"
+    },
+    "done": {
+      "OPEN": "The event is over or canceled. No answer is needed anymore.",
+      "ACCEPTED": "The person may come and will get the exact address. There is nothing left to do.",
+      "KNOWN": "Thank you! The person will get the exact address.",
+      "REJECTED": "The registration has been removed."
+    },
+    "action": {
+      "known": "I know them",
+      "accept": "Don't know them, but they may come",
+      "reject": "Decline"
+    },
+    "unavailable": {
+      "title": "This link is not valid",
+      "text": "This registration no longer exists."
+    }
   }
 }

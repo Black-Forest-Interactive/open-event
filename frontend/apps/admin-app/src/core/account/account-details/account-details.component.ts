@@ -9,6 +9,7 @@ import { AccountDetailsPreferencesComponent } from '../account-details-preferenc
 import { AccountDetailsProfileComponent } from '../account-details-profile/account-details-profile.component'
 import { AccountDetailsAddressComponent } from '../account-details-address/account-details-address.component'
 import { AccountDetailsEventsComponent } from '../account-details-events/account-details-events.component'
+import { AccountDetailsIdpComponent } from '../account-details-idp/account-details-idp.component'
 import { MatIconModule } from '@angular/material/icon'
 import { MatButtonModule } from '@angular/material/button'
 import { Location } from '@angular/common'
@@ -28,6 +29,7 @@ import { TranslatePipe } from '@ngx-translate/core'
     AccountDetailsProfileComponent,
     AccountDetailsAddressComponent,
     AccountDetailsEventsComponent,
+    AccountDetailsIdpComponent,
     MatTabsModule,
     BoardComponent,
     TranslatePipe

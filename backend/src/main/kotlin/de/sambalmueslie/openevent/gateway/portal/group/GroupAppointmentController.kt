@@ -3,6 +3,7 @@ package de.sambalmueslie.openevent.gateway.portal.group
 import de.sambalmueslie.openevent.core.base.appointment.api.AppointmentAnswerRequest
 import de.sambalmueslie.openevent.core.module.group.GroupModule
 import de.sambalmueslie.openevent.core.module.group.appointment.api.GroupAppointmentChangeRequest
+import de.sambalmueslie.openevent.core.module.group.assignment.api.GroupAssignmentChangeRequest
 import de.sambalmueslie.openevent.gateway.RequiresModule
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication
@@ -15,6 +16,9 @@ class GroupAppointmentController(private val service: GroupAppointmentGuardServi
 
     @Get()
     fun getAppointments(auth: Authentication, id: Long) = service.getAppointments(auth, id)
+
+    @Get("/service")
+    fun getServices(auth: Authentication, id: Long) = service.getServices(auth, id)
 
     @Post()
     fun create(auth: Authentication, id: Long, @Body request: GroupAppointmentChangeRequest) = service.create(auth, id, request)
@@ -33,4 +37,7 @@ class GroupAppointmentController(private val service: GroupAppointmentGuardServi
 
     @Put("/{appointmentId}/answer")
     fun answer(auth: Authentication, id: Long, appointmentId: Long, @Body request: AppointmentAnswerRequest) = service.answer(auth, id, appointmentId, request)
+
+    @Put("/{appointmentId}/assignment")
+    fun assign(auth: Authentication, id: Long, appointmentId: Long, @Body requests: List<GroupAssignmentChangeRequest>) = service.assign(auth, id, appointmentId, requests)
 }

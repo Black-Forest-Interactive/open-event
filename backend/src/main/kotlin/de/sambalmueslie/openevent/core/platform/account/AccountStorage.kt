@@ -4,9 +4,13 @@ import de.sambalmueslie.openevent.common.PatchRequest
 import de.sambalmueslie.openevent.common.Storage
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountChangeRequest
+import de.sambalmueslie.openevent.core.platform.account.api.AccountDisableRequest
+import de.sambalmueslie.openevent.core.platform.account.api.AccountDisabledInfo
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
+import de.sambalmueslie.openevent.core.platform.account.api.AccountStatus
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
+import java.time.LocalDateTime
 
 interface AccountStorage : Storage<Long, Account, AccountChangeRequest> {
     fun findByExternalId(externalId: String): Account?
@@ -17,6 +21,14 @@ interface AccountStorage : Storage<Long, Account, AccountChangeRequest> {
 
     fun getInfos(pageable: Pageable): Page<AccountInfo>
     fun getInfo(account: Account): AccountInfo
+
+    fun getByStatus(status: AccountStatus, pageable: Pageable): Page<Account>
+    fun getUnusedSince(date: LocalDateTime): List<Account>
+    fun confirm(id: Long, actor: Account): Account?
+    fun disable(id: Long, actor: Account, request: AccountDisableRequest): Account?
+    fun enable(id: Long): Account?
+    fun getDisabledInfo(id: Long): AccountDisabledInfo?
+    fun setInactive(id: Long): Account?
 
     fun setExternalId(id: Long, value: PatchRequest<String>): Account?
 }

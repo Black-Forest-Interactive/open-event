@@ -17,10 +17,14 @@ data class Location(
     val lat: Double,
     val lon: Double,
 
-    val size: Int
+    val size: Int,
+    val publicAddress: Boolean = false,
+    val addressHidden: Boolean = false,
 
 ) : BusinessObject<Long> {
     fun format(): String {
-        return "$street $streetNumber, $zip $city"
+        return listOf("$street $streetNumber", "$zip $city").map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", ")
     }
+
+    fun hideAddress() = copy(street = "", streetNumber = "", additionalInfo = "", lat = 0.0, lon = 0.0, addressHidden = true)
 }

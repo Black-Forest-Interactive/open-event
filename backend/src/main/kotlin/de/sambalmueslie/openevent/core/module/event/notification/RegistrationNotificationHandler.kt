@@ -2,9 +2,14 @@ package de.sambalmueslie.openevent.core.module.event.notification
 
 
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.api.EventStatus
+import de.sambalmueslie.openevent.core.module.event.location.api.Location
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantCancelRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateStatus
+import de.sambalmueslie.openevent.core.module.event.participant.review.ParticipantReviewService
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationChangeListener
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
@@ -14,6 +19,7 @@ import de.sambalmueslie.openevent.core.platform.notification.NotificationEvent
 import de.sambalmueslie.openevent.core.platform.notification.NotificationService
 import de.sambalmueslie.openevent.core.platform.notification.api.NotificationTypeChangeRequest
 import de.sambalmueslie.openevent.core.platform.notification.handler.NotificationHandler
+import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import jakarta.inject.Singleton
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -24,6 +30,8 @@ class RegistrationNotificationHandler(
     private val eventService: EventCrudService,
     private val service: NotificationService,
     private val ticketMailService: TicketMailService,
+    private val reviewService: ParticipantReviewService,
+    private val timeProvider: TimeProvider,
 ) : NotificationHandler, RegistrationChangeListener {
 
     companion object {
@@ -35,6 +43,7 @@ class RegistrationNotificationHandler(
         const val KEY_PARTICIPANT_REMOVED = "registration.participant.removed"
         const val KEY_PARTICIPANT_ACCEPTED = "registration.participant.accepted"
         const val KEY_PARTICIPANT_DECLINED = "registration.participant.declined"
+        const val KEY_PARTICIPANT_REVIEW = "registration.participant.review"
         const val KEY_PARTICIPANT_WAITLIST = "registration.participant.waitlist"
     }
 
@@ -49,6 +58,7 @@ class RegistrationNotificationHandler(
             NotificationTypeChangeRequest(KEY_PARTICIPANT_REMOVED, "Registration participant removed", ""),
             NotificationTypeChangeRequest(KEY_PARTICIPANT_ACCEPTED, "Registration participant accepted", ""),
             NotificationTypeChangeRequest(KEY_PARTICIPANT_DECLINED, "Registration participant declined", ""),
+            NotificationTypeChangeRequest(KEY_PARTICIPANT_REVIEW, "Registration participant review", ""),
             NotificationTypeChangeRequest(KEY_PARTICIPANT_WAITLIST, "Registration participant waitlist", ""),
             NotificationTypeChangeRequest(TicketMailService.KEY_PARTICIPANT_TICKETS, "Registration participant tickets", ""),
         )
@@ -107,7 +117,7 @@ class RegistrationNotificationHandler(
         participant: Participant,
         status: ParticipateStatus
     ) {
-        participantChanged(actor, registration, participant, status)
+        notifyParticipant(actor, registration, participant, status, true)
     }
 
     override fun participantChanged(
@@ -116,18 +126,25 @@ class RegistrationNotificationHandler(
         participant: Participant,
         status: ParticipateStatus
     ) {
+        notifyParticipant(actor, registration, participant, status, false)
+    }
+
+    private fun notifyParticipant(actor: Account, registration: Registration, participant: Participant, status: ParticipateStatus, created: Boolean) {
         val event = eventService.get(registration.eventId)
             ?: return logger.error("Cannot find event for registration ${registration.id}")
         val location =
-            eventService.getLocation(event.id) ?: return logger.error("Cannot find location for event ${event.id}")
+            getLocation(event, participant) ?: return logger.error("Cannot find location for event ${event.id}")
         val content = RegistrationEventContent(event, registration, participant, location)
-        service.process(
-            NotificationEvent(
-                KEY_PARTICIPANT_CHANGED,
-                actor,
-                content
-            ), listOf(event.owner)
-        )
+        val reviewSent = created && participant.trust == ParticipantTrust.OPEN && sendReview(actor, event, participant)
+        if (!reviewSent) {
+            service.process(
+                NotificationEvent(
+                    KEY_PARTICIPANT_CHANGED,
+                    actor,
+                    content
+                ), listOf(event.owner)
+            )
+        }
 
         val eventType = when (status) {
             ParticipateStatus.ACCEPTED -> KEY_PARTICIPANT_ACCEPTED
@@ -155,9 +172,29 @@ class RegistrationNotificationHandler(
         )
     }
 
+    private fun getLocation(event: Event, participant: Participant): Location? {
+        val location = eventService.getLocation(event.id) ?: return null
+        return if (participant.trust == ParticipantTrust.OPEN) location.hideAddress() else location
+    }
+
+    private fun sendReview(actor: Account, event: Event, participant: Participant): Boolean {
+        val link = reviewService.createLink(participant) ?: return false
+        return service.processPersonal(NotificationEvent(KEY_PARTICIPANT_REVIEW, actor, ParticipantReviewContent(event, participant, link)), event.owner)
+    }
+
+    override fun participantTrusted(actor: Account, registration: Registration, participant: Participant) {
+        if (participant.waitingList) return
+        val event = eventService.get(registration.eventId) ?: return logger.error("Cannot find event for registration ${registration.id}")
+        if (event.status != EventStatus.ACTIVE || event.finish.isBefore(timeProvider.now())) return
+        val location = getLocation(event, participant) ?: return logger.error("Cannot find location for event ${event.id}")
+        if (ticketMailService.send(actor, event, location, registration, participant)) return
+        val content = RegistrationEventContent(event, registration, participant, location)
+        service.process(NotificationEvent(KEY_PARTICIPANT_ACCEPTED, actor, content, attachments = listOf(EventCalendarAttachment.create(event, location))), listOf(participant.author))
+    }
+
     override fun ticketsIssued(actor: Account, registration: Registration, participant: Participant) {
         val event = eventService.get(registration.eventId) ?: return logger.error("Cannot find event for registration ${registration.id}")
-        val location = eventService.getLocation(event.id) ?: return logger.error("Cannot find location for event ${event.id}")
+        val location = getLocation(event, participant) ?: return logger.error("Cannot find location for event ${event.id}")
         ticketMailService.send(actor, event, location, registration, participant)
     }
 
@@ -165,7 +202,7 @@ class RegistrationNotificationHandler(
         val event = eventService.get(registration.eventId)
             ?: return logger.error("Cannot find event for registration ${registration.id}")
         val location =
-            eventService.getLocation(event.id) ?: return logger.error("Cannot find location for event ${event.id}")
+            getLocation(event, participant) ?: return logger.error("Cannot find location for event ${event.id}")
         val content = RegistrationEventContent(event, registration, participant, location, cancel)
 
         service.process(

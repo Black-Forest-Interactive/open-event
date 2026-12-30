@@ -7,4 +7,6 @@ data class GroupAppointmentChangeRequest(
     val allMembers: Boolean,
     val accountIds: Set<Long>,
     val roomId: Long?,
+    val type: GroupAppointmentType = GroupAppointmentType.GENERAL,
+    val serviceId: Long? = null,
 )

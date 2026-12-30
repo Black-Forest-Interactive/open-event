@@ -1,6 +1,8 @@
 package de.sambalmueslie.openevent.gateway.portal
 
 import de.sambalmueslie.openevent.TimeBasedTest
+import de.sambalmueslie.openevent.api.SettingsAPI
+import de.sambalmueslie.openevent.core.base.absence.api.AbsenceChangeRequest
 import de.sambalmueslie.openevent.core.base.appointment.AppointmentCrudService
 import de.sambalmueslie.openevent.core.base.appointment.api.AppointmentAnswer
 import de.sambalmueslie.openevent.core.base.appointment.api.AppointmentAnswerRequest
@@ -18,14 +20,14 @@ import de.sambalmueslie.openevent.core.module.group.member.api.MemberChangeReque
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberRole
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberStatus
 import de.sambalmueslie.openevent.core.module.group.search.GroupSearchOperator
-import de.sambalmueslie.openevent.core.module.kids.KidsAssignmentMailService
-import de.sambalmueslie.openevent.core.module.kids.api.*
 import de.sambalmueslie.openevent.core.module.site.SiteCrudService
 import de.sambalmueslie.openevent.core.module.site.api.Site
 import de.sambalmueslie.openevent.core.module.site.room.RoomCrudService
 import de.sambalmueslie.openevent.core.module.site.room.api.RoomChangeRequest
 import de.sambalmueslie.openevent.core.module.site.room.api.RoomStatus
 import de.sambalmueslie.openevent.core.module.site.room.api.RoomType
+import de.sambalmueslie.openevent.core.module.worship.kids.KidsAssignmentMailService
+import de.sambalmueslie.openevent.core.module.worship.kids.api.*
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.core.platform.account.api.Account
@@ -37,6 +39,8 @@ import de.sambalmueslie.openevent.core.platform.notification.NotificationTypeCru
 import de.sambalmueslie.openevent.core.platform.notification.api.NotificationTemplateChangeRequest
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.error.InvalidRequestException
+import de.sambalmueslie.openevent.gateway.external.kids.ExternalKidsService
+import de.sambalmueslie.openevent.gateway.portal.account.AbsenceGuardService
 import de.sambalmueslie.openevent.gateway.portal.group.GroupAppointmentGuardService
 import de.sambalmueslie.openevent.gateway.portal.group.GroupGuardService
 import de.sambalmueslie.openevent.gateway.portal.kids.KidsDayInfo
@@ -46,6 +50,9 @@ import de.sambalmueslie.openevent.infrastructure.geo.GeoLocationResolver
 import de.sambalmueslie.openevent.infrastructure.mail.api.Mail
 import de.sambalmueslie.openevent.infrastructure.mail.api.MailParticipant
 import de.sambalmueslie.openevent.infrastructure.mail.api.MailSender
+import de.sambalmueslie.openevent.infrastructure.settings.SettingsService
+import de.sambalmueslie.openevent.infrastructure.settings.api.SettingChangeRequest
+import de.sambalmueslie.openevent.infrastructure.settings.api.ValueType
 import de.sambalmueslie.openevent.integration.getAuthentication
 import de.sambalmueslie.openevent.testdata.SiteTestData
 import io.micronaut.security.authentication.Authentication
@@ -59,6 +66,7 @@ import io.mockk.verify
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -106,6 +114,15 @@ class KidsTest : TimeBasedTest() {
 
     @Inject
     lateinit var assignmentMailService: KidsAssignmentMailService
+
+    @Inject
+    lateinit var external: ExternalKidsService
+
+    @Inject
+    lateinit var settingsService: SettingsService
+
+    @Inject
+    lateinit var absenceGuard: AbsenceGuardService
 
     @Inject
     lateinit var menuGuard: MenuGuardService
@@ -307,6 +324,7 @@ class KidsTest : TimeBasedTest() {
         every { mailSender.send(capture(mails), capture(recipients), any(), any()) } returns Unit
         action()
         return mails.zip(recipients).map { (mail, to) -> "${mail.subject}|${mail.plainText}" to to.map { it.address.substringBefore("-") }.toSet() }
+            .groupBy({ it.first }, { it.second }).map { (content, to) -> content to to.flatten().toSet() }
     }
 
     private fun setupTemplates() = listOf("started", "asked").forEach {
@@ -399,6 +417,43 @@ class KidsTest : TimeBasedTest() {
         assertNull(kidsGuard.getPoll(leader, createGroup().id))
     }
 
+    @Test
+    fun absentPeopleAreNotAsked() {
+        configure()
+        setupTemplates()
+        join("guest-id")
+        val days = plan(1, first)
+        val services = days.map { it.services.single().appointmentId }
+        val (own, other) = listOf("user", "guest").map { getAuthentication("$it@test.de", "$it-id", true, "group.read", "account.read", "account.write") }
+        val absence = absenceGuard.create(own, AbsenceChangeRequest(sunday.minusDays(2), sunday, " Urlaub "))
+        absenceGuard.create(other, AbsenceChangeRequest(sunday, sunday.plusWeeks(1)))
+        assertEquals(listOf(absence.copy(note = "Urlaub")), absenceGuard.getUpcoming(own))
+
+        assertEquals(listOf(setOf("user")), mails { kidsGuard.startPoll(leader, group.id, poll) }.map { it.second })
+        assertEquals(listOf(true, false), kidsGuard.getPoll(user, group.id)!!.services.map { it.ownAbsent })
+        fun absent(auth: Authentication) = kidsGuard.getPoll(auth, group.id)!!.services.map { service -> service.answers.filter { it.absent }.map { it.account.firstName } }
+        assertEquals(listOf(listOf("guest-id", "user-id"), listOf("guest-id")), absent(leader))
+        answer(user, services[0], AppointmentAnswer.YES)
+        assertEquals(listOf(emptyList<String>(), emptyList()), absent(guest))
+        assertEquals(listOf("guest-id", "user-id"), kidsGuard.getCandidates(leader, group.id, days[0].id, services[0])!!.filter { it.absent }.map { it.account.firstName })
+
+        kidsGuard.addAssignment(leader, group.id, days[0].id, services[0], KidsAssignmentChangeRequest(null, accountId("user-id")))
+        assertEquals(listOf(true, false), listOf(leader, user).map { kidsGuard.getDay(it, group.id, days[0].id)!!.services.single().assignments.single().absent })
+
+        answer(user, services[0], AppointmentAnswer.OPEN)
+        answer(user, services[1], AppointmentAnswer.NO)
+        every { provider.now() } returns timestamp.plusDays(2)
+        assertEquals(0, kidsGuard.getPoll(leader, group.id)!!.askable)
+        assertEquals(emptyList<Any>(), mails { kidsGuard.askOpen(leader, group.id) })
+        assertNull(absenceGuard.delete(other, absence.id))
+        assertEquals(absence, absenceGuard.delete(own, absence.id))
+        assertEquals(1, kidsGuard.getPoll(leader, group.id)!!.askable)
+        assertEquals(listOf(setOf("user")), mails { kidsGuard.askOpen(leader, group.id) }.map { it.second })
+
+        listOf(AbsenceChangeRequest(sunday, sunday.minusDays(1)), AbsenceChangeRequest(sunday.minusDays(30), sunday.minusDays(20)), AbsenceChangeRequest(sunday, sunday, "x".repeat(256)))
+            .forEach { assertThrows<InvalidRequestException>(it.toString()) { absenceGuard.create(own, it) } }
+    }
+
     private fun accountId(externalId: String) = accountStorage.findByExternalId(externalId)!!.id
 
     @Test
@@ -436,6 +491,45 @@ class KidsTest : TimeBasedTest() {
         assertNull(kidsGuard.removeAssignment(leader, group.id, planned.id, planned.services[1].appointmentId, result.assignments[0].id))
         assertEquals(listOf("Teenies"), kidsGuard.removeAssignment(leader, group.id, planned.id, service, result.assignments[0].id)!!.assignments.map { it.name })
         responsibilityService.delete(actor, task.id)
+    }
+
+    @Test
+    fun helpersAnswerAllSundaysWithoutLogin() {
+        val task = responsibilityService.create(actor, ResponsibilityChangeRequest("Basteln"), emptyMap())
+        kidsGuard.updateGroup(leader, group.id, KidsGroupChangeRequest(6, 9, null, listOf(task.id)))
+        listOf("poll.started", "poll.asked", "assignment.notified").forEach {
+            templateService.create(actor, typeService.findByKey("kids.$it")!!, NotificationTemplateChangeRequest(it, "de", "\${content.link}", true))
+        }
+        settingsService.findByKey(SettingsAPI.SETTINGS_URL_SHARE)?.let { settingsService.delete(it.id) }
+        settingsService.create(SettingChangeRequest(SettingsAPI.SETTINGS_URL_SHARE, "https://test/external/", ValueType.URL))
+        val days = plan(1, first)
+        val (today, next) = days.map { it.services.single().appointmentId }
+        val link = mails { kidsGuard.startPoll(leader, group.id, poll) }.single { it.second == setOf("user") }.first
+        assertTrue(link.contains("https://test/external/kids/"), link)
+        val token = link.trim().substringAfterLast("/")
+        val open = external.get(token)!!
+        assertEquals("Entdecker", open.title)
+        assertEquals(listOf(today, next).take(open.services.size), open.services.map { it.appointmentId })
+        assertTrue(open.services.all { it.canAnswer && it.answer == AppointmentAnswer.OPEN && !it.assigned })
+
+        val answered = external.answer(token, today, AppointmentAnswer.YES)!!.services.first()
+        assertEquals(listOf(AppointmentAnswer.YES, 1, 2), listOf(answered.answer, answered.accepted, answered.needed))
+        assertEquals(AppointmentAnswer.YES, kidsGuard.getPoll(user, group.id)!!.services.first().ownAnswer)
+        assertEquals(0, external.answer(token, today, AppointmentAnswer.OPEN)!!.services.first().accepted)
+        kidsGuard.addAssignment(leader, group.id, days[0].id, today, KidsAssignmentChangeRequest(task.id, accountId("user-id")))
+        assertEquals(listOf(true, "Basteln"), external.get(token)!!.services.first().let { listOf(it.assigned, it.task) })
+        assertTrue(mails { kidsGuard.notifyAssigned(leader, group.id) }.single().first.contains("/external/kids/"))
+
+        val other = createGroup(request.copy(title = "Schätze"))
+        configure(other)
+        val foreign = kidsGuard.planDays(leader, other.id, KidsDayPlanRequest(sunday, sunday, listOf(first)))!!.single().services.single().appointmentId
+        assertNull(external.answer(token, foreign, AppointmentAnswer.YES))
+        assertNull(external.get("unknown"))
+        val member = memberService.findByAccount(group, accountStorage.findByExternalId("user-id")!!)!!
+        every { provider.now() } returns sunday.plusWeeks(2).atTime(8, 0)
+        assertTrue(external.get(token)!!.services.isEmpty())
+        memberService.delete(actor, member.id)
+        assertNull(external.get(token))
     }
 
     private fun setupAssignmentTemplates() = listOf("notified", "reminder").forEach {

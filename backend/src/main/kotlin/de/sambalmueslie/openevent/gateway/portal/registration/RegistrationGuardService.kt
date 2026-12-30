@@ -5,6 +5,7 @@ import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantAddRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantCancelRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateResponse
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
@@ -101,6 +102,14 @@ class RegistrationGuardService(
             }
         }
     }
+
+    fun setTrust(auth: Authentication, id: Long, participantId: Long, value: ParticipantTrust): Participant? =
+        auth.checkPermission(PERMISSION_WRITE) {
+            val (registration, _, actor) = getIfAccessible(auth, id) ?: return@checkPermission null
+            logger.traceAction(auth, AuditAction.REGISTRATION_PARTICIPANT_TRUSTED, participantId.toString(), value) {
+                service.setTrust(actor, registration.id, participantId, value)
+            }
+        }
 
     fun moderationRemoveParticipant(auth: Authentication, id: Long, participantId: Long): ParticipateResponse? {
         return auth.checkPermission(PERMISSION_WRITE) {

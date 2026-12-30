@@ -18,7 +18,12 @@
                     @for (answer of row.answers; track $index) {
                         <td [class]="answer ? styles[answer.answer] : ''" class="h-9 rounded-lg text-center">
                             @if (answer) {
-                                <mat-icon [attr.aria-label]="'kids.poll.answer.' + answer.answer | translate" aria-hidden="false" class="align-middle" role="img" style="font-size: 18px; width: 18px; height: 18px">{{ icons[answer.answer] }}</mat-icon>
+                                @if (answer.answer !== 'OPEN' || !answer.absent) {
+                                    <mat-icon [attr.aria-label]="'kids.poll.answer.' + answer.answer | translate" aria-hidden="false" class="align-middle" role="img" style="font-size: 18px; width: 18px; height: 18px">{{ icons[answer.answer] }}</mat-icon>
+                                }
+                                @if (answer.absent) {
+                                    <mat-icon [attr.aria-label]="'kids.absent.label' | translate" aria-hidden="false" class="align-middle" role="img" style="font-size: 18px; width: 18px; height: 18px">event_busy</mat-icon>
+                                }
                                 @if (answer.assigned) {
                                     <mat-icon [attr.aria-label]="'kids.assign.assigned' | translate" aria-hidden="false" class="align-middle" role="img" style="font-size: 18px; width: 18px; height: 18px">how_to_reg</mat-icon>
                                 }
@@ -48,5 +53,9 @@
     <span class="inline-flex items-center gap-1">
         <mat-icon style="font-size: 18px; width: 18px; height: 18px">how_to_reg</mat-icon>
         {{ 'kids.assign.assigned' | translate }}
+    </span>
+    <span class="inline-flex items-center gap-1">
+        <mat-icon style="font-size: 18px; width: 18px; height: 18px">event_busy</mat-icon>
+        {{ 'kids.absent.label' | translate }}
     </span>
 </div>

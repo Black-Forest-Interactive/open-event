@@ -7,13 +7,11 @@ import { MatInput } from '@angular/material/input'
 import { MatSelectModule } from '@angular/material/select'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
-import { AppointmentAnswer, KidsAssignmentInfo, KidsGroupInfo, KidsService, KidsServiceInfo } from '@open-event/portal'
+import { KidsAssignmentInfo, KidsGroupInfo, KidsService, KidsServiceInfo } from '@open-event/portal'
 import { LoadingBarComponent, toPromise } from '@open-event/shared'
 import { AccountDisplayNamePipe } from '@open-event/ui'
 import { Observable } from 'rxjs'
-import { POLL_ICONS } from '../kids-poll.util'
-
-const ORDER: AppointmentAnswer[] = ['YES', 'MAYBE', 'OPEN', 'NO']
+import { toCandidateGroups } from '../kids-poll.util'
 
 @Component({
   selector: 'portal-kids-assignments',
@@ -31,7 +29,6 @@ export class KidsAssignmentsComponent {
   readonly service = input.required<KidsServiceInfo>()
   readonly changed = output<void>()
 
-  readonly icons = POLL_ICONS
   readonly saving = signal(false)
   readonly open = linkedSignal({ source: computed(() => this.service().appointmentId), computation: () => false })
   readonly fg = new FormGroup({
@@ -49,7 +46,7 @@ export class KidsAssignmentsComponent {
   readonly candidates = computed(() => {
     const assigned = this.service().assignments.map((a) => a.account?.id)
     const candidates = (this.candidateResource.hasValue() ? this.candidateResource.value() : []).filter((c) => !assigned.includes(c.account.id))
-    return ORDER.map((answer) => ({ answer, entries: candidates.filter((c) => c.answer === answer) })).filter((g) => g.entries.length > 0)
+    return toCandidateGroups(candidates)
   })
 
   addPerson(accountId: number) {

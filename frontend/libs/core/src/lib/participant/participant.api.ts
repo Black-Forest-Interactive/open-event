@@ -1,5 +1,7 @@
 import { AccountDetails, AccountInfo } from '../account/account.api'
 
+export type ParticipantTrust = 'OPEN' | 'ACCEPTED' | 'KNOWN'
+
 export interface Participant {
   id: number
   size: number
@@ -9,6 +11,7 @@ export interface Participant {
   waitingList: boolean
   author: AccountInfo
   timestamp: string
+  trust?: ParticipantTrust
 }
 
 export class ParticipantChangeRequest {
@@ -27,4 +30,5 @@ export interface ParticipantDetails {
   waitingList: boolean
   author: AccountDetails
   timestamp: string
+  trust?: ParticipantTrust
 }

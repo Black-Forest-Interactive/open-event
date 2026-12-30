@@ -1,4 +1,4 @@
-import { AccountInfo, RoomBookingStatus } from '@open-event/core'
+import { AccountInfo, Responsibility, RoomBookingStatus } from '@open-event/core'
 
 export type AppointmentStatus = 'ACTIVE' | 'CANCELED'
 
@@ -14,6 +14,44 @@ export interface GroupAppointmentRoomInfo {
   label: string
   bookingId: number
   status: RoomBookingStatus
+}
+
+export type GroupAppointmentType = 'GENERAL' | 'SERVICE' | 'REHEARSAL'
+
+export const GROUP_APPOINTMENT_TYPES: GroupAppointmentType[] = ['GENERAL', 'SERVICE', 'REHEARSAL']
+
+export interface GroupAppointmentServiceInfo {
+  id: number
+  title: string
+  theme: string
+  start: string
+}
+
+export interface GroupAppointmentPersonInfo {
+  account: AccountInfo
+  answer: AppointmentAnswer
+}
+
+export interface GroupAppointmentTaskInfo {
+  responsibility: Responsibility
+  needed: number
+  confirmed: number
+  people: GroupAppointmentPersonInfo[]
+}
+
+export interface GroupAssignmentChangeRequest {
+  accountId: number
+  responsibilityIds: number[]
+}
+
+export interface GroupTask {
+  responsibilityId: number
+  needed: number
+}
+
+export interface GroupTaskInfo {
+  responsibility: Responsibility
+  needed: number
 }
 
 export interface GroupAppointmentInfo {
@@ -32,6 +70,7 @@ export interface GroupAppointmentInfo {
   reminder: AppointmentReminder
   status: AppointmentStatus
   invitedBy: AccountInfo | null
+  type: GroupAppointmentType
   allMembers: boolean
   yes: number
   maybe: number
@@ -40,6 +79,10 @@ export interface GroupAppointmentInfo {
   askable: number
   ownAnswer: AppointmentAnswer | null
   ownReminder: AppointmentReminder | null
+  service: GroupAppointmentServiceInfo | null
+  songs: number
+  tasks: GroupAppointmentTaskInfo[]
+  unassigned: GroupAppointmentPersonInfo[]
   canAnswer: boolean
   canManage: boolean
 }
@@ -68,9 +111,21 @@ export interface GroupAppointmentChangeRequest {
   allMembers: boolean
   accountIds: number[]
   roomId: number | null
+  type: GroupAppointmentType
+  serviceId: number | null
 }
 
 export interface AppointmentAnswerRequest {
   answer: AppointmentAnswer
   reminder: AppointmentReminder | null
+}
+
+export interface GroupLineupInfo {
+  groupId: number
+  title: string
+  leaders: AccountInfo[]
+  memberCount: number
+  canManage: boolean
+  canMail: boolean
+  appointments: GroupAppointmentInfo[]
 }

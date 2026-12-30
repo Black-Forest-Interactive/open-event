@@ -1,0 +1,59 @@
+<h2 class="font-medium text-on-surface">{{ 'appointment.program.title' | translate }}</h2>
+<p class="mb-2 break-words">
+    {{ program().title }}{{ program().theme ? ' · ' + program().theme : '' }}
+</p>
+@if (preparation().length > 0) {
+    <h3 class="mb-1 text-[13px] font-medium">{{ 'appointment.program.preparation' | translate }}</h3>
+    <ul class="flex flex-col gap-1 mb-3">
+        @for (item of preparation(); track item.id) {
+            <li><ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: item }"></ng-container></li>
+        }
+    </ul>
+    <h3 class="mb-1 text-[13px] font-medium">{{ 'appointment.program.program' | translate }}</h3>
+}
+<ol class="flex flex-col gap-1">
+    @for (item of items(); track item.id) {
+        <li><ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: item }"></ng-container></li>
+    }
+</ol>
+@if (program().minutes > 0) {
+    <p class="mt-2 pt-2 border-t border-outline-variant font-medium text-on-surface">{{ 'appointment.program.finish' | translate: { time: program().finish | date: 'HH:mm' } }}</p>
+}
+<ng-template #entry let-item>
+    <div [class]="item.song ? '' : 'bg-surface-container-low'" class="flex items-start gap-3 py-2 px-2 rounded-lg">
+        <span class="flex-none w-10 pt-px font-medium tabular-nums text-on-surface">{{ toTime(item.time) }}</span>
+        <span class="flex-1 min-w-0 break-words">
+            <strong class="text-[15px] font-medium text-on-surface">{{ item.title }}</strong>
+            @if (item.who) {
+                <span class="block text-[13px] text-on-surface">{{ item.who }}</span>
+            }
+            @if (getDetails(item); as details) {
+                <span class="block text-[13px]">{{ details }}</span>
+            }
+            @if (item.note) {
+                <span class="block text-[13px]">{{ item.note }}</span>
+            }
+            @if (item.technique) {
+                <span class="block text-[13px]">{{ 'appointment.program.technique' | translate: { value: item.technique } }}</span>
+            }
+            @if (item.references.length > 0) {
+                <span class="flex flex-wrap gap-1.5 mt-1.5">
+                    @for (reference of item.references; track reference.id) {
+                        <a [href]="reference.url" class="inline-flex items-center gap-1 max-w-full min-h-8 px-2.5 rounded-full border border-outline-variant text-[13px] text-on-surface hover:bg-surface-container-low" rel="noopener noreferrer" target="_blank">
+                            <mat-icon class="flex-none" style="font-size: 16px; width: 16px; height: 16px">link</mat-icon>
+                            <span class="truncate">{{ reference.title }}</span>
+                        </a>
+                    }
+                </span>
+            }
+        </span>
+        <span class="flex-none flex flex-col items-end gap-1 max-w-24 text-[13px]">
+            @if (item.minutes) {
+                <span class="whitespace-nowrap">{{ 'appointment.program.minutes' | translate: { count: item.minutes } }}</span>
+            }
+            @if (item.key; as key) {
+                <span [attr.aria-label]="'appointment.program.key' | translate: { key }" class="max-w-full truncate px-2 py-0.5 rounded-md bg-surface-container font-medium text-on-surface" role="img">{{ key }}</span>
+            }
+        </span>
+    </div>
+</ng-template>

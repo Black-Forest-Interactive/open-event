@@ -31,16 +31,34 @@ export const appRoutes: Route[] = [
     data: { module: 'group' }
   },
   {
+    path: 'lineup',
+    loadChildren: () => import('../core/lineup/lineup.routes').then((m) => m.routes),
+    canActivate: [canActivateAuthRole, canActivateModule],
+    data: { module: 'group' }
+  },
+  {
     path: 'kids',
     loadChildren: () => import('../core/kids/kids.routes').then((m) => m.routes),
     canActivate: [canActivateAuthRole, canActivateModule],
-    data: { module: 'group' }
+    data: { module: ['worship', 'group'] }
   },
   {
     path: 'room',
     loadChildren: () => import('../core/room/room.routes').then((m) => m.routes),
     canActivate: [canActivateAuthRole, canActivateModule],
     data: { module: ['group', 'site'] }
+  },
+  {
+    path: 'service',
+    loadChildren: () => import('../core/worship/worship.routes').then((m) => m.routes),
+    canActivate: [canActivateAuthRole, canActivateModule],
+    data: { module: ['worship', 'site'] }
+  },
+  {
+    path: 'song',
+    loadChildren: () => import('../core/song/song.routes').then((m) => m.routes),
+    canActivate: [canActivateAuthRole, canActivateModule],
+    data: { module: ['worship', 'site'] }
   },
   {
     path: 'account',
@@ -59,6 +77,10 @@ export const appRoutes: Route[] = [
     loadChildren: () => import('../core/activity/activity.routes').then((m) => m.routes),
     canActivate: [canActivateAuthRole],
     data: { roles: [Roles.ACTIVITY_READ] }
+  },
+  {
+    path: 'visit/:token',
+    loadComponent: () => import('../core/visit/visit.component').then((m) => m.VisitComponent)
   },
   {
     path: 'share',

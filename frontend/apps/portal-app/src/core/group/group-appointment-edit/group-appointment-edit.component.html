@@ -13,6 +13,27 @@
         <div class="page-content grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-4 items-start text-sm text-on-surface-variant">
             <section class="panel flex flex-col gap-4 min-w-0">
                 <h2 class="!mb-0">{{ 'appointment.edit.about' | translate }}</h2>
+                @if (data.info.group.type === 'TEAM') {
+                    <div class="flex flex-col gap-1.5">
+                        <div [attr.aria-label]="'appointment.type.label' | translate" class="flex flex-wrap gap-1.5" role="group">
+                            @for (type of types; track type) {
+                                <button (click)="fg.controls.type.setValue(type)" [attr.aria-pressed]="fg.controls.type.value === type" class="choice-chip" type="button">{{ 'appointment.type.' + type | translate }}</button>
+                            }
+                        </div>
+                        <p class="text-[13px]">{{ 'appointment.type.hint' | translate }}</p>
+                    </div>
+                    @if (fg.controls.type.value === 'SERVICE' && data.services.length > 0) {
+                        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                            <mat-label>{{ 'appointment.form.service' | translate }}</mat-label>
+                            <mat-select formControlName="serviceId">
+                                <mat-option [value]="null">{{ 'appointment.form.noService' | translate }}</mat-option>
+                                @for (service of data.services; track service.id) {
+                                    <mat-option [value]="service.id">{{ service.start | date: 'EE, d. MMM, HH:mm' }} · {{ service.title }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    }
+                }
                 <mat-form-field class="dense-1" subscriptSizing="dynamic">
                     <mat-label>{{ 'appointment.form.title' | translate }}</mat-label>
                     <input formControlName="title" matInput maxlength="255">
@@ -81,7 +102,8 @@
                 </mat-form-field>
                 <mat-form-field class="dense-1" subscriptSizing="dynamic">
                     <mat-label>{{ 'appointment.form.message' | translate }}</mat-label>
-                    <textarea formControlName="message" matInput maxlength="2000" rows="4"></textarea>
+                    <textarea formControlName="message" matInput maxlength="2000" rows="8"></textarea>
+                    <mat-hint>{{ 'appointment.form.hint.message' | translate }}</mat-hint>
                 </mat-form-field>
             </section>
 

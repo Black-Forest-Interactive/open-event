@@ -51,6 +51,7 @@ data class EventSearchEntryData(
     var categories: Set<String>,
     var audiences: Set<String>,
     var tags: Set<String>,
+    var publicAddress: Boolean = false,
 
     ) {
 
@@ -108,7 +109,8 @@ data class EventSearchEntryData(
                 bookmarks.map { it.accountId }.toSet(),
                 c.map { it.name }.toSet(),
                 a.map { it.name }.toSet(),
-                info.event.tags
+                info.event.tags,
+                l?.publicAddress ?: false,
             )
         }
     }
@@ -148,7 +150,8 @@ data class EventSearchEntryData(
             ownTickets,
             categories,
             audiences,
-            tags
+            tags,
+            publicAddress,
         )
     }
 

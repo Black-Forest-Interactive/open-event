@@ -9,6 +9,7 @@ import de.sambalmueslie.openevent.core.module.event.participant.ParticipantHoldS
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantAddRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantCancelRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateResponse
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateStatus
@@ -267,6 +268,15 @@ class RegistrationCrudService(
             notify { it.participantRemoved(actor, registration, p, null) }
         }
         updateSearch(registration, ChangeType.UPDATED)
+        return result
+    }
+
+    fun setTrust(actor: Account, id: Long, participantId: Long, trust: ParticipantTrust): Participant? {
+        if (trust == ParticipantTrust.OPEN) throw InvalidRequestException("Trust cannot be reset")
+        val registration = get(id) ?: return null
+        val existing = getParticipants(id).find { it.id == participantId } ?: return null
+        val result = participantCrudService.setTrust(actor, registration, participantId, trust) ?: return null
+        if (existing.trust == ParticipantTrust.OPEN) notify { it.participantTrusted(actor, registration, result) }
         return result
     }
 

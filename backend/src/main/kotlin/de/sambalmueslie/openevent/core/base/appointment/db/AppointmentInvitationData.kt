@@ -17,6 +17,7 @@ data class AppointmentInvitationData(
     @Column @Enumerated(EnumType.STRING) val reminder: AppointmentReminder,
     @Column val askedAgain: LocalDateTime?,
     @Column val reminded: LocalDateTime?,
+    @Column val token: String,
 ) {
     fun convert() = AppointmentInvitation(appointmentId, accountId, answer, answered, reminder, askedAgain)
 }

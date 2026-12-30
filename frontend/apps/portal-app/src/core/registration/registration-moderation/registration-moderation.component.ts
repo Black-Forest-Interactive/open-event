@@ -6,7 +6,7 @@ import { MatDialog } from '@angular/material/dialog'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { RegistrationParticipateManualDialogComponent } from '../registration-participate-manual-dialog/registration-participate-manual-dialog.component'
-import { Participant, ParticipantAddRequest, ParticipateRequest, ParticipateResponse, RegistrationInfo } from '@open-event/core'
+import { Participant, ParticipantAddRequest, ParticipantTrust, ParticipateRequest, ParticipateResponse, RegistrationInfo } from '@open-event/core'
 import { MatButton, MatIconButton } from '@angular/material/button'
 import { DatePipe } from '@angular/common'
 import { MatIcon } from '@angular/material/icon'
@@ -61,6 +61,24 @@ export class RegistrationModerationComponent {
       .subscribe((request) => {
         if (request) this.requestRemoveParticipant(part)
       })
+  }
+
+  setTrust(participant: Participant, value: ParticipantTrust) {
+    const reg = this.data()
+    if (this.loading() || !reg) return
+    this.reloading.set(true)
+    this.service.setTrust(reg.registration.id, participant.id, value).subscribe({
+      next: () => this.finishTrust('registration.trust.message.saved', true),
+      error: () => this.finishTrust('registration.trust.message.failed', false)
+    })
+  }
+
+  private finishTrust(message: string, success: boolean) {
+    const text = this.translation.instant(message)
+    if (success) this.hotToast.success(text)
+    else this.hotToast.error(text)
+    this.reloading.set(false)
+    this.detailsResource.reload()
   }
 
   participateManual() {

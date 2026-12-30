@@ -34,6 +34,13 @@ CREATE TABLE account
     last_login_date TIMESTAMP WITHOUT TIME ZONE,
     service_account BOOLEAN      NOT NULL,
     idp_linked      BOOLEAN      NOT NULL,
+    status          VARCHAR(255) NOT NULL,
+    confirmed       TIMESTAMP WITHOUT TIME ZONE,
+    confirmed_by    BIGINT REFERENCES account (id) ON DELETE SET NULL,
+    disabled        TIMESTAMP WITHOUT TIME ZONE,
+    disabled_by     BIGINT REFERENCES account (id) ON DELETE SET NULL,
+    disabled_reason VARCHAR(255),
+    disabled_note   TEXT,
 
     last_sync       TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     created         TIMESTAMP WITHOUT TIME ZONE NOT NULL,
@@ -223,6 +230,7 @@ CREATE TABLE location
     lon             DOUBLE PRECISION NOT NULL,
 
     size            INT              NOT NULL,
+    public_address  BOOLEAN          NOT NULL,
 
     created         TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     updated         TIMESTAMP WITHOUT TIME ZONE
@@ -258,6 +266,8 @@ CREATE TABLE participant
     waiting_list    BOOLEAN      NOT NULL,
     privacy_confirmed TIMESTAMP WITHOUT TIME ZONE,
     cancel_token    VARCHAR(255) NOT NULL UNIQUE,
+    trust           VARCHAR(255) NOT NULL,
+    review_token    VARCHAR(255) NOT NULL UNIQUE,
 
     created         TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     updated         TIMESTAMP WITHOUT TIME ZONE

@@ -11,4 +11,5 @@ class ParticipantChangeRequest(
     val rank: Int,
     val waitingList: Boolean,
     val privacyConfirmed: LocalDateTime? = null,
+    val trust: ParticipantTrust = ParticipantTrust.OPEN,
 ) : BusinessObjectChangeRequest

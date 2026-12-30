@@ -5,6 +5,7 @@ import de.sambalmueslie.openevent.common.BaseStorageService
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantChangeRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantDetails
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.error.InvalidRequestException
@@ -73,6 +74,10 @@ class ParticipantStorageService(
 
     override fun getDetails(registration: Registration): List<ParticipantDetails> {
         return repository.findByRegistrationId(registration.id).let { detailsConverter.convert(it) }
+    }
+
+    override fun setTrust(id: Long, value: ParticipantTrust): Participant? {
+        return patchData(id) { it.changeTrust(value, timeProvider.now()) }
     }
 
 

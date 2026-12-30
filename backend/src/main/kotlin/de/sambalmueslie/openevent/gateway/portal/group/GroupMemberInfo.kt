@@ -21,4 +21,6 @@ data class GroupMemberInfo(
     val responsibilities: List<Responsibility>,
     val canChangeRole: Boolean,
     val canChangeResponsibilities: Boolean,
+    val canRemove: Boolean,
+    val withoutLogin: Boolean,
 )

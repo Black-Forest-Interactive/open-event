@@ -1,0 +1,71 @@
+<form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-3">
+    @if (item()?.song; as song) {
+        <strong class="font-medium text-on-surface break-words">{{ song.title }}</strong>
+    } @else {
+        <div [attr.aria-label]="'program.section' | translate" class="flex flex-wrap gap-1.5" role="group">
+            <button (click)="setPreparation(false)" [attr.aria-pressed]="!preparation()" class="choice-chip" type="button">{{ 'program.program' | translate }}</button>
+            <button (click)="setPreparation(true)" [attr.aria-pressed]="preparation()" class="choice-chip" type="button">{{ 'program.preparation' | translate }}</button>
+        </div>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'program.name' | translate }}</mat-label>
+            <input formControlName="title" matInput maxlength="255" required>
+            <mat-error>{{ 'program.nameError' | translate }}</mat-error>
+        </mat-form-field>
+    }
+    <div class="grid grid-cols-2 items-start gap-2">
+        @if (item()?.song; as song) {
+            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                <mat-label>{{ 'song.key' | translate }}</mat-label>
+                <input formControlName="key" matInput maxlength="255">
+                @if (song.key) {
+                    <mat-hint>{{ 'program.original' | translate: { key: song.key } }}</mat-hint>
+                }
+            </mat-form-field>
+        }
+        @if (preparation()) {
+            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                <mat-label>{{ 'program.start' | translate }}</mat-label>
+                <input formControlName="start" matInput required type="time">
+                <mat-error>{{ 'program.startError' | translate }}</mat-error>
+            </mat-form-field>
+        } @else {
+            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                <mat-label>{{ 'program.minutesLabel' | translate }}</mat-label>
+                <input formControlName="minutes" inputmode="numeric" matInput max="600" min="0" type="number">
+                <mat-error>{{ 'program.minutesError' | translate }}</mat-error>
+            </mat-form-field>
+        }
+    </div>
+    <div class="grid sm:grid-cols-2 items-start gap-2">
+        @if (people().length > 0) {
+            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                <mat-label>{{ 'program.person' | translate }}</mat-label>
+                <mat-select formControlName="personId">
+                    <mat-option [value]="null">{{ 'program.noPerson' | translate }}</mat-option>
+                    @for (person of people(); track person.id) {
+                        <mat-option [value]="person.id">{{ person.task }}{{ person.name ? ' · ' + person.name : '' }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+        }
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ (people().length > 0 ? 'program.otherWho' : 'program.who') | translate }}</mat-label>
+            <input formControlName="who" matInput maxlength="255">
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'program.note' | translate }}</mat-label>
+            <input formControlName="note" matInput maxlength="255">
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'program.technique' | translate }}</mat-label>
+            <input formControlName="technique" matInput maxlength="255">
+        </mat-form-field>
+    </div>
+    <div class="flex flex-wrap justify-end gap-2">
+        @if (item()) {
+            <button (click)="removed.emit()" [disabled]="saving()" class="btn-danger mr-auto -ml-3" matButton="text" type="button">{{ 'program.remove' | translate }}</button>
+        }
+        <button (click)="canceled.emit()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+        <button [disabled]="saving()" matButton="filled" type="submit">{{ (item() ? 'action.save' : 'program.insert') | translate }}</button>
+    </div>
+</form>

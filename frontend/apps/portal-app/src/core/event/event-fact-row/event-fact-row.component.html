@@ -17,8 +17,12 @@
         <div class="flex gap-2.5 min-w-0">
             <mat-icon class="shrink-0 text-on-surface-variant">location_on</mat-icon>
             <div class="min-w-0">
-                <div class="font-medium">{{ location()!.street }} {{ location()!.streetNumber }}</div>
-                <div class="text-[13px] text-on-surface-variant">{{ location()!.zip }} {{ location()!.city }}</div>
+                @if (location()!.addressHidden) {
+                    <div class="font-medium">{{ location()!.zip }} {{ location()!.city }}</div>
+                } @else {
+                    <div class="font-medium">{{ location()!.street }} {{ location()!.streetNumber }}</div>
+                    <div class="text-[13px] text-on-surface-variant">{{ location()!.zip }} {{ location()!.city }}</div>
+                }
             </div>
         </div>
     }

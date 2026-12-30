@@ -10,6 +10,9 @@ import {
   KidsDayPlanRequest,
   KidsGroupChangeRequest,
   KidsGroupInfo,
+  KidsMusicInfo,
+  KidsMusicSettings,
+  KidsMusicSiteInfo,
   KidsPollAnswerInfo,
   KidsPollInfo,
   KidsPollRequest,
@@ -125,5 +128,25 @@ export class KidsService extends BaseService {
 
   removeReference(id: number, dayId: number, referenceId: number): Observable<Reference> {
     return this.delete(`${id}/day/${dayId}/reference/${referenceId}`)
+  }
+
+  getMusicSites(): Observable<KidsMusicSiteInfo[]> {
+    return this.get('music')
+  }
+
+  getMusic(siteId: number): Observable<KidsMusicInfo> {
+    return this.get(`music/${siteId}`)
+  }
+
+  updateMusicSettings(siteId: number, request: KidsMusicSettings): Observable<KidsMusicInfo> {
+    return this.put(`music/${siteId}/settings`, request)
+  }
+
+  setMusicSongs(siteId: number, date: string, songIds: number[]): Observable<KidsMusicInfo> {
+    return this.put(`music/${siteId}/day/${date}`, songIds)
+  }
+
+  sendMusicMail(siteId: number, date: string): Observable<{ amount: number }> {
+    return this.post(`music/${siteId}/day/${date}/mail`, {})
   }
 }

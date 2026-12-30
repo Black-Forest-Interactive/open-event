@@ -47,6 +47,14 @@ class GroupAccessService(
         return memberStorage.getByAccount(account).any { it.status != MemberStatus.INACTIVE && groupStorage.getSites().containsKey(it.groupId) }
     }
 
+    fun getInvolved(account: Account, readAll: Boolean): List<Group> {
+        val managedSiteIds = getVisibility(account, readAll).managedSiteIds
+        val memberIds = memberStorage.getByAccount(account).filter { it.status == MemberStatus.ACTIVE }.map { it.groupId }.toSet()
+        val managedIds = groupStorage.getSites().filterValues { it.siteId in managedSiteIds }.keys
+        return groupStorage.getByIds(memberIds + managedIds)
+            .filter { it.status == GroupStatus.ACTIVE && (it.id in memberIds || canInvite(account, it)) && isReachable(account, it, readAll) }
+    }
+
     fun getByStatus(account: Account, readAll: Boolean, status: GroupStatus, pageable: Pageable): Page<Group> {
         val visibility = getVisibility(account, readAll)
         val members = memberStorage.getByAccount(account).associateBy { it.groupId }
@@ -79,6 +87,10 @@ class GroupAccessService(
 
     fun canInvite(account: Account, group: Group): Boolean {
         return isModerator(memberStorage.findByAccount(group, account)) || canManageMembers(account, group)
+    }
+
+    fun canAddMembers(account: Account, group: Group): Boolean {
+        return moduleService.isEnabled(SiteModule.KEY) && group.status == GroupStatus.ACTIVE && groupStorage.getSite(group) != null && canInvite(account, group)
     }
 
     fun canMail(account: Account, group: Group): Boolean {

@@ -409,6 +409,7 @@ class GroupAppointmentTest : TimeBasedTest() {
         every { mailSender.send(capture(mails), capture(recipients), any(), any()) } returns Unit
         action()
         return mails.zip(recipients).map { (mail, to) -> Triple(mail.subject, mail.plainText!!, to.map { it.address.substringBefore("-") }.toSet()) }
+            .groupBy { it.first }.map { (subject, sent) -> Triple(subject, sent.first().second, sent.flatMap { it.third }.toSet()) }
     }
 
     private fun keys(action: () -> Unit) = mails(action).map { it.first to it.third }
@@ -422,7 +423,7 @@ class GroupAppointmentTest : TimeBasedTest() {
         setupTemplates()
         var id = 0L
         val invited = mails { id = appointmentGuard.create(leader, group.id, all(roomId = room.id))!!.id }.single()
-        assertEquals(Pair("invited", setOf("user", "guest")), Pair(invited.first, invited.third))
+        assertEquals(Pair("invited", setOf("user", "guest", "leader")), Pair(invited.first, invited.third))
         assertTrue(invited.second.startsWith("Saal, 1.04, Untergeschoss|"))
 
         val next = roomService.create(actor, site, RoomChangeRequest("Foyer", "", 1, 20, RoomType.KIDS, RoomStatus.ACTIVE, false))

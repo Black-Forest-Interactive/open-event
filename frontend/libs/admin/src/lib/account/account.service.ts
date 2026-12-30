@@ -7,6 +7,7 @@ import {
   AccountSearchRequest,
   AccountSearchResponse,
   AccountSetupRequest,
+  AccountStatus,
   AccountValidationResult,
   Address,
   AddressChangeRequest,
@@ -16,7 +17,8 @@ import {
   Profile
 } from '@open-event/core'
 import { Observable } from 'rxjs'
-import { BaseService, Page } from '@open-event/shared'
+import { BaseService, Page, PatchRequest } from '@open-event/shared'
+import { AccountDisableRequest, AccountReviewInfo } from './account-review.api'
 
 @Injectable({
   providedIn: 'root'
@@ -69,6 +71,27 @@ export class AccountService extends BaseService {
   search(request: AccountSearchRequest, page: number, size: number): Observable<AccountSearchResponse> {
     const params = new HttpParams().set('page', page).set('size', size)
     return this.post('search', request, params)
+  }
+
+  getByStatus(status: AccountStatus, page: number, size: number): Observable<Page<AccountReviewInfo>> {
+    const params = new HttpParams().set('status', status).set('page', page).set('size', size)
+    return this.get('review', params)
+  }
+
+  getReview(id: number): Observable<AccountReviewInfo> {
+    return this.get(`${id}/review`)
+  }
+
+  confirmAccounts(ids: number[]): Observable<number> {
+    return this.put('confirmed', new PatchRequest(ids))
+  }
+
+  disableAccount(id: number, request: AccountDisableRequest): Observable<AccountReviewInfo> {
+    return this.put(`${id}/disabled`, request)
+  }
+
+  enableAccount(id: number): Observable<AccountReviewInfo> {
+    return this.delete(`${id}/disabled`)
   }
 
   createAccount(request: AccountChangeRequest): Observable<Account> {

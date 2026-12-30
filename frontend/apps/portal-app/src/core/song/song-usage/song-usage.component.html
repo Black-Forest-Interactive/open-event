@@ -1,0 +1,29 @@
+@if (bars().length > 0) {
+    <ol class="flex flex-col gap-2">
+        @for (song of visibleBars(); track song.id) {
+            <li class="grid items-center gap-x-3 grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)_auto]">
+                <span class="break-words text-on-surface">{{ song.title }}</span>
+                <span aria-hidden="true" class="max-sm:order-3 max-sm:col-span-2 h-2 rounded-full overflow-hidden bg-surface-container">
+                    <span [style.width.%]="song.share" class="block h-full rounded-full bg-on-surface"></span>
+                </span>
+                <strong class="font-medium text-on-surface">{{ 'song.usage.times' | translate: { count: song.count } }}</strong>
+            </li>
+        }
+    </ol>
+    @if (visibleBars().length < bars().length) {
+        <button (click)="expanded.set(true)" class="mt-2 -ml-3" matButton="text" type="button">{{ 'song.usage.all' | translate: { count: bars().length } }}</button>
+    }
+} @else {
+    <p>{{ 'song.usage.empty' | translate }}</p>
+}
+@if (forgotten().length > 0) {
+    <h3 class="mt-4 mb-1 text-[13px] font-medium text-on-surface">{{ 'song.usage.forgotten' | translate }}</h3>
+    <ul class="flex flex-col gap-1">
+        @for (song of forgotten(); track song.id) {
+            <li class="flex justify-between gap-3">
+                <span class="min-w-0 break-words">{{ song.title }}</span>
+                <span class="flex-none text-[13px]">{{ song.lastSung | date: 'd. MMM y' }}</span>
+            </li>
+        }
+    </ul>
+}

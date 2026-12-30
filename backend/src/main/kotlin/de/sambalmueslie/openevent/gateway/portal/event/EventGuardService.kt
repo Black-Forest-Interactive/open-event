@@ -8,6 +8,7 @@ import de.sambalmueslie.openevent.core.module.event.EventCrudService
 import de.sambalmueslie.openevent.core.module.event.api.*
 import de.sambalmueslie.openevent.core.module.event.contact.EventContact
 import de.sambalmueslie.openevent.core.module.event.export.ExportService
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.module.event.search.EventSearchOperator
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchRequest
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchResponse
@@ -43,7 +44,7 @@ class EventGuardService(
     fun search(auth: Authentication, request: EventSearchRequest, pageable: Pageable): EventSearchResponse {
         return auth.checkPermission(PERMISSION_READ) {
             val account = accountService.find(auth)
-            searchOperator.search(account, request.copy(restrictToVisible = true), pageable).redactOwnerFor(account)
+            searchOperator.search(account, request.copy(restrictToVisible = true), pageable).redactFor(account)
         }
     }
 
@@ -205,7 +206,7 @@ class EventGuardService(
         auth.checkPermission(PERMISSION_READ) {
             val event = service.get(id) ?: return@checkPermission null
             val account = accountService.find(auth)
-            val canAccess = event.owner.id == account.id || service.getInfo(event, account).registration?.participants?.any { it.author.id == account.id } ?: false
+            val canAccess = event.owner.id == account.id || service.getInfo(event, account).registration?.participants?.any { it.author.id == account.id && it.trust != ParticipantTrust.OPEN } ?: false
             if (!canAccess) return@checkPermission null
             service.getContact(event.id) ?: EventContact(event.id, "", "")
         }

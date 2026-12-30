@@ -43,6 +43,7 @@ class EventFieldMappingProvider : FieldMappingProvider {
             number<Double>(EventSearchEntryData::lat)
             number<Double>(EventSearchEntryData::lon)
 
+            bool(EventSearchEntryData::publicAddress)
             bool(EventSearchEntryData::hasSpaceLeft)
             number<Int>(EventSearchEntryData::maxGuestAmount)
             number<Int>(EventSearchEntryData::amountAccepted)

@@ -9,6 +9,7 @@ export interface Location {
   lat: number
   lon: number
   size: number
+  addressHidden?: boolean
 }
 
 export class LocationChangeRequest {

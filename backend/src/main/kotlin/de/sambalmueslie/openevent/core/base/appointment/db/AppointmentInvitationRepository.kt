@@ -10,6 +10,7 @@ import java.time.LocalDateTime
 interface AppointmentInvitationRepository : GenericRepository<AppointmentInvitationData, Long> {
     fun findByAppointmentIdIn(appointmentIds: Set<Long>): List<AppointmentInvitationData>
     fun findByAppointmentIdAndAccountId(appointmentId: Long, accountId: Long): AppointmentInvitationData?
+    fun findByToken(token: String): AppointmentInvitationData?
 
     fun saveAll(data: List<AppointmentInvitationData>): List<AppointmentInvitationData>
     fun deleteByAppointmentIdAndAccountIdIn(appointmentId: Long, accountIds: Set<Long>)

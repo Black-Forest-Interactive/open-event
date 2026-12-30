@@ -26,6 +26,15 @@
                             </ng-template>
                             <admin-account-details-address [data]="account()!!"></admin-account-details-address>
                         </mat-tab>
+                        <mat-tab>
+                            <ng-template mat-tab-label>
+                                <mat-icon>key</mat-icon>
+                                {{ 'account.details.idp' | translate }}
+                            </ng-template>
+                            <ng-template matTabContent>
+                                <admin-account-details-idp [data]="account()!!"></admin-account-details-idp>
+                            </ng-template>
+                        </mat-tab>
                     </mat-tab-group>
                 </div>
             </div>

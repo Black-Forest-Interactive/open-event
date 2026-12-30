@@ -1,9 +1,11 @@
 package de.sambalmueslie.openevent.gateway.portal.registration
 
+import de.sambalmueslie.openevent.common.PatchRequest
 import de.sambalmueslie.openevent.core.module.event.EventModule
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantAddRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantCancelRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateResponse
 import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationDetails
@@ -39,6 +41,9 @@ class RegistrationController(private val service: RegistrationGuardService) {
     @Put("/{id}/participant/{participantId}")
     fun moderationChangeParticipant(auth: Authentication, id: Long, participantId: Long, @Body request: ParticipateRequest): ParticipateResponse? =
         service.moderationChangeParticipant(auth, id, participantId, request)
+
+    @Put("/{id}/participant/{participantId}/trust")
+    fun setTrust(auth: Authentication, id: Long, participantId: Long, @Body request: PatchRequest<ParticipantTrust>): Participant? = service.setTrust(auth, id, participantId, request.value)
 
     @Delete("/{id}/participant/{participantId}")
     fun moderationRemoveParticipant(auth: Authentication, id: Long, participantId: Long): ParticipateResponse? = service.moderationRemoveParticipant(auth, id, participantId)

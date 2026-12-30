@@ -8,6 +8,7 @@ import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.event.contact.EventContact
 import de.sambalmueslie.openevent.core.module.event.location.api.Location
 import de.sambalmueslie.openevent.core.module.event.notification.EventReminderContent
+import de.sambalmueslie.openevent.core.module.event.notification.ParticipantReviewContent
 import de.sambalmueslie.openevent.core.module.event.notification.RegistrationEventContent
 import de.sambalmueslie.openevent.core.module.event.notification.TicketContent
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
@@ -19,17 +20,19 @@ import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.api.GroupType
 import de.sambalmueslie.openevent.core.module.group.appointment.notification.GroupAppointmentContent
 import de.sambalmueslie.openevent.core.module.group.booking.notification.RoomBookingContent
-import de.sambalmueslie.openevent.core.module.kids.notification.KidsAssignmentContent
-import de.sambalmueslie.openevent.core.module.kids.notification.KidsAssignmentContentEntry
-import de.sambalmueslie.openevent.core.module.kids.notification.KidsPollContent
+import de.sambalmueslie.openevent.core.module.group.notification.GroupMemberContent
 import de.sambalmueslie.openevent.core.module.site.api.Site
 import de.sambalmueslie.openevent.core.module.site.api.SiteStatus
 import de.sambalmueslie.openevent.core.module.site.room.api.Room
 import de.sambalmueslie.openevent.core.module.site.room.api.RoomStatus
 import de.sambalmueslie.openevent.core.module.site.room.api.RoomType
+import de.sambalmueslie.openevent.core.module.worship.kids.notification.KidsAssignmentContent
+import de.sambalmueslie.openevent.core.module.worship.kids.notification.KidsAssignmentContentEntry
+import de.sambalmueslie.openevent.core.module.worship.kids.notification.KidsPollContent
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import de.sambalmueslie.openevent.core.platform.notification.api.NotificationTemplate
+import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -63,6 +66,14 @@ class MailTemplateRenderTest {
     private fun renderHtml(html: String, content: Any): String {
         val template = NotificationTemplate(1, "subject", "de", html, false)
         return renderer.render(NotificationEvent("test", mockk<Account>(relaxed = true), content), template).htmlText!!
+    }
+
+    @Test
+    fun memberAddedMailNamesGroupAndSender() {
+        val group = mockk<Group> { every { title } returns "Hausmeister <b>" }
+        val html = render("group.member.added.html", GroupMemberContent(group, "Mona Muster", "", "https://test/portal"))
+        listOf("Mona Muster hat dich", "Hausmeister &lt;b&gt;", "https://test/portal").forEach { assertTrue(html.contains(it), it) }
+        assertFalse(html.contains("$"))
     }
 
     @Test
@@ -107,6 +118,26 @@ class MailTemplateRenderTest {
     }
 
     @Test
+    fun hiddenAddressIsExplained() {
+        val hidden = location.hideAddress()
+        val mails = listOf(
+            render("registration.participant.accepted.html", RegistrationEventContent(event, registration, participant, hidden)),
+            render("registration.participant.tickets.html", TicketContent(event, participant, hidden, 2, "", "")),
+            render("event.reminder.html", EventReminderContent(event, registration, participant, hidden, null)),
+        )
+        mails.forEach { assertTrue(it.contains(">12345 Musterstadt<br>Die genaue Adresse") && !it.contains("Hauptstraße") && !it.contains("#end")) }
+        assertFalse(render("registration.participant.accepted.html", RegistrationEventContent(event, registration, participant, location)).contains("Die genaue Adresse"))
+    }
+
+    @Test
+    fun reviewMailContainsAllAnswers() {
+        val html = render("registration.participant.review.html", ParticipantReviewContent(event, participant, "https://test/participant/abc"))
+        assertEquals(listOf("KNOWN", "ACCEPTED", "REJECTED"), Regex("href=\"https://test/participant/abc\\?answer=(\\w+)\"").findAll(html).map { it.groupValues[1] }.toList())
+        assertTrue(html.contains("Sommerfest") && html.contains("Kennst du sie?"))
+        listOf("\$content", "\${", "#if", "#end", "Nachricht:").forEach { assertFalse(html.contains(it), it) }
+    }
+
+    @Test
     fun roomBookingMailsContainDatesAndLink() {
         val room = Room(1, 1, "Saal", "", 0, 200, RoomType.OTHER, RoomStatus.ACTIVE, true)
         val site = Site(1, "Gemeindehaus", "", SiteStatus.ACTIVE, "", 1)
@@ -128,10 +159,21 @@ class MailTemplateRenderTest {
         val appointment = Appointment(1, 2, "Trockenbau <b>", "Handschuhe", now, now.plusHours(3), "", 6, null, false, true, AppointmentReminder.DAY_1, AppointmentStatus.ACTIVE)
         val group = Group(1, GroupType.TEAM, "Bauhelfer", "", "", GroupStatus.ACTIVE, 1)
         val content = GroupAppointmentContent(appointment, group, "Paula Participant", "Dienstag", "Saal, Untergeschoss", "Montag", "https://test/team/details/1")
-        listOf("invited", "moved", "canceled", "asked", "reminder").forEach { key ->
+        listOf("invited", "moved", "asked", "reminder", "assigned").forEach { key ->
+            assertTrue(render("group.appointment.$key.html", content.copy(tasks = "Bass, Gesang")).contains("<strong>Bass, Gesang</strong>"), key)
+            assertTrue(render("group.appointment.$key.html", content.copy(appointment = appointment.copy(message = "Fegen <b>\nLackieren"))).contains("Fegen &lt;b&gt;<br>Lackieren"), key)
+        }
+        fun answers(value: GroupAppointmentContent, key: String) =
+            Regex("href=\"https://test/team/details/1\\?answer=(\\w+)\"").findAll(render("group.appointment.$key.html", value)).map { it.groupValues[1] }.toList()
+        listOf("invited", "moved", "asked").forEach { key ->
+            assertEquals(listOf("YES", "NO"), answers(content.copy(answerable = true), key), key)
+            assertEquals(listOf("YES", "MAYBE", "NO"), answers(content.copy(answerable = true, appointment = appointment.copy(maybeAllowed = true)), key), key)
+            assertEquals(emptyList<String>(), answers(content, key), key)
+        }
+        listOf("invited", "moved", "canceled", "asked", "reminder", "assigned").forEach { key ->
             val html = render("group.appointment.$key.html", content)
             listOf("href=\"https://test/team/details/1\"", "Trockenbau &lt;b&gt;", "Bauhelfer", "Dienstag", "Saal, Untergeschoss").forEach { assertTrue(html.contains(it), "$key $it") }
-            assertEquals(key in setOf("invited", "moved", "asked"), html.contains("Montag"), key)
+            assertEquals(key in setOf("invited", "moved", "asked", "assigned"), html.contains("Montag"), key)
             val plain = render("group.appointment.$key.html", content.copy(place = "", respondUntil = "", link = ""))
             assertFalse(plain.contains("Bitte antworte bis"), key)
             listOf(html, plain).forEach { assertFalse(it.contains("\$content") || it.contains("\${") || it.contains("#if") || it.contains("#end") || it.contains("#{else}"), key) }

@@ -38,6 +38,7 @@ export interface GroupInfo {
   canLeave: boolean
   canWriteAnnouncements: boolean
   canMailMembers: boolean
+  canAddMembers: boolean
   canChangeReferences: boolean
   canChangeChannels: boolean
   canManageMembers: boolean
@@ -96,6 +97,14 @@ export interface GroupMemberInfo {
   responsibilities: Responsibility[]
   canChangeRole: boolean
   canChangeResponsibilities: boolean
+  canRemove: boolean
+  withoutLogin: boolean
+}
+
+export interface MemberAddRequest {
+  firstName: string
+  lastName: string
+  email: string
 }
 
 export type GroupMailTarget = 'ALL' | 'LEADERS' | 'INVITED' | 'ACCEPTED' | 'OPEN'

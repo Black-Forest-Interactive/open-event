@@ -9,6 +9,8 @@ interface GroupAppointmentRelationRepository : GenericRepository<GroupAppointmen
     fun findByAppointmentId(appointmentId: Long): GroupAppointmentRelation?
     fun findByGroupId(groupId: Long): List<GroupAppointmentRelation>
 
+    fun findByServiceId(serviceId: Long): List<GroupAppointmentRelation>
+    fun findByGroupIdInAndServiceIdIsNotNull(groupIds: Set<Long>): List<GroupAppointmentRelation>
     fun save(relation: GroupAppointmentRelation): GroupAppointmentRelation
     fun update(relation: GroupAppointmentRelation): GroupAppointmentRelation
     fun deleteByGroupId(groupId: Long)

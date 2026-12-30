@@ -1,8 +1,10 @@
 package de.sambalmueslie.openevent.gateway.backoffice.account
 
+import de.sambalmueslie.openevent.common.PatchRequest
 import de.sambalmueslie.openevent.core.base.address.api.AddressChangeRequest
 import de.sambalmueslie.openevent.core.module.event.api.EventChangeRequest
 import de.sambalmueslie.openevent.core.platform.account.api.*
+import de.sambalmueslie.openevent.core.platform.account.api.AccountStatus
 import de.sambalmueslie.openevent.core.platform.search.api.AccountSearchRequest
 import de.sambalmueslie.openevent.core.platform.search.api.AccountSearchResponse
 import io.micronaut.data.model.Page
@@ -41,6 +43,21 @@ class AccountController(private val service: AccountGuardService) {
 
     @Post("/{id}/event")
     fun createEvent(auth: Authentication, id: Long, @Body request: EventChangeRequest) = service.createEvent(auth, id, request)
+
+    @Get("/review")
+    fun getByStatus(auth: Authentication, @QueryValue status: AccountStatus, pageable: Pageable) = service.getByStatus(auth, status, pageable)
+
+    @Get("/{id}/review")
+    fun getReview(auth: Authentication, id: Long) = service.getReview(auth, id)
+
+    @Put("/confirmed")
+    fun confirm(auth: Authentication, @Body request: PatchRequest<Set<Long>>) = service.confirm(auth, request.value)
+
+    @Put("/{id}/disabled")
+    fun disable(auth: Authentication, id: Long, @Body request: AccountDisableRequest) = service.disable(auth, id, request)
+
+    @Delete("/{id}/disabled")
+    fun enable(auth: Authentication, id: Long) = service.enable(auth, id)
 
     @Post("/search")
     fun search(auth: Authentication, @Body request: AccountSearchRequest, pageable: Pageable): AccountSearchResponse = service.search(auth, request, pageable)

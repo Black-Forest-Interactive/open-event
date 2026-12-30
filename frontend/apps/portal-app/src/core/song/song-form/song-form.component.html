@@ -1,0 +1,74 @@
+<h2>{{ (song() ? 'song.edit' : 'song.create') | translate }}</h2>
+<form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-3">
+    @if (!song() && sites().length > 1) {
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'song.site' | translate }}</mat-label>
+            <mat-select formControlName="siteId">
+                @for (site of sites(); track site.id) {
+                    <mat-option [value]="site.id">{{ site.name }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+    }
+    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+        <mat-label>{{ 'song.name' | translate }}</mat-label>
+        <input formControlName="title" matInput maxlength="255" required>
+        <mat-error>{{ 'song.error.title' | translate }}</mat-error>
+    </mat-form-field>
+    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+        <mat-label>{{ 'song.author' | translate }}</mat-label>
+        <input formControlName="author" matInput maxlength="255" required>
+        <mat-error>{{ 'song.error.author' | translate }}</mat-error>
+    </mat-form-field>
+    <p class="text-[13px]">{{ 'song.optional' | translate }}</p>
+    <div class="grid grid-cols-2 gap-2">
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'song.key' | translate }}</mat-label>
+            <input formControlName="key" matInput maxlength="255">
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'song.meter' | translate }}</mat-label>
+            <input formControlName="meter" matInput maxlength="255" placeholder="4/4">
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'song.tempo' | translate }}</mat-label>
+            <input formControlName="tempo" inputmode="numeric" matInput max="400" min="1" placeholder="BPM" type="number">
+        </mat-form-field>
+        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+            <mat-label>{{ 'song.duration' | translate }}</mat-label>
+            <input formControlName="duration" inputmode="numeric" matInput max="99" min="1" type="number">
+        </mat-form-field>
+    </div>
+    @if (fg.controls.tempo.invalid && fg.controls.tempo.touched) {
+        <p class="text-xs text-error" role="alert">{{ 'song.error.tempo' | translate }}</p>
+    }
+    @if (fg.controls.duration.invalid && fg.controls.duration.touched) {
+        <p class="text-xs text-error" role="alert">{{ 'song.error.duration' | translate }}</p>
+    }
+    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+        <mat-label>{{ 'song.tags' | translate }}</mat-label>
+        <mat-chip-grid #grid [attr.aria-label]="'song.tags' | translate">
+            @for (name of tags(); track name) {
+                <mat-chip-row (removed)="removeTag(name)">
+                    {{ name }}
+                    <button [attr.aria-label]="'song.removeTag' | translate: { name: name }" matChipRemove type="button">
+                        <mat-icon>cancel</mat-icon>
+                    </button>
+                </mat-chip-row>
+            }
+        </mat-chip-grid>
+        <input (matChipInputTokenEnd)="enterTag($event)" [matChipInputFor]="grid" matChipInputAddOnBlur="true" maxlength="255">
+        <mat-hint>{{ 'song.tagHint' | translate }}</mat-hint>
+    </mat-form-field>
+    @if (otherTags().length > 0) {
+        <div [attr.aria-label]="'song.addTag' | translate" class="flex flex-wrap gap-1.5" role="group">
+            @for (name of otherTags(); track name) {
+                <button (click)="addTag(name)" class="choice-chip" type="button">+ {{ name }}</button>
+            }
+        </div>
+    }
+    <div class="flex justify-end gap-2">
+        <button (click)="canceled.emit()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+        <button [disabled]="saving()" matButton="filled" type="submit">{{ 'action.save' | translate }}</button>
+    </div>
+</form>

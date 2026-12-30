@@ -1,7 +1,18 @@
 {
   "app": {
     "title": "Willkommen bei open event",
-    "loading": "App lädt, bitte wraten"
+    "loading": "App lädt, bitte wraten",
+    "denied": {
+      "logout": "Abmelden und neu anmelden",
+      "EMAIL_NOT_VERIFIED": {
+        "title": "Bitte bestätige zuerst deine E-Mail-Adresse",
+        "text": "Klick auf den Link in der E-Mail, die du bei der Registrierung bekommen hast. Melde dich danach neu an."
+      },
+      "ACCOUNT_DISABLED": {
+        "title": "Dieses Konto ist gesperrt",
+        "text": "Bitte wende dich an das Büro, wenn du das für einen Fehler hältst."
+      }
+    }
   },
   "action": {
     "next": "Weiter",
@@ -476,14 +487,109 @@
       "name": "Name",
       "registered": "Registrierungsdatum",
       "login": "Letzter Login",
-      "linked": "IDP verbunden"
+      "linked": "IDP verbunden",
+      "status": "Status"
     },
     "details": {
       "events": "Veranstaltungen",
       "address": "Addressen",
       "title": "Allgemein",
       "profile": "Profil",
-      "preferences": "Einstellungen"
+      "preferences": "Einstellungen",
+      "idp": "Zugang"
+    },
+    "status": {
+      "NEW": "Neu",
+      "CONFIRMED": "Bestätigt",
+      "INACTIVE": "Inaktiv",
+      "DISABLED": "Gesperrt"
+    },
+    "review": {
+      "title": "Konten prüfen",
+      "filter": "Status",
+      "hint": {
+        "NEW": "Diese Konten haben sich angemeldet, aber noch niemand hat bestätigt, dass die Person bekannt ist. Konten ohne Login stehen hier nicht.",
+        "CONFIRMED": "Diese Personen sind bekannt.",
+        "INACTIVE": "Lange nicht angemeldet. Beim nächsten Login wird das Konto von selbst wieder aktiv.",
+        "DISABLED": "Gesperrte Konten können sich nicht anmelden und bekommen keine E-Mails."
+      },
+      "selectAll": "Alle auf dieser Seite",
+      "select": "{{name}} auswählen",
+      "confirm": "{{count}} bestätigen",
+      "confirmOne": "Bestätigen",
+      "disable": "Sperren",
+      "enable": "Entsperren",
+      "noEmail": "Keine E-Mail-Adresse",
+      "registered": "Angelegt am {{date}}",
+      "lastLogin": "zuletzt angemeldet am {{date}}",
+      "withoutLogin": "ohne Login",
+      "groups": "Gruppen: {{groups}}",
+      "confirmedBy": "Bestätigt von {{name}} am {{date}}",
+      "empty": "Keine Konten mit diesem Status.",
+      "message": {
+        "confirmed": "Bestätigt",
+        "disabled": "Konto gesperrt",
+        "enabled": "Konto entsperrt",
+        "failed": "Das hat nicht geklappt",
+        "loadFailed": "Die Konten konnten nicht geladen werden"
+      },
+      "knownBy": "Persönlich bekannt bei: {{names}}",
+      "visited": "Vor Ort gescannt: {{site}}, {{date}}"
+    },
+    "disabled": {
+      "reason": "Grund",
+      "reasonMissing": "Bitte wähle einen Grund",
+      "note": "Notiz",
+      "noteHint": "Nur im Backoffice sichtbar",
+      "by": "Gesperrt von {{name}} am {{date}}",
+      "reasons": {
+        "UNKNOWN_PERSON": "Person ist nicht bekannt",
+        "MISUSE": "Missbrauch",
+        "DUPLICATE": "Doppeltes Konto",
+        "LEFT": "Nicht mehr dabei",
+        "REQUESTED": "Auf eigenen Wunsch",
+        "OTHER": "Sonstiges"
+      }
+    },
+    "idp": {
+      "state": "Login",
+      "username": "Benutzername: {{name}}",
+      "enabled": "Der Login ist möglich",
+      "disabled": "Der Login ist in Keycloak gesperrt",
+      "verified": "E-Mail ist bestätigt",
+      "notVerified": "E-Mail ist noch nicht bestätigt",
+      "person": "Name und E-Mail",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "email": "E-Mail",
+      "emailHint": "Eine neue Adresse muss die Person erst bestätigen. Bis dahin kommt sie nicht ins Portal.",
+      "groups": "Gruppen",
+      "noGroups": "Keine Gruppen. Welche Gruppen hier stehen, wird in der Konfiguration festgelegt.",
+      "groupHint": "Neue Rechte gelten erst nach der nächsten Anmeldung.",
+      "own": "Deine eigenen Gruppen kannst du nicht ändern.",
+      "roles": "Rollen",
+      "loadFailed": "Keycloak ist gerade nicht erreichbar.",
+      "withoutLogin": "Diese Person hat noch keinen Login.",
+      "unavailable": "Für dieses Konto gibt es hier keine Daten aus Keycloak.",
+      "action": {
+        "verification": "Bestätigungsmail senden",
+        "password": "Mail für neues Passwort senden",
+        "logout": "Überall abmelden",
+        "sync": "Status abgleichen",
+        "save": "Speichern",
+        "saveGroups": "Gruppen speichern",
+        "retry": "Erneut versuchen"
+      },
+      "error": {
+        "name": "Bitte gib einen Namen ein",
+        "email": "Bitte gib eine gültige E-Mail-Adresse ein"
+      },
+      "message": {
+        "saved": "Gespeichert",
+        "mailSent": "E-Mail gesendet",
+        "loggedOut": "Überall abgemeldet",
+        "failed": "Das hat nicht geklappt"
+      }
     }
   },
   "backoffice": {
@@ -1080,20 +1186,23 @@
     "name": {
       "event": "Veranstaltungen",
       "group": "Hauskreise und Gruppen",
-      "site": "Sites"
+      "site": "Sites",
+      "worship": "Lobpreis, Kigo und Gottesdienst"
     },
     "description": {
       "event": "Veranstaltungen, Finder, Anmeldungen und Freigabe-Links",
       "group": "Hauskreise und Gruppen mit Mitgliedern, Gebieten, Eigenschaften und Zuständigkeiten",
-      "site": "Standorte mit Adresse und Berechtigungen"
+      "site": "Standorte mit Adresse und Berechtigungen",
+      "worship": "Kinder & Jugend, Lieder & Material und Gottesdienste mit Ablauf und Minutenprogramm"
     },
     "disable": {
       "title": "„{{ name }}“ ausschalten?",
       "confirm": "Ausschalten",
       "text": {
         "event": "Alle Seiten rund um Veranstaltungen sind im Portal sofort gesperrt. Auch bereits verschickte Freigabe-Links funktionieren nicht mehr. Erinnerungen, Newsletter und Mails zu Veranstaltungen werden nicht verschickt.",
-        "group": "Alle Seiten rund um Hauskreise, Gruppen und Räume sind im Portal sofort gesperrt. Mails und Benachrichtigungen dazu werden nicht verschickt.",
-        "site": "Räume sind im Portal sofort gesperrt. Gruppen einer Site sind dort nur noch für ihre Mitglieder sichtbar. Im Backoffice bleiben Sites erreichbar."
+        "group": "Alle Seiten rund um Hauskreise, Gruppen, Räume sowie Kinder & Jugend sind im Portal sofort gesperrt. Mails und Benachrichtigungen dazu werden nicht verschickt.",
+        "site": "Räume, Lieder und Gottesdienste sind im Portal sofort gesperrt. Gruppen einer Site sind dort nur noch für ihre Mitglieder sichtbar. Im Backoffice bleiben Sites erreichbar.",
+        "worship": "Kinder & Jugend, Lieder und Gottesdienste sind im Portal sofort gesperrt. Mails dazu, auch das Minutenprogramm, werden nicht verschickt. Die Gruppen und ihre Termine bleiben erreichbar."
       }
     },
     "message": {
@@ -1184,6 +1293,15 @@
       },
       "kids": {
         "title": "Kinder & Jugend"
+      },
+      "song": {
+        "title": "Lieder & Material"
+      },
+      "worship": {
+        "title": "Gottesdienste"
+      },
+      "lineup": {
+        "title": "Einsätze"
       }
     }
   },
@@ -1220,7 +1338,7 @@
       "deleted": "Site gelöscht",
       "deleteFailed": "Site konnte nicht gelöscht werden",
       "invalid": "Die Angaben wurden nicht angenommen. Bitte prüfe deine Eingaben.",
-      "inUse": "Die Site wird noch genutzt. Sie hat noch Gruppen oder Events mit vergebenen Plätzen."
+      "inUse": "Die Site wird noch genutzt. Sie hat noch Gruppen, Lieder, Gottesdienste oder Events mit vergebenen Plätzen."
     },
     "role": {
       "group": {
@@ -1236,6 +1354,14 @@
       },
       "ticket": {
         "scan": "Tickets am Einlass scannen"
+      },
+      "song": {
+        "read": "Lieder ansehen",
+        "manage": "Lieder verwalten"
+      },
+      "service": {
+        "read": "Gottesdienste ansehen",
+        "manage": "Gottesdienste planen"
       }
     },
     "permission": {
@@ -1475,6 +1601,28 @@
       "message": {
         "loadFailed": "Die Gruppen konnten nicht geladen werden.",
         "assignFailed": "Die Zuordnung konnte nicht geändert werden"
+      }
+    },
+    "visitCode": {
+      "title": "QR-Code vor Ort",
+      "hint": "Häng den Code am Standort aus. Scannt ihn jemand mit einem neuen Konto, siehst du das bei „Konten prüfen“. Bestätigt wird dadurch niemand.",
+      "created": "Erstellt am {{date}}",
+      "create": "Code erstellen",
+      "print": "Aushang herunterladen",
+      "renew": {
+        "title": "Neuen Code erstellen?",
+        "text": "Der alte Aushang funktioniert dann nicht mehr und muss ersetzt werden.",
+        "confirm": "Neuer Code"
+      },
+      "remove": {
+        "title": "Code ausschalten?",
+        "text": "Der Aushang funktioniert dann nicht mehr. Bisherige Hinweise bleiben erhalten.",
+        "confirm": "Ausschalten"
+      },
+      "message": {
+        "loadFailed": "Der Code konnte nicht geladen werden",
+        "createFailed": "Der Code konnte nicht erstellt werden. Ist die Adresse des Portals (url.portal) in den Einstellungen eingetragen?",
+        "failed": "Das hat nicht geklappt"
       }
     }
   },

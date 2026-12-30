@@ -2,6 +2,7 @@ package de.sambalmueslie.openevent.core.module.event.ticket
 
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
 import de.sambalmueslie.openevent.core.module.event.export.PdfRenderer
+import de.sambalmueslie.openevent.core.module.event.location.api.Location
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
 import de.sambalmueslie.openevent.core.module.event.ticket.api.Ticket
 import jakarta.inject.Singleton
@@ -21,7 +22,7 @@ class TicketPdfService(
         private val dateFormatter = DateTimeFormatter.ofPattern("EEEE, d. MMMM yyyy · HH:mm 'Uhr'", Locale.GERMAN)
     }
 
-    fun create(registration: Registration, tickets: List<Ticket>): ByteArray? {
+    fun create(registration: Registration, tickets: List<Ticket>, location: Location?): ByteArray? {
         if (tickets.isEmpty()) return null
         val event = eventService.get(registration.eventId) ?: return null
         val pages = tickets.mapIndexed { index, ticket ->
@@ -32,7 +33,7 @@ class TicketPdfService(
             "title" to event.title,
             "date" to dateFormatter.format(event.start),
             "admission" to settingsService.getAdmission(registration, event).orEmpty(),
-            "place" to eventService.getLocation(event.id)?.format().orEmpty(),
+            "place" to location?.format().orEmpty(),
             "tickets" to pages,
         )
         return PdfRenderer.render(PdfRenderer.createContent(TEMPLATE, properties))

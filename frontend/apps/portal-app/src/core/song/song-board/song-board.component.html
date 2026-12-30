@@ -1,0 +1,114 @@
+<header [class]="focused() ? 'max-lg:!hidden' : ''" class="page-head">
+    <div class="max-md:flex-1 max-md:min-w-0 md:shrink-0 md:mr-2">
+        <h1>{{ 'song.title' | translate }}</h1>
+        <p><b class="font-medium text-on-surface">{{ entries().length }}</b> {{ (entries().length === 1 ? 'song.result' : 'song.results') | translate }}</p>
+    </div>
+    <lib-board-search (searchChange)="query.set($event)" class="max-md:order-last max-md:basis-full md:flex-[1_1_220px] md:max-w-[420px]" placeholder="song.search"></lib-board-search>
+    @if (songs().length > 0) {
+        <a class="md:ml-auto max-md:!hidden" matButton="outlined" routerLink="statistic">
+            <mat-icon>bar_chart</mat-icon>
+            {{ 'song.usage.title' | translate }}
+        </a>
+        <a [attr.aria-label]="'song.usage.title' | translate" class="md:!hidden" matIconButton routerLink="statistic">
+            <mat-icon>bar_chart</mat-icon>
+        </a>
+    }
+    @if (managedSites().length > 0) {
+        <a [queryParams]="{ song: 'new' }" [class.md:ml-auto]="songs().length === 0" class="max-md:!hidden" matButton="filled" routerLink=".">
+            <mat-icon>add</mat-icon>
+            {{ 'song.create' | translate }}
+        </a>
+        <a [attr.aria-label]="'song.create' | translate" [queryParams]="{ song: 'new' }" class="md:!hidden !bg-[var(--ev-filled)] !text-white" matIconButton routerLink=".">
+            <mat-icon>add</mat-icon>
+        </a>
+    }
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content text-sm text-on-surface-variant">
+    @if (failed()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'song.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+        </div>
+    } @else {
+        @if (focused()) {
+            <button (click)="close()" class="lg:!hidden mb-2 -ml-2" matButton="text" type="button">
+                <mat-icon>arrow_back</mat-icon>
+                {{ 'song.back' | translate }}
+            </button>
+        }
+        <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-4 lg:items-start">
+            <section [class]="focused() ? 'max-lg:hidden' : ''">
+                @if (tags().length > 0) {
+                    <div [attr.aria-label]="'song.tags' | translate" class="flex flex-wrap gap-1.5 mb-3" role="group">
+                        <button (click)="tag.set(undefined)" [attr.aria-pressed]="!tag()" class="choice-chip" type="button">{{ 'song.all' | translate }}</button>
+                        @for (name of visibleTags(); track name) {
+                            <button (click)="tag.set(name)" [attr.aria-pressed]="tag() === name" class="choice-chip" type="button">{{ name }}</button>
+                        }
+                    </div>
+                }
+                @if (entries().length > 0) {
+                    <ul class="panel-list">
+                        @for (song of entries(); track song.id) {
+                            <li>
+                                <a [attr.aria-current]="!creating() && shown()?.id === song.id ? 'true' : null" [class]="!creating() && shown()?.id === song.id ? 'lg:bg-surface-container-low lg:shadow-[inset_4px_0_0_var(--ev-filled)]' : ''" [queryParams]="{ song: song.id }"
+                                   class="grid items-center gap-x-3 gap-y-1 px-4 py-2.5 grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_52px_minmax(0,130px)_84px_72px] hover:bg-surface-container-low" routerLink=".">
+                                    <span class="min-w-0 break-words">
+                                        <strong class="block text-[15px] font-medium text-on-surface">{{ song.title }}</strong>
+                                        <span class="block text-[13px]">{{ song.author }}{{ getSiteName(song) ? ' · ' + getSiteName(song) : '' }}</span>
+                                    </span>
+                                    <span class="font-medium text-on-surface">
+                                        @if (song.key) {
+                                            <span [attr.aria-label]="('song.key' | translate) + ' ' + song.key" class="inline-block max-w-24 md:max-w-full truncate align-bottom px-2 py-0.5 rounded-md bg-surface-container">{{ song.key }}</span>
+                                        }
+                                    </span>
+                                    <span class="flex flex-wrap gap-1 max-md:col-span-2 max-md:empty:hidden">
+                                        @for (name of song.tags; track name) {
+                                            <span class="max-w-full truncate px-2 py-0.5 rounded-full border border-outline-variant text-xs">{{ name }}</span>
+                                        }
+                                    </span>
+                                    <span class="text-[13px] max-md:col-span-2 max-md:empty:hidden">
+                                        @if (song.lastSung) {
+                                            <span class="text-xs md:block">{{ 'song.last' | translate }}</span>
+                                            {{ song.lastSung | date: 'd. MMM y' }}
+                                        }
+                                    </span>
+                                    <span class="flex items-center gap-1 text-[13px] whitespace-nowrap max-md:hidden">
+                                        @if (song.references.length > 0) {
+                                            <mat-icon style="font-size: 18px; width: 18px; height: 18px">link</mat-icon>
+                                            <span>{{ (song.references.length === 1 ? 'song.link' : 'song.linkCount') | translate: { count: song.references.length } }}</span>
+                                        }
+                                    </span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                } @else if (!loading()) {
+                    <div class="empty-state">
+                        <mat-icon>library_music</mat-icon>
+                        <h2>{{ (songs().length > 0 ? 'song.empty.search' : 'song.empty.title') | translate }}</h2>
+                        <p>{{ (songs().length > 0 ? 'song.empty.searchHint' : managedSites().length > 0 ? 'song.empty.create' : 'song.empty.text') | translate }}</p>
+                    </div>
+                }
+            </section>
+            <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                <div [class]="focused() ? '' : 'max-lg:hidden'" class="flex flex-col gap-3 lg:gap-4">
+                    @if (creating()) {
+                        <portal-song-form (canceled)="close()" (saved)="created($event)" [sites]="managedSites()" [suggestions]="tags()" class="panel block"></portal-song-form>
+                    } @else if (shown(); as song) {
+                        <portal-song-details (changed)="replace($event)" (linksChanged)="reload()" (removed)="removed($event)" [siteName]="getSiteName(song)" [song]="song" [suggestions]="tags()" class="flex flex-col gap-3 lg:gap-4"></portal-song-details>
+                    }
+                </div>
+                @for (folder of folders(); track folder.site.id) {
+                    <section [class]="focused() ? 'max-lg:hidden' : ''" class="panel max-lg:mt-3">
+                        @if (folders().length > 1) {
+                            <p class="text-[13px]">{{ folder.site.name }}</p>
+                        }
+                        <portal-group-references [canChange]="folder.site.canManage" [source]="folder.source" heading="song.folders"></portal-group-references>
+                    </section>
+                }
+            </div>
+        </div>
+    }
+</div>

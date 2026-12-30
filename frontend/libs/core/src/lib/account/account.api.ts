@@ -1,5 +1,7 @@
 import { Profile, ProfileChangeRequest } from '../profile'
 
+export type AccountStatus = 'NEW' | 'CONFIRMED' | 'INACTIVE' | 'DISABLED'
+
 export interface Account {
   id: number
   externalId: string | undefined
@@ -11,6 +13,7 @@ export interface Account {
 
   serviceAccount: boolean
   idpLinked: boolean
+  status: AccountStatus
 }
 
 export interface AccountInfo {

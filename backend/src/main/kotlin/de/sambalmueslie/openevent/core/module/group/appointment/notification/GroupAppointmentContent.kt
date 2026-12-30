@@ -11,4 +11,8 @@ data class GroupAppointmentContent(
     val place: String,
     val respondUntil: String,
     val link: String,
-)
+    val tasks: String = "",
+    val answerable: Boolean = false,
+) {
+    val lines: List<String> get() = appointment.message.lines()
+}

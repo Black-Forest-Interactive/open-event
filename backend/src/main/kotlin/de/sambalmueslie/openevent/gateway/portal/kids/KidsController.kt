@@ -3,12 +3,13 @@ package de.sambalmueslie.openevent.gateway.portal.kids
 import de.sambalmueslie.openevent.common.PatchRequest
 import de.sambalmueslie.openevent.core.base.reference.api.ReferenceChangeRequest
 import de.sambalmueslie.openevent.core.module.group.GroupModule
-import de.sambalmueslie.openevent.core.module.kids.api.KidsAssignmentChangeRequest
-import de.sambalmueslie.openevent.core.module.kids.api.KidsDayChangeRequest
-import de.sambalmueslie.openevent.core.module.kids.api.KidsDayPlanRequest
-import de.sambalmueslie.openevent.core.module.kids.api.KidsGroupChangeRequest
-import de.sambalmueslie.openevent.core.module.kids.api.KidsPollRequest
-import de.sambalmueslie.openevent.core.module.kids.api.KidsServiceChangeRequest
+import de.sambalmueslie.openevent.core.module.worship.WorshipModule
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsAssignmentChangeRequest
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsDayChangeRequest
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsDayPlanRequest
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsGroupChangeRequest
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsPollRequest
+import de.sambalmueslie.openevent.core.module.worship.kids.api.KidsServiceChangeRequest
 import de.sambalmueslie.openevent.gateway.RequiresModule
 import io.micronaut.http.annotation.*
 import io.micronaut.security.authentication.Authentication
@@ -17,7 +18,7 @@ import java.time.LocalDate
 
 @Controller("/api/portal/kids")
 @Tag(name = "APP Kids API")
-@RequiresModule(GroupModule.KEY)
+@RequiresModule(WorshipModule.KEY, GroupModule.KEY)
 class KidsController(private val service: KidsGuardService) {
     @Get()
     fun getGroups(auth: Authentication) = service.getGroups(auth)

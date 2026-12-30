@@ -11,10 +11,12 @@ import { MatSlideToggle } from '@angular/material/slide-toggle'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { map } from 'rxjs'
+import { Reference } from '@open-event/core'
 import { GroupMailAttachment, GroupMailOption, GroupMailTarget, GroupService } from '@open-event/portal'
 import { LoadingBarComponent, toPromise } from '@open-event/shared'
 import { GroupScope } from '../group-scope.util'
 import { checkMailFiles, MAIL_FILE_TYPES, MailFileError, MAX_MAIL_FILES, readAsBase64 } from './group-mail-file.util'
+import { hasLink, toggleLink } from './group-mail-link.util'
 
 const TARGET_ICONS: Record<GroupMailTarget, string> = { ALL: 'groups', LEADERS: 'shield_person', INVITED: 'event', ACCEPTED: 'check', OPEN: 'schedule' }
 
@@ -90,6 +92,16 @@ export class GroupMailComponent {
     if (!error) this.files.set(files)
   }
 
+  hasLink(reference: Reference): boolean {
+    return hasLink(this.fg.controls.message.value, reference)
+  }
+
+  toggleLink(reference: Reference) {
+    const control = this.fg.controls.message
+    control.setValue(toggleLink(control.value, reference))
+    control.markAsDirty()
+  }
+
   removeFile(file: File) {
     this.files.update((files) => files.filter((f) => f !== file))
     this.fileError.set(undefined)
@@ -118,7 +130,11 @@ export class GroupMailComponent {
   }
 
   private async load(groupId: number, signal: AbortSignal) {
-    const [info, options] = await Promise.all([toPromise(this.service.getGroup(groupId), signal), toPromise(this.service.getMailOptions(groupId, this.appointmentId), signal)])
-    return { info, options }
+    const [info, options, references] = await Promise.all([
+      toPromise(this.service.getGroup(groupId), signal),
+      toPromise(this.service.getMailOptions(groupId, this.appointmentId), signal),
+      toPromise(this.service.getReferences(groupId), signal).catch((): Reference[] => [])
+    ])
+    return { info, options, references }
   }
 }

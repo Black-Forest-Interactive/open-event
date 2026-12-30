@@ -37,3 +37,5 @@ export * from './lib/main-menu/main-nav-item'
 export * from './lib/page-not-found/page-not-found.component'
 
 export * from './lib/validator/validator'
+export * from './lib/account-denied/account-denied.component'
+export * from './lib/account-denied/account-denied.util'

@@ -12,6 +12,25 @@ CREATE TABLE site
     updated     TIMESTAMP WITHOUT TIME ZONE
 );
 
+CREATE TABLE site_visit_code
+(
+    site_id BIGINT       NOT NULL PRIMARY KEY REFERENCES site (id) ON DELETE CASCADE,
+    token   VARCHAR(255) NOT NULL UNIQUE,
+
+    created TIMESTAMP WITHOUT TIME ZONE NOT NULL
+);
+
+CREATE SEQUENCE site_visit_seq;
+CREATE TABLE site_visit
+(
+    id         BIGINT NOT NULL PRIMARY KEY DEFAULT nextval('site_visit_seq'::regclass),
+    site_id    BIGINT NOT NULL REFERENCES site (id) ON DELETE CASCADE,
+    account_id BIGINT NOT NULL REFERENCES account (id) ON DELETE CASCADE,
+    visited    TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    UNIQUE (site_id, account_id)
+);
+CREATE INDEX site_visit_account_id_idx ON site_visit (account_id);
+
 CREATE SEQUENCE permission_set_seq;
 CREATE TABLE permission_set
 (
@@ -239,18 +258,93 @@ CREATE TABLE appointment_invitation
     reminder       VARCHAR(255) NOT NULL,
     asked_again    TIMESTAMP WITHOUT TIME ZONE,
     reminded       TIMESTAMP WITHOUT TIME ZONE,
+    token          VARCHAR(255) NOT NULL UNIQUE,
     PRIMARY KEY (appointment_id, account_id)
 );
 CREATE INDEX appointment_invitation_account_id_idx ON appointment_invitation (account_id);
+
+CREATE SEQUENCE account_absence_seq;
+CREATE TABLE account_absence
+(
+    id         BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('account_absence_seq'::regclass),
+    account_id BIGINT       NOT NULL REFERENCES account (id) ON DELETE CASCADE,
+    start      DATE         NOT NULL,
+    finish     DATE         NOT NULL,
+    note       VARCHAR(255) NOT NULL
+);
+CREATE INDEX account_absence_account_id_idx ON account_absence (account_id);
+
+CREATE SEQUENCE worship_service_seq;
+CREATE TABLE worship_service
+(
+    id       BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('worship_service_seq'::regclass),
+    site_id  BIGINT       NOT NULL REFERENCES site (id),
+    title    VARCHAR(255) NOT NULL,
+    theme    VARCHAR(255) NOT NULL,
+    special  VARCHAR(255) NOT NULL,
+    offering VARCHAR(255) NOT NULL,
+    start    TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    status   VARCHAR(255) NOT NULL,
+    changed  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    sent     TIMESTAMP WITHOUT TIME ZONE,
+    created  TIMESTAMP WITHOUT TIME ZONE NOT NULL
+);
+CREATE INDEX worship_service_site_id_start_idx ON worship_service (site_id, start);
+
+CREATE SEQUENCE worship_service_person_seq;
+CREATE TABLE worship_service_person
+(
+    id         BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('worship_service_person_seq'::regclass),
+    service_id BIGINT       NOT NULL REFERENCES worship_service (id) ON DELETE CASCADE,
+    position   INTEGER      NOT NULL,
+    task       VARCHAR(255) NOT NULL,
+    account_id BIGINT REFERENCES account (id) ON DELETE SET NULL,
+    name       VARCHAR(255) NOT NULL
+);
+CREATE INDEX worship_service_person_service_id_idx ON worship_service_person (service_id);
+
+CREATE TABLE worship_service_settings
+(
+    site_id   BIGINT NOT NULL PRIMARY KEY REFERENCES site (id) ON DELETE CASCADE,
+    send_days INTEGER,
+    send_time TIME WITHOUT TIME ZONE NOT NULL
+);
+
+CREATE TABLE worship_service_recipient
+(
+    site_id BIGINT       NOT NULL REFERENCES site (id) ON DELETE CASCADE,
+    email   VARCHAR(255) NOT NULL,
+    name    VARCHAR(255) NOT NULL,
+    PRIMARY KEY (site_id, email)
+);
 
 CREATE TABLE group_appointment
 (
     appointment_id  BIGINT  NOT NULL PRIMARY KEY REFERENCES appointment (id) ON DELETE CASCADE,
     group_id        BIGINT  NOT NULL REFERENCES groups (id) ON DELETE CASCADE,
+    type            VARCHAR(255) NOT NULL,
     all_members     BOOLEAN NOT NULL,
-    room_booking_id BIGINT REFERENCES room_booking (id) ON DELETE SET NULL
+    room_booking_id BIGINT REFERENCES room_booking (id) ON DELETE SET NULL,
+    service_id      BIGINT REFERENCES worship_service (id) ON DELETE SET NULL
 );
 CREATE INDEX group_appointment_group_id_idx ON group_appointment (group_id);
+
+CREATE TABLE group_task
+(
+    group_id          BIGINT  NOT NULL REFERENCES groups (id) ON DELETE CASCADE,
+    responsibility_id BIGINT  NOT NULL REFERENCES responsibility (id) ON DELETE CASCADE,
+    needed            INTEGER NOT NULL,
+    position          INTEGER NOT NULL,
+    PRIMARY KEY (group_id, responsibility_id)
+);
+
+CREATE TABLE group_assignment
+(
+    appointment_id    BIGINT NOT NULL REFERENCES group_appointment (appointment_id) ON DELETE CASCADE,
+    account_id        BIGINT NOT NULL REFERENCES account (id) ON DELETE CASCADE,
+    responsibility_id BIGINT NOT NULL REFERENCES responsibility (id) ON DELETE CASCADE,
+    PRIMARY KEY (appointment_id, account_id, responsibility_id)
+);
 
 CREATE TABLE kids_group
 (
@@ -258,14 +352,6 @@ CREATE TABLE kids_group
     min_age  INTEGER NOT NULL,
     max_age  INTEGER NOT NULL,
     room_id  BIGINT REFERENCES room (id) ON DELETE SET NULL
-);
-
-CREATE TABLE kids_group_task
-(
-    group_id          BIGINT  NOT NULL REFERENCES kids_group (group_id) ON DELETE CASCADE,
-    responsibility_id BIGINT  NOT NULL REFERENCES responsibility (id) ON DELETE CASCADE,
-    position          INTEGER NOT NULL,
-    PRIMARY KEY (group_id, responsibility_id)
 );
 
 CREATE SEQUENCE kids_day_seq;
@@ -310,6 +396,84 @@ CREATE TABLE kids_assignment
     reminded          TIMESTAMP WITHOUT TIME ZONE
 );
 CREATE INDEX kids_assignment_appointment_id_idx ON kids_assignment (appointment_id);
+
+CREATE SEQUENCE song_seq;
+CREATE TABLE song
+(
+    id       BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('song_seq'::regclass),
+    site_id  BIGINT       NOT NULL REFERENCES site (id),
+    title    VARCHAR(255) NOT NULL,
+    author   VARCHAR(255) NOT NULL,
+    song_key VARCHAR(255),
+    meter    VARCHAR(255),
+    tempo    INTEGER,
+    duration INTEGER,
+
+    created  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    updated  TIMESTAMP WITHOUT TIME ZONE
+);
+CREATE INDEX song_site_id_idx ON song (site_id);
+
+CREATE TABLE song_tag
+(
+    song_id BIGINT       NOT NULL REFERENCES song (id) ON DELETE CASCADE,
+    name    VARCHAR(255) NOT NULL,
+    PRIMARY KEY (song_id, name)
+);
+
+CREATE TABLE song_reference
+(
+    song_id      BIGINT  NOT NULL REFERENCES song (id) ON DELETE CASCADE,
+    reference_id BIGINT  NOT NULL REFERENCES reference (id) ON DELETE CASCADE,
+    position     INTEGER NOT NULL,
+    PRIMARY KEY (song_id, reference_id)
+);
+
+CREATE TABLE song_folder
+(
+    site_id      BIGINT  NOT NULL REFERENCES site (id) ON DELETE CASCADE,
+    reference_id BIGINT  NOT NULL REFERENCES reference (id) ON DELETE CASCADE,
+    position     INTEGER NOT NULL,
+    PRIMARY KEY (site_id, reference_id)
+);
+
+CREATE TABLE kids_music
+(
+    site_id   BIGINT NOT NULL PRIMARY KEY REFERENCES site (id) ON DELETE CASCADE,
+    group_id  BIGINT REFERENCES groups (id) ON DELETE SET NULL,
+    send_days INTEGER,
+    send_time TIME WITHOUT TIME ZONE NOT NULL,
+    processed DATE
+);
+
+CREATE TABLE kids_song
+(
+    site_id  BIGINT  NOT NULL REFERENCES site (id) ON DELETE CASCADE,
+    date     DATE    NOT NULL,
+    song_id  BIGINT  NOT NULL REFERENCES song (id),
+    position INTEGER NOT NULL,
+    PRIMARY KEY (site_id, date, song_id)
+);
+CREATE INDEX kids_song_song_id_idx ON kids_song (song_id);
+
+CREATE SEQUENCE program_item_seq;
+CREATE TABLE program_item
+(
+    id         BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('program_item_seq'::regclass),
+    service_id BIGINT       NOT NULL REFERENCES worship_service (id) ON DELETE CASCADE,
+    position   INTEGER      NOT NULL,
+    song_id    BIGINT REFERENCES song (id),
+    title      VARCHAR(255) NOT NULL,
+    song_key   VARCHAR(255),
+    start      TIME WITHOUT TIME ZONE,
+    minutes    INTEGER,
+    person_id  BIGINT REFERENCES worship_service_person (id) ON DELETE SET NULL,
+    who        VARCHAR(255) NOT NULL,
+    note       VARCHAR(255) NOT NULL,
+    technique  VARCHAR(255) NOT NULL
+);
+CREATE INDEX program_item_service_id_idx ON program_item (service_id);
+CREATE INDEX program_item_song_id_idx ON program_item (song_id);
 
 CREATE TABLE event_venue
 (

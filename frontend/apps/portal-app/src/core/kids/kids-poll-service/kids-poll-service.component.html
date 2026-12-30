@@ -10,9 +10,15 @@
             }
         </div>
         @if (service().ownAssigned) {
-            <span class="inline-flex items-center gap-1 mt-1 px-2 py-[3px] rounded-full bg-tertiary-container text-on-tertiary-container text-xs font-medium">
+            <span class="inline-flex items-center gap-1 mt-1 mr-1 px-2 py-[3px] rounded-full bg-tertiary-container text-on-tertiary-container text-xs font-medium">
                 <mat-icon style="font-size: 16px; width: 16px; height: 16px">how_to_reg</mat-icon>
                 {{ 'kids.assign.own' | translate }}
+            </span>
+        }
+        @if (service().ownAbsent) {
+            <span class="inline-flex items-center gap-1 mt-1 px-2 py-[3px] rounded-full bg-surface-container-highest text-on-surface text-xs font-medium">
+                <mat-icon style="font-size: 16px; width: 16px; height: 16px">event_busy</mat-icon>
+                {{ 'kids.absent.own' | translate }}
             </span>
         }
         <p class="mt-1 break-words">

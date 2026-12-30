@@ -6,6 +6,15 @@
         <h1>{{ 'kids.poll.title' | translate }}</h1>
         <p class="truncate">{{ poll()?.title }}</p>
     </div>
+    @if (poll()) {
+        <button (click)="editingAbsences.set(!editingAbsences())" [attr.aria-expanded]="editingAbsences()" class="max-md:!hidden" matButton="outlined" type="button">
+            <mat-icon>event_busy</mat-icon>
+            {{ 'absence.add' | translate }}
+        </button>
+        <button (click)="editingAbsences.set(!editingAbsences())" [attr.aria-expanded]="editingAbsences()" [attr.aria-label]="'absence.add' | translate" class="md:!hidden" matIconButton type="button">
+            <mat-icon>event_busy</mat-icon>
+        </button>
+    }
 </header>
 <lib-loading-bar [reloading]="loading()"></lib-loading-bar>
 <div class="page-content flex flex-col gap-3 lg:gap-4 text-sm text-on-surface-variant">
@@ -16,6 +25,9 @@
             <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
         </div>
     } @else if (poll(); as poll) {
+        @if (editingAbsences()) {
+            <portal-account-absences (changed)="reload()" (closed)="editingAbsences.set(false)" class="panel flex flex-col gap-3"></portal-account-absences>
+        }
         @if (poll.canManage && poll.services.length > 0) {
             <section class="panel flex flex-col gap-3">
                 @if (starting()) {

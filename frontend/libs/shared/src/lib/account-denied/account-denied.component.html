@@ -1,0 +1,6 @@
+<main class="min-h-screen flex flex-col items-center justify-center gap-3 p-6 text-center">
+    <mat-icon style="font-size: 48px; width: 48px; height: 48px">{{ code() === 'EMAIL_NOT_VERIFIED' ? 'mark_email_unread' : 'lock' }}</mat-icon>
+    <h1 class="text-xl font-semibold">{{ 'app.denied.' + code() + '.title' | translate }}</h1>
+    <p class="max-w-md">{{ 'app.denied.' + code() + '.text' | translate }}</p>
+    <button (click)="authService.logout()" matButton="filled" type="button">{{ 'app.denied.logout' | translate }}</button>
+</main>

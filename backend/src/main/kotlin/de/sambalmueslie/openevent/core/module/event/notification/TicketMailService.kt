@@ -35,7 +35,7 @@ class TicketMailService(
         if (!registration.ticketsEnabled) return false
         return try {
             val tickets = ticketService.getValid(registration, participant.id)
-            val pdf = pdfService.create(registration, tickets) ?: return false
+            val pdf = pdfService.create(registration, tickets, location) ?: return false
             val admission = settingsService.getAdmission(registration, event).orEmpty()
             val content = TicketContent(event, participant, location, tickets.size, admission, cancelService.createLink(registration, participant).orEmpty(), getPlaces(tickets))
             val attachments = listOf(Attachment(TicketPdfService.FILE_NAME, pdf, "application/pdf"), EventCalendarAttachment.create(event, location))

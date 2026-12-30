@@ -1,3 +1,5 @@
+export * from './lib/account/absence.api'
+export * from './lib/account/absence.service'
 export * from './lib/account/account.service'
 
 export * from './lib/announcement/announcement.service'
@@ -22,6 +24,7 @@ export * from './lib/group/group.api'
 export * from './lib/group/group.service'
 export * from './lib/group/group-appointment.api'
 export * from './lib/group/group-appointment.service'
+export * from './lib/group/group-lineup.service'
 
 export * from './lib/image/image-upload.service'
 
@@ -44,8 +47,14 @@ export * from './lib/settings/settings.service'
 
 export * from './lib/share/share.service'
 
+export * from './lib/song/song.api'
+export * from './lib/song/song.service'
+
 export * from './lib/ticket/ticket.service'
 
 export * from './lib/venue/event-place.service'
 export * from './lib/venue/seat-reservation.service'
 export * from './lib/venue/venue.service'
+export * from './lib/visit/visit.service'
+export * from './lib/worship/worship.api'
+export * from './lib/worship/worship.service'

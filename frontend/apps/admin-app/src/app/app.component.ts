@@ -2,12 +2,12 @@ import { Component, effect, inject, ChangeDetectionStrategy } from '@angular/cor
 import { RouterModule } from '@angular/router'
 import { Location } from '@angular/common'
 import { MatDialog, MatDialogRef } from '@angular/material/dialog'
-import { LoadingScreenComponent } from '@open-event/shared'
+import { AccountDeniedComponent, LoadingScreenComponent } from '@open-event/shared'
 import { AppService } from '../shared/app.service'
 import { DashboardComponent } from '../shared/dashboard/dashboard.component'
 
 @Component({
-  imports: [RouterModule, DashboardComponent],
+  imports: [RouterModule, DashboardComponent, AccountDeniedComponent],
   selector: 'admin-root',
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -25,7 +25,7 @@ export class AppComponent {
       this.dialogRef = this.dialog.open(LoadingScreenComponent, { disableClose: true })
 
       effect(() => {
-        if (!this.service.isValidated()) return
+        if (!this.service.isValidated() && !this.service.denied()) return
         this.dialogRef?.close()
       })
     }

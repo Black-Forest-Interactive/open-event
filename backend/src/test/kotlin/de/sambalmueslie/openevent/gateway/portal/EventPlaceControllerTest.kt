@@ -466,7 +466,7 @@ class EventPlaceControllerTest : TimeBasedTest() {
         val reverted = execute(HttpRequest.DELETE<Any>("/api/portal/registration/${registration.id}/ticket/${ticket.id}/check-in"), "place-owner").second
         assertEquals("Mitte A1", reverted["place"]["label"].asText())
 
-        val pdf = pdfService.create(registration, ticketService.getOwn(registration, guest))!!
+        val pdf = pdfService.create(registration, ticketService.getOwn(registration, guest), null)!!
         val text = Loader.loadPDF(pdf).use { PDFTextStripper().getText(it) }
         listOf("Mitte A1", "Mitte C1 (Rollstuhl)", "Stehplatz, Hinten", "Freie Platzwahl").forEach { assertTrue(text.contains(it), it) }
 

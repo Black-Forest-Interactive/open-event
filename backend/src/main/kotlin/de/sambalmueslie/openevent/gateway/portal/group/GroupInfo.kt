@@ -31,6 +31,7 @@ data class GroupInfo(
     val canLeave: Boolean,
     val canWriteAnnouncements: Boolean,
     val canMailMembers: Boolean,
+    val canAddMembers: Boolean,
     val canChangeReferences: Boolean,
     val canChangeChannels: Boolean,
     val canManageMembers: Boolean,

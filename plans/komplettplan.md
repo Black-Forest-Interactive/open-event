@@ -17,8 +17,8 @@ Dieser Plan zeigt, was das Design verlangt, was davon fertig ist und was fehlt. 
 | 6 | Tickets und Einlass | ✅ | – |
 | 7 | Sitzplätze | ✅ | – |
 | 8 | Gruppen, Termine und Rückmeldungen | ✅ | Push aufs Handy ist noch offen |
-| 9 | Kinder & Jugend, Mitarbeiterplan | 🟡 | Abwesenheiten, Musikteam |
-| 10 | Lobpreis, Lieder und Ablauf | ⬜ | alles |
+| 9 | Kinder & Jugend, Mitarbeiterplan | ✅ | |
+| 10 | Lobpreis, Lieder und Ablauf | ✅ | |
 | 11 | Schwarzes Brett | ⬜ | alles |
 | 12 | Restliche Abweichungen vom Design | ⬜ | Liste unten |
 
@@ -172,46 +172,72 @@ Design: Gruppen, Gruppe (Bauhelfer), Gruppe verwalten, Termin anlegen & einladen
 
 - „Push aufs Handy“ gibt es noch nicht. Zuerst nur App und Mail?
 
-## Phase 9: Kinder & Jugend, Mitarbeiterplan 🟡
+## Phase 9: Kinder & Jugend, Mitarbeiterplan ✅
 
 Design: Kinder & Jugend, Mitarbeiterplan Kindergottesdienst, Musikteam Kindergottesdienst. Baut auf Phase 8 auf.
 
 - ✅ 9.1 Altersgruppen und Sonntage
   - ✅ Datenmodell und Backend: Alter, Raum, Aufgaben, Sonntage mit Gottesdiensten, Thema, Ausfall, Anzahl der Kinder
   - ✅ Portal: Menüpunkt „Kinder & Jugend“, Übersicht, Plan mit Tagesansicht, Termine planen, Altersgruppe einrichten, Link auf der Gruppenseite
-- 🟡 9.2 Mitarbeiterplan
+- ✅ 9.2 Mitarbeiterplan
   - ✅ Abfrage über alle Gottesdienste auf einer Seite (wie Doodle) mit Ja, Wenn es sein muss oder Nein, eine Sammelmail, Ergebnis als Tabelle, Offene erinnern
+  - ✅ Dieselbe Abfrage ohne Login in der External App über den persönlichen Link in der Mail
   - ✅ Einteilung mit Aufgabe, als Person oder freier Name mit Anzahl
   - ✅ Mail an Eingeteilte auf Knopfdruck und Erinnerung zwei Tage vorher
-  - ⬜ Abwesenheiten
+  - ✅ Abwesenheiten je Person: keine Erinnerungen in dieser Zeit, Kennzeichnung in Abfrage und Einteilung
 - ✅ 9.3 Übersicht: Besetzung der nächsten vier Wochen über alle Altersgruppen, Hinweis auf Lücken
 - ✅ 9.4 Themen und Links
   - ✅ Linksammlung an der Gruppe mit Überschriften, Beschreibung und Reihenfolge
   - ✅ Themen je Altersgruppe und zusätzliche Links je Kigo
 - 9.5 entfällt: Führungszeugnisse verwaltet das Büro, nicht die App
-- ⬜ 9.6 Musikteam: Lieder für den Sonntag, Statistik, Nachricht ans Team (braucht 10.3)
+- ✅ 9.6 Musikteam: Lieder für den Sonntag, Statistik, Nachricht ans Team
+  - ✅ Das Musikteam ist eine normale Gruppe vom Typ Team, je Site wird festgelegt, welche
+  - ✅ Lieder je Sonntag für alle Altersgruppen, Vorschläge aus „Lieder & Material“, Statistik der letzten 6 Monate
+  - ✅ E-Mail ans Team per Knopf oder automatisch zur eingestellten Zeit (anfangs aus), „Text kopieren“ für den Gruppenchat
 
 **Entschieden**
 
 - Führungszeugnisse kommen gar nicht in die App.
 - Kinder werden nicht einzeln erfasst, nur die Anzahl.
 
-## Phase 10: Lobpreis, Lieder und Ablauf ⬜
+## Phase 10: Lobpreis, Lieder und Ablauf ✅
 
 Design: Lobpreis, Lobpreis – Ablauf, Lieder & Material. Baut auf Phase 8 auf.
 
-- ⬜ 10.1 Bands und Teams als Gruppen, Instrumente als Zuständigkeiten
-- ⬜ 10.2 Einsatz planen: ganzes Team anfragen, Lücken zeigen, Ersatz anfragen, Proben
-- ⬜ 10.3 Lieder: Titel, Autor, Tonart, Taktart, Tempo, Schlagworte, zuletzt gesungen
-- ⬜ 10.4 Ablauf eines Gottesdienstes mit Liedern und Programmpunkten
-- ⬜ 10.5 Dateien: Noten, Akkorde, Aufnahmen, Folien
-- ⬜ 10.6 Ausgabe als PDF, Export für Musiker-Apps, Statistik der gesungenen Lieder
+- ✅ 10.1 Bands und Teams als Gruppen, Instrumente als Zuständigkeiten, Besetzung je Team (welche Aufgabe wie oft)
+  - ✅ Datenmodell und Backend
+  - ✅ Portal: Aufgaben mit Anzahl auf der Seite der Gruppe
+- ✅ 10.2 Einsatz planen
+  - ✅ Termine haben eine Art: Termin, Einsatz oder Probe
+  - ✅ Backend: Mitglieder mit genau einer passenden Aufgabe werden eingetragen, sonst wählt die Leitung. Besetzt ist erst mit der Zusage
+  - ✅ Portal: Besetzung und Lücken am Termin, die Leitung teilt ein, betroffene Personen bekommen automatisch eine E-Mail
+  - ✅ Persönlicher Link in jeder Termin-Mail: Termin und eigene Aufgabe ansehen, zu- oder absagen, ohne Login in der External App
+  - ✅ Ablauf mit Liedern und Links hinter dem persönlichen Link
+  - ✅ Übersicht „Einsätze“ über alle Teams mit einer Besetzung (im Design „Lobpreis“)
+- ✅ 10.3 Lieder: Titel und Autor, alles andere freiwillig (Tonart, Taktart, Tempo, Schlagworte, Links). Seite „Lieder & Material“ im Portal mit „zuletzt gesungen“.
+- ✅ 10.4 Ablauf eines Gottesdienstes mit Liedern und Programmpunkten: eigene Seite im Portal, erreichbar über den Einsatz der Gruppe. Der Ablauf gehört zum Gottesdienst, mehrere Teams nutzen denselben
+- ✅ 10.5 Links auf Noten, Akkorde, Aufnahmen und Folien in der Nextcloud: am Lied, als Ordner je Site auf „Lieder & Material“ und aus der Linksammlung in der E-Mail an die Gruppe. Es sind nur Links, die App greift nicht selbst auf die Nextcloud zu
+- ✅ 10.6 Ablauf als PDF und Statistik der gesungenen Lieder
+- ✅ 10.7 Minutenprogramm für den ganzen Gottesdienst (nicht im Design)
+  - ✅ Backend: Gottesdienst je Site mit Thema, Besonderem, Opfer und Zuständigen, Vorlauf mit festen Uhrzeiten, Programm mit Minuten und Technik. Die Uhrzeiten rechnet die App
+  - ✅ Dauer am Lied, wird beim Hinzufügen übernommen
+  - ✅ Ausgabe als Excel und Versand per E-Mail an die Empfänger der Site, von Hand oder automatisch zur eingestellten Zeit
+  - ✅ Portal: Übersicht der Gottesdienste, Anlegen (auch mit einem früheren als Vorlage), Eckdaten, Excel, Versand und Einstellungen
 
-**Zu klären**
+**Entschieden**
 
-- Das Design legt alle Dateien in eine Nextcloud. Gibt es eine, und dürfen wir darauf zugreifen? Bis dahin reichen Links wie bei den Hauskreisen.
-- Welche Musiker-App ist gemeint?
-- Liedtexte und Noten sind oft geschützt. Vorschlag: nur Angaben zum Lied speichern, keine Texte.
+- Lobpreis, Kinder & Jugend und Gottesdienste sind ein eigenes Modul (`worship`), das sich im Backoffice unter „Module & Menü“ ausschalten lässt. Daten bleiben dabei erhalten.
+- Die App speichert grundsätzlich keine Dateien, die liegen in der Nextcloud. Die App merkt sich nur Links.
+- Liedtexte und Noten werden nicht gespeichert.
+- Lieder gehören zu einer Site. Ansehen und Verwalten geht über die Berechtigungs-Sets der Site (`song.read`, `song.manage`).
+- Der Ablauf hängt am Gottesdienst, die Einsätze der Teams verweisen darauf. Proben bekommen keinen Ablauf.
+- Das Portal ist das Werkzeug der Leitung. Die Mitglieder arbeiten weitgehend per E-Mail und in der External App über persönliche Links.
+- Einladungen zu Terminen haben Freitext und die Knöpfe Dabei, Vielleicht und Nicht dabei. Wer den Termin anlegt, bekommt die Mail ebenfalls.
+- Die Leitung nimmt Personen mit Name und E-Mail in die Gruppe auf, auch ohne Konto. Beim ersten Login mit bestätigter E-Mail wird das Konto verknüpft.
+- Organisatorisches wie Besetzung, Vertretung und Zuständige ist immer freiwillig, nichts davon hält das Planen auf. Vieles davon klären die Teams per WhatsApp.
+- „Zuletzt gesungen“ wird aus vergangenen, nicht abgesagten Gottesdiensten berechnet und nicht gespeichert.
+- Ein Lied, das in einem Ablauf steht oder für den Kindergottesdienst gewählt ist, lässt sich nicht löschen.
+- Den Export für Musiker-Apps gibt es erst einmal nicht, die Teams nutzen keine.
 
 ## Phase 11: Schwarzes Brett ⬜
 
@@ -245,11 +271,23 @@ Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Insera
 
 ## Später, nach Phase 12
 
-- ⬜ **Wichtig:** Dateien aus Nextcloud, zuerst nur als Freigabe-Link, zum Beispiel in der E-Mail an die Gruppe.
+- ⬜ Dateien direkt in der Nextcloud auswählen. Bis dahin werden Freigabe-Links eingetragen (10.5).
+- ⬜ Idee: Export des Ablaufs für Musiker-Apps, falls die Teams einmal eine nutzen.
 - ⬜ „In Wallet speichern“ für Tickets. Braucht Zertifikate von Apple und Google.
+- ⬜ Ersatz aus anderen Gruppen anfragen (aus 10.2). Erst wieder überlegen, wenn es Open Event als eigene App gibt.
 
 ## Bekannte Lücken im Bestand
 
+- 🟡 Konten prüfen: Registrieren kann sich jeder, deshalb sehen neue Konten persönliche Daten erst nach einer Bestätigung.
+  - ✅ Status am Konto: neu, bestätigt, inaktiv, gesperrt. Ohne bestätigte E-Mail in Keycloak kein Zugriff
+  - ✅ Liste „Konten prüfen“ im Backoffice, bestätigen und sperren
+  - ✅ Bestätigte Leitungen bestätigen mit, wenn sie jemanden in eine Gruppe mit Site aufnehmen
+  - ✅ Straße, Hausnummer und Kartenpunkt bei Events nur für bestätigte Konten, auch in Mails, Kalender und Ticket
+  - ✅ Der Veranstalter gibt per Mail oder im Portal an, ob er eine neue Person kennt. Die Frage entfällt, sobald das Konto bestätigt ist
+  - ✅ Sperren mit Grund und Notiz, beides nur im Backoffice sichtbar
+  - ✅ Sperre an Keycloak weitergeben; Name, E-Mail und Gruppen im Backoffice direkt in Keycloak ändern
+  - ✅ QR-Code vor Ort als Aushang je Site. Ein Scan ist nur ein Hinweis bei „Konten prüfen“, bestätigt wird von Hand
+- ⬜ Komplettes Backoffice mit Claude Design überarbeiten. Eigener Schritt nach den offenen Punkten.
 - ⬜ Wird ein Venue gelöscht, bleibt die Raumbuchung bestehen.
 - ⬜ Beim Löschen eines benutzten Venues oder einer benutzten Bestuhlung gibt es keine Warnung, solange noch keine Plätze vergeben sind.
 - ⬜ Zeiten für Auf- und Abbau fehlen.
@@ -260,6 +298,7 @@ Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Insera
 
 ## Vor dem nächsten Ausrollen
 
+- ⬜ In Keycloak einen eigenen Client mit Service-Account für das Backoffice anlegen, siehe PLAN.md „Keycloak im Backoffice“
 - ⬜ V1, V3 und V4 wurden geändert. Bestehende Datenbanken müssen neu aufgebaut oder von Hand angepasst werden.
 - ⬜ In Keycloak die Rollen `group.read`, `group.admin` und `site.admin` anlegen
 - ⬜ Mailvorlagen für Hauskreise und Raumbuchung im Backoffice anlegen
@@ -298,9 +337,9 @@ Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Insera
 | Tickets & Einlass | 6, 7 | 🟡 Belegung je Block fehlt |
 | Plätze vorreservieren | 7 | ✅ |
 | Gruppen, Gruppe, Gruppe verwalten | 8 | ✅ |
-| Termin anlegen & einladen, E-Mail an die Gruppe | 8 | 🟡 Nextcloud und Push fehlen |
-| Kinder & Jugend, Mitarbeiterplan | 9 | 🟡 Abwesenheiten und Musikteam fehlen |
-| Musikteam Kindergottesdienst | 9 | ⬜ |
-| Lobpreis, Ablauf, Lieder & Material | 10 | ⬜ |
+| Termin anlegen & einladen, E-Mail an die Gruppe | 8 | 🟡 Push fehlt |
+| Kinder & Jugend, Mitarbeiterplan | 9 | ✅ |
+| Musikteam Kindergottesdienst | 9 | ✅ |
+| Lobpreis, Ablauf, Lieder & Material | 10 | ✅ |
 | Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate | 11 | ⬜ |
 | Inserate freigeben, ablehnen | 11 | ⬜ |

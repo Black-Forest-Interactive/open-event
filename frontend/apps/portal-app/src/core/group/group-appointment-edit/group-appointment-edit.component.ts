@@ -14,7 +14,17 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { DateTime } from 'luxon'
 import { map } from 'rxjs'
-import { APPOINTMENT_REMINDERS, AppointmentReminder, GroupAppointmentChangeRequest, GroupAppointmentInfo, GroupAppointmentService, GroupService, RoomService } from '@open-event/portal'
+import {
+  APPOINTMENT_REMINDERS,
+  AppointmentReminder,
+  GROUP_APPOINTMENT_TYPES,
+  GroupAppointmentChangeRequest,
+  GroupAppointmentInfo,
+  GroupAppointmentService,
+  GroupAppointmentType,
+  GroupService,
+  RoomService
+} from '@open-event/portal'
 import { LoadingBarComponent, toPromise } from '@open-event/shared'
 import { AccountDisplayNamePipe, StepperInputComponent } from '@open-event/ui'
 import { DashboardService } from '../../../shared/dashboard/dashboard.service'
@@ -65,12 +75,15 @@ export class GroupAppointmentEditComponent {
 
   readonly scope: GroupScope = this.route.snapshot.data['scope'] ?? 'group'
   readonly reminders = APPOINTMENT_REMINDERS
+  readonly types = GROUP_APPOINTMENT_TYPES
   readonly today = DateTime.now().startOf('day')
   readonly saving = signal(false)
   readonly ready = signal(false)
 
   readonly fg = this.fb.group(
     {
+      type: this.fb.control<GroupAppointmentType>('GENERAL'),
+      serviceId: new FormControl<number | null>(null),
       title: ['', [Validators.required, notBlank, Validators.maxLength(255)]],
       message: ['', Validators.maxLength(2000)],
       date: new FormControl<DateTime | null>(null, Validators.required),
@@ -82,7 +95,7 @@ export class GroupAppointmentEditComponent {
       needed: 4,
       allMembers: true,
       accountIds: this.fb.control<number[]>([]),
-      maybeAllowed: false,
+      maybeAllowed: true,
       reminder: this.fb.control<AppointmentReminder>('DAY_1'),
       respondUntil: new FormControl<DateTime | null>(null),
       askAgain: true
@@ -156,6 +169,7 @@ export class GroupAppointmentEditComponent {
       const { appointmentId } = untracked(this.params)
       if (!data.info.canManageMembers || (appointmentId ? !data.appointment?.canManage : data.info.group.status !== 'ACTIVE')) return
       if (data.appointment) this.fillForm(data.appointment, data.accountIds)
+      else if (data.info.group.type === 'TEAM' && this.route.snapshot.queryParamMap.get('type') === 'SERVICE') this.fg.controls.type.setValue('SERVICE')
       this.ready.set(true)
     })
   }
@@ -213,7 +227,9 @@ export class GroupAppointmentEditComponent {
       },
       allMembers: value.allMembers,
       accountIds: value.allMembers ? [] : value.accountIds,
-      roomId: value.roomId
+      roomId: value.roomId,
+      type: value.type,
+      serviceId: value.type === 'SERVICE' ? value.serviceId : null
     }
   }
 
@@ -227,11 +243,15 @@ export class GroupAppointmentEditComponent {
     ])
     const appointment = appointments.find((a) => a.id === appointmentId)
     const answers = appointment?.canManage && !appointment.allMembers ? await toPromise(this.service.getAnswers(groupId, appointment.id), signal) : []
+    const team = info.group.type === 'TEAM' && info.canManageMembers && ['worship', 'site'].every((module) => this.dashboardService.isModuleActive(module))
+    const services = team ? await toPromise(this.service.getServices(groupId), signal) : []
+    const linked = appointment?.service
     const active = members.filter((m) => m.status === 'ACTIVE')
     return {
       info,
       members: active,
       appointment,
+      services: linked && !services.some((s) => s.id === linked.id) ? [linked, ...services] : services,
       accountIds: answers.map((a) => a.account.id).filter((id) => active.some((m) => m.account.id === id)),
       rooms: rooms.filter((r) => r.groups.some((g) => g.id === groupId))
     }
@@ -240,6 +260,8 @@ export class GroupAppointmentEditComponent {
   private fillForm(appointment: GroupAppointmentInfo, accountIds: number[]) {
     const start = DateTime.fromISO(appointment.start)
     this.fg.patchValue({
+      type: appointment.type,
+      serviceId: appointment.service?.id ?? null,
       title: appointment.title,
       message: appointment.message,
       date: start.startOf('day'),

@@ -1,0 +1,28 @@
+<header class="page-head">
+    <h1>{{ 'visit.pageTitle' | translate }}</h1>
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content text-sm text-on-surface-variant">
+    @if (info(); as info) {
+        <article class="panel max-w-[560px] mx-auto flex flex-col items-center gap-3 !py-8 text-center">
+            <span class="grid place-items-center flex-none w-16 h-16 rounded-2xl bg-surface-container text-primary">
+                <mat-icon style="font-size: 34px; width: 34px; height: 34px">where_to_vote</mat-icon>
+            </span>
+            <h2 class="!mb-0 max-w-full break-words text-2xl leading-8 font-bold text-on-surface">{{ 'visit.title' | translate: { site: info.site } }}</h2>
+            <p class="text-[15px]">{{ 'visit.text' | translate }}</p>
+            <a matButton="filled" routerLink="/">{{ 'visit.continue' | translate }}</a>
+        </article>
+    } @else if (failed()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'visit.failed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'group.action.retry' | translate }}</button>
+        </div>
+    } @else if (!loading()) {
+        <div class="empty-state">
+            <mat-icon>link_off</mat-icon>
+            <h2>{{ 'visit.invalid' | translate }}</h2>
+            <p>{{ 'visit.invalidHint' | translate }}</p>
+        </div>
+    }
+</div>

@@ -18,10 +18,6 @@ import org.junit.jupiter.api.Test
 @MicronautTest
 class ModuleServiceTest : TimeBasedTest() {
 
-    companion object {
-        private val LINKED = mapOf("kids" to "group")
-    }
-
     @Inject
     lateinit var service: ModuleService
 
@@ -41,7 +37,7 @@ class ModuleServiceTest : TimeBasedTest() {
 
     @Test
     fun modulesAreEnabledByDefault() {
-        assertEquals(listOf(ModuleInfo("event", true), ModuleInfo("group", true), ModuleInfo("site", true)), service.getAll())
+        assertEquals(listOf(ModuleInfo("event", true), ModuleInfo("group", true), ModuleInfo("site", true), ModuleInfo("worship", true)), service.getAll())
         assertEquals(emptySet<String>(), service.getDisabledActivitySources())
         assertTrue(service.isNotificationEnabled("event.create"))
     }
@@ -102,6 +98,6 @@ class ModuleServiceTest : TimeBasedTest() {
 
     private fun getModule(handler: Any): BusinessModule? {
         val key = handler.javaClass.packageName.substringAfter(".core.module.", "").substringBefore('.')
-        return modules.find { it.key == (LINKED[key] ?: key) }
+        return modules.find { it.key == key }
     }
 }

@@ -192,7 +192,7 @@ class ExternalTicketTest : TimeBasedTest() {
     @Test
     fun pdfContainsOnePagePerTicketWithReadableQrCode() {
         settingsService.set(registration, TicketSettings(admissionMinutes = 30))
-        Loader.loadPDF(pdfService.create(registration, tickets())!!).use { document ->
+        Loader.loadPDF(pdfService.create(registration, tickets(), eventService.getLocation(registration.eventId))!!).use { document ->
             assertEquals(3, document.numberOfPages)
             val text = PDFTextStripper().getText(document)
             (tickets().map { it.code } + listOf("Mia & Max", "Ticket 3 von 3", "Einlass ab")).forEach { assertTrue(text.contains(it), "$it missing in $text") }
@@ -200,7 +200,7 @@ class ExternalTicketTest : TimeBasedTest() {
             val code = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(BufferedImageLuminanceSource(image))))
             assertEquals(tickets()[1].token, code.text)
         }
-        assertNull(pdfService.create(registration, emptyList()))
+        assertNull(pdfService.create(registration, emptyList(), null))
     }
 
     @Test

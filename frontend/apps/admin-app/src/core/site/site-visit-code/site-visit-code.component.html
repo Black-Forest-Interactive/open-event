@@ -1,0 +1,36 @@
+<h2>{{ 'site.visitCode.title' | translate }}</h2>
+<p class="mb-3">{{ 'site.visitCode.hint' | translate }}</p>
+@if (failed()) {
+    <p class="py-2" role="alert">{{ 'site.visitCode.message.loadFailed' | translate }}</p>
+} @else if (code(); as code) {
+    <div class="flex flex-wrap items-start gap-4">
+        <lib-qr-code [label]="'site.visitCode.title' | translate" [value]="code.url" class="block w-40"></lib-qr-code>
+        <div class="flex-1 min-w-60">
+            <p class="text-xs break-all select-all">{{ code.url }}</p>
+            <p class="mt-1 text-xs">{{ 'site.visitCode.created' | translate: { date: code.created | date: 'mediumDate' } }}</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+                <button (click)="print()" [disabled]="processing()" matButton="filled" type="button">
+                    <mat-icon>print</mat-icon>
+                    {{ 'site.visitCode.print' | translate }}
+                </button>
+                <button (click)="confirming.set('renew')" [disabled]="processing()" matButton="outlined" type="button">{{ 'site.visitCode.renew.confirm' | translate }}</button>
+                <button (click)="confirming.set('remove')" [disabled]="processing()" matButton="text" type="button">{{ 'site.visitCode.remove.confirm' | translate }}</button>
+            </div>
+        </div>
+    </div>
+    @if (confirming(); as type) {
+        <div class="mt-3 p-4 rounded-lg bg-surface-container text-on-surface" role="alert">
+            <strong class="block font-medium">{{ 'site.visitCode.' + type + '.title' | translate }}</strong>
+            <p class="mt-1">{{ 'site.visitCode.' + type + '.text' | translate }}</p>
+            <div class="mt-3 flex flex-wrap justify-end gap-2">
+                <button (click)="confirming.set(undefined)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                <button (click)="confirm(type)" [disabled]="processing()" matButton="filled" type="button">{{ 'site.visitCode.' + type + '.confirm' | translate }}</button>
+            </div>
+        </div>
+    }
+} @else if (!loading()) {
+    <button (click)="create()" [disabled]="processing()" matButton="outlined" type="button">
+        <mat-icon>qr_code</mat-icon>
+        {{ 'site.visitCode.create' | translate }}
+    </button>
+}

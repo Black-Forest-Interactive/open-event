@@ -4,8 +4,10 @@ package de.sambalmueslie.openevent.core.platform.notification
 import de.sambalmueslie.openevent.api.SettingsAPI
 import de.sambalmueslie.openevent.common.PageSequence
 import de.sambalmueslie.openevent.common.PageableSequence
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.core.platform.account.ProfileCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
+import de.sambalmueslie.openevent.core.platform.account.api.AccountStatus
 import de.sambalmueslie.openevent.core.platform.account.api.Profile
 import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.core.platform.notification.api.NotificationScheme
@@ -29,6 +31,7 @@ class NotificationService(
     private val renderer: TemplateRenderer,
     private val sender: MailSender,
     private val moduleService: ModuleService,
+    private val accountStorage: AccountStorage,
 ) {
 
     companion object {
@@ -49,10 +52,13 @@ class NotificationService(
             logger.warn("[${event.key}] skipping recipient without email: ${recipient.id}")
             return false
         }
+        if (isDisabled(recipient)) return false
         val (_, mail) = prepare(event) ?: return false
         sender.send(mail, listOf(recipient.toParticipant()), emptyList(), single = true)
         return true
     }
+
+    private fun isDisabled(recipient: AccountInfo) = recipient.id > 0 && accountStorage.get(recipient.id)?.status == AccountStatus.DISABLED
 
     private fun <T> prepare(event: NotificationEvent<T>): Pair<NotificationType, Mail>? {
         val key = event.key
@@ -89,10 +95,11 @@ class NotificationService(
 
     private fun <T> notify(event: NotificationEvent<T>, mail: Mail, recipients: Collection<AccountInfo>) {
         if (recipients.isEmpty()) return logger.debug("[${event.key}] no recipients found - aborting")
-        val (withEmail, withoutEmail) = recipients.partition { it.email.isNotBlank() }
+        val (withEmail, withoutEmail) = recipients.filterNot { isDisabled(it) }.partition { it.email.isNotBlank() }
         if (withoutEmail.isNotEmpty()) {
             logger.warn("[${event.key}] skipping recipients without email: ${withoutEmail.map { it.id }}")
         }
+        if (withEmail.isEmpty()) return logger.debug("[${event.key}] no recipients with email found - aborting")
         val to = withEmail.map { it.toParticipant() }
         val adminEmail = settingsService.findByKey(SettingsAPI.SETTINGS_MAIL_DEFAULT_ADMIN_ADDRESS)?.value as? String
         val bcc = if (adminEmail != null) listOf(MailParticipant("", adminEmail)) else emptyList()

@@ -51,6 +51,7 @@ data class EventSearchEntry(
     val categories: Set<String>,
     val audiences: Set<String>,
     val tags: Set<String>,
+    val publicAddress: Boolean = false,
 ) {
     fun format() = formatRange(start, finish)
 }

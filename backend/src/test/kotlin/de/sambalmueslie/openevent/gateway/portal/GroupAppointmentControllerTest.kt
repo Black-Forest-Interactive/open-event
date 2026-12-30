@@ -7,6 +7,8 @@ import de.sambalmueslie.openevent.core.base.area.AreaCrudService
 import de.sambalmueslie.openevent.core.base.area.api.AreaChangeRequest
 import de.sambalmueslie.openevent.core.base.permission.PermissionSetCrudService
 import de.sambalmueslie.openevent.core.base.permission.api.PermissionSetChangeRequest
+import de.sambalmueslie.openevent.core.base.responsibility.ResponsibilityCrudService
+import de.sambalmueslie.openevent.core.base.responsibility.api.ResponsibilityChangeRequest
 import de.sambalmueslie.openevent.core.module.group.GroupCrudService
 import de.sambalmueslie.openevent.core.module.group.RoomAccessService
 import de.sambalmueslie.openevent.core.module.group.api.Group
@@ -70,6 +72,9 @@ class GroupAppointmentControllerTest : TimeBasedTest() {
     @Inject
     @field:Client("/")
     lateinit var client: HttpClient
+
+    @Inject
+    lateinit var responsibilityService: ResponsibilityCrudService
 
     @Inject
     lateinit var accountStorage: AccountStorage
@@ -171,6 +176,28 @@ class GroupAppointmentControllerTest : TimeBasedTest() {
         assertEquals("CONFIRMED", moved["room"]["status"].asText())
         assertEquals("CANCELED", delete("$path/$id", "room-actor").second["status"].asText())
         assertEquals(HttpStatus.BAD_REQUEST, put("$path/$id/answer", """{"answer":"NO"}""", "booker").first)
+    }
+
+    @Test
+    fun servicesHaveTasks() {
+        val task = responsibilityService.create(actor, ResponsibilityChangeRequest("Bass"))
+        val tasks = path.replace("/appointment", "/task")
+        val body = """[{"responsibilityId":${task.id},"needed":2}]"""
+        assertEquals(HttpStatus.FORBIDDEN, put(tasks, body, "booker").first)
+        assertEquals(HttpStatus.NOT_FOUND, put(tasks, body, "guest").first)
+        assertEquals(HttpStatus.BAD_REQUEST, put(tasks, body.replace(":2", ":0"), "room-actor").first)
+        assertEquals("Bass", put(tasks, body, "room-actor").second.single()["responsibility"]["name"].asText())
+        assertEquals(2, get(tasks, "booker").second.single()["needed"].asInt())
+
+        val created = post(path, appointment(10, null).dropLast(1) + ""","type":"SERVICE"}""", "room-actor").second
+        assertEquals("SERVICE", created["type"].asText())
+        assertEquals(2, created["unassigned"].size())
+        val accountId = created["unassigned"].first()["account"]["id"].asLong()
+        val assigned = "$path/${created["id"].asLong()}/assignment"
+        assertEquals(accountId, put(assigned, """[{"accountId":$accountId,"responsibilityIds":[${task.id}]}]""", "room-actor").second["tasks"].single()["people"].single()["account"]["id"].asLong())
+        assertEquals(HttpStatus.FORBIDDEN, put(assigned, "[]", "booker").first)
+        responsibilityService.delete(actor, task.id)
+        assertEquals(0, get(tasks, "booker").second.size())
     }
 
     @Test

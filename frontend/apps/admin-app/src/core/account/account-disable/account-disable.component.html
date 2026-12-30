@@ -1,0 +1,20 @@
+<form (ngSubmit)="submit()" [formGroup]="fg" class="flex flex-col gap-3 rounded-lg border border-outline-variant p-3">
+    <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'account.disabled.reason' | translate }}</mat-label>
+        <mat-select formControlName="reason">
+            @for (reason of reasons; track reason) {
+                <mat-option [value]="reason">{{ 'account.disabled.reasons.' + reason | translate }}</mat-option>
+            }
+        </mat-select>
+        <mat-error>{{ 'account.disabled.reasonMissing' | translate }}</mat-error>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'account.disabled.note' | translate }}</mat-label>
+        <textarea formControlName="note" matInput maxlength="2000" rows="3"></textarea>
+        <mat-hint>{{ 'account.disabled.noteHint' | translate }}</mat-hint>
+    </mat-form-field>
+    <div class="flex flex-wrap justify-end gap-2">
+        <button (click)="canceled.emit()" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+        <button [disabled]="processing()" matButton="filled" type="submit">{{ 'account.review.disable' | translate }}</button>
+    </div>
+</form>

@@ -18,6 +18,7 @@ import { getErrorKey } from './site-error'
 import { SiteGroupListComponent } from './site-group-list/site-group-list.component'
 import { SitePermissionListComponent } from './site-permission-list/site-permission-list.component'
 import { SiteRoomListComponent } from './site-room-list/site-room-list.component'
+import { SiteVisitCodeComponent } from './site-visit-code/site-visit-code.component'
 
 @Component({
   selector: 'admin-site',
@@ -36,7 +37,8 @@ import { SiteRoomListComponent } from './site-room-list/site-room-list.component
     AddressChangeComponent,
     SiteGroupListComponent,
     SitePermissionListComponent,
-    SiteRoomListComponent
+    SiteRoomListComponent,
+    SiteVisitCodeComponent
   ],
   changeDetection: ChangeDetectionStrategy.Eager
 })

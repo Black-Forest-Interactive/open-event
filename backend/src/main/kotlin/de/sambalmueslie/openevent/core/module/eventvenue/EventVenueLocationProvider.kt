@@ -41,7 +41,8 @@ class EventVenueLocationProvider(
             address.additionalInfo,
             address.lat,
             address.lon,
-            UNLIMITED
+            UNLIMITED,
+            publicAddress = true,
         )
     }
 }

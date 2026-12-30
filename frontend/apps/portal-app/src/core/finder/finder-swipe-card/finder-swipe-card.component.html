@@ -40,7 +40,7 @@
         @if (entry().hasLocation) {
             <div class="swfact">
                 <mat-icon>location_on</mat-icon>
-                <span class="swfact__text"><b>{{ entry().street }} {{ entry().streetNumber }}</b><i>{{ entry().zip }} {{ entry().city }}</i></span>
+                <span class="swfact__text">@if (entry().street) {<b>{{ entry().street }} {{ entry().streetNumber }}</b>}<i>{{ entry().zip }} {{ entry().city }}</i></span>
             </div>
         }
     </div>

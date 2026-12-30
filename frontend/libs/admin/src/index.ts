@@ -1,3 +1,6 @@
+export * from './lib/account/account-review.api'
+export * from './lib/account/account-idp.api'
+export * from './lib/account/account-idp.service'
 export * from './lib/account/account.service'
 
 export * from './lib/activity/activity.service'
@@ -47,5 +50,6 @@ export * from './lib/search/search.service'
 export * from './lib/settings/settings.service'
 
 export * from './lib/site/site.service'
+export * from './lib/site/site-visit-code.service'
 
 export * from './lib/ticket/ticket.service'

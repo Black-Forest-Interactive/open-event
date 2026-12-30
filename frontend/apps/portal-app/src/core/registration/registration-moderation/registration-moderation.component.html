@@ -46,6 +46,9 @@
                         {{ (participant.waitingList ? 'registration.waitlist' : 'registration.table.enum.' + participant.status) | translate }}
                     </span>
                     <div>{{ participant.note }}</div>
+                    @if (participant.trust === 'KNOWN') {
+                        <div>{{ 'registration.trust.known' | translate }}</div>
+                    }
                 </div>
                 <div class="flex ml-auto">
                     <button (click)="editParticipant(participant)" [attr.aria-label]="'registration.action.editParticipant' | translate" [matTooltip]="'registration.action.editParticipant' | translate" matIconButton type="button">
@@ -55,6 +58,14 @@
                         <mat-icon>person_remove</mat-icon>
                     </button>
                 </div>
+                @if (participant.trust === 'OPEN') {
+                    <div class="basis-full flex flex-wrap items-center gap-2" data-testid="participant-trust">
+                        <span class="flex-[1_1_220px] text-[13px] text-on-surface-variant">{{ 'registration.trust.hint' | translate }}</span>
+                        <button (click)="setTrust(participant, 'KNOWN')" [disabled]="loading()" matButton="filled" type="button">{{ 'registration.trust.action.known' | translate }}</button>
+                        <button (click)="setTrust(participant, 'ACCEPTED')" [disabled]="loading()" matButton="outlined" type="button">{{ 'registration.trust.action.accept' | translate }}</button>
+                        <button (click)="removeParticipant(participant)" [disabled]="loading()" matButton="outlined" type="button">{{ 'registration.trust.action.reject' | translate }}</button>
+                    </div>
+                }
             </div>
         } @empty {
             @if (!loading()) {

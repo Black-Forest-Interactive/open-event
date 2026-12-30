@@ -16,6 +16,7 @@ data class KidsPollServiceInfo(
     val ownAnswer: AppointmentAnswer?,
     val canAnswer: Boolean,
     val ownAssigned: Boolean,
+    val ownAbsent: Boolean,
     val asked: Boolean,
     val answers: List<KidsPollAnswerInfo>,
 )

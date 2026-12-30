@@ -49,6 +49,17 @@
             </p>
         }
 
+        @if (!canceled() && appointment().tasks.length > 0) {
+            <portal-group-lineup (changed)="changed.emit($event)" (failed)="failed.emit()" [appointment]="appointment()"></portal-group-lineup>
+        }
+
+        @if (worship(); as worship) {
+            <a [routerLink]="'/service/' + worship.id" class="self-start" matButton="outlined">
+                <mat-icon>queue_music</mat-icon>
+                {{ 'program.open' | translate }}
+            </a>
+        }
+
         @if (appointment().canAnswer) {
             <div class="flex flex-wrap items-center gap-2">
                 <div [attr.aria-label]="'appointment.answer.label' | translate: { title: appointment().title }" class="flex flex-wrap gap-1.5" role="group">

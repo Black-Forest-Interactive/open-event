@@ -29,7 +29,8 @@ import {
   GroupMemberInfo,
   GroupSearchRequest,
   GroupSearchResponse,
-  GroupSiteOption
+  GroupSiteOption,
+  MemberAddRequest
 } from './group.api'
 
 @Injectable({
@@ -133,6 +134,14 @@ export class GroupService extends BaseService {
 
   clearMeetingPlace(id: number): Observable<Member> {
     return this.delete(`${id}/member/address`)
+  }
+
+  addMember(id: number, request: MemberAddRequest): Observable<Member> {
+    return this.post(`${id}/member/account`, request)
+  }
+
+  removeMember(id: number, memberId: number): Observable<Member> {
+    return this.delete(`${id}/member/${memberId}`)
   }
 
   confirmMember(id: number, memberId: number): Observable<Member> {

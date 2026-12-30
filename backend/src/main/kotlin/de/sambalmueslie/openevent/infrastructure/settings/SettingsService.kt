@@ -41,6 +41,7 @@ class SettingsService(
     }
 
     companion object {
+        private const val DEFAULT_ACCOUNT_INACTIVE_DAYS = 90L
         private val logger: Logger = LoggerFactory.getLogger(SettingsService::class.java)
     }
 
@@ -104,6 +105,11 @@ class SettingsService(
 
     override fun getByIds(ids: Set<Long>): List<Setting> {
         return repository.findByIdIn(ids).map { it.convert() }
+    }
+
+    fun getAccountInactiveDays(): Long {
+        val value = findByKey(SettingsAPI.SETTINGS_ACCOUNT_INACTIVE_DAYS)?.value as? Number
+        return value?.toLong()?.takeIf { it > 0 } ?: DEFAULT_ACCOUNT_INACTIVE_DAYS
     }
 
     fun getPortalUrl(): String {

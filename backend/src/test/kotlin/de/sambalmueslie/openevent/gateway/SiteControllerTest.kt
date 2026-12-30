@@ -106,7 +106,7 @@ class SiteControllerTest : TimeBasedTest() {
 
     @Test
     fun rolesAndSitesCanBeRead() {
-        assertEquals(Pair(HttpStatus.OK, """["group.read","group.manage","room.book","room.manage","venue.manage","ticket.scan"]"""), execute(HttpRequest.GET<Any>("$path/role"), "site.admin"))
+        assertEquals(Pair(HttpStatus.OK, """["group.read","group.manage","room.book","room.manage","venue.manage","ticket.scan","song.read","song.manage","service.read","service.manage"]"""), execute(HttpRequest.GET<Any>("$path/role"), "site.admin"))
         assertEquals(HttpStatus.OK, execute(HttpRequest.GET<Any>(path), "site.admin").first)
     }
 

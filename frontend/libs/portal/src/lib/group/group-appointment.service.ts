@@ -1,7 +1,16 @@
 import { Injectable } from '@angular/core'
 import { BaseService } from '@open-event/shared'
 import { Observable } from 'rxjs'
-import { AppointmentAnswerRequest, GroupAppointmentAnswerInfo, GroupAppointmentChangeRequest, GroupAppointmentInfo } from './group-appointment.api'
+import {
+  AppointmentAnswerRequest,
+  GroupAppointmentAnswerInfo,
+  GroupAppointmentChangeRequest,
+  GroupAppointmentInfo,
+  GroupAppointmentServiceInfo,
+  GroupAssignmentChangeRequest,
+  GroupTask,
+  GroupTaskInfo
+} from './group-appointment.api'
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +23,10 @@ export class GroupAppointmentService extends BaseService {
 
   getAppointments(groupId: number): Observable<GroupAppointmentInfo[]> {
     return this.get(`${groupId}/appointment`)
+  }
+
+  getServices(groupId: number): Observable<GroupAppointmentServiceInfo[]> {
+    return this.get(`${groupId}/appointment/service`)
   }
 
   createAppointment(groupId: number, request: GroupAppointmentChangeRequest): Observable<GroupAppointmentInfo> {
@@ -38,5 +51,17 @@ export class GroupAppointmentService extends BaseService {
 
   answer(groupId: number, id: number, request: AppointmentAnswerRequest): Observable<GroupAppointmentInfo> {
     return this.put(`${groupId}/appointment/${id}/answer`, request)
+  }
+
+  assign(groupId: number, id: number, requests: GroupAssignmentChangeRequest[]): Observable<GroupAppointmentInfo> {
+    return this.put(`${groupId}/appointment/${id}/assignment`, requests)
+  }
+
+  getTasks(groupId: number): Observable<GroupTaskInfo[]> {
+    return this.get(`${groupId}/task`)
+  }
+
+  setTasks(groupId: number, tasks: GroupTask[]): Observable<GroupTaskInfo[]> {
+    return this.put(`${groupId}/task`, tasks)
   }
 }

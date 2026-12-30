@@ -12,8 +12,9 @@ import de.sambalmueslie.openevent.core.platform.account.api.Account
 fun Event.redactOwnerFor(account: Account): Event =
     if (owner.id == account.id) this else copy(owner = owner.copy(email = ""))
 
-fun EventSearchEntry.redactOwnerFor(account: Account): EventSearchEntry =
-    if (owner.id == account.id) this else copy(owner = owner.copy(email = ""))
+fun EventSearchEntry.redactFor(account: Account): EventSearchEntry =
+    if (owner.id == account.id) this
+    else copy(owner = owner.copy(email = "")).let { if (publicAddress || account.confirmed != null) it else it.copy(street = "", streetNumber = "", lat = 0.0, lon = 0.0) }
 
-fun EventSearchResponse.redactOwnerFor(account: Account): EventSearchResponse =
-    copy(result = result.map { it.redactOwnerFor(account) })
+fun EventSearchResponse.redactFor(account: Account): EventSearchResponse =
+    copy(result = result.map { it.redactFor(account) })

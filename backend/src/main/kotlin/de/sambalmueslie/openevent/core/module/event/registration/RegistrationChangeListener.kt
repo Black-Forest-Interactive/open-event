@@ -24,5 +24,7 @@ interface RegistrationChangeListener : BusinessObjectChangeListener<Long, Regist
 
     fun ticketsIssued(actor: Account, registration: Registration, participant: Participant) {}
 
+    fun participantTrusted(actor: Account, registration: Registration, participant: Participant) {}
+
     fun participantRemoved(actor: Account, registration: Registration, participant: Participant, cancel: ParticipantCancelRequest?)
 }

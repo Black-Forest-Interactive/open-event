@@ -1,7 +1,6 @@
 package de.sambalmueslie.openevent.gateway.portal
 
 import de.sambalmueslie.openevent.TimeBasedTest
-import de.sambalmueslie.openevent.infrastructure.geo.GeoLocationResolver
 import de.sambalmueslie.openevent.core.base.area.AreaCrudService
 import de.sambalmueslie.openevent.core.base.area.api.AreaChangeRequest
 import de.sambalmueslie.openevent.core.base.permission.PermissionSetCrudService
@@ -9,15 +8,23 @@ import de.sambalmueslie.openevent.core.base.permission.api.PermissionSet
 import de.sambalmueslie.openevent.core.base.permission.api.PermissionSetChangeRequest
 import de.sambalmueslie.openevent.core.module.group.GroupCrudService
 import de.sambalmueslie.openevent.core.module.group.api.*
+import de.sambalmueslie.openevent.core.module.group.member.MemberChangeListener
+import de.sambalmueslie.openevent.core.module.group.member.MemberCrudService
+import de.sambalmueslie.openevent.core.module.group.member.api.Member
+import de.sambalmueslie.openevent.core.module.group.member.api.MemberAddRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberJoinRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberRole
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberStatus
 import de.sambalmueslie.openevent.core.module.group.search.GroupSearchOperator
 import de.sambalmueslie.openevent.core.module.site.SiteCrudService
 import de.sambalmueslie.openevent.core.module.site.api.Site
+import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
+import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountChangeRequest
-import de.sambalmueslie.openevent.core.platform.account.AccountStorage
+import de.sambalmueslie.openevent.core.platform.account.api.AccountDisableRequest
+import de.sambalmueslie.openevent.core.platform.account.api.AccountDisabledReason
+import de.sambalmueslie.openevent.core.platform.account.api.AccountStatus
 import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.error.IllegalAccessException
 import de.sambalmueslie.openevent.error.InsufficientPermissionsException
@@ -26,6 +33,7 @@ import de.sambalmueslie.openevent.gateway.backoffice.site.SiteGuardService
 import de.sambalmueslie.openevent.gateway.portal.group.GroupGuardService
 import de.sambalmueslie.openevent.gateway.portal.group.GroupInvitationState
 import de.sambalmueslie.openevent.gateway.portal.menu.MenuGuardService
+import de.sambalmueslie.openevent.infrastructure.geo.GeoLocationResolver
 import de.sambalmueslie.openevent.integration.getAuthentication
 import de.sambalmueslie.openevent.testdata.SiteTestData
 import io.micronaut.security.authentication.Authentication
@@ -48,6 +56,12 @@ class GroupInvitationTest : TimeBasedTest() {
 
     @Inject
     lateinit var accountStorage: AccountStorage
+
+    @Inject
+    lateinit var accountService: AccountCrudService
+
+    @Inject
+    lateinit var memberService: MemberCrudService
 
     @Inject
     lateinit var areaService: AreaCrudService
@@ -120,6 +134,85 @@ class GroupInvitationTest : TimeBasedTest() {
         guard.create(leader, request).also { groupService.assign(it, site, visibleForAll) }
 
     private fun state(auth: Authentication, token: String) = guard.findInvitation(auth, token)?.state
+
+    private val helper = MemberAddRequest(" Hanna ", "Helfer", "Hanna.Helfer@Test.de")
+
+    @Test
+    fun peopleAreAddedByEmailAndLinkedAtTheFirstLogin() {
+        val group = createSiteGroup()
+        val added = mutableListOf<Long>()
+        memberService.register(object : MemberChangeListener {
+            override fun handleAdded(actor: Account, group: Group, member: Member) { added.add(member.id) }
+        })
+        val member = guard.addMember(leader, group.id, helper)!!
+        assertEquals(listOf(member.id), added)
+        assertEquals(Pair(MemberRole.MEMBER, MemberStatus.ACTIVE), Pair(member.role, member.status))
+        val account = accountService.findByEmail("hanna.helfer@test.de")!!
+        assertEquals(listOf(member.accountId, null, false), listOf(account.id, account.externalId, account.idpLinked))
+        assertThrows<InvalidRequestException> { guard.addMember(leader, group.id, helper) }
+
+        val info = guard.getMembers(leader, group.id).single { it.id == member.id }
+        assertEquals(listOf("Hanna", "Helfer", "", true, true), listOf(info.account.firstName, info.account.lastName, info.account.email, info.withoutLogin, info.canRemove))
+
+        val unverified = Authentication.build("h", listOf("group.read"), mapOf("email" to "hanna.helfer@test.de", "sub" to "hanna-id", "email_verified" to false))
+        assertNull(accountService.get(unverified))
+        val verified = Authentication.build("h", listOf("group.read"), mapOf("email" to "hanna.helfer@test.de", "sub" to "hanna-id", "email_verified" to true))
+        val linked = accountService.validate(verified, "de")
+        assertEquals(listOf(account.id, "hanna-id", true, false), listOf(linked.account.id, linked.account.externalId, linked.account.idpLinked, linked.created))
+        assertEquals(false, guard.getMembers(leader, group.id).single { it.id == member.id }.withoutLogin)
+        assertEquals(false, guard.getMembers(verified, group.id).single { it.role == MemberRole.LEADER }.canRemove)
+    }
+
+    @Test
+    fun confirmedLeadersVouchForTheirPeople() {
+        val group = createSiteGroup()
+        val first = guard.addMember(leader, group.id, helper)!!.accountId
+        assertEquals(AccountStatus.NEW, accountService.get(first)!!.status)
+        accountService.confirm(accountService.getSystemAccount(), actor.id)
+        val second = guard.addMember(leader, group.id, helper.copy(email = "second@test.de"))!!.accountId
+        assertEquals(Pair(AccountStatus.CONFIRMED, actor.id), accountService.get(second)!!.let { Pair(it.status, it.confirmedBy) })
+        guard.createInvitation(leader, group.id)!!.let { guard.acceptInvitation(user, it.token) }
+        assertEquals(AccountStatus.NEW, account(user).status)
+        accountService.disable(actor, first, AccountDisableRequest(AccountDisabledReason.MISUSE, " Notiz "))
+        val other = createSiteGroup()
+        assertThrows<InvalidRequestException> { guard.addMember(leader, other.id, helper) }
+
+        val free = guard.create(leader, request)
+        val requested = guard.join(admin.let { getAuthentication("admin@test.de", "admin-id", true, "group.read") }, free.id, MemberJoinRequest("", false, false, null))!!
+        guard.confirmMember(leader, free.id, requested.id)
+        assertEquals(AccountStatus.NEW, account(admin).status)
+    }
+
+    @Test
+    fun onlyTheLeadershipOfASiteGroupAddsPeople() {
+        val group = createSiteGroup()
+        val free = guard.create(leader, request)
+        assertEquals(listOf(true, false), listOf(group, free).map { guard.get(leader, it.id)!!.canAddMembers })
+        assertThrows<IllegalAccessException> { guard.addMember(leader, free.id, helper) }
+        assertThrows<IllegalAccessException> { guard.addMember(user, group.id, helper) }
+        listOf(helper.copy(email = "hanna"), helper.copy(firstName = " "), helper.copy(lastName = "x".repeat(101)))
+            .forEach { assertThrows<InvalidRequestException>(it.toString()) { guard.addMember(leader, group.id, it) } }
+        assertNull(accountService.findByEmail("hanna.helfer@test.de"))
+        guard.createInvitation(leader, group.id)!!.let { guard.acceptInvitation(user, it.token) }
+        assertThrows<IllegalAccessException> { guard.addMember(user, group.id, helper) }
+    }
+
+    @Test
+    fun membersAreRemovedButNotTheLastLeader() {
+        val group = createSiteGroup()
+        val member = guard.addMember(leader, group.id, helper)!!
+        val joined = guard.createInvitation(leader, group.id)!!.let { guard.acceptInvitation(user, it.token) }!!
+        val own = guard.getMembers(leader, group.id).single { it.role == MemberRole.LEADER }.id
+        assertThrows<IllegalAccessException> { guard.removeMember(user, group.id, member.id) }
+        guard.setMemberRole(leader, group.id, joined.id, MemberRole.HOST)
+        assertThrows<InvalidRequestException> { guard.removeMember(user, group.id, own) }
+        guard.setMemberRole(leader, group.id, member.id, MemberRole.LEADER)
+        assertThrows<IllegalAccessException> { guard.removeMember(user, group.id, member.id) }
+        guard.setMemberRole(leader, group.id, member.id, MemberRole.MEMBER)
+        assertEquals(member.id, guard.removeMember(user, group.id, member.id)!!.id)
+        assertEquals(2, guard.getMembers(leader, group.id).size)
+        assertThrows<InvalidRequestException> { guard.removeMember(leader, group.id, member.id) }
+    }
 
     @Test
     fun invitedPeopleJoinWithoutRole() {

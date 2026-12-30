@@ -35,7 +35,7 @@ class GroupNotificationHandlerTest {
     private val service = mockk<NotificationService>(relaxed = true)
 
     init {
-        GroupNotificationHandler(groupService, memberService, accountService, service)
+        GroupNotificationHandler(groupService, memberService, accountService, service, mockk(relaxed = true))
         listOf(leader, user, account(30), account(40), account(50)).forEach {
             every { accountService.get(it.id) } returns it
             every { accountService.getInfo(it) } returns info(it)

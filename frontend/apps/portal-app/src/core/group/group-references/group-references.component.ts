@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, resource, signal } from '@angular/core'
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { MatAutocompleteModule } from '@angular/material/autocomplete'
 import { MatButton, MatIconButton } from '@angular/material/button'
@@ -27,6 +27,7 @@ export class GroupReferencesComponent {
   source = input.required<ReferenceSource>()
   heading = input('group.reference.title')
   canChange = input(false)
+  changed = output<void>()
 
   readonly fg = inject(FormBuilder).nonNullable.group({
     title: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
@@ -130,6 +131,7 @@ export class GroupReferencesComponent {
     this.close()
     this.translate.get(messageKey).subscribe((msg) => this.toast.success(msg))
     this.referenceResource.reload()
+    this.changed.emit()
   }
 
   private handleError() {

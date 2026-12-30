@@ -13,4 +13,5 @@ data class ParticipantDetails(
     val waitingList: Boolean,
     val author: AccountDetails,
     val timestamp: LocalDateTime,
+    val trust: ParticipantTrust = ParticipantTrust.ACCEPTED,
 ) : BusinessObject<Long>

@@ -1,7 +1,18 @@
 {
   "app": {
     "title": "Welcome to open event",
-    "loading": "Loading app, please wait"
+    "loading": "Loading app, please wait",
+    "denied": {
+      "logout": "Sign out and sign in again",
+      "EMAIL_NOT_VERIFIED": {
+        "title": "Please verify your email address first",
+        "text": "Click the link in the email you got when you registered. Then sign in again."
+      },
+      "ACCOUNT_DISABLED": {
+        "title": "This account is disabled",
+        "text": "Please contact the office if you think this is a mistake."
+      }
+    }
   },
   "action": {
     "next": "Next",
@@ -515,7 +526,20 @@
     "person": "person",
     "single": "registration",
     "ownEvent": "Your event",
-    "youAreRegistered": "You are registered"
+    "youAreRegistered": "You are registered",
+    "trust": {
+      "known": "Personally known",
+      "hint": "This account is new and only sees postcode and city. Do you know this person?",
+      "action": {
+        "known": "I know them",
+        "accept": "Don't know them, but they may come",
+        "reject": "Decline"
+      },
+      "message": {
+        "saved": "Saved. The person will get the exact address by email.",
+        "failed": "That did not work"
+      }
+    }
   },
   "category": {
     "type": "Category",
@@ -853,7 +877,8 @@
     "action": {
       "calendar": "Add to calendar",
       "routing": "Plan routing"
-    }
+    },
+    "addressHidden": "You will get the exact address after signing up, once the host has confirmed you."
   },
   "imprint": {
     "title": "Imprint",
@@ -1567,7 +1592,20 @@
       "responsibilities": "Responsibilities",
       "noResponsibilities": "No responsibilities have been set up yet.",
       "joined": "member since {{date}}",
-      "birthday": "birthday {{date}}"
+      "birthday": "birthday {{date}}",
+      "add": "Add a person",
+      "addHint": "With name and email address, no account needed. The person gets an email and then all invitations of the group.",
+      "addOpen": "Add by email",
+      "addSubmit": "Add",
+      "withoutLogin": "No account yet, email only",
+      "remove": "Remove from the group",
+      "form": {
+        "firstName": "First name",
+        "lastName": "Last name",
+        "email": "Email address",
+        "nameError": "Please fill in",
+        "emailError": "Please enter a valid email address"
+      }
     },
     "edit": {
       "title": "Edit home group",
@@ -1651,6 +1689,10 @@
       "reference": {
         "title": "Delete link",
         "question": "Do you really want to delete this link?"
+      },
+      "removeMember": {
+        "title": "Remove person",
+        "question": "The person will not get any more invitations and their links stop working. Really remove?"
       }
     },
     "message": {
@@ -1673,7 +1715,10 @@
       "responsibilitiesSaved": "Responsibilities saved",
       "referenceSaved": "Link saved",
       "referenceRemoved": "Link deleted",
-      "deleted": "Home group deleted"
+      "deleted": "Home group deleted",
+      "memberAdded": "Person added",
+      "memberAddFailed": "That did not work. The person may already be a member or the group is full.",
+      "memberRemoved": "Person removed"
     },
     "meetingPlace": {
       "title": "Meeting places",
@@ -1740,7 +1785,9 @@
         "empty": "The file is empty.",
         "amount": "No more than 5 files are possible.",
         "size": "The files are larger than 5 MB in total."
-      }
+      },
+      "links": "Links of the group",
+      "linkHint": "The link is added at the end of the message. Add files from Nextcloud as a link on the group page."
     },
     "reference": {
       "title": "Links & material",
@@ -2193,6 +2240,18 @@
       },
       "invalid": "This invitation is no longer valid",
       "invalidHint": "The link has expired or was disabled. Please ask for a new one."
+    },
+    "task": {
+      "title": "Tasks for services",
+      "hint": "Define what you need for a service, for example vocals or sound. Then you can assign people to tasks in the appointment.",
+      "create": "Define tasks",
+      "edit": "Change tasks",
+      "add": "Add task",
+      "more": "More people for {{name}}",
+      "less": "Fewer people for {{name}}",
+      "none": "There are no tasks yet. They are created in the backoffice under “Responsibilities”.",
+      "saved": "Tasks saved",
+      "loadFailed": "The tasks could not be loaded"
     }
   },
   "appointment": {
@@ -2209,18 +2268,18 @@
     "state": {
       "OPEN": "No answer yet",
       "YES": "Accepted",
-      "MAYBE": "If necessary",
+      "MAYBE": "Maybe",
       "NO": "Declined"
     },
     "answer": {
       "label": "Your answer to {{title}}",
       "YES": "Accept",
-      "MAYBE": "If necessary",
+      "MAYBE": "Maybe",
       "NO": "Decline"
     },
     "count": {
       "YES": "{{count}} accepted",
-      "MAYBE": "{{count}} if necessary",
+      "MAYBE": "{{count}} maybe",
       "NO": "{{count}} declined",
       "OPEN": "{{count}} open"
     },
@@ -2264,20 +2323,23 @@
       "selection": "Selection",
       "searching": "Helpers needed",
       "needed": "Number of helpers needed",
-      "maybeAllowed": "Also offer “If necessary”",
+      "maybeAllowed": "Also offer “Maybe”",
       "respondUntil": "Respond by (optional)",
       "askAgain": "Ask people without an answer again the day before",
       "reminder": "Reminder for everyone who accepted",
       "hint": {
         "location": "In addition to the room, for example a meeting point",
         "allMembers": "People who join later are invited automatically.",
-        "reminder": "Everyone can change this for themselves"
+        "reminder": "Everyone can change this for themselves",
+        "message": "Appears in the email as written, for example what needs to be done or what to bring"
       },
       "error": {
         "title": "Please enter a title",
         "respondUntil": "Please enter a date from today and not after the appointment",
         "selection": "Please select at least one person"
-      }
+      },
+      "service": "Service",
+      "noService": "No service"
     },
     "room": {
       "free": "The room is available and will be booked directly.",
@@ -2288,14 +2350,31 @@
     "message": {
       "loadFailed": "The appointments could not be loaded",
       "answered": "Answer saved",
-      "created": "Appointment created, the invitations are sent by email",
+      "created": "Appointment created, the invitations are on their way by email, to you as well",
       "saved": "Appointment saved",
       "canceled": "Appointment cancelled",
       "saveFailed": "The appointment could not be saved",
       "notEditable": "You cannot edit this appointment",
       "asked": "Open answers are reminded by email"
     },
-    "asked": "Everyone still open was asked within the last 24 hours"
+    "asked": "Everyone still open was asked within the last 24 hours",
+    "type": {
+      "label": "Kind of appointment",
+      "GENERAL": "Appointment",
+      "SERVICE": "Service",
+      "REHEARSAL": "Rehearsal",
+      "hint": "Only a service has a lineup. It gets its plan from the church service."
+    },
+    "lineup": {
+      "title": "Lineup",
+      "edit": "Assign tasks",
+      "tasks": "Tasks for {{name}}",
+      "progress": "{{count}} of {{needed}} accepted",
+      "nobody": "Nobody yet",
+      "hint": "Everyone whose tasks have changed gets an email automatically after you save.",
+      "save": "Save and notify",
+      "saved": "Lineup saved, the emails are on their way"
+    }
   },
   "kids": {
     "title": "Children & youth",
@@ -2476,6 +2555,299 @@
       "assign": "Assign now",
       "answer": "Sign up now",
       "failed": "The staffing could not be loaded."
+    },
+    "absent": {
+      "label": "Absent",
+      "own": "You are absent",
+      "assigned": "Is absent on this day"
+    },
+    "music": {
+      "title": "Children's church music team",
+      "hint": "Choose songs, statistics and message to the team",
+      "loadFailed": "The music page could not be loaded",
+      "days": "Dates",
+      "noDays": "No date is planned right now.",
+      "songs": "Songs for {{date}}",
+      "allAges": "for all age groups",
+      "empty": "No songs chosen yet.",
+      "emptyManage": "No songs chosen yet. Add some below.",
+      "suggestions": "Add from songs & material",
+      "noPermission": "To choose songs you need the permission “read songs” for this site.",
+      "message": "Message to the team",
+      "noMessage": "The finished message appears here as soon as songs are chosen.",
+      "copy": "Copy text",
+      "copied": "Text copied",
+      "copyHint": "You can also paste the text into your group chat.",
+      "noTeam": "No music team chosen yet.",
+      "manual": "The message is only sent when you send it.",
+      "automatic": "the message is sent to the team automatically",
+      "settings": "Team and sending",
+      "team": "Music team",
+      "nobody": "No team",
+      "createTeam": "First create a team for this site under “Groups”.",
+      "automaticHint": "Sent once per date if songs are chosen by then. Send later changes yourself."
+    }
+  },
+  "absence": {
+    "add": "Add absence",
+    "title": "Your absences",
+    "hint": "You will not be reminded about open answers during this time. The people in charge see that you are away. Only you can see the note.",
+    "start": "From",
+    "finish": "Until (optional)",
+    "note": "Note (optional)",
+    "startError": "Please enter a date",
+    "finishError": "Please enter a date from today on and not before the start",
+    "save": "Add",
+    "remove": "Delete absence starting {{date}}",
+    "close": "Close absences"
+  },
+  "song": {
+    "title": "Songs & material",
+    "result": "song",
+    "results": "songs",
+    "search": "Title, author or key",
+    "create": "Add song",
+    "edit": "Edit song",
+    "back": "All songs",
+    "all": "All",
+    "tags": "Tags",
+    "name": "Title",
+    "author": "Author",
+    "key": "Key",
+    "meter": "Time signature",
+    "tempo": "Tempo",
+    "site": "Site",
+    "optional": "Everything else is optional.",
+    "tagHint": "Press Enter to add",
+    "addTag": "Add tag",
+    "removeTag": "Remove {{name}}",
+    "link": "1 link",
+    "linkCount": "{{count}} links",
+    "links": "Sheet music, chords and recordings",
+    "loadFailed": "The songs could not be loaded",
+    "empty": {
+      "title": "No songs yet",
+      "text": "Songs will appear here once someone adds them.",
+      "create": "Add the first song. Title and author are enough.",
+      "search": "No song found",
+      "searchHint": "Try a different search term."
+    },
+    "error": {
+      "title": "Please enter a title",
+      "author": "Please enter an author",
+      "tempo": "Please enter a number between 1 and 400",
+      "duration": "Please enter a number between 1 and 99"
+    },
+    "dialog": {
+      "delete": {
+        "title": "Delete song",
+        "question": "Do you really want to delete this song and all its links? The files in the Nextcloud are kept."
+      }
+    },
+    "message": {
+      "saved": "Song saved",
+      "deleted": "Song deleted",
+      "used": "The song is part of a program or chosen for children's church and cannot be deleted"
+    },
+    "last": "Last",
+    "lastSung": "Last sung",
+    "duration": "Duration in minutes",
+    "usage": {
+      "title": "Statistics",
+      "hint": "How often your songs were used in services",
+      "months": "Last {{count}} months",
+      "times": "{{count}}×",
+      "all": "Show all {{count}} songs",
+      "empty": "No song was used in this period.",
+      "forgotten": "Not used for a long time",
+      "loadFailed": "The statistics could not be loaded"
+    },
+    "folders": "Folders in Nextcloud"
+  },
+  "program": {
+    "title": "Service plan",
+    "open": "Plan & songs",
+    "list": "Songs & plan",
+    "song": "1 song",
+    "songs": "{{count}} songs",
+    "empty": "No plan yet.",
+    "emptyManage": "Still empty. Add songs and other items.",
+    "edit": "Edit {{name}}",
+    "loadFailed": "The plan could not be loaded",
+    "addSong": "Add song",
+    "add": "Add {{name}}",
+    "used": "Already in the plan",
+    "last": "last sung {{date}}",
+    "more": "{{count}} more, narrow down your search",
+    "noPermission": "To select songs you need the “View songs” permission at the site of this service.",
+    "addPoint": "Add item",
+    "otherPoint": "Custom item …",
+    "point": {
+      "welcome": "Welcome",
+      "prayer": "Prayer",
+      "reading": "Reading",
+      "sermon": "Sermon",
+      "blessing": "Blessing"
+    },
+    "name": "Name",
+    "nameError": "Please enter a name",
+    "start": "Time",
+    "note": "Note",
+    "original": "Original: {{key}}",
+    "remove": "Remove",
+    "insert": "Add",
+    "message": {
+      "added": "Added to the plan",
+      "saved": "Plan saved",
+      "removed": "Removed from the plan"
+    },
+    "preparation": "Preparation",
+    "program": "Program",
+    "section": "Section",
+    "minutes": "{{count}} min",
+    "minutesLabel": "Duration in minutes",
+    "minutesError": "Please enter a number between 0 and 600",
+    "startError": "Please enter a time",
+    "finish": "Ends at {{time}}",
+    "duration": "Duration {{duration}} h",
+    "person": "Who",
+    "noPerson": "Nobody",
+    "who": "Who",
+    "otherWho": "Who (different)",
+    "technique": "Tech",
+    "techniqueValue": "Tech: {{value}}"
+  },
+  "worship": {
+    "title": "Services",
+    "defaultTitle": "Service",
+    "upcoming": "upcoming services",
+    "past": "past services",
+    "upcomingShort": "Upcoming",
+    "pastShort": "Past",
+    "period": "Period",
+    "time": "{{time}}",
+    "noItems": "Still empty",
+    "item": "1 item",
+    "items": "{{count}} items",
+    "create": "Create service",
+    "edit": "Edit service",
+    "copy": "Use as template",
+    "excel": "Excel",
+    "loadFailed": "The services could not be loaded",
+    "facts": "Key facts",
+    "people": "Who does what",
+    "open": "Still open",
+    "theme": "Theme",
+    "special": "Special",
+    "offering": "Offering",
+    "teams": "Teams",
+    "task": {
+      "host": "Host",
+      "band": "Band",
+      "sermon": "Sermon"
+    },
+    "empty": {
+      "title": "No services planned",
+      "text": "Planned services will show up here.",
+      "create": "Create the first service.",
+      "past": "No services in the last 90 days"
+    },
+    "form": {
+      "title": "Title",
+      "startTime": "Start",
+      "copyFrom": "Template",
+      "noCopy": "No template",
+      "task": "Task",
+      "person": "Name",
+      "linked": "Linked to an account",
+      "addPerson": "Add task",
+      "removePerson": "Remove {{name}}",
+      "submit": "Create",
+      "hint": {
+        "copyFrom": "Takes over preparation and fixed items. On the same day songs and names are included.",
+        "people": "All optional. Choose someone from the teams or enter a name. Selected people see the plan in the portal."
+      },
+      "error": {
+        "date": "Please enter a date",
+        "task": "Please enter a task"
+      }
+    },
+    "cancel": {
+      "action": "Cancel service",
+      "title": "Cancel service",
+      "question": "Do you really want to cancel this service? It cannot be changed afterwards. No email is sent."
+    },
+    "message": {
+      "saved": "Service saved",
+      "created": "Service created",
+      "canceled": "Service canceled",
+      "saveFailed": "The service could not be saved",
+      "templateFailed": "The template could not be loaded",
+      "notEditable": "You cannot edit this service"
+    },
+    "mail": {
+      "title": "Email",
+      "sent": "Sent on {{date}}.",
+      "notSent": "Not sent yet.",
+      "changed": "Changed since then",
+      "due": "Will be sent automatically on {{date}}.",
+      "recipients": "To: {{names}}",
+      "send": "Send now",
+      "again": "Send again",
+      "settings": "Settings",
+      "noRecipients": "There are no recipients yet.",
+      "addRecipients": "Add recipients",
+      "success": "Program sent"
+    },
+    "settings": {
+      "title": "Email settings",
+      "recipients": "Recipients",
+      "recipientsHint": "Receive the program of every service as an Excel file.",
+      "email": "Email address",
+      "emailError": "Please enter a valid email address",
+      "duplicate": "This address is already in the list",
+      "name": "Name (optional)",
+      "add": "Add",
+      "remove": "Remove {{name}}",
+      "automatic": "Send automatically",
+      "toggle": "Send the program automatically",
+      "day": "When",
+      "sameDay": "On the same day",
+      "dayBefore": "The day before",
+      "daysBefore": "{{count}} days before",
+      "automaticHint": "Every program is sent once, later changes are sent by hand. Empty programs are not sent.",
+      "saved": "Settings saved",
+      "notEditable": "You cannot change the email settings"
+    },
+    "pdf": "PDF"
+  },
+  "visit": {
+    "pageTitle": "On site",
+    "title": "Welcome to {{site}}",
+    "text": "Thanks for scanning! There is nothing else to do.",
+    "continue": "Go to the events",
+    "failed": "That did not work",
+    "invalid": "This code is no longer valid",
+    "invalidHint": "Please ask someone on site."
+  },
+  "lineup": {
+    "title": "Rota",
+    "create": "Plan a service",
+    "teamOne": "1 team",
+    "teamAmount": "{{count}} teams",
+    "next": "Next services",
+    "staffing": "{{count}} / {{needed}} filled",
+    "noSongs": "No songs yet",
+    "song": "1 song",
+    "songs": "{{count}} songs",
+    "noServices": "Nothing is planned right now.",
+    "rehearsal": "Next rehearsal",
+    "rehearsals": "Next rehearsals",
+    "teams": "Teams",
+    "loadFailed": "The rota could not be loaded",
+    "empty": {
+      "title": "Nothing planned yet",
+      "text": "The services and rehearsals of your teams appear here."
     }
   }
 }

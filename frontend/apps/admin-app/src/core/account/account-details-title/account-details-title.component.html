@@ -30,5 +30,33 @@
             <div>{{ 'account.property.linked' | translate }}</div>
             <div>{{ data().idpLinked }}</div>
         </div>
+
+        <div class="flex flex-row gap-2 justify-between items-center">
+            <div>{{ 'account.property.status' | translate }}</div>
+            <div>{{ 'account.status.' + status() | translate }}</div>
+        </div>
+        @if (review()?.disabled; as disabled) {
+            <admin-account-disabled-info [info]="disabled" class="block text-sm"/>
+        }
+        @if (review()?.knownBy?.length) {
+            <div class="text-sm">{{ 'account.review.knownBy' | translate: { names: review()?.knownBy?.join(', ') } }}</div>
+        }
+        @for (visit of review()?.visits; track visit.site) {
+            <div class="text-sm">{{ 'account.review.visited' | translate: { site: visit.site, date: visit.visited | date: 'mediumDate' } }}</div>
+        }
+        @if (disabling()) {
+            <admin-account-disable (canceled)="disabling.set(false)" (submitted)="disable($event)" [processing]="processing()"/>
+        } @else {
+            <div class="flex flex-row flex-wrap gap-2 justify-end">
+                @if (status() === 'NEW') {
+                    <button (click)="confirm()" [disabled]="processing()" matButton="filled" type="button">{{ 'account.review.confirmOne' | translate }}</button>
+                }
+                @if (status() === 'DISABLED') {
+                    <button (click)="enable()" [disabled]="processing()" matButton="outlined" type="button">{{ 'account.review.enable' | translate }}</button>
+                } @else {
+                    <button (click)="disabling.set(true)" [disabled]="processing()" matButton="outlined" type="button">{{ 'account.review.disable' | translate }}</button>
+                }
+            </div>
+        }
     </div>
 </admin-board-card>

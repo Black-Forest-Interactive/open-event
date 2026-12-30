@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, resource, signal } from '@angular/core'
 import { DatePipe, Location } from '@angular/common'
 import { toSignal } from '@angular/core/rxjs-interop'
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { ActivatedRoute, RouterLink } from '@angular/router'
 import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatDialog } from '@angular/material/dialog'
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field'
 import { MatIcon } from '@angular/material/icon'
+import { MatInput } from '@angular/material/input'
 import { MatSlideToggle } from '@angular/material/slide-toggle'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
@@ -17,6 +20,7 @@ import { GroupChannelsComponent } from '../group-channels/group-channels.compone
 import { getGroupScope, GroupScope } from '../group-scope.util'
 
 const MAX_OPTIONS = 200
+const EMAIL_PATTERN = /^\s*[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\s*$/
 
 @Component({
   selector: 'portal-group-members',
@@ -27,6 +31,11 @@ const MAX_OPTIONS = 200
     MatButton,
     MatIconButton,
     MatIcon,
+    MatFormField,
+    MatLabel,
+    MatError,
+    MatInput,
+    ReactiveFormsModule,
     MatSlideToggle,
     TranslatePipe,
     LoadingBarComponent,
@@ -50,6 +59,12 @@ export class GroupMembersComponent {
   readonly query = signal('')
   readonly editId = signal<number | undefined>(undefined)
   readonly saving = signal(false)
+  readonly adding = signal(false)
+  readonly form = inject(FormBuilder).nonNullable.group({
+    firstName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
+    lastName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
+    email: ['', [Validators.required, Validators.pattern(EMAIL_PATTERN), Validators.maxLength(255)]]
+  })
 
   private groupId = toSignal(this.route.paramMap.pipe(map((p) => Number(p.get('id')) || undefined)))
   private infoResource = resource({
@@ -115,6 +130,33 @@ export class GroupMembersComponent {
     const assigned = this.assignedIds()
     const ids = assigned.includes(responsibilityId) ? assigned.filter((v) => v !== responsibilityId) : [...assigned, responsibilityId]
     this.change((id) => this.service.setMemberResponsibilities(id, member.id, ids), 'group.message.responsibilitiesSaved')
+  }
+
+  addMember() {
+    const id = this.groupId()
+    if (!id || this.saving()) return
+    if (this.form.invalid) {
+      this.form.markAllAsTouched()
+      return
+    }
+    this.saving.set(true)
+    this.service.addMember(id, this.form.getRawValue()).subscribe({
+      next: () => {
+        this.form.reset()
+        this.adding.set(false)
+        this.finish('group.message.memberAdded', true)
+      },
+      error: () => this.finish('group.message.memberAddFailed', false)
+    })
+  }
+
+  removeMember(member: GroupMemberInfo) {
+    this.dialog
+      .open(ConfirmDialogComponent, { width: '400px', data: { title: 'group.dialog.removeMember.title', text: 'group.dialog.removeMember.question' } })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result) this.change((id) => this.service.removeMember(id, member.id), 'group.message.memberRemoved')
+      })
   }
 
   private change(action: (id: number) => Observable<unknown>, messageKey: string) {

@@ -14,6 +14,8 @@ interface MemberChangeListener : BusinessObjectChangeListener<Long, Member> {
         // intentionally left empty
     }
 
+    fun handleAdded(actor: Account, group: Group, member: Member) {}
+
     fun handleRejected(actor: Account, group: Group, member: Member) {
         // intentionally left empty
     }

@@ -17,7 +17,7 @@ export function downloadIcs(event: IcsEvent) {
   const start = DateTime.fromISO(event.start).toUTC().toFormat("yyyyMMdd'T'HHmmss'Z'")
   const finish = DateTime.fromISO(event.finish).toUTC().toFormat("yyyyMMdd'T'HHmmss'Z'")
   const location = event.location
-  const locationLine = location ? `LOCATION:${location.street} ${location.streetNumber}, ${location.zip} ${location.city}\n` : ''
+  const locationLine = location ? `LOCATION:${location.street ? `${location.street} ${location.streetNumber}, ` : ''}${location.zip} ${location.city}\n` : ''
 
   const icsContent = `
 BEGIN:VCALENDAR

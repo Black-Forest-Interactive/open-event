@@ -1,6 +1,10 @@
 <admin-board (searchChange)="fullTextSearch = $event" (reload)="reload()" [reloading]="reloading"
              searchPlaceholder="account.search" title="account.title">
     <board-toolbar-actions>
+        <a matButton="outlined" routerLink="review">
+            <mat-icon>how_to_reg</mat-icon>
+            {{ 'account.review.title' | translate }}
+        </a>
         <button (click)="create()" color="accent" mat-flat-button>
             <mat-icon>new_label</mat-icon>
             {{ 'account.create' | translate }}

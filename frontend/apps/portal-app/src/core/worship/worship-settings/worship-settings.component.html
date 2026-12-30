@@ -1,0 +1,102 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="flex-1 min-w-0">
+        <h1>{{ 'worship.settings.title' | translate }}</h1>
+        @if (sites().length === 1) {
+            <p class="truncate">{{ sites()[0].name }}</p>
+        }
+    </div>
+</header>
+<lib-loading-bar [reloading]="loading() || saving()"></lib-loading-bar>
+@if (settings()) {
+    <div class="page-content grid gap-3 lg:grid-cols-2 lg:gap-4 items-start text-sm text-on-surface-variant">
+        @if (sites().length > 1) {
+            <mat-form-field class="dense-1 lg:col-span-2 lg:max-w-[420px]" subscriptSizing="dynamic">
+                <mat-label>{{ 'song.site' | translate }}</mat-label>
+                <mat-select (selectionChange)="siteId.set($event.value)" [formControl]="siteControl">
+                    @for (site of sites(); track site.id) {
+                        <mat-option [value]="site.id">{{ site.name }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+        }
+        <section class="panel flex flex-col gap-3 min-w-0">
+            <div>
+                <h2 class="!mb-1">{{ 'worship.settings.recipients' | translate }}</h2>
+                <p class="text-[13px]">{{ 'worship.settings.recipientsHint' | translate }}</p>
+            </div>
+            @if (recipients().length > 0) {
+                <ul>
+                    @for (entry of recipients(); track entry.email) {
+                        <li class="flex items-center gap-2 py-1.5 not-first:border-t not-first:border-outline-variant">
+                            <span class="flex-1 min-w-0 break-words">
+                                <strong class="block font-medium text-on-surface">{{ entry.name || entry.email }}</strong>
+                                @if (entry.name) {
+                                    <span class="block text-[13px]">{{ entry.email }}</span>
+                                }
+                            </span>
+                            <button (click)="removeRecipient(entry)" [attr.aria-label]="'worship.settings.remove' | translate: { name: entry.name || entry.email }" class="-mr-2" matIconButton type="button">
+                                <mat-icon>close</mat-icon>
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (recipients().length < maxRecipients) {
+                <form (ngSubmit)="addRecipient()" [formGroup]="recipient" class="flex flex-col gap-3">
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'worship.settings.email' | translate }}</mat-label>
+                        <input formControlName="email" inputmode="email" matInput maxlength="255">
+                        <mat-error>{{ (recipient.controls.email.hasError('duplicate') ? 'worship.settings.duplicate' : 'worship.settings.emailError') | translate }}</mat-error>
+                    </mat-form-field>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'worship.settings.name' | translate }}</mat-label>
+                        <input formControlName="name" matInput maxlength="255">
+                    </mat-form-field>
+                    <button class="self-start" matButton="outlined" type="submit">
+                        <mat-icon>add</mat-icon>
+                        {{ 'worship.settings.add' | translate }}
+                    </button>
+                </form>
+            }
+        </section>
+        <section [formGroup]="fg" class="panel flex flex-col gap-3 min-w-0">
+            <h2 class="!mb-0">{{ 'worship.settings.automatic' | translate }}</h2>
+            <mat-slide-toggle formControlName="automatic">{{ 'worship.settings.toggle' | translate }}</mat-slide-toggle>
+            @if (fg.controls.automatic.value) {
+                <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'worship.settings.day' | translate }}</mat-label>
+                        <mat-select formControlName="sendDays">
+                            @for (day of days; track day) {
+                                <mat-option [value]="day">{{ (day === 0 ? 'worship.settings.sameDay' : day === 1 ? 'worship.settings.dayBefore' : 'worship.settings.daysBefore') | translate: { count: day } }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'program.start' | translate }}</mat-label>
+                        <input formControlName="sendTime" matInput required type="time">
+                        <mat-error>{{ 'program.startError' | translate }}</mat-error>
+                    </mat-form-field>
+                </div>
+                <p class="text-[13px]">{{ 'worship.settings.automaticHint' | translate }}</p>
+            }
+        </section>
+    </div>
+    <div class="page-bar !justify-end">
+        <button (click)="goBack()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+        <button (click)="save()" [disabled]="saving()" matButton="filled" type="button">
+            <mat-icon>check</mat-icon>
+            {{ 'action.save' | translate }}
+        </button>
+    </div>
+} @else if (!loading()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>lock</mat-icon>
+            <h2>{{ 'worship.settings.notEditable' | translate }}</h2>
+        </div>
+    </div>
+}

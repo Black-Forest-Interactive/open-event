@@ -48,17 +48,7 @@ class LocationCrudService(
     private fun resolveGeoLocation(request: LocationChangeRequest): LocationChangeRequest {
         val geoLocation = geoLocationResolver.get(request.country, request.zip, request.street, request.streetNumber, request.city) ?: return request
 
-        return LocationChangeRequest(
-            request.street,
-            request.streetNumber,
-            request.zip,
-            request.city,
-            request.country,
-            request.additionalInfo,
-            geoLocation.lat,
-            geoLocation.lon,
-            request.size
-        )
+        return request.copy(lat = geoLocation.lat, lon = geoLocation.lon)
     }
 
     fun deleteByEvent(actor: Account, event: Event): Location? {

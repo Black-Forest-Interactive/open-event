@@ -1,0 +1,44 @@
+@if (editing()) {
+    <portal-song-form (canceled)="editing.set(false)" (saved)="saved($event)" [song]="song()" [suggestions]="suggestions()" class="panel block"></portal-song-form>
+} @else {
+    <section class="panel">
+        <div class="flex items-start">
+            <div class="flex-1 min-w-0 break-words">
+                <h2 class="!mb-0 !text-lg">{{ song().title }}</h2>
+                <p>{{ song().author }}</p>
+            </div>
+            @if (song().canManage) {
+                <button (click)="editing.set(true)" [attr.aria-label]="'song.edit' | translate" [disabled]="deleting()" class="-mt-1.5" matIconButton type="button">
+                    <mat-icon>edit</mat-icon>
+                </button>
+                <button (click)="remove()" [attr.aria-label]="'song.dialog.delete.title' | translate" [disabled]="deleting()" class="-mt-1.5 -ml-2.5 -mr-2.5" matIconButton type="button">
+                    <mat-icon>delete</mat-icon>
+                </button>
+            }
+        </div>
+        @if (facts().length > 0 || song().lastSung) {
+            <dl class="grid grid-cols-2 gap-3 mt-3">
+                @for (fact of facts(); track fact.label) {
+                    <div class="min-w-0">
+                        <dt class="text-xs">{{ fact.label | translate }}</dt>
+                        <dd class="font-medium text-on-surface break-words">{{ fact.value }}</dd>
+                    </div>
+                }
+                @if (song().lastSung; as date) {
+                    <div class="min-w-0">
+                        <dt class="text-xs">{{ 'song.lastSung' | translate }}</dt>
+                        <dd class="font-medium text-on-surface">{{ date | date: 'd. MMMM y' }}</dd>
+                    </div>
+                }
+            </dl>
+        }
+        @if (song().tags.length > 0) {
+            <div class="flex flex-wrap gap-1 mt-3">
+                @for (name of song().tags; track name) {
+                    <span class="max-w-full truncate px-2 py-0.5 rounded-full border border-outline-variant text-xs">{{ name }}</span>
+                }
+            </div>
+        }
+    </section>
+}
+<portal-group-references (changed)="linksChanged.emit()" [canChange]="song().canManage" [source]="source()" class="panel block" heading="song.links"></portal-group-references>

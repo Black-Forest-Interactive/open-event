@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <title>$esc.xml($title)</title>
+    <style type="text/css">
+        @page { size: A4 portrait; margin: 15mm; @bottom-right { content: counter(page) " / " counter(pages); font-family: 'Liberation Sans', sans-serif; font-size: 8pt; color: #5f5f5a; } }
+        body { font-family: 'Liberation Sans', sans-serif; font-size: 10pt; line-height: 1.35; color: #26262a; margin: 0; }
+        h1 { font-size: 18pt; line-height: 1.2; margin: 0; }
+        h2 { font-size: 11pt; margin: 5mm 0 1mm 0; }
+        .date { color: #5f5f5a; margin-bottom: 4mm; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        td, th { text-align: left; vertical-align: top; padding: 1.4mm 2mm 1.4mm 0; word-wrap: break-word; }
+        .facts td { padding: 0.5mm 2mm 0.5mm 0; }
+        .label { width: 34mm; color: #5f5f5a; }
+        .plan { -fs-table-paginate: paginate; }
+        .plan th { font-size: 8pt; color: #5f5f5a; border-bottom: 0.4mm solid #26262a; }
+        .plan td { border-bottom: 0.2mm solid #d9d9d4; }
+        .plan tr { page-break-inside: avoid; }
+        .time { width: 13mm; }
+        .who { width: 34mm; }
+        .note { width: 38mm; }
+        .technique { width: 20mm; }
+        .minutes { width: 9mm; text-align: right; padding-right: 0; }
+        .song { font-weight: bold; }
+        .detail { font-size: 8.5pt; font-weight: normal; color: #5f5f5a; }
+        .total td { border-bottom: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+<h1>$esc.xml($title)</h1>
+<div class="date">$esc.xml($date)</div>
+#if(!$facts.isEmpty())
+<table class="facts">
+    #foreach($fact in $facts)
+    <tr><td class="label">$esc.xml($fact.first)</td><td>$esc.xml($fact.second)</td></tr>
+    #end
+</table>
+#end
+#macro(rows $entries)
+    #foreach($entry in $entries)
+    <tr>
+        <td class="time">$entry.time.format($timeFormat)</td>
+        <td>#if($entry.song)<span class="song">$esc.xml($entry.title)</span>#set($key = false)#set($key = $entry.item.key)#if(!$key)#set($key = $entry.song.key)#end#if($key) ($esc.xml($key))#end<div class="detail">$esc.xml($entry.song.author)#if($entry.song.meter) · $esc.xml($entry.song.meter)#end#if($entry.song.tempo) · $entry.song.tempo bpm#end</div>#else$esc.xml($entry.title)#end</td>
+        <td class="who">$esc.xml($entry.who)</td>
+        <td class="note">$esc.xml($entry.item.note)</td>
+        <td class="technique">$esc.xml($entry.item.technique)</td>
+        <td class="minutes">#if($entry.item.minutes)$entry.item.minutes#end</td>
+    </tr>
+    #end
+#end
+#macro(head)
+    <thead><tr><th class="time">Zeit</th><th>Programmpunkt</th><th class="who">Wer</th><th class="note">Notizen</th><th class="technique">Technik</th><th class="minutes">Min</th></tr></thead>
+#end
+#if(!$preparation.isEmpty())
+<h2>Vorbereitung</h2>
+<table class="plan">
+    #head()
+    <tbody>
+    #rows($preparation)
+    </tbody>
+</table>
+#end
+<h2>Ablauf</h2>
+<table class="plan">
+    #head()
+    <tbody>
+    #rows($program)
+    <tr class="total"><td class="time">$finish</td><td>Ende</td><td class="who"></td><td class="note"></td><td class="technique"></td><td class="minutes">$minutes</td></tr>
+    </tbody>
+</table>
+</body>
+</html>

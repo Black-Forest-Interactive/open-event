@@ -1,0 +1,61 @@
+<lib-loading-bar [reloading]="loading() || processing()"></lib-loading-bar>
+<div class="w-full max-w-[560px] mx-auto px-3 py-6 text-sm text-on-surface-variant">
+    @if (appointment(); as a) {
+        <article class="panel flex flex-col gap-3">
+            <div aria-live="polite" class="flex items-center gap-2 text-on-surface">
+                <mat-icon class="flex-none">{{ canceled() ? 'event_busy' : icons[a.answer] }}</mat-icon>
+                <span class="font-medium">{{ 'appointment.' + (canceled() ? 'canceled' : 'state.' + a.answer) | translate }}</span>
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-xl font-semibold text-on-surface break-words">{{ a.title }}</h1>
+                <span class="block">{{ a.start | date: 'fullDate' }} · {{ a.start | date: 'HH:mm' }} – {{ a.finish | date: 'HH:mm' }}</span>
+                <span class="block break-words">{{ a.groupTitle }}{{ a.place ? ' · ' + a.place : '' }}</span>
+            </div>
+            @if (a.tasks.length > 0) {
+                <p class="break-words">
+                    {{ 'appointment.task' | translate }}
+                    <strong class="font-medium text-on-surface">{{ a.tasks.join(', ') }}</strong>
+                </p>
+            }
+            @if (a.message) {
+                <p class="whitespace-pre-line break-words">{{ a.message }}</p>
+            }
+            @if (a.canAnswer) {
+                <div class="flex flex-col gap-2 border-t border-outline-variant pt-3">
+                    <h2 class="font-medium text-on-surface">{{ 'appointment.question' | translate }}</h2>
+                    @if (a.respondUntil; as date) {
+                        <p>{{ 'appointment.respondUntil' | translate: { date: date | date: 'fullDate' } }}</p>
+                    }
+                    <div class="flex flex-wrap gap-2">
+                        @for (value of answers(); track value) {
+                            <button (click)="answer(value)" [attr.aria-pressed]="a.answer === value" [disabled]="processing()" [matButton]="a.answer === value ? 'filled' : 'outlined'" type="button">
+                                <mat-icon>{{ icons[value] }}</mat-icon>
+                                {{ 'appointment.answer.' + value | translate }}
+                            </button>
+                        }
+                    </div>
+                    @if (a.answer !== 'OPEN') {
+                        <p class="text-[13px]">{{ 'appointment.changeHint' | translate }}</p>
+                    }
+                </div>
+            } @else if (!canceled()) {
+                <p>{{ 'appointment.closed' | translate }}</p>
+            }
+        </article>
+        @if (!canceled() && a.program; as program) {
+            <app-appointment-program [program]="program" class="panel block mt-3"></app-appointment-program>
+        }
+    } @else if (failed()) {
+        <div class="empty-state" role="alert">
+            @if (notFound()) {
+                <mat-icon>link_off</mat-icon>
+                <h2>{{ 'appointment.unavailable.title' | translate }}</h2>
+                <p>{{ 'appointment.unavailable.text' | translate }}</p>
+            } @else {
+                <mat-icon>cloud_off</mat-icon>
+                <h2>{{ 'event.loadFailed.title' | translate }}</h2>
+                <button (click)="reload()" matButton="filled" type="button">{{ 'event.loadFailed.retry' | translate }}</button>
+            }
+        </div>
+    }
+</div>

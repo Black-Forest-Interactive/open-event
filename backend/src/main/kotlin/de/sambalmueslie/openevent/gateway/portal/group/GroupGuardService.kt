@@ -24,6 +24,7 @@ import de.sambalmueslie.openevent.core.module.group.api.GroupType
 import de.sambalmueslie.openevent.core.module.group.invitation.GroupInvitationService
 import de.sambalmueslie.openevent.core.module.group.member.MemberCrudService
 import de.sambalmueslie.openevent.core.module.group.member.api.Member
+import de.sambalmueslie.openevent.core.module.group.member.api.MemberAddRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberJoinRequest
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberRole
 import de.sambalmueslie.openevent.core.module.group.member.api.MemberSharingRequest
@@ -219,6 +220,21 @@ class GroupGuardService(
             val account = accountService.find(auth)
             val group = getReachable(auth, account, id) ?: return@checkAccess null
             logger.traceAction(auth, AuditAction.GROUP_MEMBER_ADDRESS_CHANGED, id.toString()) { memberService.updateAddress(account, group, addressId) }
+        }
+
+    fun addMember(auth: Authentication, id: Long, request: MemberAddRequest): Member? =
+        checkAccess(auth) {
+            val (group, account) = getIf(auth, id, "You are not allowed to add members to that group") { account, group -> accessService.canAddMembers(account, group) }
+                ?: return@checkAccess null
+            logger.traceAction(auth, AuditAction.GROUP_MEMBER_ADDED, id.toString(), request) {
+                memberService.add(account, group, accountService.getOrCreate(account, request.firstName, request.lastName, request.email))
+            }
+        }
+
+    fun removeMember(auth: Authentication, id: Long, memberId: Long): Member? =
+        checkAccess(auth) {
+            val (group, account) = getIfMemberManager(auth, id) ?: return@checkAccess null
+            logger.traceAction(auth, AuditAction.GROUP_MEMBER_REMOVED, id.toString(), memberId) { memberService.remove(account, group, memberId) }
         }
 
     fun confirmMember(auth: Authentication, id: Long, memberId: Long): Member? =

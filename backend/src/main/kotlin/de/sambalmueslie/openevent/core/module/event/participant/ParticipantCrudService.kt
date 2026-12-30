@@ -5,6 +5,7 @@ import de.sambalmueslie.openevent.common.BaseCrudService
 import de.sambalmueslie.openevent.config.AppConfig
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.event.db.EventStorage
+import de.sambalmueslie.openevent.core.module.event.location.db.LocationStorage
 import de.sambalmueslie.openevent.core.module.event.participant.api.*
 import de.sambalmueslie.openevent.core.module.event.participant.db.ParticipantStorage
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
@@ -19,6 +20,7 @@ import org.slf4j.LoggerFactory
 class ParticipantCrudService(
     private val storage: ParticipantStorage,
     private val eventStorage: EventStorage,
+    private val locationStorage: LocationStorage,
     private val holdService: ParticipantHoldService,
     private val timeProvider: TimeProvider,
     private val config: AppConfig,
@@ -79,7 +81,8 @@ class ParticipantCrudService(
             status,
             participants.size,
             waitingList,
-            confirmation?.privacyConfirmed ?: timeProvider.now().takeIf { request.privacyConfirmed && actor.id == account.id }
+            confirmation?.privacyConfirmed ?: timeProvider.now().takeIf { request.privacyConfirmed && actor.id == account.id },
+            getTrust(actor, registration, account),
         )
 
         val result = storage.create(changeRequest, account, registration)
@@ -98,7 +101,7 @@ class ParticipantCrudService(
         val request = ParticipateRequest(size, existing?.note.orEmpty())
         validate(request, moderationMaxSize(registration))
 
-        val changeRequest = ParticipantChangeRequest(size, request.note, ParticipantStatus.ACCEPTED, existing?.rank ?: storage.get(registration).size, false)
+        val changeRequest = ParticipantChangeRequest(size, request.note, ParticipantStatus.ACCEPTED, existing?.rank ?: storage.get(registration).size, false, trust = getTrust(actor, registration, account))
         if (existing != null) return getResponse(registration, ParticipateStatus.ACCEPTED, false, storage.update(existing.id, changeRequest))
         val result = storage.create(changeRequest, account, registration)
         notifyCreated(actor, result)
@@ -279,6 +282,21 @@ class ParticipantCrudService(
         }
     }
 
+
+    fun setTrust(actor: Account, registration: Registration, participantId: Long, trust: ParticipantTrust): Participant? {
+        val participant = findInRegistration(registration, participantId) ?: return null
+        if (participant.trust == trust) return participant
+        return storage.setTrust(participant.id, trust)?.also { notifyUpdated(actor, it) }
+    }
+
+    private fun getTrust(actor: Account, registration: Registration, account: Account): ParticipantTrust {
+        val event = eventStorage.get(registration.eventId) ?: return ParticipantTrust.OPEN
+        if (account.id == event.owner.id || account.confirmed != null) return ParticipantTrust.ACCEPTED
+        if (actor.id == event.owner.id) return ParticipantTrust.KNOWN
+        if (actor.id != account.id && !actor.serviceAccount) return ParticipantTrust.ACCEPTED
+        val location = locationStorage.findByEvent(event)
+        return if (location == null || location.publicAddress) ParticipantTrust.ACCEPTED else ParticipantTrust.OPEN
+    }
 
     private fun validateEventAvailableForParticipation(registration: Registration) {
         val event = eventStorage.get(registration.eventId) ?: throw InvalidRequestException("No event with id ${registration.eventId}")

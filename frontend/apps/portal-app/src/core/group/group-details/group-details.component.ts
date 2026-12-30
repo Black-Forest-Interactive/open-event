@@ -22,6 +22,7 @@ import { GroupInvitationComponent } from '../group-invitation/group-invitation.c
 import { GroupMeetingPlacesComponent } from '../group-meeting-places/group-meeting-places.component'
 import { GroupJoinComponent } from '../group-join/group-join.component'
 import { GroupReferencesComponent } from '../group-references/group-references.component'
+import { GroupTasksComponent } from '../group-tasks/group-tasks.component'
 import { toGroupSource } from '../group-references/reference-source.util'
 import { GroupPropertiesComponent } from '../group-properties/group-properties.component'
 import { isRating, toLabels } from '../group-property.util'
@@ -48,6 +49,7 @@ import { getGroupScope, GroupScope } from '../group-scope.util'
     GroupEventsComponent,
     GroupInvitationComponent,
     GroupJoinComponent,
+    GroupTasksComponent,
     GroupReferencesComponent,
     GroupMeetingPlacesComponent,
     AreaMapComponent,
@@ -66,6 +68,8 @@ export class GroupDetailsComponent {
 
   private dashboardService = inject(DashboardService)
 
+  readonly showTasks = computed(() => this.info()?.group.type === 'TEAM' && this.canManageMembers())
+  readonly showKidsPlan = computed(() => this.kids() && this.dashboardService.isModuleActive('worship') && (this.active() || this.canManageMembers()))
   readonly eventsActive = computed(() => this.dashboardService.isModuleActive('event'))
   readonly processing = signal(false)
   private appointments = viewChild(GroupAppointmentsComponent)

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
-import { BaseService } from '@open-event/shared'
+import { BaseService, PatchRequest } from '@open-event/shared'
 import { Observable } from 'rxjs'
-import { Participant, ParticipantAddRequest, ParticipantCancelRequest, ParticipateRequest, ParticipateResponse, RegistrationDetails } from '@open-event/core'
+import { Participant, ParticipantAddRequest, ParticipantCancelRequest, ParticipantTrust, ParticipateRequest, ParticipateResponse, RegistrationDetails } from '@open-event/core'
 
 @Injectable({
   providedIn: 'root'
@@ -38,6 +38,10 @@ export class RegistrationService extends BaseService {
 
   moderationChangeParticipant(id: number, participantId: number, request: ParticipateRequest): Observable<ParticipateResponse> {
     return this.put(id + '/participant/' + participantId, request)
+  }
+
+  setTrust(id: number, participantId: number, value: ParticipantTrust): Observable<Participant> {
+    return this.put(`${id}/participant/${participantId}/trust`, new PatchRequest(value))
   }
 
   moderationRemoveParticipant(id: number, participantId: number): Observable<ParticipateResponse> {
