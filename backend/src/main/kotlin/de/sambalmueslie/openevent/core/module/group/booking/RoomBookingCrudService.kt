@@ -43,8 +43,7 @@ class RoomBookingCrudService(
     }
 
     fun create(actor: Account, room: Room, group: Group, request: RoomBookingChangeRequest, previous: RoomBooking? = null, pastAllowed: Boolean = false): RoomBooking {
-        isValid(request)
-        if (!pastAllowed && request.start.isBefore(timeProvider.now())) throw InvalidRequestException("Start must not be in the past")
+        if (pastAllowed) checkRequest(request) else isValid(request)
         ruleService.checkBookable(actor, room, group)
         val status = getStatus(room, request, previous)
         val (canceled, result) = withLocks(setOfNotNull(room.id, previous?.roomId)) {
@@ -130,6 +129,11 @@ class RoomBookingCrudService(
     }
 
     override fun isValid(request: RoomBookingChangeRequest) {
+        checkRequest(request)
+        if (request.start.isBefore(timeProvider.now())) throw InvalidRequestException("Start must not be in the past")
+    }
+
+    private fun checkRequest(request: RoomBookingChangeRequest) {
         if (request.title.isBlank()) throw InvalidRequestException("Title cannot be blank")
         if (request.title.length > MAX_LENGTH) throw InvalidRequestException("Title is too long")
         if (!request.finish.isAfter(request.start)) throw InvalidRequestException("Finish must be after start")

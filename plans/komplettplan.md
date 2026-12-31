@@ -308,15 +308,7 @@ Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Insera
 
 ## Vor dem nächsten Ausrollen
 
-- ⬜ In Keycloak einen eigenen Client mit Service-Account für das Backoffice anlegen, siehe PLAN.md „Keycloak im Backoffice“
-- ⬜ V1, V3 und V4 wurden geändert. Bestehende Datenbanken müssen neu aufgebaut oder von Hand angepasst werden.
-- ⬜ In Keycloak die Rollen `group.read`, `group.admin` und `site.admin` anlegen
-- ⬜ Mailvorlagen für Hauskreise und Raumbuchung im Backoffice anlegen
-- ⬜ Mailvorlagen `registration.participant.accepted` und `.waitlist` aktualisieren, sie enthalten jetzt den Link zum Ändern (`content.changeLink`)
-- ⬜ Mailvorlagen `notice.requested`, `.published`, `.rejected`, `.expired` und `.reported` anlegen, `registration.participant.declined` aktualisieren
-- ⬜ Die Rolle `notice.manage` je Site in ein Berechtigungs-Set aufnehmen, sonst gibt dort niemand Inserate frei
-- ⬜ Suchindizes für Events, Gruppen und Mitglieder neu aufbauen
-- ⬜ Der Scanner braucht HTTPS, sonst gibt der Browser die Kamera nicht frei.
+Die Schritte für die Umstellung liegen außerhalb des Repos.
 
 ## Alle Seiten aus dem Design
 
