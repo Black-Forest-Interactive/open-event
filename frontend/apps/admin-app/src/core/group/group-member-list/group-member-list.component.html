@@ -4,7 +4,7 @@
 } @else {
     @if (canManage()) {
         @for (key of accountInput(); track key) {
-            <admin-account-select (selectionChanged)="add($event)"></admin-account-select>
+            <admin-account-select (selectionChanged)="add($event)" label="group.member.add"></admin-account-select>
         }
         <p class="mb-2">{{ 'group.member.addHint' | translate }}</p>
     } @else {

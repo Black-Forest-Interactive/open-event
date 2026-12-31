@@ -1942,7 +1942,8 @@
         "roleSaved": "Role changed",
         "removed": "Person removed",
         "failed": "That did not work. The group may be full or not active."
-      }
+      },
+      "add": "Add person"
     },
     "message": {
       "empty": "No group yet.",

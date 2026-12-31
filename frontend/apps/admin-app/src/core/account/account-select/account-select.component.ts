@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, inject, output, resource, signal, ChangeDetectionStrategy } from '@angular/core'
+import { Component, computed, EventEmitter, inject, input, output, resource, signal, ChangeDetectionStrategy } from '@angular/core'
 import { AccountSearchEntry, AccountSearchRequest } from '@open-event/core'
 import { AccountService } from '@open-event/admin'
 import { toPromise } from '@open-event/shared'
@@ -19,6 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core'
   styleUrl: './account-select.component.scss'
 })
 export class AccountSelectComponent {
+  readonly label = input('account.action.select')
   selectionChanged = output<AccountSearchEntry>()
   request = signal<AccountSearchRequest>(new AccountSearchRequest(''))
   keyUp: EventEmitter<string> = new EventEmitter<string>()

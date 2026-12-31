@@ -1,6 +1,6 @@
 <div class="flex flex-row gap-2 content-stretch items-center">
     <mat-form-field class="dense-1 flex-auto">
-        <mat-label>{{ 'account.action.select' | translate }}</mat-label>
+        <mat-label>{{ label() | translate }}</mat-label>
         <input #input (keyup)="keyUp.emit(input.value)" [matAutocomplete]="auto" matInput type="text">
         <mat-autocomplete #auto="matAutocomplete" autoActiveFirstOption>
             @for (a of accounts(); track a.id) {
