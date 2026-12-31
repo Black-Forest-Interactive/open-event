@@ -20,6 +20,8 @@ export interface EventBoardEntry {
   remainingSpace: number
   hasSpaceLeft: boolean
   tickets?: EventBoardTickets
+  participation?: 'CONFIRMED' | 'REQUESTED' | 'WAITING_LIST'
+  cancelable?: boolean
 }
 
 export interface EventBoardTickets {

@@ -3,9 +3,11 @@ package de.sambalmueslie.openevent.core.module.eventvenue
 import de.sambalmueslie.openevent.common.PageableSequence
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
 import de.sambalmueslie.openevent.core.module.event.api.Event
+import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
 import de.sambalmueslie.openevent.core.module.event.ticket.TicketService
 import de.sambalmueslie.openevent.core.module.event.ticket.api.TicketStatus
+import de.sambalmueslie.openevent.core.module.eventvenue.api.BookingSlot
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenue
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenueAvailability
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenueChangeRequest
@@ -49,6 +51,10 @@ class EventVenueService(
     private val timeProvider: TimeProvider,
 ) {
 
+    companion object {
+        private const val MAX_MINUTES = 1440
+    }
+
     fun get(event: Event): EventVenue? {
         return repository.findById(event.id).orElse(null)?.convert()
     }
@@ -72,6 +78,8 @@ class EventVenueService(
             booking != null && relation.bookingAdopted,
             relation.seatSelection,
             placeService.isBooked(event),
+            relation.setupMinutes,
+            relation.teardownMinutes,
         )
     }
 
@@ -83,11 +91,11 @@ class EventVenueService(
             .toList()
     }
 
-    fun getAvailability(account: Account, venue: Venue, groupId: Long?, start: LocalDateTime, finish: LocalDateTime, event: Event?): EventVenueAvailability? {
+    fun getAvailability(account: Account, venue: Venue, groupId: Long?, slot: BookingSlot, event: Event?): EventVenueAvailability? {
         val room = roomService.get(venue.roomId) ?: return null
         val relation = event?.let { get(it) }
         if (relation?.venueId != venue.id && bookingService.getGroups(room, account).isEmpty()) return null
-        return EventVenueAvailability(bookingService.isAvailable(account, room, groupId, start, finish, relation))
+        return EventVenueAvailability(bookingService.isAvailable(account, room, groupId, slot, relation))
     }
 
     fun assign(actor: Account, event: Event, request: EventVenueChangeRequest): EventVenue {
@@ -98,13 +106,16 @@ class EventVenueService(
         val changed = existing != null && (existing.layoutId != request.layoutId || (existing.seatSelection != seatSelection && seatSelection == SeatSelection.OFF))
         if (changed && placeService.isBooked(event)) throw InvalidRequestException("Places of event ${event.id} are already booked")
         validateSeatSelection(event, request.layoutId, seatSelection)
-        val (booking, adopted) = getReservation(actor, event, venue, request, existing?.convert())
+        val setupMinutes = validateMinutes(request.setupMinutes ?: existing?.setupMinutes ?: 0)
+        val teardownMinutes = validateMinutes(request.teardownMinutes ?: existing?.teardownMinutes ?: 0)
+        val slot = BookingSlot.create(event.start, event.finish, setupMinutes, teardownMinutes)
+        val (booking, adopted) = getReservation(actor, event, venue, request, existing?.convert(), slot)
 
         val timestamp = timeProvider.now()
         val result = if (existing == null) {
-            repository.save(EventVenueData(event.id, venue.id, request.layoutId, booking.id, adopted, seatSelection, timestamp))
+            repository.save(EventVenueData(event.id, venue.id, request.layoutId, booking.id, adopted, seatSelection, setupMinutes, teardownMinutes, timestamp))
         } else {
-            repository.update(existing.update(venue.id, request.layoutId, booking.id, adopted, timestamp, seatSelection))
+            repository.update(existing.update(EventVenue(event.id, venue.id, request.layoutId, booking.id, adopted, seatSelection, setupMinutes, teardownMinutes), timestamp))
         }
         if (changed) placeService.clearHolds(event)
         if (seatSelection == SeatSelection.REQUIRED) assignPlaces(event)
@@ -119,6 +130,30 @@ class EventVenueService(
         bookingService.cancel(existing.convert())
         repository.delete(existing)
         return existing.convert()
+    }
+
+    fun countUpcoming(venue: Venue): Int {
+        return getUpcoming(repository.findByVenueIdIn(setOf(venue.id))).size
+    }
+
+    fun countUpcoming(layout: VenueLayout): Int {
+        return getUpcoming(repository.findByLayoutId(layout.id)).size
+    }
+
+    fun cancelBookings(venue: Venue) {
+        getUpcoming(repository.findByVenueIdIn(setOf(venue.id))).forEach { bookingService.cancel(it.convert()) }
+    }
+
+    private fun getUpcoming(relations: List<EventVenueData>): List<EventVenueData> {
+        if (relations.isEmpty()) return emptyList()
+        val now = timeProvider.now()
+        val eventIds = eventService.getByIds(relations.map { it.eventId }.toSet()).filter { it.status != EventStatus.CANCELED && it.finish > now }.map { it.id }.toSet()
+        return relations.filter { it.eventId in eventIds }
+    }
+
+    private fun validateMinutes(minutes: Int): Int {
+        if (minutes !in 0..MAX_MINUTES) throw InvalidRequestException("Minutes must be between 0 and $MAX_MINUTES")
+        return minutes
     }
 
     fun updateLocations(actor: Account, site: Site) {
@@ -142,14 +177,14 @@ class EventVenueService(
         }
     }
 
-    private fun getReservation(actor: Account, event: Event, venue: Venue, request: EventVenueChangeRequest, existing: EventVenue?): EventVenueReservation {
+    private fun getReservation(actor: Account, event: Event, venue: Venue, request: EventVenueChangeRequest, existing: EventVenue?, slot: BookingSlot): EventVenueReservation {
         val previous = existing?.let { bookingService.get(it) }
         val unchanged = existing?.venueId == venue.id && (request.groupId == null || request.groupId == previous?.groupId)
-        if (previous != null && unchanged && bookingService.isValid(existing, previous, event)) return EventVenueReservation(previous, existing.bookingAdopted)
+        if (previous != null && unchanged && bookingService.isValid(existing, previous, slot)) return EventVenueReservation(previous, existing.bookingAdopted)
 
         if (venue.status != VenueStatus.ACTIVE || !accessService.isVisible(venue, actor)) throw InvalidRequestException("Venue ${venue.id} is not available")
         val room = roomService.get(venue.roomId) ?: throw InvalidRequestException("Cannot find room ${venue.roomId}")
-        return bookingService.book(actor, event, room, request.groupId, existing)
+        return bookingService.book(actor, event, room, request.groupId, existing, slot)
     }
 
     private fun getCapacity(layout: VenueLayout): LayoutCapacity {

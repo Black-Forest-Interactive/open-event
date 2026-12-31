@@ -61,6 +61,12 @@ export const appRoutes: Route[] = [
     data: { module: ['worship', 'site'] }
   },
   {
+    path: 'notice',
+    loadChildren: () => import('../core/notice/notice.routes').then((m) => m.routes),
+    canActivate: [canActivateAuthRole, canActivateModule],
+    data: { module: ['notice', 'site'] }
+  },
+  {
     path: 'account',
     loadChildren: () => import('../core/account/account.routes').then((m) => m.routes),
     canActivate: [canActivateAuthRole],
@@ -97,6 +103,6 @@ export const appRoutes: Route[] = [
     loadChildren: () => import('../core/feedback/feedback.routes').then((m) => m.routes),
     data: { roles: [Roles.FEEDBACK_WRITE] }
   },
-  { path: 'forbidden', component: ForbiddenComponent },
+  { path: 'forbidden', component: ForbiddenComponent, data: { feedbackLink: '/feedback' } },
   { path: '**', component: PageNotFoundComponent }
 ]

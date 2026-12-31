@@ -798,6 +798,8 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 - **Erledigt** (Venue in der Admin-App): Beim Anlegen und Bearbeiten eines Events lässt sich ein Venue wählen, die Event-Seite zeigt Venue, Site, Raum und den Stand der Buchung. Es zählen die Rechte des Veranstalters, gebucht wird in dessen Namen. Endpunkte mit `event.admin`: `GET /api/backoffice/venue?accountId`, `GET …/venue/{id}/availability` und `GET|PUT|DELETE /api/backoffice/event/{id}/venue`. Den Ablauf beim Speichern teilen sich Portal und Admin-App im `EventVenueChangeService` (`libs/ui`).
 - **Erledigt** (Venue auf der Freigabeseite): Die External-App zeigt in der Ort-Kachel eines geteilten Events den Namen des Venues, Site und Raum über PLZ und Ort. Straße und Raumbuchung bleiben dort weg. `GET /api/external/event/{id}/venue` liefert nur diese Namen und nur für veröffentlichte Events mit aktivem Link; ist das Modul `site` oder `group` aus, bleibt die Seite ohne Venue.
 - **Entschieden** (Tickets): Ein Ticket ist keine eigene Anmeldung, sondern gehört zu einem Teilnehmer, eines je Person, kostenlos. Vorreservierungen haben einen freien Namen. Plätze werden 5 Minuten gehalten, für Gäste ohne Konto 30 Minuten. Wer bei Pflichtplatz von der Warteliste nachrückt, bekommt automatisch einen freien Platz.
+- **Erledigt** (Lücken bei Räumen): `event_venue.setup_minutes` und `teardown_minutes` verlängern die Raumbuchung (`BookingSlot`), auch beim Verschieben und bei der Prüfung auf freie Zeiten. Beim Verschieben darf der Beginn in der Vergangenheit liegen; muss die Site den Raum bestätigen, lässt sich ein laufendes Event nicht über die bestätigte Zeit hinaus verlängern. `GET …/venue/usage` und `…/venue/layout/{id}/usage` im Backoffice zählen kommende Events vor dem Löschen.
+- **Erledigt** (Lücken bei Anmeldungen): `RegistrationLockService` lässt Änderungen an einer Anmeldung nacheinander laufen. Die Sperre gilt nur innerhalb einer Backend-Instanz (`replicas: 1`). Eine Vergrößerung ohne genug freie Plätze wird mit 400 abgelehnt. `PUT /api/external/ticket/{token}/size` ändert die Personenzahl ohne Login, 0 sagt ab. Das geht ohne Tickets oder auf der Warteliste, bei Tickets dort höchstens bis zur bisherigen Zahl.
 - **Erledigt** (Ticket-Tabellen): `ticket_settings`, `ticket`, `seat_reservation`, `seat_hold`, `event_place` und `event_venue.seat_selection` in V4. `event_place` hält gebuchte, gehaltene und vorreservierte Plätze, damit die Datenbank Doppelbelegungen verhindert. Die Platz-Tabellen werden noch nicht benutzt.
 - **Erledigt** (Tickets im Backend, Teil 1): `core/module/event/ticket`. `TicketService.sync` gleicht die Tickets nach jeder Änderung an der Anmeldung ab: ausgestellt wird nur bei `tickets_enabled` und nur mit festem Platz, nicht auf der Warteliste. Weggefallene Tickets bleiben als `CANCELED` (Gast) oder `REVOKED` (Veranstalter) erhalten. `ticket_settings` schaltet die Warteliste ab und begrenzt die Absage durch den Gast; ohne Eintrag gibt es eine Warteliste und die Absage geht bis zum Beginn.
 - **Erledigt** (Ticket-Endpunkte im Portal): unter `/api/portal/registration/{id}/ticket`. `GET /own` liefert die eigenen Tickets mit `token` für den QR-Code, `GET` alle Tickets für den Veranstalter ohne `token`. `PUT /{ticketId}/name` und `DELETE /{ticketId}` (einzelnes Ticket zurückgeben, die Anmeldung wird um eine Person kleiner) gehen für eigene Tickets und für den Veranstalter. `GET|PUT /settings`, ändern darf nur der Veranstalter. Ein eingechecktes Ticket lässt sich nicht zurückgeben.
@@ -883,4 +885,24 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 - **Konten prüfen**: `GET /api/backoffice/account/review` kann zusätzlich `search` (Name oder E-Mail).
 - **Sites**: Reiter statt einer langen Seite.
 - **Benutzerliste**: Person (Name und E-Mail), Benutzername, Telefon und ein Menü je Zeile, auf dem Handy nur Person und Menü. „Benutzer bearbeiten“ lädt Konto und Profil vor dem Speichern, damit Sprache, Geburtsdatum, Webseite und Benutzername erhalten bleiben.
-- **Offen**: Veranstaltungen, Benutzerprofil und Dialoge einzeln nachziehen.
+- **Rückfragen**: Löschen und Absagen laufen über `ConfirmService`.
+- **Veranstaltungen**: Bearbeiten auf einer eigenen Seite (`event-editor`), Teilnehmer inline.
+- **Kategorien und Zielgruppen**: gemeinsame Tafel `shared/label-board`.
+- **Konto löschen**: geht nur, solange keine Daten mehr daran hängen. Sonst bleibt das Sperren.
+
+## Schwarzes Brett
+
+- **Backend**: `core/module/notice` (Schlüssel `notice`, braucht `site`) mit `notice` und `notice_report` (V4), Endpunkte unter `/api/portal/notice`. Status: `REQUESTED`, `PUBLISHED`, `REJECTED`, `DONE`, `EXPIRED`. Jede Änderung am Inhalt führt zurück zu `REQUESTED`. `NoticeExpireService` prüft stündlich, was nach 30 Tagen abläuft.
+- **Rechte**: Jedes Inserat hängt an einer aktiven Site (`notice.site_id`). `notice.manage` gilt nur für die Inserate dieser Site, auch bei Mails und Meldungen. `GET /api/portal/notice/access` liefert die wählbaren Sites. Archivierte Sites sind ausgeblendet, beim Löschen einer Site verschwinden ihre Inserate. Unbestätigte Konten bekommen Name und Telefon nicht ausgeliefert und können nicht schreiben.
+- **Kontakt**: `POST …/{id}/message` geht als Mail raus. Die Adresse des Inserats sieht niemand, die Antwortadresse ist die der schreibenden Person.
+- **Portal**: `core/notice` mit `/notice`, `/notice/own`, `/notice/create`, `/notice/edit/<id>` und `/notice/requests`. Das gewählte Inserat steht in `?notice=<id>`.
+
+## Abweichungen vom Design (Phase 12)
+
+- **Gruppe als Veranstalter**: `group_event` (V3), höchstens eine Gruppe je Event. Die Gruppe kennt das Event, nicht umgekehrt. `GET|PUT|DELETE /api/portal/group/event/{eventId}/host`, Auswahl über `GET /api/portal/group/event/host`. Setzen darf der Veranstalter, wenn er die Gruppe leitet. Listen, Mails und Plakat nennen weiter die Person.
+- **Veranstaltungen einer Gruppe**: Besucher sehen die der Gruppe, Mitglieder zusätzlich die der Mitglieder.
+- **Links für Besucher**: `group_reference.published` (V3), `PUT /api/portal/group/{id}/reference/{referenceId}/published`.
+- **Eigene Anmeldung in der Suche**: `EventSearchEntry.ownParticipation` kommt je Seite aus der Datenbank, der Index bleibt gleich.
+- **Teilnehmer entfernen**: `POST /api/portal/registration/{id}/participant/{participantId}/cancel` mit `message` und `notify`. Der Grund steht in `registration.participant.declined`.
+- **Plakat**: `GET /api/portal/event/{id}/pdf?format=A4|A5|SQUARE`. A5 ist das verkleinerte A4, das Quadrat ein PNG mit 1080 × 1080 aus `event-square-v1.vm`.
+- **Adressen**: `address.name` (V1), freiwillig.

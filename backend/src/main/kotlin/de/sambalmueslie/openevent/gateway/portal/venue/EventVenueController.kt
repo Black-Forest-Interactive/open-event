@@ -19,8 +19,17 @@ class EventVenueController(private val service: EventVenueGuardService) {
     fun getOptions(auth: Authentication) = service.getOptions(auth)
 
     @Get("/venue/{id}/availability")
-    fun getAvailability(auth: Authentication, id: Long, @QueryValue start: LocalDateTime, @QueryValue finish: LocalDateTime, @QueryValue groupId: Long?, @QueryValue eventId: Long?) =
-        service.getAvailability(auth, id, start, finish, groupId, eventId)
+    fun getAvailability(
+        auth: Authentication,
+        id: Long,
+        @QueryValue start: LocalDateTime,
+        @QueryValue finish: LocalDateTime,
+        @QueryValue groupId: Long?,
+        @QueryValue eventId: Long?,
+        @QueryValue setupMinutes: Int?,
+        @QueryValue teardownMinutes: Int?,
+    ) =
+        service.getAvailability(auth, id, start, finish, groupId, eventId, setupMinutes, teardownMinutes)
 
     @Get("/event/{id}/venue")
     fun get(auth: Authentication, id: Long) = service.get(auth, id)

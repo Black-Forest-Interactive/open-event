@@ -15,6 +15,7 @@ data class Address(
 
     val lat: Double,
     val lon: Double,
+    val name: String = "",
 ) : BusinessObject<Long> {
     fun format(): String {
         return "$street $streetNumber, $zip $city"

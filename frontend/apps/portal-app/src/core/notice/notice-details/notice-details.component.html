@@ -1,0 +1,119 @@
+<section class="panel flex flex-col gap-3">
+    <div class="flex items-center justify-between gap-2">
+        <span class="category-label">
+            <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ icon() }}</mat-icon>
+            {{ 'notice.kind.' + notice().kind | translate }}
+        </span>
+        <button (click)="closed.emit()" [attr.aria-label]="'action.close' | translate" class="max-lg:!hidden -my-2 -mr-2" matIconButton type="button">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+    <h2 class="!mb-0 !text-xl break-words">{{ notice().title }}</h2>
+    @if (notice().own && !published()) {
+        <p class="info-box">
+            <mat-icon>info</mat-icon>
+            <span class="min-w-0 break-words">
+                {{ 'notice.hint.' + notice().status | translate }}
+                @if (notice().reason) {
+                    <strong class="block font-medium">{{ 'notice.reason' | translate: { reason: notice().reason } }}</strong>
+                }
+            </span>
+        </p>
+    }
+    <p class="whitespace-pre-line break-words">{{ notice().description }}</p>
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-[13px] leading-[18px]">
+        @if (notice().priceType) {
+            <div class="min-w-0">
+                <dt>{{ 'notice.form.price' | translate }}</dt>
+                <dd class="font-medium text-on-surface"><portal-notice-price [notice]="notice()"></portal-notice-price></dd>
+            </div>
+        }
+        <div class="min-w-0">
+            <dt>{{ 'notice.form.category' | translate }}</dt>
+            <dd class="font-medium text-on-surface">{{ 'notice.category.' + notice().category | translate }}</dd>
+        </div>
+        @if (notice().place) {
+            <div class="min-w-0">
+                <dt>{{ 'notice.form.place' | translate }}</dt>
+                <dd class="font-medium text-on-surface break-words">{{ notice().place }}</dd>
+            </div>
+        }
+        <div class="min-w-0">
+            <dt>{{ 'notice.form.site' | translate }}</dt>
+            <dd class="font-medium text-on-surface break-words">{{ notice().siteName }}</dd>
+        </div>
+        <div class="min-w-0">
+            <dt>{{ 'notice.created' | translate }}</dt>
+            <dd class="font-medium text-on-surface">
+                {{ notice().published ?? notice().created | date: 'd. MMM yyyy' }}
+                @if (published() || done()) {
+                    <span class="block font-normal">{{ (daysLeft() === 1 ? 'notice.dayLeft' : 'notice.daysLeft') | translate: { count: daysLeft() } }}</span>
+                }
+            </dd>
+        </div>
+    </dl>
+    @if (notice().own) {
+        <div class="flex flex-wrap gap-2 pt-3 border-t border-outline-variant">
+            <a [routerLink]="'/notice/edit/' + notice().id" matButton="outlined">
+                <mat-icon>edit</mat-icon>
+                {{ 'action.edit' | translate }}
+            </a>
+            @if (published() || done()) {
+                <button (click)="setDone(!done())" [disabled]="processing()" matButton="outlined" type="button">
+                    <mat-icon>{{ done() ? 'undo' : 'task_alt' }}</mat-icon>
+                    {{ (done() ? 'notice.action.active' : 'notice.action.done') | translate }}
+                </button>
+            }
+            <button (click)="remove()" [disabled]="processing()" matButton="text" type="button">
+                <mat-icon>delete</mat-icon>
+                {{ 'action.delete' | translate }}
+            </button>
+        </div>
+    } @else {
+        <div class="flex flex-col gap-3 pt-3 border-t border-outline-variant">
+            @if (notice().author; as author) {
+                <div class="flex items-center gap-3">
+                    <lib-avatar [name]="author.name"></lib-avatar>
+                    <span class="min-w-0">
+                        <strong class="block font-medium text-on-surface break-words">{{ author.name }}</strong>
+                        <span class="text-[13px]">{{ 'notice.since' | translate: { year: author.since } }}</span>
+                    </span>
+                </div>
+            }
+            @if (!canContact()) {
+                <p class="info-box"><mat-icon>lock</mat-icon><span>{{ 'notice.locked' | translate }}</span></p>
+            }
+            @if (mode(); as active) {
+                <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                    <mat-label>{{ 'notice.' + active + '.label' | translate }}</mat-label>
+                    <textarea [formControl]="text" [maxlength]="maxLength()" [rows]="active === 'message' ? 5 : 2" matInput></textarea>
+                    <mat-hint>{{ 'notice.' + active + '.hint' | translate }}</mat-hint>
+                    <mat-error>{{ 'notice.error.text' | translate }}</mat-error>
+                </mat-form-field>
+                <div class="flex flex-wrap justify-end gap-2">
+                    <button (click)="open()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                    <button (click)="submit()" [disabled]="processing()" matButton="filled" type="button">{{ 'notice.' + active + '.send' | translate }}</button>
+                </div>
+            } @else {
+                <div class="flex flex-wrap gap-2">
+                    @if (canContact()) {
+                        <button (click)="open('message')" matButton="filled" type="button">
+                            <mat-icon>mail</mat-icon>
+                            {{ 'notice.message.open' | translate }}
+                        </button>
+                    }
+                    @if (notice().phone) {
+                        <a [href]="phoneLink()" matButton="outlined">
+                            <mat-icon>call</mat-icon>
+                            {{ notice().phone }}
+                        </a>
+                    }
+                    <button (click)="open('report')" matButton="text" type="button">
+                        <mat-icon>flag</mat-icon>
+                        {{ 'notice.report.open' | translate }}
+                    </button>
+                </div>
+            }
+        </div>
+    }
+</section>

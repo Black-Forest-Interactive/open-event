@@ -178,7 +178,11 @@
         "group": "Buchen für Gruppe",
         "title": "Veranstaltungsort",
         "newHint": "Für einen Ort, den du noch nicht gespeichert hast",
-        "locked": "Es sind schon Plätze vergeben. Der Veranstaltungsort lässt sich nicht mehr ändern."
+        "locked": "Es sind schon Plätze vergeben. Der Veranstaltungsort lässt sich nicht mehr ändern.",
+        "setup": "Aufbau (Minuten)",
+        "teardown": "Abbau (Minuten)",
+        "minutesHint": "Der Raum wird um diese Zeit länger gebucht. In der Einladung steht sie nicht.",
+        "minutesError": "Bitte 0 bis 1440 Minuten angeben"
       },
       "street": "Straße",
       "nr": "Nr",
@@ -337,8 +341,9 @@
       "recipients": "{{ count }} Empfänger",
       "template": {
         "reminder": "Erinnerung",
-        "bring": "Mitbringen",
-        "thanks": "Danke"
+        "bring": "Was mitbringen?",
+        "thanks": "Danke",
+        "change": "Änderung"
       },
       "message": {
         "sent": "Nachricht wurde gesendet"
@@ -415,6 +420,15 @@
       "mobile": "Handy",
       "invalid": "Bitte nur Ziffern, Leerzeichen und + ( ) / - . verwenden",
       "visibility": "Nur für angemeldete Teilnehmer sichtbar"
+    },
+    "host": {
+      "label": "Veranstalter",
+      "self": "Ich",
+      "hint": "Als Hauskreis oder Gruppe erscheint die Veranstaltung auch auf deren Seite.",
+      "group": "Veranstalter",
+      "contact": "Kontakt",
+      "saved": "Veranstalter wurde geändert",
+      "failed": "Die Gruppe konnte nicht als Veranstalter eingetragen werden. Du kannst das auf der Seite der Veranstaltung nachholen."
     }
   },
   "registration": {
@@ -462,7 +476,8 @@
       "success": {
         "title": "Anmeldung bestätigt!",
         "subtitle": "Deine Teilnahme wurde gespeichert."
-      }
+      },
+      "noPlaces": "So viele Plätze sind nicht mehr frei. Deine bisherige Anmeldung bleibt bestehen."
     },
     "dialog": {
       "accept": {
@@ -486,8 +501,11 @@
         "question": "Bitte Daten des Teilnehmers eingeben"
       },
       "remove": {
-        "title": "Teilnehmer entfernen",
-        "question": "Soll diese Anmeldung wirklich entfernt werden?"
+        "title": "Teilnehmer entfernen?",
+        "text": "Die Anmeldung von {{name}} ({{count}} Personen) wird gelöscht. Die Plätze werden wieder frei.",
+        "textOne": "Die Anmeldung von {{name}} (1 Person) wird gelöscht. Der Platz wird wieder frei.",
+        "reason": "Grund (optional)",
+        "notify": "{{name}} per E-Mail informieren"
       }
     },
     "message": {
@@ -495,7 +513,8 @@
       "waiting": "Keine oder zu wenig Plätze frei, aber auf der Warteliste vorgemerkt.",
       "waitlistPosition": "Warteliste – Platz {{ position }}",
       "declined": "Deine Absage wurde erfolgreich verarbeitet.",
-      "failed": "Ein unerwarteter Fehler ist aufgetreten bitte kontaktiere den support"
+      "failed": "Ein unerwarteter Fehler ist aufgetreten bitte kontaktiere den support",
+      "removed": "Die Anmeldung wurde entfernt."
     },
     "status": {
       "full": "Ausgebucht",
@@ -539,6 +558,12 @@
         "saved": "Gespeichert. Die Person bekommt die genaue Adresse per E-Mail.",
         "failed": "Das hat nicht geklappt"
       }
+    },
+    "own": {
+      "CONFIRMED": "Bestätigt",
+      "REQUESTED": "Angefragt",
+      "WAITING_LIST": "Warteliste",
+      "cancel": "Abmelden"
     }
   },
   "category": {
@@ -707,7 +732,9 @@
       "info": "Adresszusatz",
       "zip": "PLZ",
       "city": "Wohnort",
-      "country": "Land"
+      "country": "Land",
+      "name": "Bezeichnung (optional)",
+      "nameHint": "z. B. Zuhause, Gemeindehaus"
     },
     "action": {
       "add": "Neue Adresse anlegen",
@@ -745,7 +772,13 @@
       "error": "Das Plakat konnte nicht geladen werden.",
       "retry": "Erneut versuchen",
       "download": "Plakat herunterladen",
-      "open": "In neuem Tab öffnen"
+      "open": "In neuem Tab öffnen",
+      "format": {
+        "title": "Format",
+        "A4": "A4",
+        "A5": "A5",
+        "SQUARE": "Quadrat für Social Media"
+      }
     },
     "info": {
       "description": {
@@ -843,6 +876,13 @@
           "expired": "Raumanfrage abgelaufen",
           "canceled": "Raumbuchung storniert"
         }
+      },
+      "notice": {
+        "requested": "Neues Inserat",
+        "published": "Inserat freigegeben",
+        "rejected": "Inserat abgelehnt",
+        "expired": "Inserat abgelaufen",
+        "reported": "Inserat gemeldet"
       }
     },
     "action": {
@@ -1345,7 +1385,8 @@
   "forbidden": {
     "title": "Kein Zugriff",
     "text": "Du hast keine Berechtigung, diese Seite zu öffnen.",
-    "home": "Zur Startseite"
+    "home": "Zur Startseite",
+    "feedback": "Problem melden"
   },
   "room": {
     "title": "Räume",
@@ -1718,7 +1759,9 @@
       "deleted": "Hauskreis gelöscht",
       "memberAdded": "Person hinzugefügt",
       "memberAddFailed": "Das hat nicht geklappt. Vielleicht ist die Person schon dabei oder die Gruppe ist voll.",
-      "memberRemoved": "Person entfernt"
+      "memberRemoved": "Person entfernt",
+      "referencePublished": "Der Link ist jetzt für Besucher sichtbar.",
+      "referenceHidden": "Der Link ist nur noch für Mitglieder sichtbar."
     },
     "meetingPlace": {
       "title": "Treffpunkte",
@@ -1740,7 +1783,8 @@
     "event": {
       "title": "Veranstaltungen der Mitglieder",
       "empty": "Gerade bietet kein Mitglied eine Veranstaltung an.",
-      "by": "von {{name}}"
+      "by": "von {{name}}",
+      "visitorTitle": "Kommende Veranstaltungen"
     },
     "availability": {
       "OPEN": "Offen für Neue",
@@ -1806,7 +1850,10 @@
       "sort": "Reihenfolge ändern",
       "sorted": "Fertig",
       "up": "{{name}} nach oben",
-      "down": "{{name}} nach unten"
+      "down": "{{name}} nach unten",
+      "published": "Für Besucher sichtbar",
+      "publishedHint": "Für Besucher sichtbar",
+      "hiddenHint": "Nur für Mitglieder sichtbar"
     },
     "day": {
       "MONDAY": "Montag",
@@ -2848,6 +2895,171 @@
     "empty": {
       "title": "Noch keine Einsätze",
       "text": "Hier erscheinen die Einsätze und Proben deiner Teams."
+    }
+  },
+  "notice": {
+    "title": "Schwarzes Brett",
+    "result": "Inserat",
+    "results": "Inserate",
+    "search": "Was suchst du?",
+    "create": "Inserat aufgeben",
+    "edit": "Inserat bearbeiten",
+    "back": "Zurück zum Schwarzen Brett",
+    "retry": "Nochmal versuchen",
+    "loadFailed": "Die Inserate konnten nicht geladen werden",
+    "notFound": "Dieses Inserat gibt es nicht mehr",
+    "created": "Eingestellt",
+    "dayLeft": "läuft noch 1 Tag",
+    "daysLeft": "läuft noch {{ count }} Tage",
+    "since": "Mitglied seit {{ year }}",
+    "reason": "Grund: {{ reason }}",
+    "locked": "Name und Kontakt siehst du, sobald dein Konto bestätigt ist.",
+    "filter": {
+      "kind": "Art der Inserate",
+      "all": "Alle",
+      "allCategories": "Alle Kategorien",
+      "own": "Meine Inserate",
+      "allSites": "Alle Sites"
+    },
+    "kind": {
+      "OFFER": "Geboten",
+      "SEARCH": "Gesucht"
+    },
+    "category": {
+      "GIVE_AWAY": "Verschenken",
+      "HOUSEHOLD": "Möbel & Haushalt",
+      "CHILDREN": "Kinder",
+      "HELP": "Hilfe & Dienste",
+      "HOUSING": "Wohnen",
+      "RIDE": "Mitfahrt",
+      "OTHER": "Sonstiges"
+    },
+    "price": {
+      "none": "Keine Angabe",
+      "type": {
+        "FREE": "Zu verschenken",
+        "FIXED": "Preis",
+        "NEGOTIABLE": "Verhandlungsbasis",
+        "EXCHANGE": "Tausch"
+      },
+      "text": {
+        "FIXED": "{{ price }} €",
+        "NEGOTIABLE": "{{ price }} € VB"
+      }
+    },
+    "status": {
+      "REQUESTED": "Wartet auf Freigabe",
+      "PUBLISHED": "Sichtbar",
+      "REJECTED": "Abgelehnt",
+      "DONE": "Erledigt",
+      "EXPIRED": "Abgelaufen"
+    },
+    "hint": {
+      "REQUESTED": "Das Gemeindebüro prüft dein Inserat. Danach ist es für alle sichtbar.",
+      "REJECTED": "Dein Inserat wurde abgelehnt. Du kannst es bearbeiten und noch einmal einreichen.",
+      "DONE": "Als erledigt markiert, andere sehen es nicht mehr.",
+      "EXPIRED": "Dein Inserat ist abgelaufen. Zum Verlängern bearbeiten und noch einmal einreichen."
+    },
+    "age": {
+      "today": "heute",
+      "yesterday": "gestern",
+      "days": "vor {{ count }} Tagen"
+    },
+    "empty": {
+      "title": "Keine Inserate",
+      "text": "In dieser Auswahl gibt es gerade nichts. Gib doch selbst eins auf.",
+      "own": "Du hast noch kein Inserat aufgegeben."
+    },
+    "form": {
+      "subtitle": "Suchen, bieten oder verschenken in der Gemeinde",
+      "kind": "Art",
+      "OFFER": "Ich biete",
+      "SEARCH": "Ich suche",
+      "category": "Kategorie",
+      "text": "Titel und Beschreibung",
+      "title": "Titel",
+      "titleExample": "Titel",
+      "titleHint": "Kurz und konkret, z. B. „Kinderfahrradsitz zu verschenken“",
+      "description": "Beschreibung",
+      "priceAndPlace": "Preis und Ort",
+      "price": "Preis",
+      "priceInEuro": "Preis in €",
+      "place": "Ort",
+      "placeHint": "Der Stadtteil reicht, bitte keine Adresse.",
+      "preview": "Vorschau",
+      "contact": "Kontakt",
+      "contactHint": "Nachrichten kommen per E-Mail zu dir. Deine Adresse bleibt verborgen, bis du antwortest.",
+      "phone": "Telefon (optional)",
+      "phoneHint": "Nur für bestätigte Konten sichtbar.",
+      "duration": "Das Gemeindebüro prüft dein Inserat. Danach hängt es 30 Tage am Schwarzen Brett. Bitte keine gewerblichen Angebote.",
+      "durationEdit": "Nach dem Ändern prüft das Gemeindebüro dein Inserat noch einmal. Danach hängt es wieder 30 Tage am Schwarzen Brett.",
+      "submit": "Zur Freigabe einreichen",
+      "site": "Site",
+      "siteHint": "Das Gemeindebüro dieser Site prüft dein Inserat. Lesen können es alle.",
+      "noSite": "Gerade gibt es keine Site, die Inserate annimmt."
+    },
+    "error": {
+      "title": "Bitte einen Titel angeben",
+      "description": "Bitte eine Beschreibung angeben",
+      "price": "Bitte einen Preis in ganzen Euro angeben",
+      "text": "Bitte etwas eingeben",
+      "reason": "Bitte einen Grund angeben",
+      "site": "Bitte eine Site auswählen"
+    },
+    "action": {
+      "done": "Erledigt",
+      "active": "Wieder aktiv",
+      "reject": "Ablehnen",
+      "confirm": "Freigeben",
+      "takeDown": "Entfernen",
+      "dismiss": "Ist in Ordnung"
+    },
+    "delete": {
+      "title": "Inserat löschen?",
+      "question": "Das Inserat wird endgültig gelöscht."
+    },
+    "message": {
+      "open": "Nachricht schreiben",
+      "label": "Deine Nachricht",
+      "hint": "Geht per E-Mail raus. Für die Antwort wird deine E-Mail-Adresse mitgeschickt.",
+      "send": "Nachricht senden",
+      "message": "Nachricht gesendet",
+      "report": "Danke, das Gemeindebüro schaut sich das an",
+      "saved": "Inserat eingereicht",
+      "done": "Inserat ist erledigt",
+      "active": "Inserat ist wieder sichtbar",
+      "deleted": "Inserat gelöscht",
+      "confirmed": "Inserat freigegeben",
+      "rejected": "Inserat abgelehnt",
+      "takenDown": "Inserat entfernt",
+      "dismissed": "Meldung erledigt"
+    },
+    "report": {
+      "open": "Melden",
+      "label": "Was stimmt nicht?",
+      "hint": "Nur das Gemeindebüro sieht deine Meldung.",
+      "send": "Melden"
+    },
+    "request": {
+      "title": "Inserate freigeben",
+      "open": "Freigaben ({{ count }})",
+      "waiting": "Inserate warten auf dich",
+      "waitingOne": "Inserat wartet auf dich",
+      "hint": "Nur für das Gemeindebüro sichtbar. Freigegebene Inserate erscheinen sofort am Schwarzen Brett und laufen 30 Tage.",
+      "by": "Von",
+      "created": "Eingereicht",
+      "reported": "Dieses Inserat wurde gemeldet",
+      "reason": "Grund für die Ablehnung",
+      "reasonHint": "Der Grund wird per E-Mail mitgeschickt.",
+      "reasons": {
+        "commercial": "Gewerbliches Angebot",
+        "rules": "Passt nicht zu den Regeln",
+        "duplicate": "Doppelt eingestellt"
+      },
+      "empty": {
+        "title": "Alles erledigt",
+        "text": "Gerade wartet kein Inserat auf Freigabe."
+      }
     }
   }
 }

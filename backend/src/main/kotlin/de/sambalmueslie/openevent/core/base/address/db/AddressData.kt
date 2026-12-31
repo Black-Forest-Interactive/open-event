@@ -23,6 +23,7 @@ data class AddressData(
     @Column var lon: Double,
 
     @Column var accountId: Long,
+    @Column var name: String,
 
     @Column var created: LocalDateTime = LocalDateTime.now(),
     @Column var updated: LocalDateTime? = null
@@ -47,13 +48,14 @@ data class AddressData(
                 request.lat,
                 request.lon,
                 account.id,
+                request.name.trim(),
                 timestamp
             )
         }
     }
 
     override fun convert(): Address {
-        return Address(id, street, streetNumber, zip, city, country, additionalInfo, standard, lat, lon)
+        return Address(id, street, streetNumber, zip, city, country, additionalInfo, standard, lat, lon, name)
     }
 
     fun update(request: AddressChangeRequest, timestamp: LocalDateTime): AddressData {
@@ -65,6 +67,7 @@ data class AddressData(
         additionalInfo = request.additionalInfo
         lat = request.lat
         lon = request.lon
+        name = request.name.trim()
         updated = timestamp
         return this
     }

@@ -23,7 +23,8 @@ describe('seat selection', () => {
   })
 
   it('is sent with the venue', () => {
-    expect(toEventVenueChangeRequest(location, registration('OPTIONAL'))).toEqual({ venueId: 1, layoutId: 11, groupId: 3, seatSelection: 'OPTIONAL' })
+    expect(toEventVenueChangeRequest(location, registration('OPTIONAL'))).toEqual({ venueId: 1, layoutId: 11, groupId: 3, seatSelection: 'OPTIONAL', setupMinutes: 0, teardownMinutes: 0 })
+    expect(toEventVenueChangeRequest({ ...location, setupMinutes: 60, teardownMinutes: 30 }, registration('OFF'))).toMatchObject({ setupMinutes: 60, teardownMinutes: 30 })
     expect(toEventVenueChangeRequest({ ...location, addressMode: 'new' }, registration('OPTIONAL'))).toBeNull()
   })
 })

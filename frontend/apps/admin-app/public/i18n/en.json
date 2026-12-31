@@ -86,7 +86,11 @@
         "layout": "Layout",
         "noLayout": "No layout",
         "group": "Book for group",
-        "locked": "Places have already been booked. The venue cannot be changed anymore."
+        "locked": "Places have already been booked. The venue cannot be changed anymore.",
+        "setup": "Setup (minutes)",
+        "teardown": "Teardown (minutes)",
+        "minutesHint": "The room is booked longer by this time. It is not shown in the invitation.",
+        "minutesError": "Please enter 0 to 1440 minutes"
       },
       "street": "Street",
       "nr": "Nr",
@@ -818,7 +822,9 @@
       "zip": "Zip",
       "city": "City",
       "country": "Country",
-      "additionalInfo": "Additional Info"
+      "additionalInfo": "Additional Info",
+      "name": "Name (optional)",
+      "nameHint": "e.g. home, parish hall"
     },
     "message": {
       "saved": "Address has been saved",
@@ -912,6 +918,13 @@
           "expired": "Room request expired",
           "canceled": "Room booking canceled"
         }
+      },
+      "notice": {
+        "requested": "New notice",
+        "published": "Notice approved",
+        "rejected": "Notice rejected",
+        "expired": "Notice expired",
+        "reported": "Notice reported"
       }
     },
     "table": {
@@ -1267,13 +1280,15 @@
       "event": "Events",
       "group": "Home groups and groups",
       "site": "Sites",
-      "worship": "Worship, kids and services"
+      "worship": "Worship, kids and services",
+      "notice": "Notice board"
     },
     "description": {
       "event": "Events, finder, registrations and share links",
       "group": "Home groups and groups with members, areas, properties and responsibilities",
       "site": "Locations with address and permissions",
-      "worship": "Kids and youth, songs, and church services with their program"
+      "worship": "Kids and youth, songs, and church services with their program",
+      "notice": "Notices to look for, offer and give away things, with approval"
     },
     "disable": {
       "title": "Turn off “{{ name }}”?",
@@ -1282,7 +1297,8 @@
         "event": "All event pages in the portal are locked immediately. Share links that were already sent stop working too. Reminders, newsletters and event emails are not sent.",
         "group": "All pages about home groups, groups, rooms, and kids and youth in the portal are locked immediately. Emails and notifications about them are not sent.",
         "site": "Rooms, songs and church services in the portal are locked immediately. Groups of a site are only visible to their members there. Sites stay available in the backoffice.",
-        "worship": "Kids and youth, songs and church services in the portal are locked immediately. Emails about them, including the service program, are not sent. Groups and their appointments stay available."
+        "worship": "Kids and youth, songs and church services in the portal are locked immediately. Emails about them, including the service program, are not sent. Groups and their appointments stay available.",
+        "notice": "The notice board is locked in the portal immediately. Notices are kept."
       }
     },
     "message": {
@@ -1442,6 +1458,9 @@
       "service": {
         "read": "View services",
         "manage": "Plan services"
+      },
+      "notice": {
+        "manage": "Approve notices"
       }
     },
     "permission": {
@@ -1548,7 +1567,9 @@
         },
         "locked": "Locked because the last assigned group was deleted. Add another group or open the venue to everyone.",
         "open": "Open to everyone"
-      }
+      },
+      "usedOne": "1 upcoming event uses this venue. It keeps its address, the room booking is cancelled.",
+      "used": "{{count}} upcoming events use this venue. They keep their address, the room bookings are cancelled."
     },
     "layout": {
       "title": "Layouts",
@@ -1658,7 +1679,9 @@
         "width": "Width",
         "height": "Depth",
         "hint": "Also for an altar, tech desk or railing. A stage has no places, you can move it in the floor plan."
-      }
+      },
+      "usedOne": "1 upcoming event uses this layout. It will no longer have a seating plan.",
+      "used": "{{count}} upcoming events use this layout. They will no longer have a seating plan."
     },
     "group": {
       "title": "Groups",
@@ -1846,5 +1869,8 @@
     "empty": "No entries yet.",
     "loadFailed": "The entries could not be loaded.",
     "nameMissing": "Please enter a name"
+  },
+  "notice": {
+    "title": "Notice board"
   }
 }

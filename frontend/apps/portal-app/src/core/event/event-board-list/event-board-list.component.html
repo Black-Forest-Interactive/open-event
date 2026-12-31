@@ -169,7 +169,7 @@
         </div>
     }
 } @else {
-    <lib-event-board-list (bookmarkToggle)="toggleBookmark($event)" (nearEnd)="nearEnd.emit()" [bookmarkable]="true" [entries]="mapped()" [hasMoreElements]="hasMoreElements()" [layout]="listLayout()" [reloading]="reloading()">
+    <lib-event-board-list (bookmarkToggle)="toggleBookmark($event)" (participationCancel)="cancelParticipation($event)" (nearEnd)="nearEnd.emit()" [bookmarkable]="true" [entries]="mapped()" [hasMoreElements]="hasMoreElements()" [layout]="listLayout()" [reloading]="reloading()">
         <div class="empty-state" emptyState>
             @switch (navView()) {
                 @case ('saved') {

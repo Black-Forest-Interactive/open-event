@@ -33,7 +33,6 @@ export { AddressChangeComponent } from './lib/address/address-change/address-cha
 export { AreaMapComponent } from './lib/area/area-map/area-map.component'
 
 // category
-export { CategoryChangeComponent } from './lib/category/category-change/category-change.component'
 export { CategoryChipComponent } from './lib/category/category-chip/category-chip.component'
 export { CategoryPickerComponent } from './lib/category/category-picker/category-picker.component'
 export { CategoryStyle, getCategoryStyle } from './lib/category/category-style'

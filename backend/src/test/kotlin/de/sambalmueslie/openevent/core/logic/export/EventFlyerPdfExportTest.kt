@@ -2,6 +2,11 @@ package de.sambalmueslie.openevent.core.logic.export
 
 import de.sambalmueslie.openevent.core.base.audience.api.Audience
 import de.sambalmueslie.openevent.core.base.category.api.Category
+import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.export.EventPosterFormat
+import de.sambalmueslie.openevent.core.module.event.export.EventPosterService
+import de.sambalmueslie.openevent.core.module.event.export.EventSquarePdfExporter
+import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.event.api.EventInfo
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
@@ -19,20 +24,19 @@ import org.apache.pdfbox.text.PDFTextStripper
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.apache.pdfbox.pdmodel.common.PDRectangle
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import javax.imageio.ImageIO
 import java.time.LocalDateTime
 
 class EventFlyerPdfExportTest {
 
-    @Test
-    fun flyerContainsTitleShortAndLongText() {
-        val settingsService = mockk<SettingsService>()
-        every { settingsService.findByKey(any()) } returns null
-        val timeProvider = mockk<TimeProvider>()
-        every { timeProvider.now() } returns LocalDateTime.of(2026, 7, 11, 12, 0)
+    private val settingsService = mockk<SettingsService> { every { findByKey(any()) } returns null }
+    private val timeProvider = mockk<TimeProvider> { every { now() } returns LocalDateTime.of(2026, 7, 11, 12, 0) }
+    private val exporter = EventOpenPdfExporter(settingsService, timeProvider)
 
-        val exporter = EventOpenPdfExporter(settingsService, timeProvider)
-
+    private fun createInfo(): EventInfo {
         val owner = AccountInfo(1, "orga", "", "info@example.com", "Anna", "Beispiel", "de")
         val event = Event(
             1, owner,
@@ -44,9 +48,12 @@ class EventFlyerPdfExportTest {
         )
         val location = Location(1, 1, "Musterweg", "5", "12345", "Musterstadt", "DE", "", 0.0, 0.0, 20)
         val registration = RegistrationInfo(Registration(1, 1, 25, true, false), emptyList())
-        val info = EventInfo(event, location, registration, listOf(Audience(1, "Familien", "")), listOf(Category(1, "Kinder", "")), null, false, false)
+        return EventInfo(event, location, registration, listOf(Audience(1, "Familien", "")), listOf(Category(1, "Kinder", "")), null, false, false)
+    }
 
-        val file = exporter.exportEvent(info)
+    @Test
+    fun flyerContainsTitleShortAndLongText() {
+        val file = exporter.exportEvent(createInfo())
         assertNotNull(file)
 
         val (pageCount, text) = Loader.loadPDF(file!!.file).use { it.numberOfPages to PDFTextStripper().getText(it) }
@@ -55,5 +62,26 @@ class EventFlyerPdfExportTest {
         assertTrue(text.contains("Bastelprogramm"), "short text missing in: $text")
         assertTrue(text.contains("Fischsuppe"), "long text missing in: $text")
         assertTrue(text.contains("Kinder"), "category missing in: $text")
+    }
+
+    @Test
+    fun posterFormats() {
+        val account = mockk<Account>()
+        val eventService = mockk<EventCrudService> {
+            every { getInfo(1, account) } returns createInfo()
+            every { getInfo(2, account) } returns null
+        }
+        val service = EventPosterService(eventService, exporter, EventSquarePdfExporter(settingsService, timeProvider))
+
+        listOf(EventPosterFormat.A4 to PDRectangle.A4, EventPosterFormat.A5 to PDRectangle.A5).forEach { (format, size) ->
+            Loader.loadPDF(service.export(1, account, format)!!.file).use {
+                assertEquals(1, it.numberOfPages, "$format")
+                assertEquals(size.width, it.getPage(0).mediaBox.width, 1f, "$format")
+                assertTrue(PDFTextStripper().getText(it).contains("Kinderbasteln"), "$format")
+            }
+        }
+        val image = ImageIO.read(service.export(1, account, EventPosterFormat.SQUARE)!!.file)
+        assertEquals(1080 to 1080, image.width to image.height)
+        assertNull(service.export(2, account, EventPosterFormat.SQUARE))
     }
 }

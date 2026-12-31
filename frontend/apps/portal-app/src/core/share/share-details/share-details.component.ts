@@ -3,7 +3,7 @@ import { DomSanitizer } from '@angular/platform-browser'
 import { Clipboard } from '@angular/cdk/clipboard'
 import { download, toPromise } from '@open-event/shared'
 import { EventInfo } from '@open-event/core'
-import { EventService } from '@open-event/portal'
+import { EventPosterFormat, EventService } from '@open-event/portal'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { MatButtonModule } from '@angular/material/button'
@@ -11,11 +11,12 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInput } from '@angular/material/input'
 import { MatIcon } from '@angular/material/icon'
+import { MatChipListbox, MatChipOption } from '@angular/material/chips'
 
 @Component({
   selector: 'portal-share-details',
   templateUrl: './share-details.component.html',
-  imports: [TranslatePipe, MatFormFieldModule, MatInput, MatButtonModule, MatButtonToggleModule, MatIcon],
+  imports: [TranslatePipe, MatFormFieldModule, MatInput, MatButtonModule, MatButtonToggleModule, MatIcon, MatChipListbox, MatChipOption],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class ShareDetailsComponent {
@@ -30,6 +31,8 @@ export class ShareDetailsComponent {
 
   readonly activeTab = signal<'link' | 'poster'>('link')
   private posterTabOpened = signal(false)
+  readonly formats: EventPosterFormat[] = ['A4', 'A5', 'SQUARE']
+  readonly format = signal<EventPosterFormat>('A4')
 
   readonly share = computed(() => this.info().share)
   readonly active = computed(() => !!this.share()?.share?.enabled)
@@ -40,15 +43,16 @@ export class ShareDetailsComponent {
   readonly whatsappHref = computed(() => `https://wa.me/?text=${encodeURIComponent(this.title() + ' – ' + this.url())}`)
   readonly mailHref = computed(() => `mailto:?subject=${encodeURIComponent(this.title())}&body=${encodeURIComponent(this.url())}`)
 
-  private posterEventId = computed(() => (this.posterTabOpened() && this.active() ? this.info().event.id : undefined))
+  private posterRequest = computed(() => (this.posterTabOpened() && this.active() ? { id: this.info().event.id, format: this.format() } : undefined))
   private posterResource = resource({
-    params: this.posterEventId,
-    loader: (p) => (p.params ? toPromise(this.eventService.exportEvent(p.params), p.abortSignal) : Promise.resolve(undefined))
+    params: this.posterRequest,
+    loader: (p) => (p.params ? toPromise(this.eventService.exportEvent(p.params.id, p.params.format), p.abortSignal) : Promise.resolve(undefined))
   })
   readonly posterLoading = this.posterResource.isLoading
   readonly posterError = this.posterResource.error
 
   readonly posterObjectUrl = signal<string | undefined>(undefined)
+  readonly posterImageUrl = computed(() => (this.format() === 'SQUARE' ? this.posterObjectUrl() : undefined))
   readonly posterPreviewUrl = computed(() => {
     const objectUrl = this.posterObjectUrl()
     return objectUrl ? this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl) : undefined

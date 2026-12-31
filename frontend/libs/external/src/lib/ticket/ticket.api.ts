@@ -13,6 +13,10 @@ export interface PublicTicketBooking {
   start: string
   finish: string
   cancelable: boolean
+  sizeChangeable: boolean
+  waitingList: boolean
+  size: number
+  maxSize: number
   tickets: PublicTicket[]
 }
 

@@ -88,6 +88,7 @@ CREATE SEQUENCE address_seq;
 CREATE TABLE address
 (
     id              BIGINT           NOT NULL PRIMARY KEY DEFAULT nextval('address_seq'::regclass),
+    name            VARCHAR(255)     NOT NULL,
     street          VARCHAR(255)     NOT NULL,
     street_number   VARCHAR(255)     NOT NULL,
     zip             VARCHAR(255)     NOT NULL,

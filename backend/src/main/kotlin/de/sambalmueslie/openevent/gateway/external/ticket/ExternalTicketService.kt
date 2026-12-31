@@ -19,6 +19,15 @@ class ExternalTicketService(
 
     fun get(token: String): PublicTicketBooking? = service.get(token)?.convert()
 
+    fun changeSize(token: String, size: Long): PublicTicketBooking? {
+        val cancellation = service.get(token) ?: return null
+        val result = service.changeSize(cancellation, size).convert()
+        val actor = accountService.getInfo(cancellation.account)
+        val action = if (size == 0L) AuditAction.REGISTRATION_PARTICIPANT_REMOVED else AuditAction.REGISTRATION_PARTICIPANT_CHANGED
+        logger.trace(actor.email.ifBlank { actor.name }, action, cancellation.registration.id.toString(), size)
+        return result
+    }
+
     fun cancel(token: String, request: TicketRevokeRequest): PublicTicketBooking? {
         val cancellation = service.get(token) ?: return null
         val result = service.cancel(cancellation, request).convert()
@@ -28,5 +37,5 @@ class ExternalTicketService(
     }
 
     private fun TicketCancellation.convert() =
-        PublicTicketBooking(event.title, event.start, event.finish, cancelable, tickets.map { PublicTicket(it.id, it.code, it.name, it.checkedIn != null, it.place) })
+        PublicTicketBooking(event.title, event.start, event.finish, cancelable, sizeChangeable, participant.waitingList, size, maxSize, tickets.map { PublicTicket(it.id, it.code, it.name, it.checkedIn != null, it.place) })
 }

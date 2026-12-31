@@ -20,6 +20,7 @@ export class EventBoardRowComponent {
   bookmarkable = input(false)
 
   bookmarkToggle = output<void>()
+  participationCancel = output<void>()
 
   readonly link = computed(() => this.data().link)
   readonly title = computed(() => this.data().title)
@@ -38,6 +39,10 @@ export class EventBoardRowComponent {
   readonly ended = computed(() => this.data().status === 'ENDED')
   readonly isRegistered = computed(() => this.data().isRegistered)
   readonly tickets = computed(() => (this.canceled() ? undefined : this.data().tickets))
+  readonly participation = computed(() => (this.canceled() || this.ended() ? undefined : this.data().participation))
+  readonly participationIcon = computed(() => ({ CONFIRMED: 'check', REQUESTED: 'schedule', WAITING_LIST: 'hourglass_top' })[this.participation() ?? 'CONFIRMED'])
+  readonly participationLabel = computed(() => (this.participation() ? 'registration.own.' + this.participation() : 'registration.bookbar.registered'))
+  readonly cancelable = computed(() => !!this.participation() && !!this.data().cancelable)
   readonly hasRegistration = computed(() => this.data().maxGuestAmount > 0)
   readonly remaining = computed(() => this.data().remainingSpace)
   readonly full = computed(() => this.hasRegistration() && !this.data().hasSpaceLeft)

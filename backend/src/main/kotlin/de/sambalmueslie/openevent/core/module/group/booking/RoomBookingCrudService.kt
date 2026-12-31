@@ -42,10 +42,11 @@ class RoomBookingCrudService(
         return !storage.isOccupied(booking.roomId, booking.start, booking.finish)
     }
 
-    fun create(actor: Account, room: Room, group: Group, request: RoomBookingChangeRequest, previous: RoomBooking? = null): RoomBooking {
+    fun create(actor: Account, room: Room, group: Group, request: RoomBookingChangeRequest, previous: RoomBooking? = null, pastAllowed: Boolean = false): RoomBooking {
         isValid(request)
+        if (!pastAllowed && request.start.isBefore(timeProvider.now())) throw InvalidRequestException("Start must not be in the past")
         ruleService.checkBookable(actor, room, group)
-        val status = if (room.confirmationRequired) RoomBookingStatus.REQUESTED else RoomBookingStatus.CONFIRMED
+        val status = getStatus(room, request, previous)
         val (canceled, result) = withLocks(setOfNotNull(room.id, previous?.roomId)) {
             val canceled = previous?.let { storage.get(it.id) }?.takeIf { it.status in CANCELABLE }?.let { storage.updateStatus(it.id, CANCELABLE, RoomBookingStatus.CANCELED, "") }
             checkAvailable(room.id, request.start, request.finish)
@@ -57,6 +58,15 @@ class RoomBookingCrudService(
         }
         notifyCreated(actor, result)
         return result
+    }
+
+    private fun getStatus(room: Room, request: RoomBookingChangeRequest, previous: RoomBooking?): RoomBookingStatus {
+        val now = timeProvider.now()
+        if (!room.confirmationRequired || !request.finish.isAfter(now)) return RoomBookingStatus.CONFIRMED
+        if (!request.start.isBefore(now)) return RoomBookingStatus.REQUESTED
+        val approved = previous?.status == RoomBookingStatus.CONFIRMED && previous.roomId == room.id && request.start >= previous.start && request.finish <= previous.finish
+        if (!approved) throw InvalidRequestException("Room ${room.id} needs to be confirmed before the start")
+        return RoomBookingStatus.CONFIRMED
     }
 
     override fun update(actor: Account, id: Long, request: RoomBookingChangeRequest): RoomBooking {
@@ -123,6 +133,5 @@ class RoomBookingCrudService(
         if (request.title.isBlank()) throw InvalidRequestException("Title cannot be blank")
         if (request.title.length > MAX_LENGTH) throw InvalidRequestException("Title is too long")
         if (!request.finish.isAfter(request.start)) throw InvalidRequestException("Finish must be after start")
-        if (request.start.isBefore(timeProvider.now())) throw InvalidRequestException("Start must not be in the past")
     }
 }

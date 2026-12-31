@@ -15,6 +15,8 @@ export interface EventLocationValue {
   venue: EventVenueOption | null
   layoutId: number | null
   groupId: number | null
+  setupMinutes: number | null
+  teardownMinutes: number | null
 }
 
 export function toLocationChangeRequest(value: EventLocationValue): LocationChangeRequest {
@@ -24,7 +26,9 @@ export function toLocationChangeRequest(value: EventLocationValue): LocationChan
 
 export function toEventVenueChangeRequest(value: EventLocationValue, registration: SeatSelectionValue): EventVenueChangeRequest | null {
   const venue = getVenue(value)
-  return venue ? new EventVenueChangeRequest(venue.venue.id, value.layoutId, value.groupId ?? getDefaultGroupId(venue), getSeatSelection(value, registration)) : null
+  if (!venue) return null
+  const groupId = value.groupId ?? getDefaultGroupId(venue)
+  return new EventVenueChangeRequest(venue.venue.id, value.layoutId, groupId, getSeatSelection(value, registration), value.setupMinutes ?? 0, value.teardownMinutes ?? 0)
 }
 
 export function mergeVenueOptions(options: EventVenueOption[], assigned: EventVenueInfo | null | undefined): EventVenueOption[] {

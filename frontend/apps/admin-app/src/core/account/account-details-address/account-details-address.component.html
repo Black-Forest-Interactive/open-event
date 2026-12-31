@@ -30,6 +30,9 @@
         @for (address of addresses(); track address.id) {
             <li class="flex items-center gap-2 py-2">
                 <span class="flex-1 min-w-0 break-words">
+                    @if (address.name) {
+                        <span class="block text-xs">{{ address.name }}</span>
+                    }
                     <strong class="block font-medium text-on-surface">{{ address.street }} {{ address.streetNumber }}</strong>
                     {{ address.zip }} {{ address.city }}, {{ address.country }}
                     @if (address.additionalInfo) {

@@ -314,6 +314,18 @@
         "STANDING": "Standing, {{label}}",
         "FREE": "Free seating"
       }
+    },
+    "size": {
+      "changed": "Your registration has been changed.",
+      "canceled": "You are no longer registered.",
+      "waiting": "You are on the waiting list.",
+      "closed": "This registration can no longer be changed.",
+      "full": "There are no more places available right now.",
+      "question": "Do you really want to cancel?",
+      "keep": "No, I am coming",
+      "cancel": "Cancel registration",
+      "save": "Save change",
+      "failed": "That did not work. Maybe there are not enough places left."
     }
   },
   "privacy": {

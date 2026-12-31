@@ -16,6 +16,8 @@ import de.sambalmueslie.openevent.core.base.responsibility.api.ResponsibilityCha
 import de.sambalmueslie.openevent.core.base.schedule.api.ScheduleChangeRequest
 import de.sambalmueslie.openevent.core.base.schedule.api.ScheduleFrequency
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.gateway.portal.group.GroupEventGuardService
+import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.group.api.GroupAvailability
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
@@ -83,6 +85,9 @@ class GroupGuardServiceTest : TimeBasedTest() {
 
     @Inject
     lateinit var guard: GroupGuardService
+
+    @Inject
+    lateinit var eventGuard: GroupEventGuardService
 
     @Inject
     lateinit var moduleService: ModuleService
@@ -275,7 +280,7 @@ class GroupGuardServiceTest : TimeBasedTest() {
 
         val member = guard.join(user, group.id, MemberJoinRequest("", false, false))!!
         assertTrue(guard.getEvents(leader, group.id, Pageable.from(0)).content.isEmpty())
-        assertThrows<IllegalAccessException> { guard.getEvents(user, group.id, Pageable.from(0)) }
+        assertTrue(guard.getEvents(user, group.id, Pageable.from(0)).content.isEmpty())
 
         guard.confirmMember(leader, group.id, member.id)
         assertEquals(listOf("first", "second"), guard.getEvents(leader, group.id, Pageable.from(0)).content.map { it.title })
@@ -290,6 +295,40 @@ class GroupGuardServiceTest : TimeBasedTest() {
 
         guard.leave(user, group.id)
         assertTrue(guard.getEvents(leader, group.id, Pageable.from(0)).content.isEmpty())
+    }
+
+    private fun createHosted(auth: Authentication, title: String): Event {
+        val account = accountStorage.findByExternalId(auth.attributes["sub"].toString())!!
+        val start = timestamp.plusDays(1)
+        return eventService.create(account, EventTestData.createRequest(start, start.plusHours(2), title, status = EventStatus.ACTIVE, published = true, location = null))
+    }
+
+    @Test
+    fun eventsCanBePublishedForAGroup() {
+        setup()
+        val group = guard.create(leader, request(GroupStatus.ACTIVE))
+        val event = createHosted(leader, "hosted")
+        assertEquals(listOf(group.id), eventGuard.getOptions(leader).map { it.id })
+        assertTrue(eventGuard.getOptions(user).isEmpty())
+        assertNull(eventGuard.getHost(user, event.id)!!.host)
+        assertTrue(guard.getEvents(user, group.id, Pageable.from(0)).content.isEmpty())
+
+        assertThrows<IllegalAccessException> { eventGuard.setHost(user, event.id, group.id) }
+        val foreign = createHosted(user, "foreign")
+        assertThrows<IllegalAccessException> { eventGuard.setHost(user, foreign.id, group.id) }
+        assertThrows<InvalidRequestException> { eventGuard.setHost(leader, event.id, -1) }
+
+        assertEquals(group.id, eventGuard.setHost(leader, event.id, group.id)!!.host?.id)
+        assertEquals(group.title to true, eventGuard.getHost(user, event.id)!!.host?.let { it.title to it.readable })
+        assertEquals(listOf("hosted"), guard.getEvents(user, group.id, Pageable.from(0)).content.map { it.title })
+        assertEquals(1, guard.getEvents(leader, group.id, Pageable.from(0)).totalSize)
+
+        assertNull(eventGuard.clearHost(leader, event.id)!!.host)
+        assertTrue(guard.getEvents(user, group.id, Pageable.from(0)).content.isEmpty())
+        eventGuard.setHost(leader, event.id, group.id)
+        eventService.delete(accountStorage.findByExternalId(leader.attributes["sub"].toString())!!, event.id)
+        assertEquals(0, guard.getEvents(leader, group.id, Pageable.from(0)).totalSize)
+        guard.delete(leader, group.id)
     }
 
     @Test
@@ -394,11 +433,17 @@ class GroupGuardServiceTest : TimeBasedTest() {
         val plan = ReferenceChangeRequest("plan", "https://example.com/plan")
         val reference = guard.addReference(leader, group.id, plan)!!
         val member = guard.join(user, group.id, MemberJoinRequest("", false, false))!!
-        assertThrows<IllegalAccessException> { guard.getReferences(user, group.id) }
+        assertTrue(guard.getReferences(user, group.id).isEmpty())
+        assertTrue(guard.setReferencePublished(leader, group.id, reference.id, true)!!.published)
+        assertEquals(listOf(reference.id to true), guard.getReferences(user, group.id).map { it.id to it.published })
+        assertThrows<IllegalAccessException> { guard.setReferencePublished(user, group.id, reference.id, false) }
+        assertNull(guard.setReferencePublished(leader, other.id, reference.id, true))
+        guard.setReferencePublished(leader, group.id, reference.id, false)
+        assertTrue(guard.getReferences(user, group.id).isEmpty())
 
         guard.confirmMember(leader, group.id, member.id)
         guard.setMemberRole(leader, group.id, member.id, MemberRole.HOST)
-        assertEquals(listOf(reference), guard.getReferences(user, group.id))
+        assertEquals(listOf(reference.id), guard.getReferences(user, group.id).map { it.id })
         assertThrows<IllegalAccessException> { guard.addReference(user, group.id, plan) }
         assertThrows<IllegalAccessException> { guard.updateReference(user, group.id, reference.id, plan) }
         assertThrows<IllegalAccessException> { guard.removeReference(user, group.id, reference.id) }
@@ -409,7 +454,7 @@ class GroupGuardServiceTest : TimeBasedTest() {
         guard.updateReference(leader, group.id, reference.id, plan.copy(title = "new"))
         assertEquals(listOf("new"), guard.getReferences(user, group.id).map { it.title })
         guard.removeReference(leader, group.id, reference.id)
-        assertEquals(emptyList<Reference>(), guard.getReferences(user, group.id))
+        assertTrue(guard.getReferences(user, group.id).isEmpty())
 
         val remaining = guard.addReference(leader, group.id, plan)!!
         guard.delete(leader, group.id)
@@ -429,7 +474,7 @@ class GroupGuardServiceTest : TimeBasedTest() {
         fun titles() = guard.getReferences(leader, group.id).map { it.title }
         assertEquals(listOf("plan", "list", "chat"), titles())
 
-        assertEquals(listOf(chat, plan, list), guard.sortReferences(leader, group.id, listOf(chat.id, plan.id, list.id)))
+        assertEquals(listOf(chat, plan, list).map { it.id }, guard.sortReferences(leader, group.id, listOf(chat.id, plan.id, list.id))?.map { it.id })
         assertEquals(listOf("chat", "plan", "list"), titles())
         listOf(listOf(chat.id, plan.id), listOf(chat.id, plan.id, plan.id), listOf(chat.id, plan.id, list.id, foreign.id))
             .forEach { assertThrows<InvalidRequestException> { guard.sortReferences(leader, group.id, it) } }

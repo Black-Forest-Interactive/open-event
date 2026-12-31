@@ -141,6 +141,9 @@ class GroupController(private val service: GroupGuardService) {
     @Put("/{id}/reference/{referenceId}")
     fun updateReference(auth: Authentication, id: Long, referenceId: Long, @Body request: ReferenceChangeRequest) = service.updateReference(auth, id, referenceId, request)
 
+    @Put("/{id}/reference/{referenceId}/published")
+    fun setReferencePublished(auth: Authentication, id: Long, referenceId: Long, @Body published: PatchRequest<Boolean>) = service.setReferencePublished(auth, id, referenceId, published.value)
+
     @Delete("/{id}/reference/{referenceId}")
     fun removeReference(auth: Authentication, id: Long, referenceId: Long) = service.removeReference(auth, id, referenceId)
 

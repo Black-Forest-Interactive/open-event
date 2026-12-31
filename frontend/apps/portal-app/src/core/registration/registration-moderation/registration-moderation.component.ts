@@ -6,7 +6,7 @@ import { MatDialog } from '@angular/material/dialog'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { RegistrationParticipateManualDialogComponent } from '../registration-participate-manual-dialog/registration-participate-manual-dialog.component'
-import { Participant, ParticipantAddRequest, ParticipantTrust, ParticipateRequest, ParticipateResponse, RegistrationInfo } from '@open-event/core'
+import { Participant, ParticipantAddRequest, ParticipantCancelRequest, ParticipantTrust, ParticipateRequest, ParticipateResponse, RegistrationInfo } from '@open-event/core'
 import { MatButton, MatIconButton } from '@angular/material/button'
 import { DatePipe } from '@angular/common'
 import { MatIcon } from '@angular/material/icon'
@@ -56,10 +56,10 @@ export class RegistrationModerationComponent {
   removeParticipant(part: Participant) {
     if (this.loading() || !this.data()) return
     this.dialog
-      .open(RegistrationCancelDialogComponent, { width: '480px' })
+      .open(RegistrationCancelDialogComponent, { width: '480px', data: { withMessage: false, participant: { name: part.author.name, size: part.size } } })
       .afterClosed()
       .subscribe((request) => {
-        if (request) this.requestRemoveParticipant(part)
+        if (request instanceof ParticipantCancelRequest) this.requestRemoveParticipant(part, request)
       })
   }
 
@@ -68,12 +68,12 @@ export class RegistrationModerationComponent {
     if (this.loading() || !reg) return
     this.reloading.set(true)
     this.service.setTrust(reg.registration.id, participant.id, value).subscribe({
-      next: () => this.finishTrust('registration.trust.message.saved', true),
-      error: () => this.finishTrust('registration.trust.message.failed', false)
+      next: () => this.finishChange('registration.trust.message.saved', true),
+      error: () => this.finishChange('registration.trust.message.failed', false)
     })
   }
 
-  private finishTrust(message: string, success: boolean) {
+  private finishChange(message: string, success: boolean) {
     const text = this.translation.instant(message)
     if (success) this.hotToast.success(text)
     else this.hotToast.error(text)
@@ -98,11 +98,14 @@ export class RegistrationModerationComponent {
     this.service.moderationChangeParticipant(reg.registration.id, participant.id, request).subscribe((r) => this.handleParticipateResponse(r))
   }
 
-  private requestRemoveParticipant(participant: Participant) {
+  private requestRemoveParticipant(participant: Participant, request: ParticipantCancelRequest) {
     const reg = this.data()
     if (this.loading() || !reg) return
     this.reloading.set(true)
-    this.service.moderationRemoveParticipant(reg.registration.id, participant.id).subscribe((r) => this.handleParticipateResponse(r))
+    this.service.moderationRemoveParticipant(reg.registration.id, participant.id, request).subscribe({
+      next: () => this.finishChange('registration.message.removed', true),
+      error: () => this.finishChange('registration.message.failed', false)
+    })
   }
 
   private requestParticipateManual(request: ParticipantAddRequest) {

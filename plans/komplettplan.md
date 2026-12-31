@@ -9,18 +9,18 @@ Dieser Plan zeigt, was das Design verlangt, was davon fertig ist und was fehlt. 
 
 | Phase | Thema | Stand | Was noch fehlt |
 |---|---|---|---|
-| 1 | Portal im neuen Design | ✅ | kleine Abweichungen, siehe Phase 12 |
-| 2 | Hauskreise | ✅ | kleine Abweichungen, siehe Phase 12 |
+| 1 | Portal im neuen Design | ✅ | – |
+| 2 | Hauskreise | ✅ | – |
 | 3 | Core in Schichten, Module, Menü | ✅ | – |
 | 4 | Sites, Berechtigungen, Räume, Raumbuchung | ✅ | Gruppen je Site (Phase 8) |
 | 5 | Venues, Bestuhlung, Event am Venue | ✅ | – |
 | 6 | Tickets und Einlass | ✅ | – |
 | 7 | Sitzplätze | ✅ | – |
-| 8 | Gruppen, Termine und Rückmeldungen | ✅ | Push aufs Handy ist noch offen |
+| 8 | Gruppen, Termine und Rückmeldungen | ✅ | – |
 | 9 | Kinder & Jugend, Mitarbeiterplan | ✅ | |
 | 10 | Lobpreis, Lieder und Ablauf | ✅ | |
-| 11 | Schwarzes Brett | ⬜ | alles |
-| 12 | Restliche Abweichungen vom Design | ⬜ | Liste unten |
+| 11 | Schwarzes Brett | ✅ | – |
+| 12 | Restliche Abweichungen vom Design | ✅ | – |
 
 **Reihenfolge:** 6 → 7 → 8 → 9 → 10. Phase 9 und 10 brauchen die Termine mit Rückmeldung aus Phase 8. Phase 11 hängt an nichts und lässt sich vorziehen. Phase 12 geht in kleinen Stücken zwischendurch.
 
@@ -168,9 +168,7 @@ Design: Gruppen, Gruppe (Bauhelfer), Gruppe verwalten, Termin anlegen & einladen
   - ✅ Versand direkt aus der App, Antworten gehen an den Absender
   - ✅ Anhänge
 
-**Zu klären**
-
-- „Push aufs Handy“ gibt es noch nicht. Zuerst nur App und Mail?
+**Schon entschieden:** Es bleibt bei App und Mail. Push aufs Handy wird nicht gebraucht.
 
 ## Phase 9: Kinder & Jugend, Mitarbeiterplan ✅
 
@@ -239,35 +237,38 @@ Design: Lobpreis, Lobpreis – Ablauf, Lieder & Material. Baut auf Phase 8 auf.
 - Ein Lied, das in einem Ablauf steht oder für den Kindergottesdienst gewählt ist, lässt sich nicht löschen.
 - Den Export für Musiker-Apps gibt es erst einmal nicht, die Teams nutzen keine.
 
-## Phase 11: Schwarzes Brett ⬜
+## Phase 11: Schwarzes Brett ✅
 
-Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Inserate freigeben, ablehnen mit Grund. Unabhängig von den anderen Phasen.
+Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Inserate freigeben, ablehnen mit Grund. Eigenes Modul, im Backoffice abschaltbar.
 
-**Als Vorbild nutzbar:** Freigabe mit Grund, Ablauf nach Frist und Benachrichtigungen aus der Raumbuchung.
+- ✅ 11.1 Datenmodell: Site, Art, Kategorie, Titel, Beschreibung, Preis, Stadtteil, Telefon, Laufzeit, Status
+- ✅ 11.2 Freigabe, Ablehnung mit Grund und Ablauf nach 30 Tagen. Wer ein Inserat ändert, reicht es neu ein
+- ✅ 11.3 Endpunkte und eigenes Modul
+- ✅ 11.4 Portal: Übersicht mit Suche und Kategorien, Inserat aufgeben, Meine Inserate
+- ✅ 11.5 Freigaben auf einer eigenen Seite, getrennt von den Raumfreigaben
+- ✅ 11.6 Kontakt über Open Event ohne sichtbare E-Mail-Adresse, Inserat melden
 
-- ⬜ 11.1 Datenmodell: Art, Titel, Beschreibung, Preis, Stadtteil, Bilder, Laufzeit, Status
-- ⬜ 11.2 Backend mit Freigabe, Ablehnung mit Grund und Ablauf nach 30 Tagen
-- ⬜ 11.3 Endpunkte und eigenes Modul
-- ⬜ 11.4 Portal: Übersicht mit Suche und Kategorien, Inserat aufgeben, Meine Inserate
-- ⬜ 11.5 Freigaben, möglichst auf einer Seite mit den Raumfreigaben
-- ⬜ 11.6 Kontakt über Open Event ohne sichtbare E-Mail-Adresse, Inserat melden
+**So umgesetzt**
 
-**Zu klären**
+- Jedes Inserat gehört zu einer Site. Freigeben darf, wer dort die Rolle `notice.manage` hat. Lesen können alle das ganze Brett, bei mehreren Sites mit Filter.
+- Inserate archivierter Sites sind nicht mehr sichtbar. Wird eine Site gelöscht, verschwinden ihre Inserate.
+- Nicht bestätigte Konten sehen weder Name noch Telefon und können keine Nachricht schreiben. Inserate aufgeben können sie.
+- Gemeldete Inserate bleiben sichtbar, bis das Gemeindebüro entscheidet.
 
-- Wer gibt frei: eine Rolle an der Site oder eine Rolle für die ganze Gemeinde?
+**Schon entschieden:** Keine Bilder und kein „Merken“, anders als im Design.
 
-## Phase 12: Restliche Abweichungen vom Design ⬜
+## Phase 12: Restliche Abweichungen vom Design ✅
 
-| Nr. | Bereich | Was fehlt |
+| Nr. | Bereich | Umgesetzt |
 |---|---|---|
-| 12.1 | Event anlegen | Veröffentlichen als Hauskreis statt als Person |
-| 12.2 | Meine Anmeldungen | Knopf „Abmelden“, Kennzeichen „Bestätigt“ oder „Angefragt“ |
-| 12.3 | Teilnehmer | Grund beim Entfernen, Wahl „per E-Mail informieren“ |
-| 12.4 | Nachricht senden | Vorlage „Änderung“ |
-| 12.5 | Plakat | Formate A4, A5 und Quadrat |
-| 12.6 | Adressen | eigene Bezeichnung wie „Zuhause“ |
-| 12.7 | Kein Zugriff | Knopf „Problem melden“ |
-| 12.8 | Hauskreise | Dateien und öffentliche Links für Besucher (heute nur Links für Mitglieder) |
+| 12.1 | Event anlegen | ✅ Veranstalter ist man selbst oder eine Gruppe, die man leitet. Auf der Event-Seite änderbar. Kontakt bleibt die Person |
+| 12.2 | Meine Anmeldungen | ✅ „Bestätigt“, „Angefragt“ oder „Warteliste“ und Knopf „Abmelden“. Bei Tickets führt der Knopf weiter zu den Tickets |
+| 12.3 | Teilnehmer | ✅ Grund beim Entfernen, Wahl „per E-Mail informieren“ |
+| 12.4 | Nachricht senden | ✅ Vorlage „Änderung“ |
+| 12.5 | Plakat | ✅ A4 und A5 als PDF, Quadrat als Bild |
+| 12.6 | Adressen | ✅ eigene Bezeichnung, freiwillig |
+| 12.7 | Kein Zugriff | ✅ Knopf „Problem melden“ |
+| 12.8 | Hauskreise | ✅ Leitung gibt einzelne Links für Besucher frei. Besucher sehen außerdem Veranstaltungen der Gruppe. Dateien nur als Link |
 
 ## Später, nach Phase 12
 
@@ -287,20 +288,23 @@ Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Insera
   - ✅ Sperren mit Grund und Notiz, beides nur im Backoffice sichtbar
   - ✅ Sperre an Keycloak weitergeben; Name, E-Mail und Gruppen im Backoffice direkt in Keycloak ändern
   - ✅ QR-Code vor Ort als Aushang je Site. Ein Scan ist nur ein Hinweis bei „Konten prüfen“, bestätigt wird von Hand
-- 🟡 Backoffice mit dem Black Forest Design System überarbeiten.
+- ✅ Backoffice mit dem Black Forest Design System überarbeiten.
   - ✅ Rahmen für alle Seiten: Menü mit Abschnitten und Zähler für neue Konten, dunkler Seitenkopf, helle Tabellenköpfe
   - ✅ Übersicht als Startseite mit offenen Aufgaben, letzten Änderungen und Schnellzugriff
   - ✅ „Konten prüfen“ mit Liste und Details nebeneinander, Suche und Anzahl je Status
   - ✅ „Sites“ mit Reitern für Stammdaten, Räume, Gruppen, Berechtigungen und QR-Code
   - ✅ Benutzerliste mit Name und E-Mail in einer Spalte, Aktionen im Menü je Zeile
-  - ⬜ Einzelne Seiten nachziehen: Veranstaltungen, Benutzerprofil, Dialoge
-- ⬜ Wird ein Venue gelöscht, bleibt die Raumbuchung bestehen.
-- ⬜ Beim Löschen eines benutzten Venues oder einer benutzten Bestuhlung gibt es keine Warnung, solange noch keine Plätze vergeben sind.
-- ⬜ Zeiten für Auf- und Abbau fehlen.
-- ⬜ Ein Event mit Venue lässt sich nicht in die Vergangenheit verschieben.
-- ⬜ Gäste ohne Konto können ihre Anmeldung nicht ändern. Absagen geht nur bei Events mit Tickets, über den Link in der Mail.
-- ⬜ Gleichzeitige Anmeldungen sind nicht gegen Überbuchung gesperrt.
-- ⬜ Wer seine Anmeldung über die freien Plätze hinaus vergrößert, rutscht ganz auf die Warteliste und verliert seine Tickets.
+  - ✅ Veranstaltungen mit eigener Seite zum Bearbeiten, Benutzerprofil, Teilnehmer ohne Dialoge
+  - ✅ Kategorien, Zielgruppen, Einstellungen, Suche, Cache, Mails und Protokolle
+  - ✅ Fehler und Feedback mit Liste und Details nebeneinander
+  - ✅ Konten lassen sich löschen, solange nichts mehr an ihnen hängt
+- ✅ Wird ein Venue gelöscht, werden die Raumbuchungen kommender Events storniert
+- ✅ Beim Löschen eines Venues oder Layouts steht dabei, wie viele kommende Events es nutzen
+- ✅ Zeiten für Auf- und Abbau: Der Raum wird entsprechend länger gebucht
+- ✅ Ein Event mit Venue lässt sich in die Vergangenheit verschieben, ein laufendes verlängern
+- ✅ Gäste ohne Konto ändern ihre Anmeldung oder sagen ab, über den Link in der Mail. Bei Events mit Tickets können sie nur Tickets zurückgeben
+- ✅ Gleichzeitige Anmeldungen laufen nacheinander, der letzte Platz wird nur einmal vergeben. Das gilt, solange das Backend nur einmal läuft
+- ✅ Wer mehr Plätze will, als frei sind, behält seine bisherige Anmeldung und bekommt einen Hinweis
 
 ## Vor dem nächsten Ausrollen
 
@@ -308,6 +312,9 @@ Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Insera
 - ⬜ V1, V3 und V4 wurden geändert. Bestehende Datenbanken müssen neu aufgebaut oder von Hand angepasst werden.
 - ⬜ In Keycloak die Rollen `group.read`, `group.admin` und `site.admin` anlegen
 - ⬜ Mailvorlagen für Hauskreise und Raumbuchung im Backoffice anlegen
+- ⬜ Mailvorlagen `registration.participant.accepted` und `.waitlist` aktualisieren, sie enthalten jetzt den Link zum Ändern (`content.changeLink`)
+- ⬜ Mailvorlagen `notice.requested`, `.published`, `.rejected`, `.expired` und `.reported` anlegen, `registration.participant.declined` aktualisieren
+- ⬜ Die Rolle `notice.manage` je Site in ein Berechtigungs-Set aufnehmen, sonst gibt dort niemand Inserate frei
 - ⬜ Suchindizes für Events, Gruppen und Mitglieder neu aufbauen
 - ⬜ Der Scanner braucht HTTPS, sonst gibt der Browser die Kamera nicht frei.
 
@@ -318,22 +325,22 @@ Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Insera
 | Entdecken (Liste, Kacheln, Kalender, Karte, Filter, leer) | 1 | ✅ |
 | Details: Besucher, angemeldet, Veranstalter mit Menü | 1 | ✅ |
 | Teilnehmen, Teilnahme absagen | 1 | ✅ |
-| Meine Anmeldungen | 1, 12 | 🟡 |
+| Meine Anmeldungen | 1, 12 | ✅ |
 | Merkliste, Meine Angebote | 1 | ✅ |
-| Neue Veranstaltung, Schritte 1 bis 4 | 1, 7, 12 | 🟡 |
+| Neue Veranstaltung, Schritte 1 bis 4 | 1, 7, 12 | ✅ |
 | Veranstaltung bearbeiten, kopieren, absagen, löschen | 1 | ✅ |
-| Teilnehmer verwalten, anpassen, entfernen | 1, 12 | 🟡 |
-| Nachricht an Teilnehmer | 1, 12 | 🟡 |
+| Teilnehmer verwalten, anpassen, entfernen | 1, 12 | ✅ |
+| Nachricht an Teilnehmer | 1, 12 | ✅ |
 | Teilen: Link & QR | 1 | ✅ |
-| Teilen: Plakat | 1, 12 | 🟡 |
+| Teilen: Plakat | 1, 12 | ✅ |
 | Finder, Finder anlegen | 1 | ✅ |
-| Adressen, anlegen, bearbeiten, löschen | 1, 12 | 🟡 |
+| Adressen, anlegen, bearbeiten, löschen | 1, 12 | ✅ |
 | Benutzerprofil, Benutzermenü | 1 | ✅ |
 | Benachrichtigungen, Hinweise | 1 | ✅ |
 | Feedback, Datenschutz, Seite nicht gefunden, Tour | 1 | ✅ |
-| Kein Zugriff | 1, 12 | 🟡 |
+| Kein Zugriff | 1, 12 | ✅ |
 | Hauskreise, Karte, bearbeiten, Verantwortliche, Mitglieder | 2 | ✅ |
-| Hauskreis – Besucher | 2, 12 | 🟡 |
+| Hauskreis – Besucher | 2, 12 | ✅ |
 | E-Mail an den Hauskreis | 2, 8 | ✅ direkt aus der App |
 | Sitzplan bearbeiten | 5, 7 | 🟡 |
 | Details mit Tickets | 6 | 🟡 |
@@ -343,9 +350,9 @@ Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Insera
 | Tickets & Einlass | 6, 7 | 🟡 Belegung je Block fehlt |
 | Plätze vorreservieren | 7 | ✅ |
 | Gruppen, Gruppe, Gruppe verwalten | 8 | ✅ |
-| Termin anlegen & einladen, E-Mail an die Gruppe | 8 | 🟡 Push fehlt |
+| Termin anlegen & einladen, E-Mail an die Gruppe | 8 | ✅ |
 | Kinder & Jugend, Mitarbeiterplan | 9 | ✅ |
 | Musikteam Kindergottesdienst | 9 | ✅ |
 | Lobpreis, Ablauf, Lieder & Material | 10 | ✅ |
-| Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate | 11 | ⬜ |
-| Inserate freigeben, ablehnen | 11 | ⬜ |
+| Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate | 11 | ✅ |
+| Inserate freigeben, ablehnen | 11 | ✅ |

@@ -37,7 +37,7 @@ class ModuleServiceTest : TimeBasedTest() {
 
     @Test
     fun modulesAreEnabledByDefault() {
-        assertEquals(listOf(ModuleInfo("event", true), ModuleInfo("group", true), ModuleInfo("site", true), ModuleInfo("worship", true)), service.getAll())
+        assertEquals(listOf(ModuleInfo("event", true), ModuleInfo("group", true), ModuleInfo("notice", true), ModuleInfo("site", true), ModuleInfo("worship", true)), service.getAll())
         assertEquals(emptySet<String>(), service.getDisabledActivitySources())
         assertTrue(service.isNotificationEnabled("event.create"))
     }

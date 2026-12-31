@@ -11,6 +11,7 @@ import de.sambalmueslie.openevent.core.base.schedule.api.Schedule
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupProperty
+import de.sambalmueslie.openevent.core.module.group.api.GroupReference
 import de.sambalmueslie.openevent.core.module.group.api.GroupSite
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.api.SiteGroup
@@ -36,7 +37,8 @@ interface GroupStorage : Storage<Long, Group, GroupChangeRequest> {
     fun getChannels(group: Group): List<Channel>
     fun assign(group: Group, reference: Reference)
     fun revoke(group: Group, reference: Reference)
-    fun getReferences(group: Group): List<Reference>
+    fun getReferences(group: Group): List<GroupReference>
+    fun setPublished(group: Group, reference: Reference, published: Boolean)
     fun sortReferences(group: Group, referenceIds: List<Long>)
     fun assign(group: Group, permissionSet: PermissionSet)
     fun revoke(group: Group, permissionSet: PermissionSet)

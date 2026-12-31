@@ -6,6 +6,7 @@ import { MatDialog } from '@angular/material/dialog'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatIcon } from '@angular/material/icon'
 import { MatInput } from '@angular/material/input'
+import { MatTooltip } from '@angular/material/tooltip'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { Reference, ReferenceChangeRequest } from '@open-event/core'
@@ -16,7 +17,7 @@ import { ReferenceSource } from './reference-source.util'
 @Component({
   selector: 'portal-group-references',
   templateUrl: './group-references.component.html',
-  imports: [ReactiveFormsModule, MatAutocompleteModule, MatButton, MatIconButton, MatFormFieldModule, MatIcon, MatInput, TranslatePipe],
+  imports: [ReactiveFormsModule, MatAutocompleteModule, MatButton, MatIconButton, MatFormFieldModule, MatIcon, MatInput, MatTooltip, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class GroupReferencesComponent {
@@ -27,6 +28,7 @@ export class GroupReferencesComponent {
   source = input.required<ReferenceSource>()
   heading = input('group.reference.title')
   canChange = input(false)
+  hideEmpty = input(false)
   changed = output<void>()
 
   readonly fg = inject(FormBuilder).nonNullable.group({
@@ -106,6 +108,21 @@ export class GroupReferencesComponent {
             error: () => this.handleError()
           })
       })
+  }
+
+  isPublished(reference: Reference & { published?: boolean }): boolean {
+    return reference.published ?? false
+  }
+
+  togglePublished(reference: Reference) {
+    const published = !this.isPublished(reference)
+    const request = this.source().publish?.(reference.id, published)
+    if (!request || this.saving()) return
+    this.saving.set(true)
+    request.subscribe({
+      next: () => this.finish(published ? 'group.message.referencePublished' : 'group.message.referenceHidden'),
+      error: () => this.handleError()
+    })
   }
 
   private sort(sections: ReferenceSection[]) {

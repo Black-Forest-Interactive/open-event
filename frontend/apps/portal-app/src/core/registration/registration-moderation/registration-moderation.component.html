@@ -42,8 +42,8 @@
                     <div class="text-[13px] text-on-surface-variant">{{ 'registration.guestlist.since' | translate }} {{ participant.timestamp | date: 'mediumDate' }}</div>
                 </div>
                 <div class="flex-[1_1_160px] text-[13px] text-on-surface-variant">
-                    <span [class.text-[var(--ev-ok)]]="participant.status === 'ACCEPTED' && !participant.waitingList" class="font-medium">
-                        {{ (participant.waitingList ? 'registration.waitlist' : 'registration.table.enum.' + participant.status) | translate }}
+                    <span [class.text-[var(--ev-ok)]]="participant.status === 'ACCEPTED' && !participant.waitingList && participant.trust !== 'OPEN'" class="font-medium">
+                        {{ (participant.waitingList ? 'registration.waitlist' : participant.trust === 'OPEN' ? 'registration.own.REQUESTED' : 'registration.table.enum.' + participant.status) | translate }}
                     </span>
                     <div>{{ participant.note }}</div>
                     @if (participant.trust === 'KNOWN') {

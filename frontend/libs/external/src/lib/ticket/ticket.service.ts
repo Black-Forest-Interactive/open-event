@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import { BaseService } from '@open-event/shared'
+import { BaseService, PatchRequest } from '@open-event/shared'
 import { Observable } from 'rxjs'
 import { PublicTicketBooking, PublicTicketCancelRequest } from './ticket.api'
 
@@ -14,6 +14,10 @@ export class TicketService extends BaseService {
 
   getBooking(token: string): Observable<PublicTicketBooking> {
     return this.get(token)
+  }
+
+  changeSize(token: string, size: number): Observable<PublicTicketBooking> {
+    return this.put(token + '/size', new PatchRequest(size))
   }
 
   cancel(token: string, request: PublicTicketCancelRequest): Observable<PublicTicketBooking> {

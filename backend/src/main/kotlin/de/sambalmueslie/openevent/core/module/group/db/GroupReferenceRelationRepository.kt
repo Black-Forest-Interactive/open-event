@@ -15,6 +15,9 @@ interface GroupReferenceRelationRepository : GenericRepository<GroupReferenceRel
     @Query("UPDATE group_reference SET position = :position WHERE group_id = :groupId AND reference_id = :referenceId")
     fun updatePosition(groupId: Long, referenceId: Long, position: Int)
 
+    @Query("UPDATE group_reference SET published = :published WHERE group_id = :groupId AND reference_id = :referenceId")
+    fun updatePublished(groupId: Long, referenceId: Long, published: Boolean)
+
     fun deleteByGroupIdAndReferenceId(groupId: Long, referenceId: Long)
     fun deleteByGroupId(groupId: Long)
 }

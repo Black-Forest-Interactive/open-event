@@ -483,6 +483,8 @@ CREATE TABLE event_venue
     booking_id      BIGINT NOT NULL REFERENCES room_booking (id) ON DELETE CASCADE,
     booking_adopted BOOLEAN NOT NULL,
     seat_selection  VARCHAR(255) NOT NULL,
+    setup_minutes    INTEGER NOT NULL,
+    teardown_minutes INTEGER NOT NULL,
 
     created         TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     updated         TIMESTAMP WITHOUT TIME ZONE
@@ -565,3 +567,39 @@ CREATE TABLE event_place
 CREATE INDEX event_place_block_id_idx ON event_place (block_id);
 CREATE INDEX event_place_hold_id_idx ON event_place (hold_id);
 CREATE INDEX event_place_reservation_id_idx ON event_place (reservation_id);
+
+CREATE SEQUENCE notice_seq;
+CREATE TABLE notice
+(
+    id          BIGINT       NOT NULL PRIMARY KEY DEFAULT nextval('notice_seq'::regclass),
+    account_id  BIGINT       NOT NULL REFERENCES account (id),
+    site_id     BIGINT       NOT NULL REFERENCES site (id) ON DELETE CASCADE,
+    kind        VARCHAR(255) NOT NULL,
+    category    VARCHAR(255) NOT NULL,
+    title       VARCHAR(255) NOT NULL,
+    description TEXT         NOT NULL,
+    price_type  VARCHAR(255),
+    price       INTEGER,
+    place       VARCHAR(255) NOT NULL,
+    phone       VARCHAR(255) NOT NULL,
+    status      VARCHAR(255) NOT NULL,
+    reason      VARCHAR(255) NOT NULL,
+    published   TIMESTAMP WITHOUT TIME ZONE,
+    expires     TIMESTAMP WITHOUT TIME ZONE,
+
+    created     TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    updated     TIMESTAMP WITHOUT TIME ZONE
+);
+CREATE INDEX notice_status_idx ON notice (status);
+CREATE INDEX notice_account_id_idx ON notice (account_id);
+CREATE INDEX notice_site_id_idx ON notice (site_id);
+
+CREATE TABLE notice_report
+(
+    notice_id  BIGINT       NOT NULL REFERENCES notice (id) ON DELETE CASCADE,
+    account_id BIGINT       NOT NULL REFERENCES account (id) ON DELETE CASCADE,
+    reason     VARCHAR(255) NOT NULL,
+
+    created    TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    PRIMARY KEY (notice_id, account_id)
+);

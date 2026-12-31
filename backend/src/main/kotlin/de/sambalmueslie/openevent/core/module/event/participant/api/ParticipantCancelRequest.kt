@@ -8,6 +8,7 @@ import org.jsoup.nodes.Entities
  */
 data class ParticipantCancelRequest(
     val message: String = "",
+    val notify: Boolean = true,
 ) {
     companion object {
         const val MAX_MESSAGE_LENGTH = 1000

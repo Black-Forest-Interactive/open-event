@@ -10,7 +10,7 @@
                     <lib-event-group-header [group]="group"></lib-event-group-header>
                     <div class="panel-list">
                         @for (entry of group.entries; track entry.id; let first = $first) {
-                            <lib-event-board-row (bookmarkToggle)="bookmarkToggle.emit(entry)" [attr.data-tour]="firstGroup && first ? 'event-card' : null" [bookmarkable]="bookmarkable()" [data]="entry"></lib-event-board-row>
+                            <lib-event-board-row (bookmarkToggle)="bookmarkToggle.emit(entry)" (participationCancel)="participationCancel.emit(entry)" [attr.data-tour]="firstGroup && first ? 'event-card' : null" [bookmarkable]="bookmarkable()" [data]="entry"></lib-event-board-row>
                         }
                     </div>
                 </section>

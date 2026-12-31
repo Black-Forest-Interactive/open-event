@@ -7,6 +7,7 @@ import io.micronaut.data.repository.CrudRepository
 
 @JdbcRepository(dialect = Dialect.POSTGRES)
 interface EventVenueRepository : CrudRepository<EventVenueData, Long> {
+    fun findByLayoutId(layoutId: Long): List<EventVenueData>
     fun findByVenueIdIn(venueIds: Set<Long>): List<EventVenueData>
     fun findByBookingIdIn(bookingIds: Set<Long>): List<EventVenueData>
 

@@ -21,8 +21,11 @@
         <div class="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-3">
             @for (entry of address(); track entry.id; let first = $first) {
                 <section [attr.data-tour]="first ? 'address-card' : null" class="panel flex flex-col">
-                    <h2 class="!mb-1">{{ entry.street }} {{ entry.streetNumber }}</h2>
+                    <h2 class="!mb-1 break-words">{{ entry.name || entry.street + ' ' + entry.streetNumber }}</h2>
                     <div class="flex-1 text-sm text-on-surface-variant">
+                        @if (entry.name) {
+                            {{ entry.street }} {{ entry.streetNumber }}<br>
+                        }
                         {{ entry.zip }} {{ entry.city }}<br>
                         @if (entry.additionalInfo) {
                             {{ entry.additionalInfo }}<br>

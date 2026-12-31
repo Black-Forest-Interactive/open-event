@@ -8,6 +8,7 @@ export interface ReferenceSource {
   update(id: number, request: ReferenceChangeRequest): Observable<Reference>
   remove(id: number): Observable<Reference>
   sort(ids: number[]): Observable<Reference[]>
+  publish?(id: number, published: boolean): Observable<Reference>
 }
 
 export function toGroupSource(service: GroupService, groupId: number): ReferenceSource {
@@ -16,7 +17,8 @@ export function toGroupSource(service: GroupService, groupId: number): Reference
     add: (request) => service.addReference(groupId, request),
     update: (id, request) => service.updateReference(groupId, id, request),
     remove: (id) => service.removeReference(groupId, id),
-    sort: (ids) => service.sortReferences(groupId, ids)
+    sort: (ids) => service.sortReferences(groupId, ids),
+    publish: (id, published) => service.setReferencePublished(groupId, id, published)
   }
 }
 

@@ -13,7 +13,11 @@ import de.sambalmueslie.openevent.core.module.event.search.api.DateHistogramEntr
 import de.sambalmueslie.openevent.core.module.event.search.api.EventCreatedSearchRequest
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchEntry
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchResponse
+import de.sambalmueslie.openevent.core.module.event.search.api.OwnParticipation
+import de.sambalmueslie.openevent.core.module.event.search.api.OwnParticipationStatus
 import de.sambalmueslie.openevent.core.module.event.search.api.StatusAggregationEntry
 import de.sambalmueslie.openevent.core.module.event.ticket.TicketService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
@@ -35,7 +39,7 @@ import java.time.format.DateTimeFormatter
 @Singleton
 open class EventSearchOperator(
     private val service: EventCrudService,
-    registrationService: RegistrationCrudService,
+    private val registrationService: RegistrationCrudService,
     private val accountService: AccountStorageService,
     private val ticketService: TicketService,
 
@@ -102,13 +106,28 @@ open class EventSearchOperator(
             .map { it.parse<TermsBucket>() }
             .map { StatusAggregationEntry(EventStatus.valueOf(it.key), it.docCount) }
 
-        val ownTickets = ticketService.countOwn(actor, data.filter { actor.id in it.participant }.map { it.id.toLong() }.toSet())
+        val ownEventIds = data.filter { actor.id in it.participant }.map { it.id.toLong() }.toSet()
+        val ownTickets = ticketService.countOwn(actor, ownEventIds)
+        val ownParticipations = getOwnParticipations(actor, ownEventIds)
         val content = data.mapNotNull {
             val owner = accountService.getInfo(it.owner) ?: return@mapNotNull null
-            it.convert(actor, owner, ownTickets[it.id.toLong()] ?: 0)
+            it.convert(actor, owner, ownTickets[it.id.toLong()] ?: 0, ownParticipations[it.id.toLong()])
         }
 
         return EventSearchResponse(Page.of(content, pageable, response.total), dateHistogram, statusAggregation)
+    }
+
+    private fun getOwnParticipations(actor: Account, eventIds: Set<Long>): Map<Long, OwnParticipation> {
+        if (eventIds.isEmpty()) return emptyMap()
+        return registrationService.findInfosByEventIds(eventIds).mapNotNull { info ->
+            info.participants.find { it.author.id == actor.id }?.let { info.registration.eventId to OwnParticipation(info.registration.id, getStatus(it)) }
+        }.toMap()
+    }
+
+    private fun getStatus(participant: Participant) = when {
+        participant.waitingList -> OwnParticipationStatus.WAITING_LIST
+        participant.trust == ParticipantTrust.OPEN -> OwnParticipationStatus.REQUESTED
+        else -> OwnParticipationStatus.CONFIRMED
     }
 
 

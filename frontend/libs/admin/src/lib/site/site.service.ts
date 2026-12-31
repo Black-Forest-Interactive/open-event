@@ -14,6 +14,7 @@ import {
   SiteGroup,
   Venue,
   VenueAccess,
+  VenueUsage,
   VenueChangeRequest,
   VenueLayout,
   VenueLayoutChangeRequest,
@@ -106,6 +107,10 @@ export class SiteService extends BaseService {
     return this.put(`${id}/room/${roomId}/venue`, request)
   }
 
+  getVenueUsage(id: number, roomId: number): Observable<VenueUsage> {
+    return this.get(`${id}/room/${roomId}/venue/usage`)
+  }
+
   deleteVenue(id: number, roomId: number): Observable<Venue> {
     return this.delete(`${id}/room/${roomId}/venue`)
   }
@@ -148,6 +153,10 @@ export class SiteService extends BaseService {
 
   copyLayout(id: number, roomId: number, layoutId: number, name: string): Observable<VenueLayoutPlan> {
     return this.post(`${id}/room/${roomId}/venue/layout/${layoutId}/copy`, { name })
+  }
+
+  getLayoutUsage(id: number, roomId: number, layoutId: number): Observable<VenueUsage> {
+    return this.get(`${id}/room/${roomId}/venue/layout/${layoutId}/usage`)
   }
 
   deleteLayout(id: number, roomId: number, layoutId: number): Observable<VenueLayout> {

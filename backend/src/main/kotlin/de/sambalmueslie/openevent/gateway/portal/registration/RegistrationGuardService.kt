@@ -73,10 +73,10 @@ class RegistrationGuardService(
 
     fun cancelParticipant(auth: Authentication, id: Long, request: ParticipantCancelRequest): ParticipateResponse? =
         auth.checkPermission(PERMISSION_WRITE) {
-            if (request.message.length > ParticipantCancelRequest.MAX_MESSAGE_LENGTH) throw InvalidRequestException("Message too long")
+            validate(request)
             val account = accountService.get(auth) ?: throw InvalidRequestException("Cannot find account")
             logger.traceAction(auth, AuditAction.REGISTRATION_PARTICIPANT_REMOVED, id.toString(), "") {
-                service.removeParticipant(account, id, account, request)?.redactFor(account)
+                service.removeParticipant(account, id, account, request.copy(notify = true))?.redactFor(account)
             }
         }
 
@@ -111,13 +111,18 @@ class RegistrationGuardService(
             }
         }
 
-    fun moderationRemoveParticipant(auth: Authentication, id: Long, participantId: Long): ParticipateResponse? {
+    fun moderationRemoveParticipant(auth: Authentication, id: Long, participantId: Long, request: ParticipantCancelRequest = ParticipantCancelRequest()): ParticipateResponse? {
         return auth.checkPermission(PERMISSION_WRITE) {
+            validate(request)
             val (registration, _, actor) = getIfAccessible(auth, id) ?: return@checkPermission null
             logger.traceAction(auth, AuditAction.REGISTRATION_PARTICIPANT_REMOVED, participantId.toString()) {
-                service.removeParticipant(actor, registration.id, participantId)
+                service.removeParticipant(actor, registration.id, participantId, request)
             }
         }
+    }
+
+    private fun validate(request: ParticipantCancelRequest) {
+        if (request.message.length > ParticipantCancelRequest.MAX_MESSAGE_LENGTH) throw InvalidRequestException("Message too long")
     }
 
     fun getDetails(auth: Authentication, id: Long): RegistrationDetails? {

@@ -40,6 +40,8 @@ export * from './lib/responsibility/responsibility.service'
 
 export * from './lib/registration/registration.service'
 
+export * from './lib/notice/notice.api'
+export * from './lib/notice/notice.service'
 export * from './lib/room/room.api'
 export * from './lib/room/room.service'
 

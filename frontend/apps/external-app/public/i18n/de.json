@@ -314,6 +314,18 @@
         "STANDING": "Stehplatz, {{label}}",
         "FREE": "Freie Platzwahl"
       }
+    },
+    "size": {
+      "changed": "Deine Anmeldung ist geändert.",
+      "canceled": "Du bist nicht mehr angemeldet.",
+      "waiting": "Du stehst auf der Warteliste.",
+      "closed": "Diese Anmeldung lässt sich nicht mehr ändern.",
+      "full": "Gerade ist kein weiterer Platz frei.",
+      "question": "Möchtest du wirklich absagen?",
+      "keep": "Nein, ich komme",
+      "cancel": "Anmeldung absagen",
+      "save": "Änderung speichern",
+      "failed": "Das hat nicht geklappt. Vielleicht sind nicht mehr genug Plätze frei."
     }
   },
   "privacy": {

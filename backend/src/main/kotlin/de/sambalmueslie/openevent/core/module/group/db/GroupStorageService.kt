@@ -9,6 +9,7 @@ import de.sambalmueslie.openevent.core.base.permission.api.PermissionSet
 import de.sambalmueslie.openevent.core.base.reference.api.Reference
 import de.sambalmueslie.openevent.core.base.schedule.api.Schedule
 import de.sambalmueslie.openevent.core.module.group.api.Group
+import de.sambalmueslie.openevent.core.module.group.api.GroupReference
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupProperty
 import de.sambalmueslie.openevent.core.module.group.api.GroupSite
@@ -119,8 +120,12 @@ class GroupStorageService(
         referenceRelationService.revoke(group, reference)
     }
 
-    override fun getReferences(group: Group): List<Reference> {
+    override fun getReferences(group: Group): List<GroupReference> {
         return referenceRelationService.get(group)
+    }
+
+    override fun setPublished(group: Group, reference: Reference, published: Boolean) {
+        referenceRelationService.setPublished(group, reference, published)
     }
 
     override fun sortReferences(group: Group, referenceIds: List<Long>) {

@@ -3,6 +3,7 @@ import { Page } from '@open-event/shared'
 
 export interface Address {
   id: number
+  name: string
 
   street: string
   streetNumber: string
@@ -26,7 +27,8 @@ export class AddressChangeRequest {
     public country: string,
     public additionalInfo: string,
     public lat: number,
-    public lon: number
+    public lon: number,
+    public name = ''
   ) {}
 }
 

@@ -19,20 +19,24 @@ data class EventVenueData(
     @Column var bookingId: Long,
     @Column var bookingAdopted: Boolean,
     @Column @Enumerated(EnumType.STRING) var seatSelection: SeatSelection,
+    @Column var setupMinutes: Int,
+    @Column var teardownMinutes: Int,
 
     @Column var created: LocalDateTime,
     @Column var updated: LocalDateTime? = null
 ) {
     fun convert(): EventVenue {
-        return EventVenue(eventId, venueId, layoutId, bookingId, bookingAdopted, seatSelection)
+        return EventVenue(eventId, venueId, layoutId, bookingId, bookingAdopted, seatSelection, setupMinutes, teardownMinutes)
     }
 
-    fun update(venueId: Long, layoutId: Long?, bookingId: Long, bookingAdopted: Boolean, timestamp: LocalDateTime, seatSelection: SeatSelection = this.seatSelection): EventVenueData {
-        this.venueId = venueId
-        this.layoutId = layoutId
-        this.bookingId = bookingId
-        this.bookingAdopted = bookingAdopted
-        this.seatSelection = seatSelection
+    fun update(value: EventVenue, timestamp: LocalDateTime): EventVenueData {
+        venueId = value.venueId
+        layoutId = value.layoutId
+        bookingId = value.bookingId
+        bookingAdopted = value.bookingAdopted
+        seatSelection = value.seatSelection
+        setupMinutes = value.setupMinutes
+        teardownMinutes = value.teardownMinutes
         updated = timestamp
         return this
     }

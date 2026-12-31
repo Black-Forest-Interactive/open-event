@@ -12,6 +12,10 @@ export interface Venue {
   status: VenueStatus
 }
 
+export interface VenueUsage {
+  events: number
+}
+
 export interface VenueAccess {
   groups: Group[]
   locked: boolean

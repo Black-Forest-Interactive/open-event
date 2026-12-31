@@ -4,6 +4,7 @@ import de.sambalmueslie.openevent.core.checkPermission
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
 import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.eventvenue.EventVenueService
+import de.sambalmueslie.openevent.core.module.eventvenue.api.BookingSlot
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenueChangeRequest
 import de.sambalmueslie.openevent.core.module.site.venue.VenueCrudService
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
@@ -32,12 +33,12 @@ class EventVenueGuardService(
     fun getOptions(auth: Authentication, accountId: Long) =
         auth.checkPermission(PERMISSION_ADMIN) { accountService.get(accountId)?.let { service.getOptions(it) } }
 
-    fun getAvailability(auth: Authentication, id: Long, accountId: Long, start: LocalDateTime, finish: LocalDateTime, groupId: Long?, eventId: Long?) =
+    fun getAvailability(auth: Authentication, id: Long, accountId: Long, start: LocalDateTime, finish: LocalDateTime, groupId: Long?, eventId: Long?, setupMinutes: Int?, teardownMinutes: Int?) =
         auth.checkPermission(PERMISSION_ADMIN) {
             val venue = venueService.get(id) ?: return@checkPermission null
             val account = accountService.get(accountId) ?: return@checkPermission null
             val event = eventId?.let { eventService.get(it) ?: return@checkPermission null }
-            service.getAvailability(account, venue, groupId, start, finish, event)
+            service.getAvailability(account, venue, groupId, BookingSlot.create(start, finish, setupMinutes ?: 0, teardownMinutes ?: 0), event)
         }
 
     fun get(auth: Authentication, id: Long) =

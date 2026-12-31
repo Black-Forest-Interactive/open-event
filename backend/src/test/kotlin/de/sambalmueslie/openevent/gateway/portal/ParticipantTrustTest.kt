@@ -10,10 +10,12 @@ import de.sambalmueslie.openevent.core.module.event.notification.RegistrationNot
 import de.sambalmueslie.openevent.core.module.event.notification.TicketMailService
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantAddRequest
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantCancelRequest
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.module.event.participant.db.ParticipantRepository
 import de.sambalmueslie.openevent.core.module.event.participant.review.ParticipantReviewService
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
+import de.sambalmueslie.openevent.core.module.event.ticket.cancel.TicketCancelService
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountDisableRequest
@@ -89,6 +91,9 @@ class ParticipantTrustTest : TimeBasedTest() {
     private lateinit var owner: Account
     private lateinit var guest: Account
     private lateinit var event: Event
+    @Inject
+    lateinit var cancels: TicketCancelService
+
     private val sent = mutableListOf<NotificationEvent<*>>()
 
     @BeforeEach
@@ -103,7 +108,7 @@ class ParticipantTrustTest : TimeBasedTest() {
         every { notifications.processPersonal(any<NotificationEvent<Any>>(), any()) } answers { sent.add(firstArg()) }
         val links = spyk(reviews)
         every { links.createLink(any()) } returns "https://test/participant/abc"
-        RegistrationNotificationHandler(registrations, events, notifications, ticketMails, links, provider)
+        RegistrationNotificationHandler(registrations, events, notifications, ticketMails, links, cancels, provider)
     }
 
     private fun create(public: Boolean = false): Event {
@@ -196,6 +201,29 @@ class ParticipantTrustTest : TimeBasedTest() {
         assertFalse(location().addressHidden)
         assertTrue(backoffice.getReview(admin, guest.id)!!.knownBy.isEmpty())
         assertEquals(PatchRequest(ParticipantTrust.KNOWN).value, guard.setTrust(host, id, participant.id, ParticipantTrust.KNOWN)!!.trust)
+    }
+
+    @Test
+    fun hostRemovesWithReasonAndDecidesAboutTheMail() {
+        val id = registrationId()
+        val participant = join()
+        sent.clear()
+        assertThrows<IllegalAccessException> { guard.moderationRemoveParticipant(visitor, id, participant.id) }
+        assertThrows<InvalidRequestException> { guard.moderationRemoveParticipant(host, id, participant.id, ParticipantCancelRequest("x".repeat(1001))) }
+        guard.moderationRemoveParticipant(host, id, participant.id, ParticipantCancelRequest("Leider voll"))
+        val content = sent.single { it.key.endsWith("declined") }.content as RegistrationEventContent
+        assertEquals(true to "Leider voll", content.removedByHost to content.cancel?.message)
+
+        val next = join()
+        sent.clear()
+        guard.moderationRemoveParticipant(host, id, next.id, ParticipantCancelRequest(notify = false))
+        assertFalse("declined" in keys())
+        assertTrue(registrations.getParticipants(id).isEmpty())
+
+        join()
+        sent.clear()
+        guard.cancelParticipant(visitor, id, ParticipantCancelRequest("Krank", false))
+        assertFalse((sent.single { it.key.endsWith("declined") }.content as RegistrationEventContent).removedByHost)
     }
 
     @Test

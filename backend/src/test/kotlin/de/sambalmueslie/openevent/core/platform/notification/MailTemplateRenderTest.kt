@@ -21,6 +21,12 @@ import de.sambalmueslie.openevent.core.module.group.api.GroupType
 import de.sambalmueslie.openevent.core.module.group.appointment.notification.GroupAppointmentContent
 import de.sambalmueslie.openevent.core.module.group.booking.notification.RoomBookingContent
 import de.sambalmueslie.openevent.core.module.group.notification.GroupMemberContent
+import de.sambalmueslie.openevent.core.module.notice.api.Notice
+import de.sambalmueslie.openevent.core.module.notice.api.NoticeCategory
+import de.sambalmueslie.openevent.core.module.notice.api.NoticeKind
+import de.sambalmueslie.openevent.core.module.notice.api.NoticePriceType
+import de.sambalmueslie.openevent.core.module.notice.api.NoticeStatus
+import de.sambalmueslie.openevent.core.module.notice.notification.NoticeContent
 import de.sambalmueslie.openevent.core.module.site.api.Site
 import de.sambalmueslie.openevent.core.module.site.api.SiteStatus
 import de.sambalmueslie.openevent.core.module.site.room.api.Room
@@ -102,6 +108,17 @@ class MailTemplateRenderTest {
     }
 
     @Test
+    fun declinedNamesTheReasonOfTheHost() {
+        val content = RegistrationEventContent(event, registration, participant, location, ParticipantCancelRequest("Leider voll <b>"), true)
+        val removed = render("registration.participant.declined.html", content)
+        assertTrue(removed.contains("vom Veranstalter entfernt") && removed.contains("Grund: Leider voll &lt;b&gt;"))
+        assertFalse(render("registration.participant.declined.html", content.copy(cancel = null)).contains("Grund:"))
+        val own = render("registration.participant.declined.html", content.copy(removedByHost = false))
+        assertTrue(own.contains("deine Absage zu Sommerfest wurde registriert") && !own.contains("Leider voll"))
+        listOf(removed, own).forEach { assertFalse(it.contains("\$content") || it.contains("#if") || it.contains("#else") || it.contains("#end")) }
+    }
+
+    @Test
     fun removedWithoutCancelMessage() {
         val html = render("registration.participant.removed.html", RegistrationEventContent(event, registration, participant, location))
         assertFalse(html.contains(">Nachricht<"))
@@ -127,6 +144,10 @@ class MailTemplateRenderTest {
         )
         mails.forEach { assertTrue(it.contains(">12345 Musterstadt<br>Die genaue Adresse") && !it.contains("Hauptstraße") && !it.contains("#end")) }
         assertFalse(render("registration.participant.accepted.html", RegistrationEventContent(event, registration, participant, location)).contains("Die genaue Adresse"))
+        listOf("registration.participant.accepted.html", "registration.participant.waitlist.html").forEach {
+            assertTrue(render(it, RegistrationEventContent(event, registration, participant, location, changeLink = "https://share/ticket/abc")).contains("href=\"https://share/ticket/abc\""))
+            assertFalse(render(it, RegistrationEventContent(event, registration, participant, location)).contains("/ticket/"))
+        }
     }
 
     @Test
@@ -205,6 +226,20 @@ class MailTemplateRenderTest {
             assertEquals(2, html.split("Aufgabe: ").size, key)
             val plain = render("kids.assignment.$key.html", content.copy(room = "", link = ""))
             listOf(html, plain).forEach { assertFalse(it.contains("\$content") || it.contains("\$entry") || it.contains("\${") || it.contains("#if") || it.contains("#end") || it.contains("#foreach") || it.contains("#{else}"), key) }
+        }
+    }
+
+    @Test
+    fun noticeMailsContainTitleReasonAndLink() {
+        val notice = Notice(1, 2, 3, NoticeKind.OFFER, NoticeCategory.HOUSEHOLD, "Esstisch <b>", "Ausziehbar", NoticePriceType.FIXED, 80, "", "", NoticeStatus.PUBLISHED, "", now, now, now)
+        val content = NoticeContent(notice, "Paula Participant", "Olaf Owner", "Doppelt <i>", "9. April 2026", "https://test/notice/own")
+        listOf("requested", "published", "rejected", "expired", "reported").forEach { key ->
+            val html = render("notice.$key.html", content)
+            listOf("href=\"https://test/notice/own\"", "Esstisch &lt;b&gt;", "Hallo Paula Participant").forEach { assertTrue(html.contains(it), "$key $it") }
+            assertEquals(key in setOf("rejected", "reported"), html.contains("Grund: Doppelt &lt;i&gt;"), key)
+            assertEquals(key in setOf("requested", "reported"), html.contains("Olaf Owner"), key)
+            assertEquals(key == "published", html.contains("9. April 2026"), key)
+            listOf("\$content", "\${", "#if", "#end", "#{else}").forEach { assertFalse(html.contains(it), "$key $it") }
         }
     }
 

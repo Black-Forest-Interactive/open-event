@@ -47,12 +47,26 @@ export class SiteVenueComponent {
   })
   readonly creating = signal(false)
   readonly confirming = signal(false)
+  readonly usage = signal(0)
   readonly processing = signal(false)
 
   constructor() {
     effect(() => {
       const venue = this.venue()
       this.fg.reset({ name: venue?.name ?? this.room().name, description: venue?.description ?? '', status: venue?.status ?? 'ACTIVE' })
+    })
+  }
+
+  confirmDelete() {
+    if (this.processing()) return
+    this.processing.set(true)
+    this.service.getVenueUsage(this.siteId(), this.room().id).subscribe({
+      next: ({ events }) => {
+        this.processing.set(false)
+        this.usage.set(events)
+        this.confirming.set(true)
+      },
+      error: () => this.fail('site.venue.message.deleteFailed')
     })
   }
 

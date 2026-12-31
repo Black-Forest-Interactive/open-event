@@ -3,7 +3,7 @@
         <th *matHeaderCellDef mat-header-cell>{{ 'activity.table.type' | translate }}</th>
         <td *matCellDef="let activity" class="!py-2" mat-cell style="overflow-wrap: anywhere">
             <span class="block font-medium text-on-surface">{{ 'activity.type.' + activity.type | translate }}</span>
-            @if (activity.source === 'event' || activity.source === 'registration') {
+            @if (activity.type !== 'event.deleted' && (activity.source === 'event' || activity.source === 'registration')) {
                 <a [routerLink]="'/event/details/' + activity.referenceId" class="text-on-surface-variant underline hover:text-on-surface">{{ activity.title }}</a>
             } @else {
                 <span class="text-on-surface-variant">{{ activity.title }}</span>

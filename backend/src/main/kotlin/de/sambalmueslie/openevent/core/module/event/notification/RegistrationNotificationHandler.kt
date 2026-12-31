@@ -13,6 +13,7 @@ import de.sambalmueslie.openevent.core.module.event.participant.review.Participa
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationChangeListener
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
+import de.sambalmueslie.openevent.core.module.event.ticket.cancel.TicketCancelService
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import de.sambalmueslie.openevent.core.platform.notification.NotificationEvent
@@ -31,6 +32,7 @@ class RegistrationNotificationHandler(
     private val service: NotificationService,
     private val ticketMailService: TicketMailService,
     private val reviewService: ParticipantReviewService,
+    private val cancelService: TicketCancelService,
     private val timeProvider: TimeProvider,
 ) : NotificationHandler, RegistrationChangeListener {
 
@@ -165,7 +167,7 @@ class RegistrationNotificationHandler(
             NotificationEvent(
                 eventType,
                 actor,
-                content,
+                content.copy(changeLink = getChangeLink(registration, participant)),
                 attachments = listOf(attachment)
             ),
             if (ticketsSent) emptyList() else listOf(participant.author),
@@ -176,6 +178,8 @@ class RegistrationNotificationHandler(
         val location = eventService.getLocation(event.id) ?: return null
         return if (participant.trust == ParticipantTrust.OPEN) location.hideAddress() else location
     }
+
+    private fun getChangeLink(registration: Registration, participant: Participant) = cancelService.createLink(registration, participant).orEmpty()
 
     private fun sendReview(actor: Account, event: Event, participant: Participant): Boolean {
         val link = reviewService.createLink(participant) ?: return false
@@ -188,7 +192,7 @@ class RegistrationNotificationHandler(
         if (event.status != EventStatus.ACTIVE || event.finish.isBefore(timeProvider.now())) return
         val location = getLocation(event, participant) ?: return logger.error("Cannot find location for event ${event.id}")
         if (ticketMailService.send(actor, event, location, registration, participant)) return
-        val content = RegistrationEventContent(event, registration, participant, location)
+        val content = RegistrationEventContent(event, registration, participant, location, changeLink = getChangeLink(registration, participant))
         service.process(NotificationEvent(KEY_PARTICIPANT_ACCEPTED, actor, content, attachments = listOf(EventCalendarAttachment.create(event, location))), listOf(participant.author))
     }
 
@@ -203,7 +207,8 @@ class RegistrationNotificationHandler(
             ?: return logger.error("Cannot find event for registration ${registration.id}")
         val location =
             getLocation(event, participant) ?: return logger.error("Cannot find location for event ${event.id}")
-        val content = RegistrationEventContent(event, registration, participant, location, cancel)
+        val removedByHost = actor.id == event.owner.id && actor.id != participant.author.id
+        val content = RegistrationEventContent(event, registration, participant, location, cancel, removedByHost)
 
         service.process(
             NotificationEvent(
@@ -213,6 +218,7 @@ class RegistrationNotificationHandler(
             ), listOf(event.owner)
         )
 
+        if (cancel?.notify == false) return
         service.process(
             NotificationEvent(
                 KEY_PARTICIPANT_DECLINED,

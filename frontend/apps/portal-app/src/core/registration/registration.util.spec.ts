@@ -20,6 +20,16 @@ describe('ticket booking', () => {
     expect([needsWaitingList(info(5, 4, [{ size: 3 }]), 2), needsWaitingList(info(5, 4, [{ size: 3 }]), 3)]).toEqual([false, true])
   })
 
+  it('does not send guests back to the waiting list', () => {
+    const [accepted, waiting] = [
+      { id: 1, size: 3, waitingList: false },
+      { id: 2, size: 1, waitingList: true }
+    ] as Participant[]
+    const registration = info(5, null, [accepted, waiting])
+    expect([2, 3, 4, 5].map((size) => needsWaitingList(registration, size, accepted))).toEqual([false, false, false, true])
+    expect([1, 2, 3].map((size) => needsWaitingList(registration, size, waiting))).toEqual([false, false, true])
+  })
+
   it('leaves out held places', () => {
     const registration = info(5, 4, [{ id: 1, size: 2 }], true, 2)
     expect(getRemainingPlaces(registration)).toBe(1)

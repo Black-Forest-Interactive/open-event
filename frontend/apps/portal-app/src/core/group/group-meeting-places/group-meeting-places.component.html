@@ -21,7 +21,7 @@
             <mat-select (selectionChange)="select($event.value)" [disabled]="saving()" [value]="selectedId()">
                 <mat-option [value]="0">{{ 'group.meetingPlace.none' | translate }}</mat-option>
                 @for (address of addresses(); track address.id) {
-                    <mat-option [value]="address.id">{{ address.street }} {{ address.streetNumber }}, {{ address.city }}</mat-option>
+                    <mat-option [value]="address.id">{{ address.name ? address.name + ' · ' : '' }}{{ address.street }} {{ address.streetNumber }}, {{ address.city }}</mat-option>
                 }
             </mat-select>
             <mat-hint>{{ 'group.meetingPlace.hint' | translate }}</mat-hint>

@@ -12,4 +12,6 @@ data class RegistrationEventContent(
     val participant: Participant,
     val location: Location,
     val cancel: ParticipantCancelRequest? = null,
+    val removedByHost: Boolean = false,
+    val changeLink: String = "",
 )

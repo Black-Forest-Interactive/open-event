@@ -62,7 +62,7 @@ class ParticipantCrudService(
         validate(request, if (actor.id == account.id) config.maxParticipantSize.toLong() else moderationMaxSize(registration))
         val participant = storage.findByAccount(registration, account)
         if (participant != null) {
-            return change(actor, registration, participant, request, waitingListAllowed)
+            return change(actor, registration, participant, request)
         }
         validateEventAvailableForParticipation(registration)
         val participants = storage.get(registration)
@@ -126,12 +126,11 @@ class ParticipantCrudService(
         registration: Registration,
         participantId: Long,
         request: ParticipateRequest,
-        waitingListAllowed: Boolean = true,
     ): ParticipateResponse {
         val status = ParticipateStatus.DECLINED
         val participant = findInRegistration(registration, participantId) ?: return getResponse(registration, status, false)
         validate(request, moderationMaxSize(registration))
-        return change(actor, registration, participant, request, waitingListAllowed)
+        return change(actor, registration, participant, request)
     }
 
     private fun change(
@@ -139,7 +138,6 @@ class ParticipantCrudService(
         registration: Registration,
         participant: Participant,
         request: ParticipateRequest,
-        waitingListAllowed: Boolean,
     ): ParticipateResponse {
 
         val sizeChanged = participant.size != request.size
@@ -164,7 +162,7 @@ class ParticipantCrudService(
             waitingList = false
             rank = participant.rank
         }
-        if (waitingList && !participant.waitingList && !waitingListAllowed) throw InvalidRequestException("No places left")
+        if (waitingList && !participant.waitingList) throw InvalidRequestException("No places left")
 
         val status = if (waitingList) ParticipateStatus.WAITING_LIST else ParticipateStatus.ACCEPTED
 

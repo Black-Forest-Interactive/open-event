@@ -14,7 +14,15 @@ jest.mock('keycloak-angular', () => ({ createAuthGuard: () => () => true }))
 describe('EventVenueService', () => {
   const event = { id: 7 } as Event
   const request = { title: 'Konzert', start: '2027-01-15T18:00:00', finish: '2027-01-15T20:00:00' } as EventChangeRequest
-  const assigned = { venue: { id: 1 }, layout: { id: 11 }, seatSelection: 'OFF', placesBooked: true, booking: { id: 21, groupId: 3, start: request.start, finish: request.finish } } as EventVenueInfo
+  const assigned = {
+    venue: { id: 1 },
+    layout: { id: 11 },
+    seatSelection: 'OFF',
+    placesBooked: true,
+    setupMinutes: 0,
+    teardownMinutes: 0,
+    booking: { id: 21, groupId: 3, start: request.start, finish: request.finish }
+  } as EventVenueInfo
   let calls: string[]
   let toast: { error: jest.Mock }
   let venueService: { [name: string]: jest.Mock }
@@ -55,7 +63,7 @@ describe('EventVenueService', () => {
   it('assigns the venue after the event has been created', async () => {
     await firstValueFrom(service.create({ request, venue: new EventVenueChangeRequest(1, 11, 3, 'OFF') }))
     expect(calls).toEqual(['create', 'assign'])
-    expect(venueService['assign']).toHaveBeenCalledWith(7, { venueId: 1, layoutId: 11, groupId: 3, seatSelection: 'OFF' })
+    expect(venueService['assign']).toHaveBeenCalledWith(7, { venueId: 1, layoutId: 11, groupId: 3, seatSelection: 'OFF', setupMinutes: 0, teardownMinutes: 0 })
   })
 
   it('keeps the event if the venue cannot be assigned', async () => {
@@ -136,7 +144,7 @@ describe('EventVenueService', () => {
   it('books the same venue again', async () => {
     const running = { ...event, start: request.start, finish: request.finish } as Event
     expect(await firstValueFrom(service.rebook(running, assigned))).toBe(assigned)
-    expect(venueService['assign']).toHaveBeenCalledWith(7, { venueId: 1, layoutId: 11, groupId: 3, seatSelection: 'OFF' })
+    expect(venueService['assign']).toHaveBeenCalledWith(7, { venueId: 1, layoutId: 11, groupId: 3, seatSelection: 'OFF', setupMinutes: 0, teardownMinutes: 0 })
     calls = []
     available = false
     await expect(firstValueFrom(service.rebook(running, assigned))).rejects.toBeInstanceOf(RoomOccupiedError)

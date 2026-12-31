@@ -2,6 +2,7 @@ package de.sambalmueslie.openevent.gateway.backoffice.site
 
 import de.sambalmueslie.openevent.core.checkPermission
 import de.sambalmueslie.openevent.core.module.eventvenue.EventPlaceService
+import de.sambalmueslie.openevent.core.module.eventvenue.EventVenueService
 import de.sambalmueslie.openevent.core.module.site.room.RoomCrudService
 import de.sambalmueslie.openevent.core.module.site.venue.VenueCrudService
 import de.sambalmueslie.openevent.core.module.site.venue.api.Venue
@@ -23,6 +24,7 @@ class VenueLayoutGuardService(
     private val venueService: VenueCrudService,
     private val accountService: AccountCrudService,
     private val placeService: EventPlaceService,
+    private val eventVenueService: EventVenueService,
     audit: AuditService,
 ) {
 
@@ -37,6 +39,9 @@ class VenueLayoutGuardService(
 
     fun get(auth: Authentication, id: Long, roomId: Long, layoutId: Long) =
         auth.checkPermission(PERMISSION_ADMIN) { findLayout(id, roomId, layoutId)?.let { service.getPlan(it) } }
+
+    fun getUsage(auth: Authentication, id: Long, roomId: Long, layoutId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) { findLayout(id, roomId, layoutId)?.let { VenueUsage(eventVenueService.countUpcoming(it)) } }
 
     fun create(auth: Authentication, id: Long, roomId: Long, request: VenueLayoutChangeRequest) =
         auth.checkPermission(PERMISSION_ADMIN) {

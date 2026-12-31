@@ -6,14 +6,14 @@
                 @for (a of addresses(); track a.id) {
                     <mat-radio-button (change)="handleAddressSelected(a)" [value]="a" class="block px-3 py-2">
                         <span class="flex items-center gap-2 font-medium">
-                            {{ a.street }} {{ a.streetNumber }}
+                            {{ a.name || a.street + ' ' + a.streetNumber }}
                             @if (a.standard) {
                                 <span class="px-2 rounded-full bg-surface-container text-xs font-medium">
                                     {{ 'address.action.default' | translate }}
                                 </span>
                             }
                         </span>
-                        <span class="block text-sm text-on-surface-variant">{{ a.zip }} {{ a.city }}</span>
+                        <span class="block text-sm text-on-surface-variant">@if (a.name) {{{ a.street }} {{ a.streetNumber }}, }{{ a.zip }} {{ a.city }}</span>
                     </mat-radio-button>
                 }
                 @for (v of venues(); track v.venue.id) {
@@ -42,6 +42,19 @@
                         </mat-select>
                     </mat-form-field>
                 }
+                <div class="grid grid-cols-2 gap-3">
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'event.form.address.setup' | translate }}</mat-label>
+                        <input formControlName="setupMinutes" inputmode="numeric" matInput max="1440" min="0" step="15" type="number">
+                        <mat-error>{{ 'event.form.address.minutesError' | translate }}</mat-error>
+                    </mat-form-field>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'event.form.address.teardown' | translate }}</mat-label>
+                        <input formControlName="teardownMinutes" inputmode="numeric" matInput max="1440" min="0" step="15" type="number">
+                        <mat-error>{{ 'event.form.address.minutesError' | translate }}</mat-error>
+                    </mat-form-field>
+                </div>
+                <p class="text-[13px] text-on-surface-variant">{{ 'event.form.address.minutesHint' | translate }}</p>
                 <p class="text-[13px] text-on-surface-variant">{{ (assignedVenue()?.placesBooked ? 'event.form.address.locked' : 'event.form.address.venueHint') | translate }}</p>
             </div>
         }

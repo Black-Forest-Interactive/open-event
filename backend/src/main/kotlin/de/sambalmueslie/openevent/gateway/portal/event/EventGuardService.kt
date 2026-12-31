@@ -7,7 +7,8 @@ import de.sambalmueslie.openevent.core.checkPermission
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
 import de.sambalmueslie.openevent.core.module.event.api.*
 import de.sambalmueslie.openevent.core.module.event.contact.EventContact
-import de.sambalmueslie.openevent.core.module.event.export.ExportService
+import de.sambalmueslie.openevent.core.module.event.export.EventPosterFormat
+import de.sambalmueslie.openevent.core.module.event.export.EventPosterService
 import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipantTrust
 import de.sambalmueslie.openevent.core.module.event.search.EventSearchOperator
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchRequest
@@ -28,7 +29,7 @@ import jakarta.inject.Singleton
 @Singleton
 class EventGuardService(
     private val service: EventCrudService,
-    private val exportService: ExportService,
+    private val posterService: EventPosterService,
     private val searchOperator: EventSearchOperator,
     private val accountService: AccountCrudService,
     metrics: MetricsService
@@ -195,10 +196,10 @@ class EventGuardService(
         return if (event.owner.id == account.id) event else null
     }
 
-    fun export(auth: Authentication, id: Long): SystemFile? {
+    fun export(auth: Authentication, id: Long, format: EventPosterFormat): SystemFile? {
         return auth.checkPermission(PERMISSION_WRITE) {
             val (event, account) = getIfAccessible(auth, id) ?: return@checkPermission null
-            exportService.exportEventPdf(event.id, account)
+            posterService.export(event.id, account, format)
         }
     }
 

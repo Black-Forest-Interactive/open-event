@@ -1,4 +1,4 @@
-import { RegistrationInfo } from '@open-event/core'
+import { Participant, RegistrationInfo } from '@open-event/core'
 
 const DEFAULT_TICKET_LIMIT = 10
 
@@ -16,7 +16,8 @@ export function getMaxTickets(info: RegistrationInfo | undefined): number {
   return Math.max(1, Math.min(info?.registration.maxGuestAmount ?? 1, getTicketLimit(info) ?? DEFAULT_TICKET_LIMIT))
 }
 
-export function needsWaitingList(info: RegistrationInfo, size: number): boolean {
-  const requested = info.participants.reduce((sum, p) => sum + p.size, 0)
+export function needsWaitingList(info: RegistrationInfo, size: number, participant?: Participant): boolean {
+  if (participant && !participant.waitingList && size <= participant.size) return false
+  const requested = info.participants.filter((p) => !participant || p.id !== participant.id).reduce((sum, p) => sum + p.size, 0)
   return size > info.registration.maxGuestAmount - info.heldPlaces - requested
 }

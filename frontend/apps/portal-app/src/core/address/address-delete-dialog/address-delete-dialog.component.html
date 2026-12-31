@@ -7,7 +7,10 @@
     </div>
     @if (data) {
         <div class="p-3 rounded-lg bg-surface-container-low">
-            <strong class="block font-medium text-on-surface">{{ data.street }} {{ data.streetNumber }}</strong>
+            <strong class="block font-medium text-on-surface break-words">{{ data.name || data.street + ' ' + data.streetNumber }}</strong>
+            @if (data.name) {
+                {{ data.street }} {{ data.streetNumber }},
+            }
             {{ data.zip }} {{ data.city }}
         </div>
     }

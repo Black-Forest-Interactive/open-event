@@ -23,9 +23,12 @@ interface EventRepository : DataObjectRepository<Long, EventData> {
     )
     fun findForUser(ownerId: Long, pageable: Pageable): Page<EventData>
     fun findByOwnerId(id: Long, pageable: Pageable): Page<EventData>
-    fun findByOwnerIdInAndStatusAndPublishedAndFinishAfterOrderByStart(
-        ownerIds: Set<Long>, status: EventStatus, published: Boolean, timestamp: LocalDateTime, pageable: Pageable
-    ): Page<EventData>
+
+    @Query(
+        value = "SELECT e.* FROM event e WHERE (e.owner_id IN (:ownerIds) OR e.id IN (:eventIds)) AND e.status = 'ACTIVE' AND e.published = true AND e.finish > :timestamp ORDER BY e.start",
+        countQuery = "SELECT COUNT(e.*) FROM event e WHERE (e.owner_id IN (:ownerIds) OR e.id IN (:eventIds)) AND e.status = 'ACTIVE' AND e.published = true AND e.finish > :timestamp"
+    )
+    fun findUpcoming(ownerIds: Set<Long>, eventIds: Set<Long>, timestamp: LocalDateTime, pageable: Pageable): Page<EventData>
 
     fun findByStatusAndFinishBefore(status: EventStatus, timestamp: LocalDateTime, pageable: Pageable): Page<EventData>
 

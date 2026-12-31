@@ -39,6 +39,7 @@ export class SiteLayoutListComponent {
   readonly entries = computed(() => (this.dataResource.hasValue() ? this.dataResource.value() : []))
   readonly naming = signal<{ source?: VenueLayout } | undefined>(undefined)
   readonly confirming = signal<number | undefined>(undefined)
+  readonly usage = signal(0)
   readonly processing = signal(false)
   readonly name = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)] })
   readonly fg = new FormGroup({ name: this.name })
@@ -69,6 +70,14 @@ export class SiteLayoutListComponent {
 
   setDefault(layout: VenueLayout) {
     this.execute(this.service.setDefaultLayout(this.siteId(), this.roomId(), layout.id), 'site.layout.message.saveFailed')
+  }
+
+  confirmDelete(layout: VenueLayout) {
+    this.naming.set(undefined)
+    this.execute(this.service.getLayoutUsage(this.siteId(), this.roomId(), layout.id), 'site.layout.message.deleteFailed', ({ events }) => {
+      this.usage.set(events)
+      this.confirming.set(layout.id)
+    })
   }
 
   delete(layout: VenueLayout) {

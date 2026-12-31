@@ -21,6 +21,7 @@ import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupSiteChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.api.GroupType
+import de.sambalmueslie.openevent.core.module.group.event.GroupEventService
 import de.sambalmueslie.openevent.core.module.group.invitation.GroupInvitationService
 import de.sambalmueslie.openevent.core.module.group.member.MemberCrudService
 import de.sambalmueslie.openevent.core.module.group.member.api.Member
@@ -59,6 +60,7 @@ class GroupGuardService(
     private val accessService: GroupAccessService,
     private val siteService: SiteCrudService,
     private val invitationService: GroupInvitationService,
+    private val eventService: GroupEventService,
     audit: AuditService,
 ) {
     companion object {
@@ -163,9 +165,9 @@ class GroupGuardService(
     fun getEvents(auth: Authentication, id: Long, pageable: Pageable): Page<GroupEventInfo> =
         checkAccess(auth) {
             val (group, account) = getReadable(auth, id) ?: return@checkAccess Page.empty()
-            if (!memberService.findByAccount(group, account).isActive()) throw IllegalAccessException("Only active members can access the events of a group")
             if (!moduleService.isEnabled(EventModule.KEY)) return@checkAccess Page.empty()
-            service.getUpcomingEvents(group, pageable).map { GroupEventInfo.create(it) }
+            val events = if (memberService.findByAccount(group, account).isActive()) eventService.getUpcoming(group, pageable) else eventService.getUpcomingHosted(group, pageable)
+            events.map { GroupEventInfo.create(it) }
         }
 
     fun getAnnouncements(auth: Authentication, id: Long, pageable: Pageable): Page<GroupAnnouncementInfo> =
@@ -360,10 +362,10 @@ class GroupGuardService(
             logger.traceAction(auth, AuditAction.GROUP_CHANNEL_REMOVED, id.toString(), channelId) { channelService.delete(account, channel.id) }
         }
 
-    fun getReferences(auth: Authentication, id: Long): List<Reference> =
+    fun getReferences(auth: Authentication, id: Long): List<GroupReferenceInfo> =
         checkAccess(auth) {
             val (group, account) = getReadable(auth, id) ?: return@checkAccess emptyList()
-            service.getReferences(account, group)
+            service.getReferences(account, group).map { GroupReferenceInfo.create(it) }
         }
 
     fun addReference(auth: Authentication, id: Long, request: ReferenceChangeRequest): Reference? =
@@ -377,20 +379,30 @@ class GroupGuardService(
     fun updateReference(auth: Authentication, id: Long, referenceId: Long, request: ReferenceChangeRequest): Reference? =
         checkAccess(auth) {
             val (group, account) = getIfLeader(auth, id) ?: return@checkAccess null
-            val reference = service.getReferences(account, group).find { it.id == referenceId } ?: return@checkAccess null
+            val reference = service.getReferences(account, group).find { it.reference.id == referenceId }?.reference ?: return@checkAccess null
             logger.traceAction(auth, AuditAction.GROUP_REFERENCE_CHANGED, id.toString(), request) { referenceService.update(account, reference.id, request) }
         }
 
-    fun sortReferences(auth: Authentication, id: Long, referenceIds: List<Long>): List<Reference>? =
+    fun setReferencePublished(auth: Authentication, id: Long, referenceId: Long, published: Boolean): GroupReferenceInfo? =
         checkAccess(auth) {
             val (group, account) = getIfLeader(auth, id) ?: return@checkAccess null
-            logger.traceAction(auth, AuditAction.GROUP_REFERENCE_CHANGED, id.toString(), referenceIds) { service.sortReferences(account, group, referenceIds) }
+            val value = service.getReferences(account, group).find { it.reference.id == referenceId } ?: return@checkAccess null
+            logger.traceAction(auth, AuditAction.GROUP_REFERENCE_CHANGED, id.toString(), published) {
+                service.setPublished(group, value.reference, published)
+                GroupReferenceInfo.create(value.copy(published = published))
+            }
+        }
+
+    fun sortReferences(auth: Authentication, id: Long, referenceIds: List<Long>): List<GroupReferenceInfo>? =
+        checkAccess(auth) {
+            val (group, account) = getIfLeader(auth, id) ?: return@checkAccess null
+            logger.traceAction(auth, AuditAction.GROUP_REFERENCE_CHANGED, id.toString(), referenceIds) { service.sortReferences(account, group, referenceIds).map { GroupReferenceInfo.create(it) } }
         }
 
     fun removeReference(auth: Authentication, id: Long, referenceId: Long): Reference? =
         checkAccess(auth) {
             val (group, account) = getIfLeader(auth, id) ?: return@checkAccess null
-            val reference = service.getReferences(account, group).find { it.id == referenceId } ?: return@checkAccess null
+            val reference = service.getReferences(account, group).find { it.reference.id == referenceId }?.reference ?: return@checkAccess null
             logger.traceAction(auth, AuditAction.GROUP_REFERENCE_REMOVED, id.toString(), referenceId) { referenceService.delete(account, reference.id) }
         }
 

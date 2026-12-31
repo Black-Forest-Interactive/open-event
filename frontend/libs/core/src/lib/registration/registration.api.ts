@@ -58,5 +58,8 @@ export interface RegistrationDetails {
 }
 
 export class ParticipantCancelRequest {
-  constructor(public message: string) {}
+  constructor(
+    public message: string,
+    public notify = true
+  ) {}
 }

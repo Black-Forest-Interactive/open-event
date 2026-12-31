@@ -62,6 +62,10 @@ class TicketSettingsService(
         if (!registration.ticketsEnabled) return true
         val minutes = get(registration).cancelMinutes ?: return false
         val event = eventStorage.get(registration.eventId) ?: return true
+        return isBeforeStart(event, minutes)
+    }
+
+    fun isBeforeStart(event: Event, minutes: Int = 0): Boolean {
         val start = event.start.atZone(EVENT_ZONE).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime()
         return !timeProvider.now().isAfter(start.minusMinutes(minutes.toLong()))
     }

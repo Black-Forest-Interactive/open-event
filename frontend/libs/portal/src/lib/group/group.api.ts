@@ -14,7 +14,8 @@ import {
   PropertyType,
   Responsibility,
   Schedule,
-  ScheduleOccurrence
+  ScheduleOccurrence,
+  Reference
 } from '@open-event/core'
 import { Page } from '@open-event/shared'
 
@@ -141,6 +142,21 @@ export interface GroupAnnouncementInfo {
   content: string
   author: AccountInfo
   timestamp: string
+}
+
+export interface GroupReferenceInfo extends Reference {
+  published: boolean
+}
+
+export interface GroupEventHost {
+  id: number
+  title: string
+  type: GroupType
+  readable: boolean
+}
+
+export interface GroupEventHostInfo {
+  host: GroupEventHost | null
 }
 
 export interface GroupEventInfo {

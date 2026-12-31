@@ -8,6 +8,7 @@ import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateS
 import de.sambalmueslie.openevent.core.module.event.participant.db.ExternalParticipantData
 import de.sambalmueslie.openevent.core.module.event.participant.db.ExternalParticipantRepository
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
+import de.sambalmueslie.openevent.core.module.event.registration.RegistrationLockService
 import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationInfo
 import de.sambalmueslie.openevent.core.module.event.share.api.Share
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
@@ -31,10 +32,14 @@ class ExternalParticipantServiceTest {
     private val repository = mockk<ExternalParticipantRepository>(relaxed = true)
     private var now = LocalDateTime.of(2026, 3, 10, 18, 0)
 
-    private val service = ExternalParticipantService(accountService, settingsService, registrationService, mockk(relaxed = true), notificationHandler, repository, { now }, AppConfig())
+    private val service = ExternalParticipantService(accountService, settingsService, registrationService, RegistrationLockService(), mockk(relaxed = true), notificationHandler, repository, { now }, AppConfig())
 
     private val share = mockk<Share>(relaxed = true)
     private val registration = mockk<RegistrationInfo>(relaxed = true) { every { findTicketLimit() } returns null }
+    init {
+        every { registrationService.getInfo(any()) } returns registration
+    }
+
     private val event = mockk<EventInfo>(relaxed = true) { every { registration } returns this@ExternalParticipantServiceTest.registration }
     private fun request(firstName: String = "Paula", phone: String = "", size: Long = 2) = ExternalParticipantAddRequest(firstName, "Participant", "paula@test.de", phone, "", size)
     private fun existing(created: LocalDateTime) = ExternalParticipantData("id", 1, "Paula", "Participant", "paula@test.de", "", "", "de", 2, created.plusHours(24), "12345", 0, created, null)

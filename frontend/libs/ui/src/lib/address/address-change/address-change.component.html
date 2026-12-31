@@ -1,5 +1,9 @@
 <form [formGroup]="fg">
     <div class="flex flex-col gap-3 py-2">
+        <mat-form-field class="dense-1 flex-auto">
+            <mat-label>{{ 'address.property.name' | translate }}</mat-label>
+            <input [placeholder]="'address.property.nameHint' | translate" formControlName="name" matInput maxlength="255">
+        </mat-form-field>
         <div class="grid grid-cols-[1fr_6rem] gap-3">
             <mat-form-field class="dense-1">
                 <mat-label>{{ 'address.property.street' | translate }}</mat-label>

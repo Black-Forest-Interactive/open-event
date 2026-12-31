@@ -1,0 +1,7 @@
+@if (notice().priceType; as type) {
+    @if (notice().price) {
+        {{ 'notice.price.text.' + type | translate: { price: (notice().price | number) } }}
+    } @else {
+        {{ 'notice.price.type.' + type | translate }}
+    }
+}

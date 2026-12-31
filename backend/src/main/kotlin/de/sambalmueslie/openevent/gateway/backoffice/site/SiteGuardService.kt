@@ -5,6 +5,7 @@ import de.sambalmueslie.openevent.core.base.permission.api.PermissionSet
 import de.sambalmueslie.openevent.core.base.permission.api.PermissionSetChangeRequest
 import de.sambalmueslie.openevent.core.checkPermission
 import de.sambalmueslie.openevent.core.module.eventvenue.EventPlaceService
+import de.sambalmueslie.openevent.core.module.eventvenue.EventVenueService
 import de.sambalmueslie.openevent.core.module.group.GroupCrudService
 import de.sambalmueslie.openevent.core.module.group.RoomAccessService
 import de.sambalmueslie.openevent.core.module.group.VenueAccessService
@@ -41,6 +42,7 @@ class SiteGuardService(
     private val accountService: AccountCrudService,
     private val layoutService: VenueLayoutCrudService,
     private val placeService: EventPlaceService,
+    private val eventVenueService: EventVenueService,
     private val songService: SongService,
     private val folderService: SongFolderService,
     private val worshipService: WorshipService,
@@ -169,11 +171,17 @@ class SiteGuardService(
             }
         }
 
+    fun getVenueUsage(auth: Authentication, id: Long, roomId: Long) =
+        auth.checkPermission(PERMISSION_ADMIN) { findVenue(id, roomId)?.let { VenueUsage(eventVenueService.countUpcoming(it)) } }
+
     fun deleteVenue(auth: Authentication, id: Long, roomId: Long) =
         auth.checkPermission(PERMISSION_ADMIN) {
             val venue = findVenue(id, roomId) ?: return@checkPermission null
             validateUnused(layoutService.get(venue))
-            logger.traceDelete(auth) { venueService.delete(accountService.find(auth), venue.id) }
+            logger.traceDelete(auth) {
+                eventVenueService.cancelBookings(venue)
+                venueService.delete(accountService.find(auth), venue.id)
+            }
         }
 
     fun getVenueGroups(auth: Authentication, id: Long, roomId: Long) =

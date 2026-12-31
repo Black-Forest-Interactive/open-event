@@ -18,4 +18,6 @@ data class EventVenueInfo(
     val bookingAdopted: Boolean,
     val seatSelection: SeatSelection,
     val placesBooked: Boolean,
+    val setupMinutes: Int,
+    val teardownMinutes: Int,
 )

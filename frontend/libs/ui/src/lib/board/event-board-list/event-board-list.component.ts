@@ -23,6 +23,7 @@ export class EventBoardListComponent {
 
   nearEnd = output<void>()
   bookmarkToggle = output<EventBoardEntry>()
+  participationCancel = output<EventBoardEntry>()
 
   readonly groups = computed(() => groupEventsByPeriod(this.entries()))
 }

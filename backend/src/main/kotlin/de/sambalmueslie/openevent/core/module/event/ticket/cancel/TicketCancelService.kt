@@ -2,11 +2,14 @@ package de.sambalmueslie.openevent.core.module.event.ticket.cancel
 
 import de.sambalmueslie.openevent.common.findByIdOrNull
 import de.sambalmueslie.openevent.core.module.event.EventCrudService
+import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.event.participant.api.Participant
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateRequest
 import de.sambalmueslie.openevent.core.module.event.participant.db.ParticipantRepository
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
+import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationInfo
 import de.sambalmueslie.openevent.core.module.event.ticket.TicketService
 import de.sambalmueslie.openevent.core.module.event.ticket.TicketSettingsService
 import de.sambalmueslie.openevent.core.module.event.ticket.api.TicketRevokeRequest
@@ -28,19 +31,44 @@ class TicketCancelService(
 ) {
 
     fun createLink(registration: Registration, participant: Participant): String? {
-        if (ticketSettingsService.get(registration).cancelMinutes == null) return null
+        if (registration.ticketsEnabled && !participant.waitingList && ticketSettingsService.get(registration).cancelMinutes == null) return null
         val url = settingsService.getShareUrl().ifBlank { return null }
         val token = repository.findByIdOrNull(participant.id)?.cancelToken ?: return null
         return UriBuilder.of(url).path("ticket").path(token).toString()
     }
 
     fun get(token: String): TicketCancellation? {
-        val participant = repository.findByCancelToken(token) ?: return null
-        val account = accountService.get(participant.accountId) ?: return null
-        val registration = registrationService.get(participant.registrationId) ?: return null
+        val data = repository.findByCancelToken(token) ?: return null
+        val account = accountService.get(data.accountId) ?: return null
+        val registration = registrationService.get(data.registrationId) ?: return null
+        val info = registrationService.getInfo(registration.id) ?: return null
+        val participant = info.participants.find { it.id == data.id } ?: return null
         val event = eventService.get(registration.eventId) ?: return null
-        val cancelable = event.status == EventStatus.ACTIVE && ticketSettingsService.isCancelable(registration)
-        return TicketCancellation(account, registration, event, ticketService.getValid(registration, participant.id), cancelable)
+        val cancelable = event.status == EventStatus.ACTIVE && isChangeable(registration, participant, event)
+        return TicketCancellation(account, registration, event, ticketService.getValid(registration, participant.id), cancelable, participant, participant.size, getMaxSize(info, participant))
+    }
+
+    fun changeSize(cancellation: TicketCancellation, size: Long): TicketCancellation {
+        if (!cancellation.cancelable || !cancellation.sizeChangeable) throw InvalidRequestException("Registration cannot be changed anymore")
+        if (size !in 0..cancellation.maxSize) throw InvalidRequestException("Size must be between 0 and ${cancellation.maxSize}")
+        val (account, registration) = cancellation
+        if (size == 0L) {
+            registrationService.removeParticipant(account, registration.id, account)
+            return cancellation.copy(size = 0)
+        }
+        val participant = registrationService.changeParticipant(account, registration.id, account, ParticipateRequest(size, cancellation.participant.note))?.participant
+        return if (participant == null) cancellation else cancellation.copy(participant = participant, size = participant.size)
+    }
+
+    private fun isChangeable(registration: Registration, participant: Participant, event: Event): Boolean {
+        return if (registration.ticketsEnabled && !participant.waitingList) ticketSettingsService.isCancelable(registration) else ticketSettingsService.isBeforeStart(event)
+    }
+
+    private fun getMaxSize(info: RegistrationInfo, participant: Participant): Long {
+        if (info.registration.ticketsEnabled) return participant.size
+        val limit = minOf(ticketSettingsService.getMaxSize(info.registration), info.registration.maxGuestAmount).toLong()
+        val available = if (participant.waitingList) limit else minOf(limit, participant.size + info.getFreePlaces())
+        return maxOf(participant.size, available)
     }
 
     fun cancel(cancellation: TicketCancellation, request: TicketRevokeRequest): TicketCancellation {

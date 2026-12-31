@@ -8,14 +8,21 @@
     @if (event) {
         <lib-event-strip [category]="event.category ?? ''" [finish]="event.finish" [start]="event.start" [title]="event.title"></lib-event-strip>
     }
-    <p>{{ (withMessage ? 'registration.dialog.cancel.question' : 'registration.dialog.remove.question') | translate }}</p>
-    @if (withMessage) {
-        <mat-form-field subscriptSizing="dynamic">
-            <mat-label>{{ 'registration.dialog.cancel.messageLabel' | translate }}</mat-label>
+    @if (participant; as p) {
+        <p>{{ (p.size === 1 ? 'registration.dialog.remove.textOne' : 'registration.dialog.remove.text') | translate: { name: p.name, count: p.size } }}</p>
+    } @else {
+        <p>{{ 'registration.dialog.cancel.question' | translate }}</p>
+    }
+    <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ (withMessage ? 'registration.dialog.cancel.messageLabel' : 'registration.dialog.remove.reason') | translate }}</mat-label>
             <textarea (ngModelChange)="message.set($event)" [maxlength]="maxLength" [ngModel]="message()" matInput rows="3"></textarea>
-            <mat-hint>{{ 'registration.dialog.cancel.hint' | translate }}</mat-hint>
+            @if (withMessage) {
+                <mat-hint>{{ 'registration.dialog.cancel.hint' | translate }}</mat-hint>
+            }
             <mat-hint align="end">{{ message().length }} / {{ maxLength }}</mat-hint>
         </mat-form-field>
+    @if (participant; as p) {
+        <mat-slide-toggle (change)="notify.set($event.checked)" [checked]="notify()">{{ 'registration.dialog.remove.notify' | translate: { name: p.name } }}</mat-slide-toggle>
     }
     <div class="dialog-actions">
         <button mat-dialog-close matButton="text" type="button">{{ 'action.back' | translate }}</button>

@@ -30,8 +30,8 @@ export class EventVenueChangeService {
     )
   }
 
-  rebook(api: EventVenueAPI, event: Event, { venue, layout, booking, seatSelection }: EventVenueInfo): Observable<EventVenueInfo> {
-    const request = new EventVenueChangeRequest(venue.id, layout?.id ?? null, booking?.groupId ?? null, seatSelection)
+  rebook(api: EventVenueAPI, event: Event, { venue, layout, booking, seatSelection, setupMinutes, teardownMinutes }: EventVenueInfo): Observable<EventVenueInfo> {
+    const request = new EventVenueChangeRequest(venue.id, layout?.id ?? null, booking?.groupId ?? null, seatSelection, setupMinutes, teardownMinutes)
     return this.checkRoom(api, event, request, event.id).pipe(switchMap(() => api.assignVenue(event.id, request)))
   }
 
@@ -55,14 +55,17 @@ export class EventVenueChangeService {
     return assigned.venue.id !== venue.venueId && !this.isSameTime(request, assigned)
   }
 
-  private isSameTime(request: EventChangeRequest, { booking, bookingAdopted }: EventVenueInfo): boolean {
+  private isSameTime(request: EventChangeRequest, { booking, bookingAdopted, setupMinutes, teardownMinutes }: EventVenueInfo): boolean {
     if (!booking) return true
-    const [start, finish, bookedStart, bookedFinish] = [request.start, request.finish, booking.start, booking.finish].map((time) => +DateTime.fromISO(time))
+    const start = +DateTime.fromISO(request.start).minus({ minutes: setupMinutes })
+    const finish = +DateTime.fromISO(request.finish).plus({ minutes: teardownMinutes })
+    const [bookedStart, bookedFinish] = [booking.start, booking.finish].map((time) => +DateTime.fromISO(time))
     return bookingAdopted ? bookedStart <= start && bookedFinish >= finish : bookedStart === start && bookedFinish === finish
   }
 
   private isUnchanged(venue: EventVenueChangeRequest, assigned: EventVenueInfo | null): boolean {
     if (assigned?.venue.id !== venue.venueId || (assigned.layout?.id ?? null) !== venue.layoutId || assigned.seatSelection !== venue.seatSelection) return false
+    if (assigned.setupMinutes !== venue.setupMinutes || assigned.teardownMinutes !== venue.teardownMinutes) return false
     return !assigned.booking || venue.groupId === null || assigned.booking.groupId === venue.groupId
   }
 

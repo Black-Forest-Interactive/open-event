@@ -10,5 +10,6 @@ enum class SiteRole(val key: String) {
     SONG_READ("song.read"),
     SONG_MANAGE("song.manage"),
     SERVICE_READ("service.read"),
-    SERVICE_MANAGE("service.manage")
+    SERVICE_MANAGE("service.manage"),
+    NOTICE_MANAGE("notice.manage")
 }

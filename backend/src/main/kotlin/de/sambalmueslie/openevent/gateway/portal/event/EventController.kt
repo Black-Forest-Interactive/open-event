@@ -7,6 +7,7 @@ import de.sambalmueslie.openevent.core.module.event.api.EventCancelRequest
 import de.sambalmueslie.openevent.core.module.event.api.EventChangeRequest
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.event.api.EventUpdateTextRequest
+import de.sambalmueslie.openevent.core.module.event.export.EventPosterFormat
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchRequest
 import de.sambalmueslie.openevent.gateway.RequiresModule
 import io.micronaut.data.model.Pageable
@@ -86,7 +87,7 @@ class EventController(private val service: EventGuardService) {
 
     @Produces(value = [MediaType.APPLICATION_OCTET_STREAM])
     @Get("/{id}/pdf")
-    fun export(auth: Authentication, id: Long): SystemFile? = service.export(auth, id)
+    fun export(auth: Authentication, id: Long, @QueryValue(defaultValue = "A4") format: EventPosterFormat): SystemFile? = service.export(auth, id, format)
 
     @Get("/{id}/contact")
     fun getContact(auth: Authentication, id: Long) = service.getContact(auth, id)

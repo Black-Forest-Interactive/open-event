@@ -1,9 +1,22 @@
 <h2>{{ 'event.detail.host' | translate }}</h2>
+@if (host(); as host) {
+    <div class="flex items-center gap-3 mb-3 text-sm" data-testid="event-host-group">
+        <mat-icon class="flex-none mx-2">diversity_3</mat-icon>
+        <div class="min-w-0">
+            @if (hostLink(); as link) {
+                <a [routerLink]="link" class="block font-medium text-on-surface break-words hover:underline">{{ host.title }}</a>
+            } @else {
+                <div class="font-medium break-words">{{ host.title }}</div>
+            }
+            <div class="text-[13px] text-on-surface-variant">{{ 'event.host.group' | translate }}</div>
+        </div>
+    </div>
+}
 <div class="flex items-center gap-3 text-sm">
     <lib-avatar [name]="owner() | accountDisplayName"></lib-avatar>
     <div class="min-w-0">
         <div class="font-medium truncate">{{ owner() | accountDisplayName }}</div>
-        <div class="text-[13px] text-on-surface-variant">{{ 'event.detail.host' | translate }}</div>
+        <div class="text-[13px] text-on-surface-variant">{{ (host() ? 'event.host.contact' : 'event.detail.host') | translate }}</div>
     </div>
 </div>
 @if (phone() || mobile()) {
@@ -22,4 +35,7 @@
         }
         <span class="text-[13px] text-on-surface-variant">{{ 'event.contact.visibility' | translate }}</span>
     </div>
+}
+@if (canChange()) {
+    <portal-event-host-select (valueChange)="changeHost($event)" [disabled]="saving()" [value]="host()?.id ?? null" class="block mt-3 empty:hidden"></portal-event-host-select>
 }

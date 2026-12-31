@@ -1,0 +1,98 @@
+<header [class]="selected() ? 'max-lg:!hidden' : ''" class="page-head">
+    <div class="max-md:flex-1 max-md:min-w-0 md:shrink-0 md:mr-2">
+        <h1>{{ 'notice.title' | translate }}</h1>
+        <p><b class="font-medium text-on-surface">{{ entries().length }}</b> {{ (entries().length === 1 ? 'notice.result' : 'notice.results') | translate }}</p>
+    </div>
+    <lib-board-search (searchChange)="query.set($event)" class="max-md:order-last max-md:basis-full md:flex-[1_1_220px] md:max-w-[420px]" placeholder="notice.search"></lib-board-search>
+    @if (access()?.canManage) {
+        <a class="md:ml-auto max-md:!hidden" matButton="outlined" routerLink="/notice/requests">
+            <mat-icon>fact_check</mat-icon>
+            {{ 'notice.request.open' | translate: { count: access()?.openRequests } }}
+        </a>
+        <a [attr.aria-label]="'notice.request.open' | translate: { count: access()?.openRequests }" class="md:!hidden" matIconButton routerLink="/notice/requests">
+            <mat-icon>fact_check</mat-icon>
+        </a>
+    }
+    <a [class.md:ml-auto]="!access()?.canManage" class="max-md:!hidden" matButton="filled" routerLink="/notice/create">
+        <mat-icon>add</mat-icon>
+        {{ 'notice.create' | translate }}
+    </a>
+    <a [attr.aria-label]="'notice.create' | translate" class="md:!hidden !bg-[var(--ev-filled)] !text-white" matIconButton routerLink="/notice/create">
+        <mat-icon>add</mat-icon>
+    </a>
+</header>
+<lib-loading-bar [reloading]="loading()"></lib-loading-bar>
+<div class="page-content text-sm text-on-surface-variant">
+    @if (failed()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'notice.loadFailed' | translate }}</h2>
+            <button (click)="reload()" matButton="outlined" type="button">{{ 'notice.retry' | translate }}</button>
+        </div>
+    } @else {
+        <div [class]="selected() ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:gap-4 lg:items-start' : ''">
+            <section [class]="selected() ? 'max-lg:hidden' : ''">
+                <div [attr.aria-label]="'notice.filter.kind' | translate" class="flex flex-wrap gap-1.5 mb-2.5" role="group">
+                    <button (click)="selectKind()" [attr.aria-pressed]="!own && !kind()" class="choice-chip" type="button">{{ 'notice.filter.all' | translate }}</button>
+                    @for (entry of kinds; track entry.key) {
+                        <button (click)="selectKind(entry.key)" [attr.aria-pressed]="!own && kind() === entry.key" class="choice-chip" type="button">
+                            <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ entry.icon }}</mat-icon>
+                            {{ 'notice.kind.' + entry.key | translate }}
+                        </button>
+                    }
+                    <a [attr.aria-pressed]="own" class="choice-chip" role="button" routerLink="/notice/own">
+                        <mat-icon style="font-size: 18px; width: 18px; height: 18px">person</mat-icon>
+                        {{ 'notice.filter.own' | translate }}
+                    </a>
+                </div>
+                @if (sites().length > 1) {
+                    <div [attr.aria-label]="'notice.form.site' | translate" class="flex gap-1.5 mb-2.5 pb-0.5 overflow-x-auto [scrollbar-width:none]" role="group">
+                        <button (click)="siteId.set(undefined)" [attr.aria-pressed]="!siteId()" class="choice-chip shrink-0" type="button">{{ 'notice.filter.allSites' | translate }}</button>
+                        @for (site of sites(); track site.id) {
+                            <button (click)="siteId.set(site.id)" [attr.aria-pressed]="siteId() === site.id" class="choice-chip shrink-0" type="button">
+                                <mat-icon style="font-size: 18px; width: 18px; height: 18px">church</mat-icon>
+                                {{ site.name }}
+                            </button>
+                        }
+                    </div>
+                }
+                <div [attr.aria-label]="'notice.form.category' | translate" class="flex gap-1.5 mb-3.5 pb-0.5 overflow-x-auto [scrollbar-width:none]" role="group">
+                    <button (click)="category.set(undefined)" [attr.aria-pressed]="!category()" class="choice-chip shrink-0" type="button">{{ 'notice.filter.allCategories' | translate }}</button>
+                    @for (entry of categories; track entry.key) {
+                        <button (click)="category.set(entry.key)" [attr.aria-pressed]="category() === entry.key" class="choice-chip shrink-0" type="button">
+                            <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ entry.icon }}</mat-icon>
+                            {{ 'notice.category.' + entry.key | translate }}
+                        </button>
+                    }
+                </div>
+                @if (entries().length > 0) {
+                    <ul class="grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))]">
+                        @for (notice of entries(); track notice.id) {
+                            <li>
+                                <a [attr.aria-current]="selected()?.id === notice.id ? 'true' : null" [queryParams]="{ notice: notice.id }" class="block h-full rounded-xl" routerLink=".">
+                                    <portal-notice-card [created]="notice.published ?? notice.created" [notice]="notice" [selected]="selected()?.id === notice.id" [status]="own ? notice.status : undefined"></portal-notice-card>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                } @else if (!loading()) {
+                    <div class="empty-state">
+                        <mat-icon>push_pin</mat-icon>
+                        <h2>{{ 'notice.empty.title' | translate }}</h2>
+                        <p>{{ (own && notices().length === 0 ? 'notice.empty.own' : 'notice.empty.text') | translate }}</p>
+                        <a matButton="outlined" routerLink="/notice/create">{{ 'notice.create' | translate }}</a>
+                    </div>
+                }
+            </section>
+            @if (selected(); as notice) {
+                <div class="min-w-0 lg:sticky lg:top-0">
+                    <button (click)="close()" class="lg:!hidden mb-2 -ml-2" matButton="text" type="button">
+                        <mat-icon>arrow_back</mat-icon>
+                        {{ 'notice.back' | translate }}
+                    </button>
+                    <portal-notice-details (changed)="replace($event)" (closed)="close()" (removed)="removed($event)" [canContact]="access()?.canContact === true" [notice]="notice"></portal-notice-details>
+                </div>
+            }
+        </div>
+    }
+</div>

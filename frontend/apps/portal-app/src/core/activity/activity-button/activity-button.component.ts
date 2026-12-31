@@ -24,6 +24,10 @@ export class ActivityButtonComponent {
       this.router.navigate(['room', 'details', activity.referenceId]).then()
     } else if (activity.source === 'room') {
       this.router.navigate(['room', activity.type === 'room.booking.requested' ? 'requests' : 'own']).then()
+    } else if (activity.type === 'notice.requested' || activity.type === 'notice.reported') {
+      this.router.navigate(['notice', 'requests']).then()
+    } else if (activity.source === 'notice') {
+      this.router.navigate(['notice', 'own'], { queryParams: { notice: activity.referenceId } }).then()
     }
   }
 }

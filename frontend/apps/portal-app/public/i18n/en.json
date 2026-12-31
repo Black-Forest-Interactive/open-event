@@ -69,8 +69,9 @@
       "recipients": "{{ count }} recipients",
       "template": {
         "reminder": "Reminder",
-        "bring": "What to bring",
-        "thanks": "Thank you"
+        "bring": "What to bring?",
+        "thanks": "Thank you",
+        "change": "Change"
       },
       "message": {
         "sent": "Message sent successfully"
@@ -246,7 +247,11 @@
         "group": "Book for group",
         "title": "Event location",
         "newHint": "For a place you have not saved yet",
-        "locked": "Places have already been booked. The venue cannot be changed anymore."
+        "locked": "Places have already been booked. The venue cannot be changed anymore.",
+        "setup": "Setup (minutes)",
+        "teardown": "Teardown (minutes)",
+        "minutesHint": "The room is booked longer by this time. It is not shown in the invitation.",
+        "minutesError": "Please enter 0 to 1440 minutes"
       },
       "street": "Street",
       "nr": "Nr",
@@ -415,6 +420,15 @@
       "mobile": "Mobile",
       "invalid": "Please use only digits, spaces and + ( ) / - .",
       "visibility": "Only visible to registered participants"
+    },
+    "host": {
+      "label": "Host",
+      "self": "Me",
+      "hint": "Events of a home group or team also appear on its page.",
+      "group": "Host",
+      "contact": "Contact",
+      "saved": "Host was changed",
+      "failed": "The group could not be set as host. You can do this on the event page."
     }
   },
   "registration": {
@@ -462,7 +476,8 @@
       "success": {
         "title": "Registration confirmed!",
         "subtitle": "Your participation has been saved."
-      }
+      },
+      "noPlaces": "There are not enough places left. Your current registration stays as it is."
     },
     "dialog": {
       "accept": {
@@ -486,8 +501,11 @@
         "question": "Add the data of the participant please"
       },
       "remove": {
-        "title": "Remove participant",
-        "question": "Do you really want to remove this registration?"
+        "title": "Remove participant?",
+        "text": "The registration of {{name}} ({{count}} people) will be deleted. The places become available again.",
+        "textOne": "The registration of {{name}} (1 person) will be deleted. The place becomes available again.",
+        "reason": "Reason (optional)",
+        "notify": "Inform {{name}} by email"
       }
     },
     "message": {
@@ -495,7 +513,8 @@
       "waiting": "You have been added to the waiting list",
       "waitlistPosition": "Waiting list – position {{ position }}",
       "declined": "Participation cancel successfully processed",
-      "failed": "Some critical error occurred contact site admin"
+      "failed": "Some critical error occurred contact site admin",
+      "removed": "The registration was removed."
     },
     "status": {
       "full": "Full",
@@ -539,6 +558,12 @@
         "saved": "Saved. The person will get the exact address by email.",
         "failed": "That did not work"
       }
+    },
+    "own": {
+      "CONFIRMED": "Confirmed",
+      "REQUESTED": "Requested",
+      "WAITING_LIST": "Waiting list",
+      "cancel": "Sign off"
     }
   },
   "category": {
@@ -707,7 +732,9 @@
       "info": "Additional Info",
       "zip": "Zip",
       "city": "City",
-      "country": "Country"
+      "country": "Country",
+      "name": "Name (optional)",
+      "nameHint": "e.g. home, parish hall"
     },
     "action": {
       "add": "Create address",
@@ -745,7 +772,13 @@
       "error": "The poster could not be loaded.",
       "retry": "Retry",
       "download": "Download poster",
-      "open": "Open in new tab"
+      "open": "Open in new tab",
+      "format": {
+        "title": "Format",
+        "A4": "A4",
+        "A5": "A5",
+        "SQUARE": "Square for social media"
+      }
     },
     "info": {
       "description": {
@@ -843,6 +876,13 @@
           "expired": "Room request expired",
           "canceled": "Room booking canceled"
         }
+      },
+      "notice": {
+        "requested": "New notice",
+        "published": "Notice approved",
+        "rejected": "Notice rejected",
+        "expired": "Notice expired",
+        "reported": "Notice reported"
       }
     },
     "action": {
@@ -1345,7 +1385,8 @@
   "forbidden": {
     "title": "Access denied",
     "text": "You do not have permission to open this page.",
-    "home": "Go to home"
+    "home": "Go to home",
+    "feedback": "Report a problem"
   },
   "room": {
     "title": "Rooms",
@@ -1718,7 +1759,9 @@
       "deleted": "Home group deleted",
       "memberAdded": "Person added",
       "memberAddFailed": "That did not work. The person may already be a member or the group is full.",
-      "memberRemoved": "Person removed"
+      "memberRemoved": "Person removed",
+      "referencePublished": "The link is now visible to visitors.",
+      "referenceHidden": "The link is now only visible to members."
     },
     "meetingPlace": {
       "title": "Meeting places",
@@ -1740,7 +1783,8 @@
     "event": {
       "title": "Events by members",
       "empty": "No member is offering an event right now.",
-      "by": "by {{name}}"
+      "by": "by {{name}}",
+      "visitorTitle": "Upcoming events"
     },
     "availability": {
       "OPEN": "Open for newcomers",
@@ -1806,7 +1850,10 @@
       "sort": "Change order",
       "sorted": "Done",
       "up": "Move {{name}} up",
-      "down": "Move {{name}} down"
+      "down": "Move {{name}} down",
+      "published": "Visible to visitors",
+      "publishedHint": "Visible to visitors",
+      "hiddenHint": "Only visible to members"
     },
     "day": {
       "MONDAY": "Monday",
@@ -2848,6 +2895,171 @@
     "empty": {
       "title": "Nothing planned yet",
       "text": "The services and rehearsals of your teams appear here."
+    }
+  },
+  "notice": {
+    "title": "Notice board",
+    "result": "notice",
+    "results": "notices",
+    "search": "What are you looking for?",
+    "create": "Post a notice",
+    "edit": "Edit notice",
+    "back": "Back to the notice board",
+    "retry": "Try again",
+    "loadFailed": "The notices could not be loaded",
+    "notFound": "This notice no longer exists",
+    "created": "Posted",
+    "dayLeft": "1 day left",
+    "daysLeft": "{{ count }} days left",
+    "since": "Member since {{ year }}",
+    "reason": "Reason: {{ reason }}",
+    "locked": "You will see name and contact once your account is confirmed.",
+    "filter": {
+      "kind": "Kind of notice",
+      "all": "All",
+      "allCategories": "All categories",
+      "own": "My notices",
+      "allSites": "All sites"
+    },
+    "kind": {
+      "OFFER": "Offered",
+      "SEARCH": "Wanted"
+    },
+    "category": {
+      "GIVE_AWAY": "Give away",
+      "HOUSEHOLD": "Furniture & household",
+      "CHILDREN": "Children",
+      "HELP": "Help & services",
+      "HOUSING": "Housing",
+      "RIDE": "Ride sharing",
+      "OTHER": "Other"
+    },
+    "price": {
+      "none": "Not specified",
+      "type": {
+        "FREE": "Free",
+        "FIXED": "Price",
+        "NEGOTIABLE": "Negotiable",
+        "EXCHANGE": "Swap"
+      },
+      "text": {
+        "FIXED": "€{{ price }}",
+        "NEGOTIABLE": "€{{ price }} negotiable"
+      }
+    },
+    "status": {
+      "REQUESTED": "Waiting for approval",
+      "PUBLISHED": "Visible",
+      "REJECTED": "Rejected",
+      "DONE": "Done",
+      "EXPIRED": "Expired"
+    },
+    "hint": {
+      "REQUESTED": "The church office is checking your notice. After that everyone can see it.",
+      "REJECTED": "Your notice was rejected. You can edit it and submit it again.",
+      "DONE": "Marked as done, others no longer see it.",
+      "EXPIRED": "Your notice has expired. Edit and submit it again to extend it."
+    },
+    "age": {
+      "today": "today",
+      "yesterday": "yesterday",
+      "days": "{{ count }} days ago"
+    },
+    "empty": {
+      "title": "No notices",
+      "text": "There is nothing in this selection right now. Why not post one yourself?",
+      "own": "You have not posted a notice yet."
+    },
+    "form": {
+      "subtitle": "Look for, offer or give away things in the community",
+      "kind": "Kind",
+      "OFFER": "I offer",
+      "SEARCH": "I am looking for",
+      "category": "Category",
+      "text": "Title and description",
+      "title": "Title",
+      "titleExample": "Title",
+      "titleHint": "Short and specific, e.g. “Child bike seat to give away”",
+      "description": "Description",
+      "priceAndPlace": "Price and place",
+      "price": "Price",
+      "priceInEuro": "Price in €",
+      "place": "Place",
+      "placeHint": "The district is enough, please no address.",
+      "preview": "Preview",
+      "contact": "Contact",
+      "contactHint": "Messages reach you by email. Your address stays hidden until you reply.",
+      "phone": "Phone (optional)",
+      "phoneHint": "Only visible to confirmed accounts.",
+      "duration": "The church office checks your notice. After that it stays on the notice board for 30 days. No commercial offers, please.",
+      "durationEdit": "After a change the church office checks your notice again. After that it stays on the notice board for another 30 days.",
+      "submit": "Submit for approval",
+      "site": "Site",
+      "siteHint": "The office of this site checks your notice. Everyone can read it.",
+      "noSite": "There is currently no site that accepts notices."
+    },
+    "error": {
+      "title": "Please enter a title",
+      "description": "Please enter a description",
+      "price": "Please enter a price in whole euros",
+      "text": "Please enter something",
+      "reason": "Please enter a reason",
+      "site": "Please select a site"
+    },
+    "action": {
+      "done": "Done",
+      "active": "Active again",
+      "reject": "Reject",
+      "confirm": "Approve",
+      "takeDown": "Remove",
+      "dismiss": "It is fine"
+    },
+    "delete": {
+      "title": "Delete notice?",
+      "question": "The notice will be deleted permanently."
+    },
+    "message": {
+      "open": "Write a message",
+      "label": "Your message",
+      "hint": "Sent by email. Your email address is included for the reply.",
+      "send": "Send message",
+      "message": "Message sent",
+      "report": "Thank you, the church office will look into it",
+      "saved": "Notice submitted",
+      "done": "Notice is done",
+      "active": "Notice is visible again",
+      "deleted": "Notice deleted",
+      "confirmed": "Notice approved",
+      "rejected": "Notice rejected",
+      "takenDown": "Notice removed",
+      "dismissed": "Report settled"
+    },
+    "report": {
+      "open": "Report",
+      "label": "What is wrong?",
+      "hint": "Only the church office sees your report.",
+      "send": "Report"
+    },
+    "request": {
+      "title": "Approve notices",
+      "open": "Approvals ({{ count }})",
+      "waiting": "notices are waiting for you",
+      "waitingOne": "notice is waiting for you",
+      "hint": "Only visible to the church office. Approved notices appear on the board immediately and stay for 30 days.",
+      "by": "From",
+      "created": "Submitted",
+      "reported": "This notice was reported",
+      "reason": "Reason for the rejection",
+      "reasonHint": "The reason is included in the email.",
+      "reasons": {
+        "commercial": "Commercial offer",
+        "rules": "Against the rules",
+        "duplicate": "Posted twice"
+      },
+      "empty": {
+        "title": "All done",
+        "text": "No notice is waiting for approval right now."
+      }
     }
   }
 }

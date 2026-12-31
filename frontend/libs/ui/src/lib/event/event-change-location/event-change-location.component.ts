@@ -12,6 +12,7 @@ import { toPromise } from '@open-event/shared'
 import { AddressMode, getDefaultLayoutId, isGroupMissing, mergeVenueOptions } from './event-change-location.model'
 
 const ADDRESS_CONTROLS = ['street', 'streetNumber', 'zip', 'city', 'country', 'additionalInfo']
+const MINUTES = [Validators.min(0), Validators.max(1440), Validators.pattern(/^\d*$/)]
 
 function norm(s: string | null | undefined): string {
   return (s ?? '').toLowerCase().trim()
@@ -76,7 +77,9 @@ export class EventChangeLocationComponent implements OnInit {
         saveAddress: [true],
         venue: [null],
         layoutId: [null],
-        groupId: [null]
+        groupId: [null],
+        setupMinutes: [0, MINUTES],
+        teardownMinutes: [0, MINUTES]
       },
       { validators: requireVenue }
     )
@@ -98,11 +101,8 @@ export class EventChangeLocationComponent implements OnInit {
       } else {
         const loc = info.location
         if (loc) {
-          const match = addresses.find((a) =>
-            norm(a.street) === norm(loc.street) &&
-            norm(a.streetNumber) === norm(loc.streetNumber) &&
-            norm(a.zip) === norm(loc.zip) &&
-            norm(a.city) === norm(loc.city)
+          const match = addresses.find(
+            (a) => norm(a.street) === norm(loc.street) && norm(a.streetNumber) === norm(loc.streetNumber) && norm(a.zip) === norm(loc.zip) && norm(a.city) === norm(loc.city)
           )
           if (match) {
             this.addressMode.setValue('saved')
@@ -118,7 +118,13 @@ export class EventChangeLocationComponent implements OnInit {
       const assigned = this.assignedVenue()
       if (!assigned || this.addressMode.dirty) return
       this.selectedVenueId.set(assigned.venue.id)
-      this.fg.patchValue({ addressMode: 'venue', layoutId: assigned.layout?.id ?? null, groupId: assigned.booking?.groupId ?? null })
+      this.fg.patchValue({
+        addressMode: 'venue',
+        layoutId: assigned.layout?.id ?? null,
+        groupId: assigned.booking?.groupId ?? null,
+        setupMinutes: assigned.setupMinutes,
+        teardownMinutes: assigned.teardownMinutes
+      })
       this.updateAddressControls('venue')
     })
   }

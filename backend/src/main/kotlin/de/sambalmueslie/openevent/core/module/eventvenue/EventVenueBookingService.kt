@@ -5,6 +5,7 @@ import de.sambalmueslie.openevent.core.module.event.EventReservation
 import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.event.api.EventChangeRequest
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
+import de.sambalmueslie.openevent.core.module.eventvenue.api.BookingSlot
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenue
 import de.sambalmueslie.openevent.core.module.eventvenue.db.EventVenueRepository
 import de.sambalmueslie.openevent.core.module.group.RoomAccessService
@@ -22,7 +23,6 @@ import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import jakarta.inject.Provider
 import jakarta.inject.Singleton
-import java.time.LocalDateTime
 
 @Singleton
 class EventVenueBookingService(
@@ -48,30 +48,31 @@ class EventVenueBookingService(
         return accessService.getBookableGroups(room, account)
     }
 
-    fun isValid(relation: EventVenue, booking: RoomBooking, event: Event): Boolean {
+    fun isValid(relation: EventVenue, booking: RoomBooking, slot: BookingSlot): Boolean {
         if (booking.status !in ACTIVE) return false
-        return if (relation.bookingAdopted) covers(booking, event.start, event.finish) else booking.start == event.start && booking.finish == event.finish
+        return if (relation.bookingAdopted) covers(booking, slot) else booking.start == slot.start && booking.finish == slot.finish
     }
 
-    fun isAvailable(actor: Account, room: Room, groupId: Long?, start: LocalDateTime, finish: LocalDateTime, relation: EventVenue?): Boolean {
+    fun isAvailable(actor: Account, room: Room, groupId: Long?, slot: BookingSlot, relation: EventVenue?): Boolean {
         val current = relation?.let { get(it) }
         val account = current?.let { accountService.get(it.accountId) } ?: actor
-        if (findOwn(account, room, groupId, start, finish, relation) != null) return true
+        if (findOwn(account, room, groupId, slot, relation) != null) return true
         val replaced = current?.takeUnless { relation.bookingAdopted }
-        return bookingService.get().get(room, start, finish).none { it.status == RoomBookingStatus.CONFIRMED && it.id != replaced?.id }
+        return bookingService.get().get(room, slot.start, slot.finish).none { it.status == RoomBookingStatus.CONFIRMED && it.id != replaced?.id }
     }
 
-    fun book(account: Account, event: Event, room: Room, groupId: Long?, relation: EventVenue?): EventVenueReservation {
+    fun book(account: Account, event: Event, room: Room, groupId: Long?, relation: EventVenue?, slot: BookingSlot): EventVenueReservation {
         if (event.status == EventStatus.CANCELED) throw InvalidRequestException("Event ${event.id} is canceled")
-        val own = findOwn(account, room, groupId, event.start, event.finish, relation)
+        val own = findOwn(account, room, groupId, slot, relation)
         if (own != null) {
             relation?.let { cancel(it) }
             return EventVenueReservation(own, true)
         }
+        if (relation == null && event.start.isBefore(timeProvider.now())) throw InvalidRequestException("Event ${event.id} has already started")
         val current = relation?.let { get(it) }
         val group = findGroup(getGroups(room, account), groupId, current?.groupId) ?: throw InvalidRequestException("No group to book room ${room.id}")
         val previous = current?.takeUnless { relation.bookingAdopted }
-        val booking = bookingService.get().create(account, room, group, RoomBookingChangeRequest(event.title, event.start, event.finish), previous)
+        val booking = bookingService.get().create(account, room, group, RoomBookingChangeRequest(event.title, slot.start, slot.finish), previous, pastAllowed = true)
         return EventVenueReservation(booking, false)
     }
 
@@ -88,11 +89,12 @@ class EventVenueBookingService(
         val relation = data.convert()
         val booking = get(relation) ?: return
         val moved = event.copy(title = request.title, start = request.start, finish = request.finish, status = request.status)
-        if (relation.bookingAdopted && isValid(relation, booking, moved)) return
+        val slot = relation.getSlot(moved.start, moved.finish)
+        if (relation.bookingAdopted && isValid(relation, booking, slot)) return
         val account = accountService.get(booking.accountId) ?: return
         val room = venueService.get(relation.venueId)?.let { roomService.get(it.roomId) } ?: return
-        val result = book(account, moved, room, booking.groupId, relation)
-        repository.update(data.update(relation.venueId, relation.layoutId, result.booking.id, result.adopted, timeProvider.now()))
+        val result = book(account, moved, room, booking.groupId, relation, slot)
+        repository.update(data.update(relation.copy(bookingId = result.booking.id, bookingAdopted = result.adopted), timeProvider.now()))
     }
 
     override fun release(actor: Account, event: Event) {
@@ -104,24 +106,24 @@ class EventVenueBookingService(
         return groups.find { it.id == previousId } ?: groups.singleOrNull()
     }
 
-    private fun findOwn(account: Account, room: Room, groupId: Long?, start: LocalDateTime, finish: LocalDateTime, relation: EventVenue?): RoomBooking? {
+    private fun findOwn(account: Account, room: Room, groupId: Long?, slot: BookingSlot, relation: EventVenue?): RoomBooking? {
         val bookings = bookingService.get().getUpcoming(account)
-            .filter { it.roomId == room.id && it.status in ACTIVE && covers(it, start, finish) && (groupId == null || it.groupId == groupId) }
+            .filter { it.roomId == room.id && it.status in ACTIVE && covers(it, slot) && (groupId == null || it.groupId == groupId) }
         if (bookings.isEmpty()) return null
-        val used = getUsed(bookings, start, finish, relation)
+        val used = getUsed(bookings, slot, relation)
         val unused = bookings.filter { it.id !in used }
         return unused.find { it.status == RoomBookingStatus.CONFIRMED } ?: unused.find { bookingService.get().isAvailable(it) }
     }
 
-    private fun getUsed(bookings: List<RoomBooking>, start: LocalDateTime, finish: LocalDateTime, relation: EventVenue?): Set<Long> {
+    private fun getUsed(bookings: List<RoomBooking>, slot: BookingSlot, relation: EventVenue?): Set<Long> {
         val relations = repository.findByBookingIdIn(bookings.map { it.id }.toSet())
-        val others = relations.filter { it.eventId != relation?.eventId }.map { it.eventId }.toSet()
-        val overlapping = eventService.get().getByIds(others)
-            .filter { it.status != EventStatus.CANCELED && it.start < finish && it.finish > start }.map { it.id }.toSet()
+        val others = relations.filter { it.eventId != relation?.eventId }.associate { it.eventId to it.convert() }
+        val overlapping = eventService.get().getByIds(others.keys)
+            .filter { it.status != EventStatus.CANCELED && others.getValue(it.id).getSlot(it.start, it.finish).overlaps(slot) }.map { it.id }.toSet()
         return relations.filter { !it.bookingAdopted || it.eventId in overlapping }.map { it.bookingId }.toSet()
     }
 
-    private fun covers(booking: RoomBooking, start: LocalDateTime, finish: LocalDateTime): Boolean {
-        return !booking.start.isAfter(start) && !booking.finish.isBefore(finish)
+    private fun covers(booking: RoomBooking, slot: BookingSlot): Boolean {
+        return !booking.start.isAfter(slot.start) && !booking.finish.isBefore(slot.finish)
     }
 }

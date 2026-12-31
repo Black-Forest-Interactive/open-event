@@ -190,8 +190,8 @@ class EventStorageService(
         return repository.findByOwnerId(owner.id, pageable).let { converter.convert(it) }
     }
 
-    override fun getUpcoming(ownerIds: Set<Long>, pageable: Pageable): Page<Event> {
-        return repository.findByOwnerIdInAndStatusAndPublishedAndFinishAfterOrderByStart(ownerIds, EventStatus.ACTIVE, true, timeProvider.now(), pageable.withoutSort())
+    override fun getUpcoming(ownerIds: Set<Long>, eventIds: Set<Long>, pageable: Pageable): Page<Event> {
+        return repository.findUpcoming(ownerIds, eventIds, timeProvider.now(), pageable.withoutSort())
             .let { converter.convert(it) }
     }
 

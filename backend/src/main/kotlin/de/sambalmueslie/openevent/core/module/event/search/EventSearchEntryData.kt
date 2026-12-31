@@ -4,6 +4,7 @@ import de.sambalmueslie.openevent.core.module.event.api.EventInfo
 import de.sambalmueslie.openevent.core.module.event.api.EventStatus
 import de.sambalmueslie.openevent.core.module.event.db.EventBookmarkRelation
 import de.sambalmueslie.openevent.core.module.event.search.api.EventSearchEntry
+import de.sambalmueslie.openevent.core.module.event.search.api.OwnParticipation
 import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.account.api.AccountInfo
 import de.sambalmueslie.openevent.core.platform.search.common.DateSerializer
@@ -116,7 +117,7 @@ data class EventSearchEntryData(
     }
 
 
-    fun convert(actor: Account, owner: AccountInfo, ownTickets: Int): EventSearchEntry {
+    fun convert(actor: Account, owner: AccountInfo, ownTickets: Int, ownParticipation: OwnParticipation? = null): EventSearchEntry {
         return EventSearchEntry(
             id,
             created,
@@ -152,6 +153,7 @@ data class EventSearchEntryData(
             audiences,
             tags,
             publicAddress,
+            ownParticipation,
         )
     }
 

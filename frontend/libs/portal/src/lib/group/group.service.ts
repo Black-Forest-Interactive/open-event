@@ -19,6 +19,8 @@ import { Observable } from 'rxjs'
 import { AnnouncementChangeRequest } from '../announcement/announcement.service'
 import {
   GroupAnnouncementInfo,
+  GroupEventHost,
+  GroupEventHostInfo,
   GroupEventInfo,
   GroupInfo,
   GroupInvitationInfo,
@@ -27,6 +29,7 @@ import {
   GroupMailRequest,
   GroupMailResult,
   GroupMemberInfo,
+  GroupReferenceInfo,
   GroupSearchRequest,
   GroupSearchResponse,
   GroupSiteOption,
@@ -188,7 +191,7 @@ export class GroupService extends BaseService {
     return this.delete(`${id}/channel/${channelId}`)
   }
 
-  getReferences(id: number): Observable<Reference[]> {
+  getReferences(id: number): Observable<GroupReferenceInfo[]> {
     return this.get(`${id}/reference`)
   }
 
@@ -200,8 +203,28 @@ export class GroupService extends BaseService {
     return this.put(`${id}/reference/${referenceId}`, request)
   }
 
-  sortReferences(id: number, referenceIds: number[]): Observable<Reference[]> {
+  sortReferences(id: number, referenceIds: number[]): Observable<GroupReferenceInfo[]> {
     return this.put(`${id}/reference`, referenceIds)
+  }
+
+  setReferencePublished(id: number, referenceId: number, published: boolean): Observable<GroupReferenceInfo> {
+    return this.put(`${id}/reference/${referenceId}/published`, new PatchRequest(published))
+  }
+
+  getEventHostOptions(): Observable<GroupEventHost[]> {
+    return this.get('event/host')
+  }
+
+  getEventHost(eventId: number): Observable<GroupEventHostInfo> {
+    return this.get(`event/${eventId}/host`)
+  }
+
+  setEventHost(eventId: number, groupId: number): Observable<GroupEventHostInfo> {
+    return this.put(`event/${eventId}/host`, new PatchRequest(groupId))
+  }
+
+  clearEventHost(eventId: number): Observable<GroupEventHostInfo> {
+    return this.delete(`event/${eventId}/host`)
   }
 
   removeReference(id: number, referenceId: number): Observable<Reference> {

@@ -3,7 +3,7 @@
 
     <ng-container matColumnDef="rank">
         <th *matHeaderCellDef class="w-16 max-md:!hidden" mat-header-cell>{{ 'registration.table.rank' | translate }}</th>
-        <td *matCellDef="let participant" class="max-md:!hidden" mat-cell>{{ participant.rank }}</td>
+        <td *matCellDef="let participant" class="max-md:!hidden" mat-cell>{{ participant.rank + 1 }}</td>
     </ng-container>
 
     <ng-container matColumnDef="person">

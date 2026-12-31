@@ -4,6 +4,8 @@ import { BaseService, PatchRequest } from '@open-event/shared'
 import { Event, EventCancelRequest, EventChangeRequest, EventContact, EventInfo, EventSearchRequest, EventSearchResponse, EventUpdateTextRequest } from '@open-event/core'
 import { Observable } from 'rxjs'
 
+export type EventPosterFormat = 'A4' | 'A5' | 'SQUARE'
+
 @Injectable({
   providedIn: 'root'
 })
@@ -91,7 +93,7 @@ export class EventService extends BaseService {
     return this.put('' + id + '/audiences', new PatchRequest(value))
   }
 
-  exportEvent(eventId: number): Observable<HttpResponse<Blob>> {
-    return this.getBlob('' + eventId + '/pdf')
+  exportEvent(eventId: number, format: EventPosterFormat = 'A4'): Observable<HttpResponse<Blob>> {
+    return this.getBlob(`${eventId}/pdf?format=${format}`)
   }
 }

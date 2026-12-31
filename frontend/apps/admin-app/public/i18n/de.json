@@ -86,7 +86,11 @@
         "layout": "Layout",
         "noLayout": "Ohne Layout",
         "group": "Buchen für Gruppe",
-        "locked": "Es sind schon Plätze vergeben. Der Veranstaltungsort lässt sich nicht mehr ändern."
+        "locked": "Es sind schon Plätze vergeben. Der Veranstaltungsort lässt sich nicht mehr ändern.",
+        "setup": "Aufbau (Minuten)",
+        "teardown": "Abbau (Minuten)",
+        "minutesHint": "Der Raum wird um diese Zeit länger gebucht. In der Einladung steht sie nicht.",
+        "minutesError": "Bitte 0 bis 1440 Minuten angeben"
       },
       "street": "Straße",
       "nr": "Nr",
@@ -818,7 +822,9 @@
       "zip": "PLZ",
       "city": "Wohnort",
       "country": "Land",
-      "additionalInfo": "Zusätzliche Angaben"
+      "additionalInfo": "Zusätzliche Angaben",
+      "name": "Bezeichnung (optional)",
+      "nameHint": "z. B. Zuhause, Gemeindehaus"
     },
     "message": {
       "saved": "Adresse wurde gespeichert",
@@ -898,6 +904,13 @@
           "expired": "Raumanfrage abgelaufen",
           "canceled": "Raumbuchung storniert"
         }
+      },
+      "notice": {
+        "requested": "Neues Inserat",
+        "published": "Inserat freigegeben",
+        "rejected": "Inserat abgelehnt",
+        "expired": "Inserat abgelaufen",
+        "reported": "Inserat gemeldet"
       }
     },
     "table": {
@@ -1267,13 +1280,15 @@
       "event": "Veranstaltungen",
       "group": "Hauskreise und Gruppen",
       "site": "Sites",
-      "worship": "Lobpreis, Kigo und Gottesdienst"
+      "worship": "Lobpreis, Kigo und Gottesdienst",
+      "notice": "Schwarzes Brett"
     },
     "description": {
       "event": "Veranstaltungen, Finder, Anmeldungen und Freigabe-Links",
       "group": "Hauskreise und Gruppen mit Mitgliedern, Gebieten, Eigenschaften und Zuständigkeiten",
       "site": "Standorte mit Adresse und Berechtigungen",
-      "worship": "Kinder & Jugend, Lieder & Material und Gottesdienste mit Ablauf und Minutenprogramm"
+      "worship": "Kinder & Jugend, Lieder & Material und Gottesdienste mit Ablauf und Minutenprogramm",
+      "notice": "Inserate zum Suchen, Bieten und Verschenken mit Freigabe"
     },
     "disable": {
       "title": "„{{ name }}“ ausschalten?",
@@ -1282,7 +1297,8 @@
         "event": "Alle Seiten rund um Veranstaltungen sind im Portal sofort gesperrt. Auch bereits verschickte Freigabe-Links funktionieren nicht mehr. Erinnerungen, Newsletter und Mails zu Veranstaltungen werden nicht verschickt.",
         "group": "Alle Seiten rund um Hauskreise, Gruppen, Räume sowie Kinder & Jugend sind im Portal sofort gesperrt. Mails und Benachrichtigungen dazu werden nicht verschickt.",
         "site": "Räume, Lieder und Gottesdienste sind im Portal sofort gesperrt. Gruppen einer Site sind dort nur noch für ihre Mitglieder sichtbar. Im Backoffice bleiben Sites erreichbar.",
-        "worship": "Kinder & Jugend, Lieder und Gottesdienste sind im Portal sofort gesperrt. Mails dazu, auch das Minutenprogramm, werden nicht verschickt. Die Gruppen und ihre Termine bleiben erreichbar."
+        "worship": "Kinder & Jugend, Lieder und Gottesdienste sind im Portal sofort gesperrt. Mails dazu, auch das Minutenprogramm, werden nicht verschickt. Die Gruppen und ihre Termine bleiben erreichbar.",
+        "notice": "Das Schwarze Brett ist im Portal sofort gesperrt. Inserate bleiben gespeichert."
       }
     },
     "message": {
@@ -1442,6 +1458,9 @@
       "service": {
         "read": "Gottesdienste ansehen",
         "manage": "Gottesdienste planen"
+      },
+      "notice": {
+        "manage": "Inserate freigeben"
       }
     },
     "permission": {
@@ -1548,7 +1567,9 @@
         },
         "locked": "Gesperrt, weil die zuletzt zugeordnete Gruppe gelöscht wurde. Füge eine andere Gruppe hinzu oder öffne das Venue für alle.",
         "open": "Für alle öffnen"
-      }
+      },
+      "usedOne": "1 kommende Veranstaltung nutzt dieses Venue. Sie behält ihre Adresse, die Raumbuchung wird storniert.",
+      "used": "{{count}} kommende Veranstaltungen nutzen dieses Venue. Sie behalten ihre Adresse, die Raumbuchungen werden storniert."
     },
     "layout": {
       "title": "Layouts",
@@ -1658,7 +1679,9 @@
         "width": "Breite",
         "height": "Tiefe",
         "hint": "Auch für Altar, Technik oder ein Geländer. Eine Bühne hat keine Plätze, verschieben kannst du sie im Raumplan."
-      }
+      },
+      "usedOne": "1 kommende Veranstaltung nutzt dieses Layout. Sie hat danach keinen Sitzplan mehr.",
+      "used": "{{count}} kommende Veranstaltungen nutzen dieses Layout. Sie haben danach keinen Sitzplan mehr."
     },
     "group": {
       "title": "Gruppen",
@@ -1846,5 +1869,8 @@
     "empty": "Noch keine Einträge.",
     "loadFailed": "Die Einträge konnten nicht geladen werden.",
     "nameMissing": "Bitte gib einen Namen an"
+  },
+  "notice": {
+    "title": "Schwarzes Brett"
   }
 }

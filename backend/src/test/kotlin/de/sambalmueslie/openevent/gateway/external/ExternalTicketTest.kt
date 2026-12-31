@@ -12,6 +12,7 @@ import de.sambalmueslie.openevent.core.module.event.EventModule
 import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.event.notification.TicketContent
 import de.sambalmueslie.openevent.core.module.event.notification.TicketMailService
+import de.sambalmueslie.openevent.core.module.event.participant.api.ParticipateStatus
 import de.sambalmueslie.openevent.core.module.event.participant.db.ParticipantRepository
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
 import de.sambalmueslie.openevent.core.module.event.registration.api.Registration
@@ -46,6 +47,9 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.spyk
 import jakarta.inject.Inject
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.rendering.PDFRenderer
 import org.apache.pdfbox.text.PDFTextStripper
@@ -155,6 +159,62 @@ class ExternalTicketTest : TimeBasedTest() {
         assertEquals(0, empty["tickets"].size())
         assertTrue(registrationService.getParticipants(registration.id).isEmpty())
         assertEquals(HttpStatus.NOT_FOUND, get(token).first)
+    }
+
+    private fun changeSize(token: String, size: Int) = execute(HttpRequest.PUT("/api/external/ticket/$token/size", mapOf("value" to size)))
+
+    @Test
+    fun simultaneousRegistrationsDoNotOverbook() {
+        val guests = (1..8).map { accountStorage.create(AccountTestData.accountRequest(externalId = "ext-parallel-$it-${System.nanoTime()}")) }
+        val start = CountDownLatch(1)
+        val pool = Executors.newFixedThreadPool(guests.size)
+        try {
+            val results = guests.map { account ->
+                pool.submit<ParticipateStatus?> {
+                    start.await()
+                    registrationService.addParticipant(account, registration.id, account, ParticipantTestData.participateRequest(1))?.status
+                }
+            }
+            start.countDown()
+            assertEquals(2, results.map { it.get(60, TimeUnit.SECONDS) }.count { it == ParticipateStatus.ACCEPTED })
+        } finally {
+            pool.shutdownNow()
+        }
+        assertEquals(5, registrationService.getParticipants(registration.id).filter { !it.waitingList }.sumOf { it.size })
+        assertEquals(5, tickets().size)
+    }
+
+    @Test
+    fun linkChangesTheSizeWithoutTickets() {
+        assertFalse(get(token()).second["sizeChangeable"].asBoolean())
+        assertEquals(HttpStatus.BAD_REQUEST, changeSize(token(), 1).first)
+
+        registration = registrationService.updateByEvent(owner, event, RegistrationTestData.updateRequest(5, ticketsEnabled = false))
+        val token = token()
+        val booking = get(token).second
+        assertEquals(listOf(3, 5), listOf("size", "maxSize").map { booking[it].asInt() })
+        assertTrue(booking["cancelable"].asBoolean() && booking["sizeChangeable"].asBoolean())
+        assertEquals(HttpStatus.BAD_REQUEST, changeSize(token, 6).first)
+        assertEquals(HttpStatus.BAD_REQUEST, changeSize(token, -1).first)
+        assertEquals(4, changeSize(token, 4).second["size"].asInt())
+        assertEquals(4, registrationService.getParticipants(registration.id).single().size)
+
+        every { provider.now() } returns event.start.plusHours(1)
+        assertEquals(HttpStatus.BAD_REQUEST, changeSize(token, 1).first)
+        every { provider.now() } returns timestamp
+        assertEquals(0, changeSize(token, 0).second["size"].asInt())
+        assertTrue(registrationService.getParticipants(registration.id).isEmpty())
+        assertEquals(HttpStatus.NOT_FOUND, get(token).first)
+    }
+
+    @Test
+    fun waitingGuestsCanLeaveByLink() {
+        registrationService.addParticipant(owner, registration.id, owner, ParticipantTestData.participateRequest(4))
+        val booking = get(token(owner)).second
+        assertTrue(booking["waitingList"].asBoolean() && booking["sizeChangeable"].asBoolean())
+        assertEquals(4, booking["maxSize"].asInt())
+        assertEquals(HttpStatus.OK, changeSize(token(owner), 0).first)
+        assertEquals(1, registrationService.getParticipants(registration.id).size)
     }
 
     @Test

@@ -5,4 +5,6 @@ data class EventVenueChangeRequest(
     val layoutId: Long?,
     val groupId: Long?,
     val seatSelection: SeatSelection? = null,
+    val setupMinutes: Int? = null,
+    val teardownMinutes: Int? = null,
 )

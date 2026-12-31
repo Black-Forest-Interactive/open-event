@@ -24,7 +24,7 @@
                 <p class="mt-1 text-[13px]" data-testid="ticket-limit">{{ (limit === 1 ? 'ticket.limit.one' : 'ticket.limit.more') | translate: { count: limit } }}</p>
             }
             @if (blocked()) {
-                <p class="mt-2 text-error">{{ 'ticket.message.noPlaces' | translate }}</p>
+                <p class="mt-2 text-error">{{ (accepted ? 'registration.sheet.noPlaces' : 'ticket.message.noPlaces') | translate }}</p>
             } @else if (willWaitlist()) {
                 <p class="mt-2 text-error">{{ 'registration.sheet.waitlistHint' | translate }}</p>
             }

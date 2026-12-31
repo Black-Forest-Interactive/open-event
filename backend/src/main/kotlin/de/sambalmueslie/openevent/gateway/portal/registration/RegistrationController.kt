@@ -48,6 +48,10 @@ class RegistrationController(private val service: RegistrationGuardService) {
     @Delete("/{id}/participant/{participantId}")
     fun moderationRemoveParticipant(auth: Authentication, id: Long, participantId: Long): ParticipateResponse? = service.moderationRemoveParticipant(auth, id, participantId)
 
+    @Post("/{id}/participant/{participantId}/cancel")
+    fun moderationCancelParticipant(auth: Authentication, id: Long, participantId: Long, @Body request: ParticipantCancelRequest): ParticipateResponse? =
+        service.moderationRemoveParticipant(auth, id, participantId, request)
+
     @Get("{id}/details")
     fun getDetails(auth: Authentication, id: Long): RegistrationDetails? = service.getDetails(auth, id)
 }

@@ -315,9 +315,9 @@ class EventCrudService(
         return storage.getOwned(owner, pageable)
     }
 
-    fun getUpcoming(ownerIds: Set<Long>, pageable: Pageable): Page<Event> {
-        if (ownerIds.isEmpty()) return Page.empty()
-        return storage.getUpcoming(ownerIds, pageable)
+    fun getUpcoming(ownerIds: Set<Long>, eventIds: Set<Long>, pageable: Pageable): Page<Event> {
+        if (ownerIds.isEmpty() && eventIds.isEmpty()) return Page.empty()
+        return storage.getUpcoming(ownerIds, eventIds, pageable)
     }
 
 

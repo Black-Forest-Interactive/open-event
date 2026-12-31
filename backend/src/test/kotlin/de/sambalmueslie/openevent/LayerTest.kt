@@ -25,6 +25,7 @@ class LayerTest {
         private const val SERVICE = "$ROOT.core.module.worship.service.."
         private const val MUSIC = "$ROOT.core.module.worship.music.."
         private const val WORSHIP = "$ROOT.core.module.worship.."
+        private const val NOTICE = "$ROOT.core.module.notice.."
         private const val BASE = "$ROOT.core.base.."
         private const val PLATFORM = "$ROOT.core.platform.."
         private const val COMMON = "$ROOT.common.."
@@ -69,6 +70,12 @@ class LayerTest {
 
     @Test
     fun eventVenuesDoNotKnowWorship() = forbid(EVENT_VENUE, WORSHIP)
+
+    @Test
+    fun noticesOnlyKnowTheSite() {
+        forbid(NOTICE, EVENT, GROUP, EVENT_VENUE, WORSHIP)
+        listOf(EVENT, GROUP, SITE, EVENT_VENUE, WORSHIP).forEach { forbid(it, NOTICE) }
+    }
 
     @Test
     fun technicalPackagesDoNotKnowTheCore() {

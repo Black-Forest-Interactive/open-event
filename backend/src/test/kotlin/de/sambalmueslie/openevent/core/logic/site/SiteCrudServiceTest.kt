@@ -198,7 +198,7 @@ class SiteCrudServiceTest : TimeBasedTest() {
             assertThrows(InvalidRequestException::class.java) { service.updatePermissionSet(actor, site, permissionSet.id, it) }
         }
         assertEquals(listOf(permissionSet), service.getPermissionSets(site))
-        assertEquals(setOf("group.read", "group.manage", "room.book", "room.manage", "venue.manage", "ticket.scan", "song.read", "song.manage", "service.read", "service.manage"), service.getRoles())
+        assertEquals(setOf("group.read", "group.manage", "room.book", "room.manage", "venue.manage", "ticket.scan", "song.read", "song.manage", "service.read", "service.manage", "notice.manage"), service.getRoles())
     }
 
     @Test

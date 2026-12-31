@@ -15,7 +15,45 @@
                 <h1 class="text-xl font-semibold text-on-surface break-words">{{ b.title }}</h1>
                 <span>{{ b.start | date: 'fullDate' }} · {{ b.start | date: 'HH:mm' }} – {{ b.finish | date: 'HH:mm' }}</span>
             </div>
-            @if (open()) {
+            @if (b.sizeChangeable) {
+                @if (changed()) {
+                    <div class="info-box" data-testid="size-changed" role="status">
+                        <mat-icon>{{ canceled() ? 'event_busy' : 'check' }}</mat-icon>
+                        <strong>{{ (canceled() ? 'ticket.size.canceled' : 'ticket.size.changed') | translate }}</strong>
+                    </div>
+                }
+                @if (!canceled()) {
+                    @if (b.waitingList) {
+                        <p>{{ 'ticket.size.waiting' | translate }}</p>
+                    }
+                    @if (!b.cancelable) {
+                        <p>{{ 'ticket.size.closed' | translate }}</p>
+                    } @else {
+                        <div class="flex items-center justify-between gap-4 border-t border-outline-variant pt-3">
+                            <h2 class="font-medium text-on-surface">{{ 'registration.peopleAmount' | translate }}</h2>
+                            <lib-stepper-input (changed)="size.set($event)" [decrementLabel]="'action.decrease' | translate" [incrementLabel]="'action.increase' | translate" [label]="'registration.peopleAmount' | translate" [max]="b.maxSize" [min]="1" [value]="size()"></lib-stepper-input>
+                        </div>
+                        @if (b.maxSize === b.size && !b.waitingList) {
+                            <p class="text-[13px]">{{ 'ticket.size.full' | translate }}</p>
+                        }
+                        @if (confirming()) {
+                            <div class="flex flex-wrap items-center justify-end gap-2" role="alert">
+                                <strong class="mr-auto font-medium text-on-surface">{{ 'ticket.size.question' | translate }}</strong>
+                                <button (click)="confirming.set(false)" [disabled]="processing()" matButton="text" type="button">{{ 'ticket.size.keep' | translate }}</button>
+                                <button (click)="changeSize(0)" [disabled]="processing()" class="btn-danger" data-testid="size-cancel-confirm" matButton="filled" type="button">{{ 'ticket.size.cancel' | translate }}</button>
+                            </div>
+                        } @else {
+                            <div class="flex flex-wrap justify-end gap-2">
+                                <button (click)="confirming.set(true)" [disabled]="processing()" data-testid="size-cancel" matButton="text" type="button">
+                                    <mat-icon>event_busy</mat-icon>
+                                    {{ 'ticket.size.cancel' | translate }}
+                                </button>
+                                <button (click)="changeSize(size())" [disabled]="processing() || size() === b.size" data-testid="size-save" matButton="filled" type="button">{{ 'ticket.size.save' | translate }}</button>
+                            </div>
+                        }
+                    }
+                }
+            } @else if (open()) {
                 <div class="flex flex-col gap-1 border-t border-outline-variant pt-3">
                     <h2 class="font-medium text-on-surface">{{ 'ticket.title' | translate }}</h2>
                     <p>{{ 'ticket.hint' | translate }}</p>

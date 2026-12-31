@@ -32,6 +32,8 @@ export interface EventVenueInfo {
   bookingAdopted: boolean
   seatSelection: SeatSelection
   placesBooked: boolean
+  setupMinutes: number
+  teardownMinutes: number
 }
 
 export interface EventVenueAvailability {
@@ -53,7 +55,9 @@ export class EventVenueChangeRequest {
     public venueId: number,
     public layoutId: number | null,
     public groupId: number | null,
-    public seatSelection: SeatSelection
+    public seatSelection: SeatSelection,
+    public setupMinutes = 0,
+    public teardownMinutes = 0
   ) {}
 }
 

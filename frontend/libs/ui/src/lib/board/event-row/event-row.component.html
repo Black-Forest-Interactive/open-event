@@ -32,7 +32,7 @@
             } @else if (ended()) {
                 · {{ 'event.status.ENDED' | translate }}
             } @else if (isRegistered()) {
-                · {{ 'registration.bookbar.registered' | translate }}
+                · {{ participationLabel() | translate }}
             } @else if (full()) {
                 · {{ 'registration.availability.soldOut' | translate }}
             } @else if (hasRegistration()) {
@@ -59,8 +59,8 @@
             }
             @if (isRegistered()) {
                 <span class="flex items-center justify-end gap-1 text-xs font-medium text-on-surface">
-                    <mat-icon style="font-size: 16px; width: 16px; height: 16px">check</mat-icon>
-                    {{ 'registration.bookbar.registered' | translate }}
+                    <mat-icon style="font-size: 16px; width: 16px; height: 16px">{{ participationIcon() }}</mat-icon>
+                    {{ participationLabel() | translate }}
                 </span>
             } @else if (hasRegistration()) {
                 <span class="erow__meter"><span [class.is-low]="low()" [style.width.%]="fillPct()"></span></span>
@@ -76,6 +76,8 @@
 
     @if (tickets(); as tickets) {
         <a [routerLink]="tickets.link" class="erow__act" data-testid="row-tickets" matButton="outlined">{{ (tickets.count === 1 ? 'ticket.count.one' : 'ticket.count.more') | translate: { count: tickets.count } }}</a>
+    } @else if (cancelable()) {
+        <button (click)="participationCancel.emit()" class="erow__act" data-testid="row-cancel" matButton="outlined" type="button">{{ 'registration.own.cancel' | translate }}</button>
     } @else {
         <a [routerLink]="link()" class="erow__act" data-tour="row-details" matButton="filled">
             <mat-icon class="erow__long">arrow_forward</mat-icon>

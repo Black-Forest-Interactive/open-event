@@ -34,6 +34,9 @@
             <mat-stepper #stepper (selectionChange)="handleStepChange($event)" [linear]="true" class="wizard-stepper">
                 <mat-step [editable]="true" [stepControl]="general.fg" label="{{ 'event.step.event' | translate }}">
                     <lib-event-change-general #general [hiddenFields]="generalHiddenFields" [parent]="fg"/>
+                    @if (groupsActive()) {
+                        <portal-event-host-select (valueChange)="hostId.set($event)" [value]="hostId()" class="panel block mt-3 empty:hidden"/>
+                    }
                 </mat-step>
 
                 <mat-step [editable]="true" [stepControl]="location.fg" label="{{ 'event.step.location' | translate }}">

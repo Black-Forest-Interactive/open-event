@@ -21,11 +21,10 @@ import de.sambalmueslie.openevent.core.base.responsibility.ResponsibilityCrudSer
 import de.sambalmueslie.openevent.core.base.responsibility.api.Responsibility
 import de.sambalmueslie.openevent.core.base.responsibility.api.ResponsibilityChangeRequest
 import de.sambalmueslie.openevent.core.base.schedule.api.Schedule
-import de.sambalmueslie.openevent.core.module.event.EventCrudService
-import de.sambalmueslie.openevent.core.module.event.api.Event
 import de.sambalmueslie.openevent.core.module.group.api.Group
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupProperty
+import de.sambalmueslie.openevent.core.module.group.api.GroupReference
 import de.sambalmueslie.openevent.core.module.group.api.GroupSite
 import de.sambalmueslie.openevent.core.module.group.api.GroupStatus
 import de.sambalmueslie.openevent.core.module.group.api.SiteGroup
@@ -54,7 +53,6 @@ class GroupCrudService(
     private val audienceService: AudienceCrudService,
     private val propertyService: PropertyCrudService,
     private val announcementService: AnnouncementCrudService,
-    private val eventService: EventCrudService,
     private val responsibilityService: ResponsibilityCrudService,
     private val permissionService: GroupPermissionService,
 ) : BaseCrudService<Long, Group, GroupChangeRequest, GroupChangeListener>(storage) {
@@ -158,15 +156,17 @@ class GroupCrudService(
         storage.revoke(group, reference)
     }
 
-    fun getReferences(actor: Account, group: Group): List<Reference> {
-        if (memberService.findByAccount(group, actor)?.status != MemberStatus.ACTIVE) {
-            throw IllegalAccessException("Only active members can access the references of a group")
-        }
-        return storage.getReferences(group)
+    fun getReferences(actor: Account, group: Group): List<GroupReference> {
+        val references = storage.getReferences(group)
+        return if (memberService.findByAccount(group, actor)?.status == MemberStatus.ACTIVE) references else references.filter { it.published }
     }
 
-    fun sortReferences(actor: Account, group: Group, referenceIds: List<Long>): List<Reference> {
-        val existing = getReferences(actor, group).map { it.id }
+    fun setPublished(group: Group, reference: Reference, published: Boolean) {
+        storage.setPublished(group, reference, published)
+    }
+
+    fun sortReferences(actor: Account, group: Group, referenceIds: List<Long>): List<GroupReference> {
+        val existing = getReferences(actor, group).map { it.reference.id }
         if (referenceIds.sorted() != existing.sorted()) throw InvalidRequestException("References of group ${group.id} do not match")
         storage.sortReferences(group, referenceIds)
         return storage.getReferences(group)
@@ -238,11 +238,6 @@ class GroupCrudService(
 
     fun getAnnouncements(group: Group, pageable: Pageable): Page<Announcement> {
         return storage.getAnnouncements(group, pageable)
-    }
-
-    fun getUpcomingEvents(group: Group, pageable: Pageable): Page<Event> {
-        val ownerIds = getMembers(group).filter { it.status == MemberStatus.ACTIVE }.map { it.accountId }.toSet()
-        return eventService.getUpcoming(ownerIds, pageable)
     }
 
     fun getArea(id: Long): Area? {

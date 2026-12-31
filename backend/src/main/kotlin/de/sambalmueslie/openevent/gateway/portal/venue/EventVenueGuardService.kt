@@ -2,6 +2,7 @@ package de.sambalmueslie.openevent.gateway.portal.venue
 
 import de.sambalmueslie.openevent.core.checkPermission
 import de.sambalmueslie.openevent.core.module.eventvenue.EventVenueService
+import de.sambalmueslie.openevent.core.module.eventvenue.api.BookingSlot
 import de.sambalmueslie.openevent.core.module.eventvenue.api.EventVenueChangeRequest
 import de.sambalmueslie.openevent.core.module.site.venue.VenueCrudService
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
@@ -30,11 +31,11 @@ class EventVenueGuardService(
 
     fun getOptions(auth: Authentication) = auth.checkPermission(PERMISSION_WRITE) { service.getOptions(accountService.find(auth)) }
 
-    fun getAvailability(auth: Authentication, id: Long, start: LocalDateTime, finish: LocalDateTime, groupId: Long?, eventId: Long?) =
+    fun getAvailability(auth: Authentication, id: Long, start: LocalDateTime, finish: LocalDateTime, groupId: Long?, eventId: Long?, setupMinutes: Int?, teardownMinutes: Int?) =
         auth.checkPermission(PERMISSION_WRITE) {
             val venue = venueService.get(id) ?: return@checkPermission null
             val event = eventId?.let { eventGuard.getIfAccessible(auth, it)?.first ?: return@checkPermission null }
-            service.getAvailability(accountService.find(auth), venue, groupId, start, finish, event)
+            service.getAvailability(accountService.find(auth), venue, groupId, BookingSlot.create(start, finish, setupMinutes ?: 0, teardownMinutes ?: 0), event)
         }
 
     fun get(auth: Authentication, id: Long) =

@@ -11,7 +11,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { DateTime } from 'luxon'
 import { AddressChangeRequest, EventChangeRequest, RegistrationChangeRequest, SeatSelection } from '@open-event/core'
-import { AccountService, AddressService, AudienceService, CategoryService } from '@open-event/portal'
+import { AccountService, AddressService, AudienceService, CategoryService, GroupService } from '@open-event/portal'
 import { toPromise, TourService } from '@open-event/shared'
 import {
   CategoryChipComponent,
@@ -27,6 +27,8 @@ import {
   toTicketSettings
 } from '@open-event/ui'
 import { EventVenueService } from '../event-venue.service'
+import { DashboardService } from '../../../shared/dashboard/dashboard.service'
+import { EventHostSelectComponent } from '../event-host-select/event-host-select.component'
 import { eventCreateTours } from './event-create.tour'
 
 interface WizardSummary {
@@ -56,7 +58,8 @@ interface WizardSummary {
     EventChangeGeneralComponent,
     EventChangeLocationComponent,
     EventChangeRegistrationComponent,
-    EventChangeContactComponent
+    EventChangeContactComponent,
+    EventHostSelectComponent
   ],
   templateUrl: './event-create.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -68,6 +71,8 @@ export class EventCreateComponent {
   private categoryService = inject(CategoryService)
   private audienceService = inject(AudienceService)
   private accountService = inject(AccountService)
+  private groupService = inject(GroupService)
+  private dashboardService = inject(DashboardService)
   private translate = inject(TranslateService)
   private toast = inject(HotToastService)
   private router = inject(Router)
@@ -110,6 +115,8 @@ export class EventCreateComponent {
   readonly stepIndex = signal(0)
   readonly summary = signal<WizardSummary | undefined>(undefined)
   readonly saving = signal(false)
+  readonly hostId = signal<number | null>(null)
+  readonly groupsActive = computed(() => this.dashboardService.isModuleActive('group'))
 
   private defaultCategoryApplied = false
   private activeTour = eventCreateTours[0]
@@ -187,15 +194,29 @@ export class EventCreateComponent {
     this.saving.set(true)
     this.saveNewAddress(value.location)
     this.venueService.create({ request, venue: toEventVenueChangeRequest(value.location, value.registration) }).subscribe({
-      next: () => {
-        this.translate.get('event.message.create.saved').subscribe((t) => this.toast.success(t))
-        this.router.navigate(['/event/own']).then()
-      },
+      next: (event) => this.saveHost(event.id),
       error: (error) => {
         this.translate.get(this.venueService.getErrorKey(error, 'event.message.create.failed')).subscribe((t) => this.toast.error(t))
         this.saving.set(false)
       }
     })
+  }
+
+  private saveHost(eventId: number) {
+    const hostId = this.hostId()
+    if (!hostId) return this.finish()
+    this.groupService.setEventHost(eventId, hostId).subscribe({
+      next: () => this.finish(),
+      error: () => {
+        this.translate.get('event.host.failed').subscribe((t) => this.toast.error(t))
+        this.finish()
+      }
+    })
+  }
+
+  private finish() {
+    this.translate.get('event.message.create.saved').subscribe((t) => this.toast.success(t))
+    this.router.navigate(['/event/own']).then()
   }
 
   private buildSummary(): WizardSummary {
@@ -218,8 +239,13 @@ export class EventCreateComponent {
       maxGuests: registration.maxGuestAmount ?? 0,
       ticketsEnabled: registration.ticketsEnabled ?? false,
       seatSelection: getSeatSelection(value.location, registration),
-      audienceNames: this.allAudiences().filter((a) => selectedAudiences.includes(a.id)).map((a) => a.name).join(', '),
-      categoryNames: this.allCategories().filter((c) => selectedCategories.includes(c.id)).map((c) => c.name),
+      audienceNames: this.allAudiences()
+        .filter((a) => selectedAudiences.includes(a.id))
+        .map((a) => a.name)
+        .join(', '),
+      categoryNames: this.allCategories()
+        .filter((c) => selectedCategories.includes(c.id))
+        .map((c) => c.name),
       tagsLine: ((registration.tags ?? []) as string[]).join(' · '),
       shared: registration.shared ?? false
     }

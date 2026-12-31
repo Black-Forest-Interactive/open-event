@@ -71,6 +71,9 @@ class SiteController(private val service: SiteGuardService) {
     @Put("/{id}/room/{roomId}/venue")
     fun updateVenue(auth: Authentication, id: Long, roomId: Long, @Body request: VenueChangeRequest) = service.updateVenue(auth, id, roomId, request)
 
+    @Get("/{id}/room/{roomId}/venue/usage")
+    fun getVenueUsage(auth: Authentication, id: Long, roomId: Long) = service.getVenueUsage(auth, id, roomId)
+
     @Delete("/{id}/room/{roomId}/venue")
     fun deleteVenue(auth: Authentication, id: Long, roomId: Long) = service.deleteVenue(auth, id, roomId)
 

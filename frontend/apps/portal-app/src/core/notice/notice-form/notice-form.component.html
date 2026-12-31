@@ -1,0 +1,121 @@
+<header class="page-head">
+    <button (click)="goBack()" [attr.aria-label]="'action.back' | translate" class="-ml-2" matIconButton type="button">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div>
+        <h1>{{ (id ? 'notice.edit' : 'notice.create') | translate }}</h1>
+        <p>{{ 'notice.form.subtitle' | translate }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="loading() || saving()"></lib-loading-bar>
+@if (failed()) {
+    <div class="page-content">
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h2>{{ 'notice.notFound' | translate }}</h2>
+        </div>
+    </div>
+} @else {
+    <form (ngSubmit)="save()" [formGroup]="fg">
+        <div class="page-content text-sm text-on-surface-variant grid gap-3 lg:gap-4 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
+            <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                @if (sites(); as sites) {
+                    @if (sites.length === 0) {
+                        <p class="info-box"><mat-icon>info</mat-icon><span>{{ 'notice.form.noSite' | translate }}</span></p>
+                    } @else if (sites.length > 1) {
+                        <section class="panel">
+                            <mat-form-field class="dense-1 w-full" subscriptSizing="dynamic">
+                                <mat-label>{{ 'notice.form.site' | translate }}</mat-label>
+                                <mat-select formControlName="siteId" required>
+                                    @for (site of sites; track site.id) {
+                                        <mat-option [value]="site.id">{{ site.name }}</mat-option>
+                                    }
+                                </mat-select>
+                                <mat-hint>{{ 'notice.form.siteHint' | translate }}</mat-hint>
+                                <mat-error>{{ 'notice.error.site' | translate }}</mat-error>
+                            </mat-form-field>
+                        </section>
+                    }
+                }
+                <section class="panel">
+                    <h2>{{ 'notice.form.kind' | translate }}</h2>
+                    <div [attr.aria-label]="'notice.form.kind' | translate" class="flex flex-wrap gap-1.5" role="group">
+                        @for (kind of kinds; track kind) {
+                            <button (click)="fg.controls.kind.setValue(kind)" [attr.aria-pressed]="preview().kind === kind" class="choice-chip" type="button">{{ 'notice.form.' + kind | translate }}</button>
+                        }
+                    </div>
+                    <h2 class="!mt-5">{{ 'notice.form.category' | translate }}</h2>
+                    <div [attr.aria-label]="'notice.form.category' | translate" class="flex flex-wrap gap-1.5" role="group">
+                        @for (entry of categories; track entry.key) {
+                            <button (click)="fg.controls.category.setValue(entry.key)" [attr.aria-pressed]="preview().category === entry.key" class="choice-chip" type="button">
+                                <mat-icon style="font-size: 18px; width: 18px; height: 18px">{{ entry.icon }}</mat-icon>
+                                {{ 'notice.category.' + entry.key | translate }}
+                            </button>
+                        }
+                    </div>
+                </section>
+                <section class="panel flex flex-col gap-3">
+                    <h2 class="!mb-0">{{ 'notice.form.text' | translate }}</h2>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'notice.form.title' | translate }}</mat-label>
+                        <input formControlName="title" matInput maxlength="50" required>
+                        <mat-hint>{{ 'notice.form.titleHint' | translate }}</mat-hint>
+                        <mat-hint align="end">{{ preview().title.length }}/50</mat-hint>
+                        <mat-error>{{ 'notice.error.title' | translate }}</mat-error>
+                    </mat-form-field>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'notice.form.description' | translate }}</mat-label>
+                        <textarea formControlName="description" matInput maxlength="2000" required rows="5"></textarea>
+                        <mat-error>{{ 'notice.error.description' | translate }}</mat-error>
+                    </mat-form-field>
+                </section>
+                <section class="panel flex flex-col gap-3">
+                    <h2 class="!mb-0">{{ 'notice.form.priceAndPlace' | translate }}</h2>
+                    <div [attr.aria-label]="'notice.form.price' | translate" class="flex flex-wrap gap-1.5" role="group">
+                        <button (click)="setPriceType(null)" [attr.aria-pressed]="!preview().priceType" class="choice-chip" type="button">{{ 'notice.price.none' | translate }}</button>
+                        @for (type of priceTypes; track type) {
+                            <button (click)="setPriceType(type)" [attr.aria-pressed]="preview().priceType === type" class="choice-chip" type="button">{{ 'notice.price.type.' + type | translate }}</button>
+                        }
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        @if (priced()) {
+                            <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                                <mat-label>{{ 'notice.form.priceInEuro' | translate }}</mat-label>
+                                <input formControlName="price" inputmode="numeric" matInput min="1" required type="number">
+                                <mat-error>{{ 'notice.error.price' | translate }}</mat-error>
+                            </mat-form-field>
+                        }
+                        <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                            <mat-label>{{ 'notice.form.place' | translate }}</mat-label>
+                            <input formControlName="place" matInput maxlength="255">
+                            <mat-hint>{{ 'notice.form.placeHint' | translate }}</mat-hint>
+                        </mat-form-field>
+                    </div>
+                </section>
+            </div>
+            <div class="flex flex-col gap-3 lg:gap-4 min-w-0">
+                <section>
+                    <h2 class="mb-2 font-bold text-base text-on-surface">{{ 'notice.form.preview' | translate }}</h2>
+                    <portal-notice-card [notice]="preview()"></portal-notice-card>
+                </section>
+                <section class="panel flex flex-col gap-3">
+                    <h2 class="!mb-0">{{ 'notice.form.contact' | translate }}</h2>
+                    <p>{{ 'notice.form.contactHint' | translate }}</p>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'notice.form.phone' | translate }}</mat-label>
+                        <input formControlName="phone" matInput maxlength="255" type="tel">
+                        <mat-hint>{{ 'notice.form.phoneHint' | translate }}</mat-hint>
+                    </mat-form-field>
+                </section>
+                <p class="info-box"><mat-icon>schedule</mat-icon><span>{{ (id ? 'notice.form.durationEdit' : 'notice.form.duration') | translate }}</span></p>
+            </div>
+        </div>
+        <div class="page-bar !justify-end">
+            <button (click)="goBack()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+            <button [disabled]="saving() || loading() || !sites()?.length" matButton="filled" type="submit">
+                <mat-icon>send</mat-icon>
+                {{ 'notice.form.submit' | translate }}
+            </button>
+        </div>
+    </form>
+}

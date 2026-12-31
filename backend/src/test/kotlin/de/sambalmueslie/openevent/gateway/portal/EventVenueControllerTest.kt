@@ -46,6 +46,8 @@ import de.sambalmueslie.openevent.core.platform.account.api.Account
 import de.sambalmueslie.openevent.core.platform.module.ModuleService
 import de.sambalmueslie.openevent.error.InsufficientPermissionsException
 import de.sambalmueslie.openevent.error.InvalidRequestException
+import de.sambalmueslie.openevent.gateway.backoffice.site.SiteGuardService
+import de.sambalmueslie.openevent.gateway.backoffice.site.VenueLayoutGuardService
 import de.sambalmueslie.openevent.gateway.backoffice.venue.EventVenueGuardService
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import de.sambalmueslie.openevent.integration.getAuthentication
@@ -144,6 +146,12 @@ class EventVenueControllerTest : TimeBasedTest() {
 
     @Inject
     lateinit var moduleService: ModuleService
+
+    @Inject
+    lateinit var siteGuard: SiteGuardService
+
+    @Inject
+    lateinit var layoutGuard: VenueLayoutGuardService
 
     @Inject
     lateinit var backofficeGuard: EventVenueGuardService
@@ -415,6 +423,67 @@ class EventVenueControllerTest : TimeBasedTest() {
     }
 
     @Test
+    fun setupAndTeardownAreBookedToo() {
+        fun assign(setup: Int?, teardown: Int?) = execute(HttpRequest.PUT(path(), """{"venueId":${venue.id},"layoutId":null,"groupId":null,"setupMinutes":$setup,"teardownMinutes":$teardown}"""))
+        fun available(from: Long, setup: Int) = execute(
+            HttpRequest.GET<Any>("/api/portal/venue/${venue.id}/availability?start=${event.finish.plusMinutes(from)}&finish=${event.finish.plusHours(5)}&setupMinutes=$setup")
+        ).second["available"].asBoolean()
+
+        val info = assign(60, 30).second
+        assertEquals(listOf(60, 30), listOf("setupMinutes", "teardownMinutes").map { info[it].asInt() })
+        val booking = booking()
+        assertEquals(listOf(event.start.minusHours(1), event.finish.plusMinutes(30)), listOf(booking.start, booking.finish))
+        assertEquals(listOf(true, false, false), listOf(available(30, 0), available(0, 0), available(30, 15)))
+
+        assertEquals(booking.id, assign(null, null).second["booking"]["id"].asLong())
+        eventService.update(owner, event.id, eventRequest.copy(start = event.start.plusHours(1), finish = event.finish.plusHours(1)))
+        assertEquals(listOf(event.start, event.finish.plusMinutes(90)), booking().let { listOf(it.start, it.finish) })
+        assertEquals(HttpStatus.BAD_REQUEST, assign(-1, 0).first)
+        assertEquals(HttpStatus.BAD_REQUEST, assign(0, 1441).first)
+    }
+
+    @Test
+    fun eventWithVenueMovesToThePast() {
+        roomService.update(owner, room.id, RoomChangeRequest("Saal", "", 0, 200, RoomType.OTHER, RoomStatus.ACTIVE, true))
+        assign(venue.id, null)
+        val past = eventRequest.copy(start = timestamp.minusDays(2), finish = timestamp.minusDays(2).plusHours(2))
+        eventService.update(owner, event.id, past)
+        assertEquals(past.start, eventService.get(event.id)?.start)
+        assertEquals(listOf(past.start, past.finish, RoomBookingStatus.CONFIRMED), booking().let { listOf(it.start, it.finish, it.status) })
+
+        execute(HttpRequest.DELETE<Any>(path()))
+        assertEquals(HttpStatus.BAD_REQUEST, assign(venue.id, null).first)
+    }
+
+    @Test
+    fun runningEventsCanBeExtended() {
+        assign(venue.id, null)
+        every { provider.now() } returns event.start.plusMinutes(30)
+        eventService.update(owner, event.id, eventRequest.copy(finish = event.finish.plusHours(1)))
+        assertEquals(event.finish.plusHours(1), booking().finish)
+        roomService.update(owner, room.id, RoomChangeRequest("Saal", "", 0, 200, RoomType.OTHER, RoomStatus.ACTIVE, true))
+        assertThrows(InvalidRequestException::class.java) { eventService.update(owner, event.id, eventRequest.copy(finish = event.finish.plusHours(2))) }
+        eventService.update(owner, event.id, eventRequest)
+        assertEquals(RoomBookingStatus.CONFIRMED, booking().status)
+    }
+
+    @Test
+    fun deletedVenuesReleaseTheRoom() {
+        val admin = getAuthentication("venue-owner@test.de", "venue-owner", true, "site.admin")
+        assertEquals(0, siteGuard.getVenueUsage(admin, site.id, room.id)?.events)
+        assign(venue.id, layout.id)
+        val booking = booking()
+        assertEquals(1, siteGuard.getVenueUsage(admin, site.id, room.id)?.events)
+        assertEquals(1, layoutGuard.getUsage(admin, site.id, room.id, layout.id)?.events)
+        assertNull(siteGuard.getVenueUsage(admin, -1, room.id))
+
+        siteGuard.deleteVenue(admin, site.id, room.id)
+        assertEquals(RoomBookingStatus.CANCELED, bookingService.get(booking.id)?.status)
+        assertEquals(HttpStatus.NOT_FOUND, execute(HttpRequest.GET<Any>(path())).first)
+        assertNotNull(street())
+    }
+
+    @Test
     fun requestIsRenewedOnMove() {
         roomService.update(owner, room.id, RoomChangeRequest("Saal", "", 0, 200, RoomType.OTHER, RoomStatus.ACTIVE, true))
         assign(venue.id, null)
@@ -594,7 +663,7 @@ class EventVenueControllerTest : TimeBasedTest() {
         createAccount("venue-admin")
         val admin = getAuthentication("venue-admin@test.de", "venue-admin", true, "event.admin")
         val writer = getAuthentication("venue-guest@test.de", "venue-guest", true, "event.read", "event.write")
-        fun available(eventId: Long?) = backofficeGuard.getAvailability(admin, venue.id, owner.id, event.start, event.finish, group.id, eventId)?.available
+        fun available(eventId: Long?) = backofficeGuard.getAvailability(admin, venue.id, owner.id, event.start, event.finish, group.id, eventId, null, null)?.available
 
         assertEquals(listOf(venue.id), backofficeGuard.getOptions(admin, owner.id)?.filter { it.site.id == site.id }?.map { it.venue.id })
         assertEquals(emptyList<Long>(), backofficeGuard.getOptions(admin, createAccount("venue-guest").id)?.filter { it.site.id == site.id }?.map { it.venue.id })

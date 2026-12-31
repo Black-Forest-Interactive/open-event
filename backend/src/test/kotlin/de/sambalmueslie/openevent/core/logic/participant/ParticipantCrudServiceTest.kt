@@ -11,6 +11,7 @@ import de.sambalmueslie.openevent.core.module.event.registration.api.Registratio
 import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationChangeRequest
 import de.sambalmueslie.openevent.core.platform.account.AccountStorage
 import de.sambalmueslie.openevent.core.platform.account.api.Account
+import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.testdata.AccountTestData
 import de.sambalmueslie.openevent.testdata.EventTestData
 import de.sambalmueslie.openevent.testdata.ParticipantTestData
@@ -131,6 +132,20 @@ class ParticipantCrudServiceTest : TimeBasedTest() {
 
         assertEquals(ParticipateStatus.WAITING_LIST, response.status)
         assertTrue(response.participant!!.waitingList)
+    }
+
+    @Test
+    fun placesAreKeptWhenThereIsNoRoomForMore() {
+        val actor = AccountTestData.createActor(accountStorage)
+        val registration = registration(actor, maxGuestAmount = 3)
+        val guest = guest()
+        service.change(actor, registration, guest, ParticipantTestData.participateRequest(2))
+
+        assertThrows(InvalidRequestException::class.java) { service.change(actor, registration, guest, ParticipantTestData.participateRequest(4)) }
+
+        val participant = service.get(registration).single()
+        assertEquals(2L to false, participant.size to participant.waitingList)
+        assertEquals(ParticipateStatus.ACCEPTED, service.change(actor, registration, guest, ParticipantTestData.participateRequest(3)).status)
     }
 
     @Test

@@ -3,6 +3,7 @@ package de.sambalmueslie.openevent.core.module.group.db
 import de.sambalmueslie.openevent.core.base.reference.api.Reference
 import de.sambalmueslie.openevent.core.base.reference.db.ReferenceStorage
 import de.sambalmueslie.openevent.core.module.group.api.Group
+import de.sambalmueslie.openevent.core.module.group.api.GroupReference
 import io.micronaut.transaction.annotation.Transactional
 import jakarta.inject.Singleton
 
@@ -22,10 +23,14 @@ open class GroupReferenceRelationService(
         repository.deleteByGroupIdAndReferenceId(group.id, reference.id)
     }
 
-    fun get(group: Group): List<Reference> {
-        val referenceIds = repository.findByGroupIdOrderByPosition(group.id).map { it.referenceId }
-        val references = storage.getByIds(referenceIds.toSet()).associateBy { it.id }
-        return referenceIds.mapNotNull { references[it] }
+    fun get(group: Group): List<GroupReference> {
+        val relations = repository.findByGroupIdOrderByPosition(group.id)
+        val references = storage.getByIds(relations.map { it.referenceId }.toSet()).associateBy { it.id }
+        return relations.mapNotNull { relation -> references[relation.referenceId]?.let { GroupReference(it, relation.published) } }
+    }
+
+    fun setPublished(group: Group, reference: Reference, published: Boolean) {
+        repository.updatePublished(group.id, reference.id, published)
     }
 
     @Transactional

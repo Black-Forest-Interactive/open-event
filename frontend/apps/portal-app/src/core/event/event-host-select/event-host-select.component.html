@@ -1,0 +1,12 @@
+@if (options().length > 0) {
+    <mat-form-field class="w-full max-w-[420px]" data-testid="event-host-select" subscriptSizing="dynamic">
+        <mat-label>{{ 'event.host.label' | translate }}</mat-label>
+        <mat-select (valueChange)="valueChange.emit($event || null)" [disabled]="disabled()" [value]="value() ?? 0">
+            <mat-option [value]="0">{{ 'event.host.self' | translate }}</mat-option>
+            @for (group of options(); track group.id) {
+                <mat-option [value]="group.id">{{ group.title }}</mat-option>
+            }
+        </mat-select>
+        <mat-hint>{{ 'event.host.hint' | translate }}</mat-hint>
+    </mat-form-field>
+}

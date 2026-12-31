@@ -55,7 +55,7 @@ interface EventStorage : Storage<Long, Event, EventChangeRequest> {
     fun getCategoriesByEventIds(eventIds: Set<Long>): Map<Long, List<Category>>
     fun getAudiencesByEventIds(eventIds: Set<Long>): Map<Long, List<Audience>>
     fun getOwned(owner: Account, pageable: Pageable): Page<Event>
-    fun getUpcoming(ownerIds: Set<Long>, pageable: Pageable): Page<Event>
+    fun getUpcoming(ownerIds: Set<Long>, eventIds: Set<Long>, pageable: Pageable): Page<Event>
     fun getAll(title: String, pageable: Pageable): Page<Event>
     fun getByStart(from: LocalDateTime, to: LocalDateTime, pageable: Pageable): Page<Event>
 

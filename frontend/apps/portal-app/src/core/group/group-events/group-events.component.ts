@@ -19,6 +19,7 @@ export class GroupEventsComponent {
   private service = inject(GroupService)
 
   groupId = input.required<number>()
+  visitor = input(false)
 
   private size = signal(PAGE_SIZE)
 

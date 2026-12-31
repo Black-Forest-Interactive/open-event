@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core'
-import { RouterLink } from '@angular/router'
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core'
+import { ActivatedRoute, RouterLink } from '@angular/router'
 import { MatButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
 import { TranslatePipe } from '@ngx-translate/core'
@@ -11,4 +11,6 @@ import { TranslatePipe } from '@ngx-translate/core'
   styleUrls: ['./forbidden.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager
 })
-export class ForbiddenComponent {}
+export class ForbiddenComponent {
+  readonly feedbackLink: string | undefined = inject(ActivatedRoute).snapshot.data['feedbackLink']
+}

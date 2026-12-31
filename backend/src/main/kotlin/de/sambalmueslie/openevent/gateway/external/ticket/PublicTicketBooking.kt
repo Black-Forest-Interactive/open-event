@@ -7,5 +7,9 @@ data class PublicTicketBooking(
     val start: LocalDateTime,
     val finish: LocalDateTime,
     val cancelable: Boolean,
+    val sizeChangeable: Boolean,
+    val waitingList: Boolean,
+    val size: Long,
+    val maxSize: Long,
     val tickets: List<PublicTicket>,
 )

@@ -145,9 +145,9 @@
             }
             @if (active()) {
                 <portal-group-announcements [canWrite]="info.canWriteAnnouncements" [groupId]="info.group.id" class="panel block order-3"></portal-group-announcements>
-                @if (eventsActive()) {
-                    <portal-group-events [groupId]="info.group.id" class="panel block order-3"></portal-group-events>
-                }
+            }
+            @if (eventsActive() && info.group.status === 'ACTIVE') {
+                <portal-group-events [groupId]="info.group.id" [visitor]="!active()" class="panel block order-3 empty:hidden"></portal-group-events>
             }
         </div>
         <div class="contents lg:flex lg:flex-col lg:gap-4 lg:min-w-0">
@@ -250,6 +250,8 @@
                 }
                 <portal-group-channels [groupId]="info.group.id" class="panel block order-4"></portal-group-channels>
                 <portal-group-references [canChange]="info.canChangeReferences" [source]="referenceSource()!" class="panel block order-4"></portal-group-references>
+            } @else if (referenceSource(); as source) {
+                <portal-group-references [hideEmpty]="true" [source]="source" class="panel block order-4 empty:hidden"></portal-group-references>
             }
             @if (home() && info.area; as area) {
                 <section class="panel order-4">

@@ -41,6 +41,11 @@
             </div>
         }
     } @else {
+        <mat-chip-listbox (change)="format.set($event.value ?? format())" [aria-label]="'share.poster.format.title' | translate" [value]="format()">
+            @for (value of formats; track value) {
+                <mat-chip-option [selectable]="format() !== value" [value]="value">{{ 'share.poster.format.' + value | translate }}</mat-chip-option>
+            }
+        </mat-chip-listbox>
         @if (posterLoading()) {
             <div class="flex flex-col items-center justify-center gap-2 h-80 rounded-lg bg-surface-container-low">
                 <mat-icon>picture_as_pdf</mat-icon>
@@ -51,6 +56,8 @@
                 <p>{{ 'share.poster.error' | translate }}</p>
                 <button (click)="reloadPoster()" matButton="text" type="button">{{ 'share.poster.retry' | translate }}</button>
             </div>
+        } @else if (posterImageUrl(); as imageUrl) {
+            <img [alt]="'share.tabPoster' | translate" [src]="imageUrl" class="self-center h-80 rounded-lg border border-outline-variant">
         } @else if (posterPreviewUrl(); as previewUrl) {
             <iframe [src]="previewUrl" [title]="'share.tabPoster' | translate" class="w-full h-80 rounded-lg border border-outline-variant"></iframe>
             <a [href]="posterObjectUrl()" class="self-start" matButton="text" rel="noopener" target="_blank">{{ 'share.poster.open' | translate }}</a>

@@ -1,0 +1,113 @@
+<header class="page-head">
+    <a [attr.aria-label]="'notice.back' | translate" class="-ml-2" matIconButton routerLink="/notice">
+        <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div>
+        <h1>{{ 'notice.request.title' | translate }}</h1>
+        <p><b class="font-medium text-on-surface">{{ requests().length }}</b> {{ (requests().length === 1 ? 'notice.request.waitingOne' : 'notice.request.waiting') | translate }}</p>
+    </div>
+</header>
+<lib-loading-bar [reloading]="loading() || processing()"></lib-loading-bar>
+<div class="page-content text-sm text-on-surface-variant">
+    <div class="flex flex-col gap-3 max-w-[860px] mx-auto">
+        <p class="info-box"><mat-icon>info</mat-icon><span>{{ 'notice.request.hint' | translate }}</span></p>
+        @for (notice of requests(); track notice.id) {
+            <article class="panel flex flex-col gap-3">
+                <div class="min-w-0">
+                    <p class="text-[13px]">{{ 'notice.kind.' + notice.kind | translate }} · {{ 'notice.category.' + notice.category | translate }} · {{ notice.siteName }}</p>
+                    <h2 class="!mb-0 !text-lg break-words">{{ notice.title }}</h2>
+                </div>
+                <p class="whitespace-pre-line break-words">{{ notice.description }}</p>
+                <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 text-[13px] leading-[18px]">
+                    <div class="min-w-0">
+                        <dt>{{ 'notice.form.price' | translate }}</dt>
+                        <dd class="font-medium text-on-surface">
+                            @if (notice.priceType) {
+                                <portal-notice-price [notice]="notice"></portal-notice-price>
+                            } @else {
+                                –
+                            }
+                        </dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt>{{ 'notice.form.place' | translate }}</dt>
+                        <dd class="font-medium text-on-surface break-words">{{ notice.place || '–' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt>{{ 'notice.request.by' | translate }}</dt>
+                        <dd class="font-medium text-on-surface break-words">{{ notice.author?.name || '–' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                        <dt>{{ 'notice.request.created' | translate }}</dt>
+                        <dd class="font-medium text-on-surface">{{ notice.created | date: 'd. MMM yyyy' }}</dd>
+                    </div>
+                </dl>
+                @if (notice.reports.length > 0) {
+                    <div class="info-box">
+                        <mat-icon>flag</mat-icon>
+                        <div class="min-w-0">
+                            <strong class="block font-medium">{{ 'notice.request.reported' | translate }}</strong>
+                            <ul>
+                                @for (report of notice.reports; track $index) {
+                                    <li class="break-words">{{ report.name }}, {{ report.created | date: 'd. MMM yyyy' }}: {{ report.reason }}</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                }
+                @if (rejecting() === notice.id) {
+                    <div [attr.aria-label]="'notice.request.reason' | translate" class="flex flex-wrap gap-1.5" role="group">
+                        @for (key of reasons; track key) {
+                            <button (click)="selectReason(key)" class="choice-chip" type="button">{{ 'notice.request.reasons.' + key | translate }}</button>
+                        }
+                    </div>
+                    <mat-form-field class="dense-1" subscriptSizing="dynamic">
+                        <mat-label>{{ 'notice.request.reason' | translate }}</mat-label>
+                        <textarea [formControl]="reason" matInput maxlength="255" rows="2"></textarea>
+                        <mat-hint>{{ 'notice.request.reasonHint' | translate }}</mat-hint>
+                        <mat-error>{{ 'notice.error.reason' | translate }}</mat-error>
+                    </mat-form-field>
+                    <div class="flex flex-wrap justify-end gap-2">
+                        <button (click)="rejecting.set(undefined)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                        <button (click)="reject(notice)" [disabled]="processing()" matButton="filled" type="button">
+                            <mat-icon>block</mat-icon>
+                            {{ (notice.reports.length > 0 ? 'notice.action.takeDown' : 'notice.action.reject') | translate }}
+                        </button>
+                    </div>
+                } @else {
+                    <div class="flex flex-wrap justify-end gap-2">
+                        <button (click)="ask(notice)" [disabled]="processing()" matButton="outlined" type="button">
+                            <mat-icon>block</mat-icon>
+                            {{ (notice.reports.length > 0 ? 'notice.action.takeDown' : 'notice.action.reject') | translate }}
+                        </button>
+                        @if (notice.reports.length > 0) {
+                            <button (click)="dismiss(notice)" [disabled]="processing()" matButton="filled" type="button">
+                                <mat-icon>check</mat-icon>
+                                {{ 'notice.action.dismiss' | translate }}
+                            </button>
+                        } @else {
+                            <button (click)="confirm(notice)" [disabled]="processing()" matButton="filled" type="button">
+                                <mat-icon>check</mat-icon>
+                                {{ 'notice.action.confirm' | translate }}
+                            </button>
+                        }
+                    </div>
+                }
+            </article>
+        } @empty {
+            @if (failed()) {
+                <div class="empty-state">
+                    <mat-icon>error_outline</mat-icon>
+                    <h2>{{ 'notice.loadFailed' | translate }}</h2>
+                    <button (click)="reload()" matButton="outlined" type="button">{{ 'notice.retry' | translate }}</button>
+                </div>
+            } @else if (!loading()) {
+                <div class="empty-state">
+                    <mat-icon>task_alt</mat-icon>
+                    <h2>{{ 'notice.request.empty.title' | translate }}</h2>
+                    <p>{{ 'notice.request.empty.text' | translate }}</p>
+                </div>
+            }
+        }
+    </div>
+</div>

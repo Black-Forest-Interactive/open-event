@@ -44,8 +44,8 @@ export class RegistrationService extends BaseService {
     return this.put(`${id}/participant/${participantId}/trust`, new PatchRequest(value))
   }
 
-  moderationRemoveParticipant(id: number, participantId: number): Observable<ParticipateResponse> {
-    return this.delete(id + '/participant/' + participantId)
+  moderationRemoveParticipant(id: number, participantId: number, request: ParticipantCancelRequest): Observable<ParticipateResponse> {
+    return this.post(`${id}/participant/${participantId}/cancel`, request)
   }
 
   getDetails(id: number): Observable<RegistrationDetails> {

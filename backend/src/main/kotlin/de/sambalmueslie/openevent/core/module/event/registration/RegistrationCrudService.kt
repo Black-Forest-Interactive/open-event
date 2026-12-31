@@ -33,6 +33,7 @@ import de.sambalmueslie.openevent.core.platform.search.common.ChangeType
 import de.sambalmueslie.openevent.core.platform.search.common.SearchUpdateEvent
 import de.sambalmueslie.openevent.error.InvalidRequestException
 import jakarta.inject.Singleton
+import kotlin.concurrent.withLock
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -44,6 +45,7 @@ class RegistrationCrudService(
     private val ticketService: TicketService,
     private val ticketSettingsService: TicketSettingsService,
     private val holdService: ParticipantHoldService,
+    private val lockService: RegistrationLockService,
 ) : BaseCrudService<Long, Registration, RegistrationChangeRequest, RegistrationChangeListener>(storage) {
 
     companion object {
@@ -84,22 +86,22 @@ class RegistrationCrudService(
     }
 
     fun updateByEvent(actor: Account, event: Event, request: RegistrationChangeRequest): Registration {
-        validateUpdate(event, request)
-        val existing = storage.findByEvent(event)
-        return if (existing != null) {
+        val existing = storage.findByEvent(event) ?: return create(actor, event, request)
+        return lockService.get(existing.id).withLock {
+            validateUpdate(event, request)
             val result = storage.update(existing.id, request)
             request.ticketSettings?.let { ticketSettingsService.set(result, it) }
             syncTickets(actor, result)
             notifyUpdated(actor, result)
             result
-        } else {
-            create(actor, event, request)
         }
     }
 
     fun promoteWaitlisted(actor: Account, registration: Registration) {
-        participantCrudService.promotePendingWaitlist(actor, registration)
-        syncTickets(actor, registration)
+        lockService.get(registration.id).withLock {
+            participantCrudService.promotePendingWaitlist(actor, registration)
+            syncTickets(actor, registration)
+        }
         updateSearch(registration, ChangeType.UPDATED)
     }
 
@@ -142,14 +144,16 @@ class RegistrationCrudService(
 
     fun removeParticipant(actor: Account, id: Long, account: Account, cancel: ParticipantCancelRequest? = null): ParticipateResponse? {
         val registration = get(id) ?: return null
-        validateCancel(actor, registration, account, 0)
-        val result = participantCrudService.remove(actor, registration, account)
-        syncTickets(actor, registration, result.participant)
-        result.participant?.let { p ->
-            notify { it.participantRemoved(actor, registration, p, cancel) }
+        return lockService.get(registration.id).withLock {
+            validateCancel(actor, registration, account, 0)
+            val result = participantCrudService.remove(actor, registration, account)
+            syncTickets(actor, registration, result.participant)
+            result.participant?.let { p ->
+                notify { it.participantRemoved(actor, registration, p, cancel) }
+            }
+            updateSearch(registration, ChangeType.UPDATED)
+            result
         }
-        updateSearch(registration, ChangeType.UPDATED)
-        return result
     }
 
 
@@ -162,12 +166,14 @@ class RegistrationCrudService(
 
     fun issueTickets(actor: Account, id: Long, contact: TicketContact, names: List<String>, holdToken: String): ParticipateResponse? {
         val registration = get(id)?.takeIf { it.ticketsEnabled } ?: return null
-        val account = accountCrudService.findByEmail(contact.email)
-            ?: createAccount(actor, ParticipantAddRequest(contact.firstName.trim(), contact.lastName.trim(), contact.email, "", "", names.size.toLong(), ""))
-            ?: return null
-        val result = participantCrudService.issue(actor, registration, account, names.size)
-        val existing = (result.participant?.size ?: 0).toInt() - names.size
-        return processResponse(actor, registration, result, names = List(maxOf(0, existing)) { "" } + names, holdToken = holdToken)
+        return lockService.get(registration.id).withLock {
+            val account = accountCrudService.findByEmail(contact.email)
+                ?: createAccount(actor, ParticipantAddRequest(contact.firstName.trim(), contact.lastName.trim(), contact.email, "", "", names.size.toLong(), ""))
+                ?: return null
+            val result = participantCrudService.issue(actor, registration, account, names.size)
+            val existing = (result.participant?.size ?: 0).toInt() - names.size
+            processResponse(actor, registration, result, names = List(maxOf(0, existing)) { "" } + names, holdToken = holdToken)
+        }
     }
 
     private fun createAccount(actor: Account, request: ParticipantAddRequest): Account? {
@@ -183,16 +189,18 @@ class RegistrationCrudService(
         request: ParticipateRequest,
         confirmation: ParticipantConfirmation? = null,
     ): ParticipateResponse {
-        validateCancel(actor, registration, account, request.size)
-        validateSize(actor, registration, account, request.size)
-        validatePrivacy(actor, registration, account, request)
-        ticketService.validateNames(request.names, request.size)
-        val waitingListAllowed = ticketSettingsService.isWaitingListAllowed(registration)
-        claimPlaces(actor, registration, account, request, confirmation)
-        val result = participantCrudService.change(actor, registration, account, request, waitingListAllowed = waitingListAllowed, confirmation = confirmation)
-        val response = processResponse(actor, registration, result, names = request.names, holdToken = request.seatHoldToken)
-        request.seatHoldToken?.let { ticketService.releasePlaces(registration, it) }
-        return response
+        return lockService.get(registration.id).withLock {
+            validateCancel(actor, registration, account, request.size)
+            validateSize(actor, registration, account, request.size)
+            validatePrivacy(actor, registration, account, request)
+            ticketService.validateNames(request.names, request.size)
+            val waitingListAllowed = ticketSettingsService.isWaitingListAllowed(registration)
+            claimPlaces(actor, registration, account, request, confirmation)
+            val result = participantCrudService.change(actor, registration, account, request, waitingListAllowed = waitingListAllowed, confirmation = confirmation)
+            val response = processResponse(actor, registration, result, names = request.names, holdToken = request.seatHoldToken)
+            request.seatHoldToken?.let { ticketService.releasePlaces(registration, it) }
+            response
+        }
     }
 
     fun changeParticipant(
@@ -202,9 +210,10 @@ class RegistrationCrudService(
         request: ParticipateRequest
     ): ParticipateResponse? {
         val registration = get(id) ?: return null
-        val waitingListAllowed = ticketSettingsService.isWaitingListAllowed(registration)
-        val result = participantCrudService.change(actor, registration, participantId, request, waitingListAllowed)
-        return processResponse(actor, registration, result)
+        return lockService.get(registration.id).withLock {
+            val result = participantCrudService.change(actor, registration, participantId, request)
+            processResponse(actor, registration, result)
+        }
     }
 
     private fun claimPlaces(actor: Account, registration: Registration, account: Account, request: ParticipateRequest, confirmation: ParticipantConfirmation?) {
@@ -260,15 +269,17 @@ class RegistrationCrudService(
     }
 
 
-    fun removeParticipant(actor: Account, id: Long, participantId: Long): ParticipateResponse? {
+    fun removeParticipant(actor: Account, id: Long, participantId: Long, cancel: ParticipantCancelRequest? = null): ParticipateResponse? {
         val registration = get(id) ?: return null
-        val result = participantCrudService.remove(actor, registration, participantId)
-        syncTickets(actor, registration, result.participant)
-        result.participant?.let { p ->
-            notify { it.participantRemoved(actor, registration, p, null) }
+        return lockService.get(registration.id).withLock {
+            val result = participantCrudService.remove(actor, registration, participantId)
+            syncTickets(actor, registration, result.participant)
+            result.participant?.let { p ->
+                notify { it.participantRemoved(actor, registration, p, cancel) }
+            }
+            updateSearch(registration, ChangeType.UPDATED)
+            result
         }
-        updateSearch(registration, ChangeType.UPDATED)
-        return result
     }
 
     fun setTrust(actor: Account, id: Long, participantId: Long, trust: ParticipantTrust): Participant? {
@@ -282,23 +293,27 @@ class RegistrationCrudService(
 
     fun returnTicket(actor: Account, id: Long, ticketId: Long): Ticket? {
         val registration = get(id) ?: return null
-        val ticket = ticketService.get(registration, ticketId) ?: return null
-        validateReturn(ticket)
-        val participant = getParticipants(id).find { it.id == ticket.participantId } ?: return null
-        if (participant.author.id == actor.id) ticketSettingsService.validateCancel(registration)
-        returnTickets(actor, registration, participant, setOf(ticketId))
-        return ticketService.get(registration, ticketId)
+        return lockService.get(registration.id).withLock {
+            val ticket = ticketService.get(registration, ticketId) ?: return null
+            validateReturn(ticket)
+            val participant = getParticipants(id).find { it.id == ticket.participantId } ?: return null
+            if (participant.author.id == actor.id) ticketSettingsService.validateCancel(registration)
+            returnTickets(actor, registration, participant, setOf(ticketId))
+            ticketService.get(registration, ticketId)
+        }
     }
 
     fun returnTickets(actor: Account, id: Long, request: TicketRevokeRequest): List<Ticket>? {
         val registration = get(id) ?: return null
-        val participant = getParticipants(id).find { it.author.id == actor.id } ?: return null
-        val tickets = ticketService.getValid(registration, participant.id).filter { it.id in request.ticketIds }
-        if (tickets.isEmpty() || tickets.size != request.ticketIds.size) throw InvalidRequestException("Ticket is unknown")
-        tickets.forEach { validateReturn(it) }
-        ticketSettingsService.validateCancel(registration)
-        returnTickets(actor, registration, participant, request.ticketIds)
-        return ticketService.get(registration).filter { it.id in request.ticketIds }
+        return lockService.get(registration.id).withLock {
+            val participant = getParticipants(id).find { it.author.id == actor.id } ?: return null
+            val tickets = ticketService.getValid(registration, participant.id).filter { it.id in request.ticketIds }
+            if (tickets.isEmpty() || tickets.size != request.ticketIds.size) throw InvalidRequestException("Ticket is unknown")
+            tickets.forEach { validateReturn(it) }
+            ticketSettingsService.validateCancel(registration)
+            returnTickets(actor, registration, participant, request.ticketIds)
+            ticketService.get(registration).filter { it.id in request.ticketIds }
+        }
     }
 
     private fun syncTickets(
@@ -319,15 +334,17 @@ class RegistrationCrudService(
 
     fun revokeTickets(actor: Account, id: Long, request: TicketRevokeRequest): List<Ticket>? {
         val registration = get(id) ?: return null
-        val tickets = ticketService.get(registration).filter { it.id in request.ticketIds }
-        if (tickets.isEmpty() || tickets.size != request.ticketIds.size) throw InvalidRequestException("Ticket is unknown")
-        tickets.forEach { validateReturn(it) }
+        return lockService.get(registration.id).withLock {
+            val tickets = ticketService.get(registration).filter { it.id in request.ticketIds }
+            if (tickets.isEmpty() || tickets.size != request.ticketIds.size) throw InvalidRequestException("Ticket is unknown")
+            tickets.forEach { validateReturn(it) }
 
-        val participants = getParticipants(id).associateBy { it.id }
-        tickets.groupBy { participants[it.participantId] }.forEach { (participant, returned) ->
-            participant?.let { p -> returnTickets(actor, registration, p, returned.map { it.id }.toSet()) }
+            val participants = getParticipants(id).associateBy { it.id }
+            tickets.groupBy { participants[it.participantId] }.forEach { (participant, returned) ->
+                participant?.let { p -> returnTickets(actor, registration, p, returned.map { it.id }.toSet()) }
+            }
+            ticketService.get(registration).filter { it.id in request.ticketIds }
         }
-        return ticketService.get(registration).filter { it.id in request.ticketIds }
     }
 
     private fun validateReturn(ticket: Ticket) {
@@ -341,8 +358,7 @@ class RegistrationCrudService(
             removeParticipant(actor, registration.id, participant.id)
             return
         }
-        val waitingListAllowed = ticketSettingsService.isWaitingListAllowed(registration)
-        val result = participantCrudService.change(actor, registration, participant.id, ParticipateRequest(size, participant.note), waitingListAllowed)
+        val result = participantCrudService.change(actor, registration, participant.id, ParticipateRequest(size, participant.note))
         processResponse(actor, registration, result, ticketIds)
     }
 

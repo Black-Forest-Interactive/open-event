@@ -22,6 +22,7 @@ export class AddressChangeComponent implements OnInit {
     const fb = inject(FormBuilder)
 
     this.fg = fb.group({
+      name: ['', Validators.maxLength(255)],
       street: ['', Validators.required],
       streetNumber: ['', Validators.required],
       zip: ['', Validators.required],
@@ -49,6 +50,7 @@ export class AddressChangeComponent implements OnInit {
   }
 
   private handleDataChanged(address: Address) {
+    this.fg.get('name')?.setValue(address.name)
     this.fg.get('street')?.setValue(address.street)
     this.fg.get('streetNumber')?.setValue(address.streetNumber)
     this.fg.get('zip')?.setValue(address.zip)

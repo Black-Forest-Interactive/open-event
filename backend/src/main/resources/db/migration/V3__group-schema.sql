@@ -86,8 +86,16 @@ CREATE TABLE group_reference
     group_id     BIGINT  NOT NULL REFERENCES groups (id),
     reference_id BIGINT  NOT NULL REFERENCES reference (id) ON DELETE CASCADE,
     position     INTEGER NOT NULL,
+    published    BOOLEAN NOT NULL,
     PRIMARY KEY (group_id, reference_id)
 );
+
+CREATE TABLE group_event
+(
+    event_id BIGINT NOT NULL PRIMARY KEY REFERENCES event (id) ON DELETE CASCADE,
+    group_id BIGINT NOT NULL REFERENCES groups (id) ON DELETE CASCADE
+);
+CREATE INDEX group_event_group_id_idx ON group_event (group_id);
 
 CREATE SEQUENCE channel_seq;
 CREATE TABLE channel

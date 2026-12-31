@@ -42,6 +42,7 @@ export class EventBroadcastSheetComponent {
   readonly templates = [
     { key: 'event.broadcast.template.reminder', icon: 'alarm' },
     { key: 'event.broadcast.template.bring', icon: 'shopping_basket' },
+    { key: 'event.broadcast.template.change', icon: 'edit_calendar' },
     { key: 'event.broadcast.template.thanks', icon: 'favorite' }
   ]
 

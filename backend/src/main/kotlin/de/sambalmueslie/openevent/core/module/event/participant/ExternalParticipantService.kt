@@ -10,6 +10,7 @@ import de.sambalmueslie.openevent.core.module.event.participant.api.*
 import de.sambalmueslie.openevent.core.module.event.participant.db.ExternalParticipantData
 import de.sambalmueslie.openevent.core.module.event.participant.db.ExternalParticipantRepository
 import de.sambalmueslie.openevent.core.module.event.registration.RegistrationCrudService
+import de.sambalmueslie.openevent.core.module.event.registration.RegistrationLockService
 import de.sambalmueslie.openevent.core.module.event.registration.api.RegistrationInfo
 import de.sambalmueslie.openevent.core.module.event.share.api.Share
 import de.sambalmueslie.openevent.core.module.event.ticket.TicketService
@@ -23,6 +24,7 @@ import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.settings.SettingsService
 import de.sambalmueslie.openevent.infrastructure.time.TimeProvider
 import jakarta.inject.Singleton
+import kotlin.concurrent.withLock
 import org.slf4j.LoggerFactory
 import java.security.SecureRandom
 import java.time.Duration
@@ -34,6 +36,7 @@ class ExternalParticipantService(
     private val accountService: AccountCrudService,
     private val settingsService: SettingsService,
     private val registrationService: RegistrationCrudService,
+    private val lockService: RegistrationLockService,
     private val ticketService: TicketService,
     private val notificationHandler: ExternalParticipantNotificationHandler,
 
@@ -63,17 +66,19 @@ class ExternalParticipantService(
     private val systemAccount = accountService.getSystemAccount()
 
     fun requestParticipation(share: Share, event: EventInfo, request: ExternalParticipantAddRequest, lang: String): ExternalParticipantChangeResponse {
-        val registration = event.registration ?: return ExternalParticipantChangeResponse.failed()
+        val current = event.registration ?: return ExternalParticipantChangeResponse.failed()
         validate(request)
-        val limit = registration.findTicketLimit()
+        val limit = current.findTicketLimit()
         if (limit != null && request.size > limit) throw InvalidRequestException("Only $limit tickets per registration")
 
         // always use the confirmation flow and always answer the same - neither register a known user without
         // confirmation nor reveal whether an email belongs to an account
-        if (registration.registration.ticketsEnabled) validateTickets(event, registration, request)
-        val result = updateRequest(event, registration, request, lang)
-        releaseUnusedHold(event, registration, request)
-        if (result != null) notificationHandler.handleCreated(systemAccount, share, event, registration, result)
+        val result = lockService.get(current.registration.id).withLock {
+            val registration = registrationService.getInfo(current.registration.id) ?: return ExternalParticipantChangeResponse.failed()
+            if (registration.registration.ticketsEnabled) validateTickets(event, registration, request)
+            updateRequest(event, registration, request, lang).also { releaseUnusedHold(event, registration, request) }
+        }
+        if (result != null) notificationHandler.handleCreated(systemAccount, share, event, current, result)
         return ExternalParticipantChangeResponse(null, ParticipateStatus.UNCONFIRMED)
     }
 
@@ -166,17 +171,20 @@ class ExternalParticipantService(
     }
 
     fun confirmParticipation(event: EventInfo, participantId: String, request: ExternalParticipantConfirmRequest): ExternalParticipantConfirmResponse {
-        val registration = event.registration ?: return ExternalParticipantConfirmResponse.failed()
-        val participant = repository.findByIdOrNull(participantId) ?: return ExternalParticipantConfirmResponse.failed()
-        val eventValid = participant.eventId == event.event.id
-        if (!eventValid) return ExternalParticipantConfirmResponse.failed()
-        if (participant.isExpired(timeProvider.now())) return ExternalParticipantConfirmResponse.failed()
+        val current = event.registration ?: return ExternalParticipantConfirmResponse.failed()
+        return lockService.get(current.registration.id).withLock {
+            val registration = registrationService.getInfo(current.registration.id) ?: return ExternalParticipantConfirmResponse.failed()
+            val participant = repository.findByIdOrNull(participantId) ?: return ExternalParticipantConfirmResponse.failed()
+            val eventValid = participant.eventId == event.event.id
+            if (!eventValid) return ExternalParticipantConfirmResponse.failed()
+            if (participant.isExpired(timeProvider.now())) return ExternalParticipantConfirmResponse.failed()
 
-        val codeValid = if (settingsService.getValidateRegistrationCode()) request.code == participant.code else true
-        return if (!codeValid) {
-            handleInvalidConfirmation(registration, participant)
-        } else {
-            handleValidConfirmation(registration, participant)
+            val codeValid = if (settingsService.getValidateRegistrationCode()) request.code == participant.code else true
+            if (!codeValid) {
+                handleInvalidConfirmation(registration, participant)
+            } else {
+                handleValidConfirmation(registration, participant)
+            }
         }
     }
 

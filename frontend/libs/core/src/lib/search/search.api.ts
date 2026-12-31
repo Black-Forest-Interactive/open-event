@@ -68,6 +68,7 @@ export interface EventSearchEntry {
   ownEvent: boolean
   participatingEvent: boolean
   ownTickets: number
+  ownParticipation?: OwnParticipation | null
   bookmarked: boolean
   featured: boolean
 
@@ -75,6 +76,13 @@ export interface EventSearchEntry {
   categories: string[]
   audiences: string[]
   tags: string[]
+}
+
+export type OwnParticipationStatus = 'CONFIRMED' | 'REQUESTED' | 'WAITING_LIST'
+
+export interface OwnParticipation {
+  registrationId: number
+  status: OwnParticipationStatus
 }
 
 export class AccountSearchRequest {

@@ -12,4 +12,5 @@ data class AddressChangeRequest(
 
     val lat: Double,
     val lon: Double,
+    val name: String = "",
 ) : BusinessObjectChangeRequest

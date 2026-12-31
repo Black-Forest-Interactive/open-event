@@ -18,6 +18,9 @@ class VenueLayoutController(private val service: VenueLayoutGuardService) {
     @Post()
     fun create(auth: Authentication, id: Long, roomId: Long, @Body request: VenueLayoutChangeRequest) = service.create(auth, id, roomId, request)
 
+    @Get("/{layoutId}/usage")
+    fun getUsage(auth: Authentication, id: Long, roomId: Long, layoutId: Long) = service.getUsage(auth, id, roomId, layoutId)
+
     @Put("/{layoutId}")
     fun update(auth: Authentication, id: Long, roomId: Long, layoutId: Long, @Body request: VenueLayoutChangeRequest) = service.update(auth, id, roomId, layoutId, request)
 

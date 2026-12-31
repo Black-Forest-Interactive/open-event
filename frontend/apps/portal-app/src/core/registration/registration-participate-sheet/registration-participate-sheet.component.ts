@@ -10,7 +10,7 @@ import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
 import { MatFormField, MatLabel } from '@angular/material/form-field'
 import { MatInput } from '@angular/material/input'
-import { getRemainingPlaces, getTicketLimit } from '../registration.util'
+import { getRemainingPlaces, getTicketLimit, needsWaitingList } from '../registration.util'
 
 export interface RegistrationParticipateSheetData {
   info: EventInfo
@@ -44,9 +44,10 @@ export class RegistrationParticipateSheetComponent {
 
   readonly event = computed(() => this.data.info.event)
   readonly remaining = computed(() => getRemainingPlaces(this.data.info.registration, this.data.participant?.id))
-  readonly willWaitlist = computed(() => this.persons() > this.remaining())
+  readonly willWaitlist = computed(() => !this.data.info.registration || needsWaitingList(this.data.info.registration, this.persons(), this.data.participant))
+  readonly accepted = !!this.data.participant && !this.data.participant.waitingList
   readonly minPersons = this.data.minPersons ?? 1
-  readonly blocked = computed(() => this.willWaitlist() && this.data.waitingListAllowed === false && !this.data.participant?.waitingList)
+  readonly blocked = computed(() => this.willWaitlist() && (this.accepted || (this.data.waitingListAllowed === false && !this.data.participant)))
   readonly ticketLimit = computed(() => getTicketLimit(this.data.info.registration))
   readonly maxPersons = computed(() => {
     const capacity = this.data.info.registration?.registration.maxGuestAmount ?? 1

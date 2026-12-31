@@ -23,7 +23,7 @@ export class EventVenueService extends BaseService {
   }
 
   getAvailability(accountId: number, request: EventVenueChangeRequest, start: string, finish: string, eventId?: number): Observable<EventVenueAvailability> {
-    let params = new HttpParams().set('accountId', accountId).set('start', start).set('finish', finish)
+    let params = new HttpParams().set('accountId', accountId).set('start', start).set('finish', finish).set('setupMinutes', request.setupMinutes).set('teardownMinutes', request.teardownMinutes)
     if (request.groupId !== null) params = params.set('groupId', request.groupId)
     if (eventId !== undefined) params = params.set('eventId', eventId)
     return this.get(`venue/${request.venueId}/availability`, params)
