@@ -52,7 +52,7 @@ interface EventRow {
 
 const CHART_HEIGHT = 260
 const PAD_LEFT = 40
-const PAD_RIGHT = 16
+const PAD_RIGHT = 20
 const PAD_TOP = 12
 const PAD_BOTTOM = 30
 
@@ -181,7 +181,7 @@ export class MetricsComponent {
       date: this.bucketFullLabel(b.date),
       total: b.total,
       unique: b.unique,
-      left: Math.max(80, Math.min(geo.width - 80, x))
+      left: Math.max(0, x > geo.width / 2 ? x - 172 : x + 12)
     }
   })
 
