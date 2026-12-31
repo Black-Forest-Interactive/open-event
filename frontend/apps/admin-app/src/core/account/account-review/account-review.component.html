@@ -1,64 +1,133 @@
 <admin-board (back)="back()" (reload)="reload()" [reloading]="loading() || processing()" [showBack]="true" [showSearch]="false" title="account.review.title">
-    <mat-card>
-        <div class="p-4 flex flex-col gap-3 text-sm text-on-surface-variant">
-            <div [attr.aria-label]="'account.review.filter' | translate" class="flex flex-wrap gap-2" role="group">
-                @for (value of statuses; track value) {
-                    <button (click)="status.set(value)" [attr.aria-pressed]="status() === value" [matButton]="status() === value ? 'filled' : 'outlined'" type="button">{{ 'account.status.' + value | translate }}</button>
-                }
+    <div class="grid gap-4 items-start text-sm text-on-surface-variant lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div [class.max-lg:hidden]="current() && detail()" class="flex flex-col gap-3 min-w-0">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <div [attr.aria-label]="'account.review.filter' | translate" class="flex flex-wrap gap-2" role="group">
+                    @for (value of statuses; track value) {
+                        <button (click)="status.set(value)" [attr.aria-pressed]="status() === value" [class.chip-active]="status() === value" class="chip" type="button">
+                            {{ 'account.status.' + value | translate }}
+                            @if (counts()[$index] !== undefined) {
+                                ({{ counts()[$index] }})
+                            }
+                        </button>
+                    }
+                </div>
+                <lib-board-search (searchChange)="search.set($event)" class="grow basis-52" placeholder="account.review.search"/>
             </div>
             <p>{{ 'account.review.hint.' + status() | translate }}</p>
-            @if (selectable().length > 0) {
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <mat-checkbox (change)="toggleAll()" [checked]="allSelected()" [indeterminate]="selected().length > 0 && !allSelected()">{{ 'account.review.selectAll' | translate }}</mat-checkbox>
-                    <button (click)="confirm()" [disabled]="selected().length === 0 || processing()" matButton="filled" type="button">{{ 'account.review.confirm' | translate: { count: selected().length } }}</button>
-                </div>
-            }
-            <div class="divide-y divide-outline-variant">
-                @for (entry of entries(); track entry.account.id) {
-                    <div class="flex flex-wrap items-center gap-3 py-3">
-                        @if (!entry.confirmed && entry.status !== 'DISABLED') {
-                            <mat-checkbox (change)="toggle(entry.account.id)" [aria-label]="'account.review.select' | translate: { name: entry.account | accountDisplayName }" [checked]="selected().includes(entry.account.id)"></mat-checkbox>
+            <div class="rounded-lg border border-line overflow-hidden">
+                <table class="w-full border-collapse text-left">
+                    <thead class="text-xs bg-surface-container-low">
+                    <tr>
+                        @if (selectable().length > 0) {
+                            <th class="w-12 pl-1" scope="col">
+                                <mat-checkbox (change)="toggleAll()" [aria-label]="'account.review.selectAll' | translate" [checked]="allSelected()" [indeterminate]="selected().length > 0 && !allSelected()"></mat-checkbox>
+                            </th>
                         }
-                        <div class="flex-1 min-w-60 break-words">
-                            <a [routerLink]="'/account/details/' + entry.account.id" class="font-medium text-on-surface hover:underline">{{ entry.account | accountDisplayName }}</a>
-                            <div>{{ entry.account.email || ('account.review.noEmail' | translate) }}</div>
-                            <div class="text-xs">
-                                {{ 'account.review.registered' | translate: { date: entry.registered | date: 'mediumDate' } }} ·
-                                {{ (entry.withoutLogin ? 'account.review.withoutLogin' : 'account.review.lastLogin') | translate: { date: entry.lastLogin | date: 'mediumDate' } }}
-                            </div>
-                            @if (entry.groups.length > 0) {
-                                <div class="text-xs">{{ 'account.review.groups' | translate: { groups: entry.groups.join(', ') } }}</div>
-                            }
-                            @if (entry.knownBy.length > 0) {
-                                <div class="text-xs">{{ 'account.review.knownBy' | translate: { names: entry.knownBy.join(', ') } }}</div>
-                            }
-                            @for (visit of entry.visits; track visit.site) {
-                                <div class="text-xs">{{ 'account.review.visited' | translate: { site: visit.site, date: visit.visited | date: 'mediumDate' } }}</div>
-                            }
-                            @if (entry.disabled; as disabled) {
-                                <admin-account-disabled-info [info]="disabled" class="block my-1"/>
-                            }
-                            @if (entry.confirmed) {
-                                <div class="text-xs">{{ 'account.review.confirmedBy' | translate: { name: entry.confirmedBy || '–', date: entry.confirmed | date: 'mediumDate' } }}</div>
-                            }
-                        </div>
-                        @if (entry.status === 'DISABLED') {
-                            <button (click)="enable(entry)" [disabled]="processing()" matButton="outlined" type="button">{{ 'account.review.enable' | translate }}</button>
-                        } @else if (disabling() !== entry.account.id) {
-                            <button (click)="disabling.set(entry.account.id)" [disabled]="processing()" matButton="outlined" type="button">{{ 'account.review.disable' | translate }}</button>
-                        } @else {
-                            <admin-account-disable (canceled)="disabling.set(undefined)" (submitted)="disable(entry, $event)" [processing]="processing()" class="basis-full"/>
+                        <th class="px-3 py-2.5 font-medium" scope="col">{{ 'account.review.column.person' | translate }}</th>
+                        <th class="px-3 py-2.5 font-medium w-32 max-md:hidden" scope="col">{{ 'account.review.column.registered' | translate }}</th>
+                        <th class="px-3 py-2.5 font-medium w-1/3" scope="col">{{ 'account.review.column.signals' | translate }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        @for (entry of entries(); track entry.account.id) {
+                            <tr [class.lg:bg-surface-container]="entry === current()" class="border-t border-line">
+                                @if (selectable().length > 0) {
+                                    <td class="pl-1">
+                                        @if (!entry.confirmed && entry.status !== 'DISABLED') {
+                                            <mat-checkbox (change)="toggle(entry.account.id)" [aria-label]="'account.review.select' | translate: { name: entry.account | accountDisplayName }" [checked]="selected().includes(entry.account.id)"></mat-checkbox>
+                                        }
+                                    </td>
+                                }
+                                <th class="p-0 font-normal" scope="row">
+                                    <button (click)="selectAccount(entry)" [attr.aria-pressed]="entry === current()" class="block w-full min-h-14 px-3 py-2 text-left cursor-pointer break-words" style="overflow-wrap: anywhere" type="button">
+                                        <strong class="block font-medium text-on-surface">{{ entry.account | accountDisplayName }}</strong>
+                                        {{ entry.account.email || ('account.review.noEmail' | translate) }}
+                                    </button>
+                                </th>
+                                <td class="px-3 max-md:hidden">{{ entry.registered | date: 'mediumDate' }}</td>
+                                <td class="px-3 py-2">
+                                    <span class="flex flex-wrap gap-1">
+                                        @if (entry.groups.length > 0) {
+                                            <span class="tag">{{ 'account.review.tag.groups' | translate }}</span>
+                                        }
+                                        @if (entry.knownBy.length > 0) {
+                                            <span class="tag">{{ 'account.review.tag.knownBy' | translate }}</span>
+                                        }
+                                        @if (entry.visits.length > 0) {
+                                            <span class="tag">{{ 'account.review.tag.visited' | translate }}</span>
+                                        }
+                                        @if (entry.groups.length + entry.knownBy.length + entry.visits.length === 0) {
+                                            {{ 'account.review.tag.none' | translate }}
+                                        }
+                                    </span>
+                                </td>
+                            </tr>
                         }
-                    </div>
-                } @empty {
-                    @if (failed()) {
-                        <p class="py-3" role="alert">{{ 'account.review.message.loadFailed' | translate }}</p>
-                    } @else if (!loading()) {
-                        <p class="py-3">{{ 'account.review.empty' | translate }}</p>
-                    }
+                    </tbody>
+                </table>
+                @if (failed()) {
+                    <p class="p-4 border-t border-line" role="alert">{{ 'account.review.message.loadFailed' | translate }}</p>
+                } @else if (!loading() && entries().length === 0) {
+                    <p class="p-4 border-t border-line">{{ (search().trim() ? 'account.review.noResult' : 'account.review.empty') | translate }}</p>
                 }
             </div>
-            <mat-paginator (page)="changePage($event)" [length]="total()" [pageIndex]="page()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="size()" showFirstLastButtons></mat-paginator>
+            @if (selectable().length > 0) {
+                <button (click)="confirm(selected())" [disabled]="selected().length === 0 || processing()" class="self-start" matButton="filled" type="button">
+                    <mat-icon>check</mat-icon>
+                    {{ (selected().length > 0 ? 'account.review.confirm' : 'account.review.confirmSelected') | translate: { count: selected().length } }}
+                </button>
+            }
+            @if (total() > 10) {
+                <mat-paginator (page)="changePage($event)" [length]="total()" [pageIndex]="page()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="size()" showFirstLastButtons></mat-paginator>
+            }
         </div>
-    </mat-card>
+        @if (current(); as entry) {
+            <div [class.max-lg:hidden]="!detail()" class="flex flex-col items-start gap-2 min-w-0">
+                <button (click)="opened.set(undefined)" class="lg:!hidden" matButton="text" type="button">
+                    <mat-icon>arrow_back</mat-icon>
+                    {{ 'account.review.toList' | translate }}
+                </button>
+                <section class="panel w-full">
+                    <h2 class="!text-lg break-words">{{ entry.account | accountDisplayName }}</h2>
+                    <p style="overflow-wrap: anywhere">{{ entry.account.email || ('account.review.noEmail' | translate) }}</p>
+                    <p class="text-xs">
+                        {{ 'account.review.registered' | translate: { date: entry.registered | date: 'mediumDate' } }} ·
+                        {{ (entry.withoutLogin ? 'account.review.withoutLogin' : 'account.review.lastLogin') | translate: { date: entry.lastLogin | date: 'mediumDate' } }}
+                    </p>
+                    @if (entry.confirmed) {
+                        <p class="text-xs">{{ 'account.review.confirmedBy' | translate: { name: entry.confirmedBy || '–', date: entry.confirmed | date: 'mediumDate' } }}</p>
+                    }
+                    @if (entry.disabled; as disabled) {
+                        <admin-account-disabled-info [info]="disabled" class="block mt-3 p-3 rounded-lg bg-surface-container"/>
+                    }
+                    <admin-account-signals [info]="entry" class="block mt-4"/>
+                    @if (disabling()) {
+                        <admin-account-disable (canceled)="disabling.set(false)" (submitted)="disable(entry, $event)" [processing]="processing()" class="block mt-3"/>
+                    } @else {
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            @if (entry.status === 'DISABLED') {
+                                <button (click)="enable(entry)" [disabled]="processing()" matButton="outlined" type="button">
+                                    <mat-icon>lock_open</mat-icon>
+                                    {{ 'account.review.enable' | translate }}
+                                </button>
+                            } @else {
+                                @if (!entry.confirmed) {
+                                    <button (click)="confirm([entry.account.id])" [disabled]="processing()" matButton="filled" type="button">
+                                        <mat-icon>check</mat-icon>
+                                        {{ 'account.review.confirmOne' | translate }}
+                                    </button>
+                                }
+                                <button (click)="disabling.set(true)" [disabled]="processing()" matButton="outlined" type="button">
+                                    <mat-icon>block</mat-icon>
+                                    {{ 'account.review.disable' | translate }}
+                                </button>
+                            }
+                        </div>
+                    }
+                    <a [routerLink]="'/account/details/' + entry.account.id" class="inline-block mt-4 font-medium text-primary hover:underline">{{ 'account.review.details' | translate }}</a>
+                </section>
+            </div>
+        }
+    </div>
 </admin-board>

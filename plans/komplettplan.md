@@ -287,7 +287,13 @@ Design: Schwarzes Brett, Inserat aufgeben, Inserat offen, Meine Inserate, Insera
   - ✅ Sperren mit Grund und Notiz, beides nur im Backoffice sichtbar
   - ✅ Sperre an Keycloak weitergeben; Name, E-Mail und Gruppen im Backoffice direkt in Keycloak ändern
   - ✅ QR-Code vor Ort als Aushang je Site. Ein Scan ist nur ein Hinweis bei „Konten prüfen“, bestätigt wird von Hand
-- ⬜ Komplettes Backoffice mit Claude Design überarbeiten. Eigener Schritt nach den offenen Punkten.
+- 🟡 Backoffice mit dem Black Forest Design System überarbeiten.
+  - ✅ Rahmen für alle Seiten: Menü mit Abschnitten und Zähler für neue Konten, dunkler Seitenkopf, helle Tabellenköpfe
+  - ✅ Übersicht als Startseite mit offenen Aufgaben, letzten Änderungen und Schnellzugriff
+  - ✅ „Konten prüfen“ mit Liste und Details nebeneinander, Suche und Anzahl je Status
+  - ✅ „Sites“ mit Reitern für Stammdaten, Räume, Gruppen, Berechtigungen und QR-Code
+  - ✅ Benutzerliste mit Name und E-Mail in einer Spalte, Aktionen im Menü je Zeile
+  - ⬜ Einzelne Seiten nachziehen: Veranstaltungen, Benutzerprofil, Dialoge
 - ⬜ Wird ein Venue gelöscht, bleibt die Raumbuchung bestehen.
 - ⬜ Beim Löschen eines benutzten Venues oder einer benutzten Bestuhlung gibt es keine Warnung, solange noch keine Plätze vergeben sind.
 - ⬜ Zeiten für Auf- und Abbau fehlen.

@@ -23,6 +23,7 @@ interface AccountStorage : Storage<Long, Account, AccountChangeRequest> {
     fun getInfo(account: Account): AccountInfo
 
     fun getByStatus(status: AccountStatus, pageable: Pageable): Page<Account>
+    fun searchByStatus(status: AccountStatus, search: String, pageable: Pageable): Page<Account>
     fun getUnusedSince(date: LocalDateTime): List<Account>
     fun confirm(id: Long, actor: Account): Account?
     fun disable(id: Long, actor: Account, request: AccountDisableRequest): Account?

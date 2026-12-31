@@ -1,198 +1,158 @@
-import { Component, EventEmitter, inject, OnInit, ChangeDetectionStrategy } from '@angular/core'
-import { defaultEventSearchRequest, EventSearchEntry, EventSearchResponse } from '@open-event/core'
-import { EventRangePickerComponent, EventRangeSelection } from '@open-event/ui'
-import { EventService, ExportService } from '@open-event/admin'
-import { download } from '@open-event/shared'
-import { HotToastService } from '@ngxpert/hot-toast'
-import { MatDialog } from '@angular/material/dialog'
-import { debounceTime, distinctUntilChanged } from 'rxjs'
-import { PageEvent } from '@angular/material/paginator'
-import { EventChangeDialogComponent } from './event-change-dialog/event-change-dialog.component'
-import { EventDeleteDialogComponent } from './event-delete-dialog/event-delete-dialog.component'
-import { MatCard } from '@angular/material/card'
-import { EventTableComponent } from './event-table/event-table.component'
-import { BoardComponent } from '../../shared/board/board.component'
-import { ReactiveFormsModule } from '@angular/forms'
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core'
+import { HttpResponse } from '@angular/common/http'
 import { MatButton } from '@angular/material/button'
+import { MatCard } from '@angular/material/card'
 import { MatIcon } from '@angular/material/icon'
+import { MatMenuModule } from '@angular/material/menu'
+import { PageEvent } from '@angular/material/paginator'
 import { MatProgressSpinner } from '@angular/material/progress-spinner'
-import { MatDivider } from '@angular/material/divider'
-import { DateTime } from 'luxon'
-import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { Sort } from '@angular/material/sort'
+import { TranslatePipe, TranslateService } from '@ngx-translate/core'
+import { HotToastService } from '@ngxpert/hot-toast'
+import { EventService, ExportService } from '@open-event/admin'
+import { defaultEventSearchRequest, EventSearchEntry } from '@open-event/core'
+import { download } from '@open-event/shared'
+import { EventRangePickerComponent, EventRangeSelection } from '@open-event/ui'
+import { DateTime } from 'luxon'
+import { Observable } from 'rxjs'
+import { BoardComponent, BoardFilters, BoardToolbarActions } from '../../shared/board/board.component'
+import { ConfirmService } from '../../shared/confirm.service'
+import { EventTableComponent } from './event-table/event-table.component'
 
 @Component({
   selector: 'admin-event',
-  imports: [MatCard, EventTableComponent, BoardComponent, ReactiveFormsModule, EventRangePickerComponent, MatIcon, MatProgressSpinner, MatDivider, TranslatePipe, MatButton],
   templateUrl: './event.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './event.component.scss'
+  imports: [MatButton, MatCard, MatIcon, MatMenuModule, MatProgressSpinner, TranslatePipe, EventRangePickerComponent, BoardComponent, BoardFilters, BoardToolbarActions, EventTableComponent],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventComponent implements OnInit {
-  reloading = false
-  exportingEvents = false
-  exportingNotice = false
-  exportingCards = false
-  exportingSummary = false
-  pageSize = 20
-  pageNumber = 0
-  totalElements = 0
-  showHistory = false
-  sort: Sort | undefined = undefined
-  data: EventSearchEntry[] = []
-  keyUp = new EventEmitter<string>()
-  request = defaultEventSearchRequest()
   private service = inject(EventService)
   private exportService = inject(ExportService)
-  private translateService = inject(TranslateService)
+  private confirm = inject(ConfirmService)
+  private translate = inject(TranslateService)
   private toast = inject(HotToastService)
-  private dialog = inject(MatDialog)
 
-  get fullTextSearch(): string {
-    return this.request.fullTextSearch
-  }
+  readonly reloading = signal(false)
+  readonly exporting = signal(false)
+  readonly showHistory = signal(false)
+  readonly filtered = signal(false)
+  readonly pageSize = signal(25)
+  readonly pageNumber = signal(0)
+  readonly totalElements = signal(0)
+  readonly data = signal<EventSearchEntry[]>([])
+  private sort: Sort | undefined = undefined
+  private request = defaultEventSearchRequest()
 
-  set fullTextSearch(val: string) {
-    if (this.request.fullTextSearch === val) return
-    this.request.fullTextSearch = val
+  set fullTextSearch(value: string) {
+    if (this.request.fullTextSearch === value) return
+    this.request.fullTextSearch = value
     this.search()
   }
 
   ngOnInit() {
     this.resetFilter()
-    this.keyUp.pipe(debounceTime(500), distinctUntilChanged()).subscribe((query) => (this.fullTextSearch = query))
   }
 
   search() {
-    this.load(0, this.pageSize)
+    this.load(0, this.pageSize())
   }
 
   handlePageChange(event: PageEvent) {
-    if (this.reloading) return
-    this.pageSize = event.pageSize
     this.load(event.pageIndex, event.pageSize)
   }
 
   handleSortChange(event: Sort) {
-    if (this.reloading) return
     this.sort = event
-    this.load(0, this.pageSize)
-  }
-
-  handleRangeChanged(event: EventRangeSelection) {
-    this.request.from = event.from.toISODate() ?? ''
-    this.request.to = event.to.toISODate() ?? ''
     this.search()
   }
 
-  edit(entry: EventSearchEntry) {
-    this.dialog
-      .open(EventChangeDialogComponent, { width: '650px', data: entry })
-      .afterClosed()
-      .subscribe(() => this.search())
-  }
-
-  delete(entry: EventSearchEntry) {
-    this.dialog
-      .open(EventDeleteDialogComponent, { width: '650px', data: entry })
-      .afterClosed()
-      .subscribe(() => this.search())
+  handleRangeChanged(event: EventRangeSelection) {
+    if (!event.from && !event.to) return
+    this.request.from = event.from?.toISODate() ?? ''
+    this.request.to = event.to?.toISODate() ?? ''
+    this.filtered.set(true)
+    this.search()
   }
 
   toggleHistory() {
-    this.showHistory = !this.showHistory
-    this.request.from = this.showHistory ? '' : (DateTime.now().startOf('day').toISODate() ?? '')
+    this.showHistory.update((value) => !value)
+    this.request.from = this.showHistory() ? '' : this.getToday()
     this.search()
   }
 
   resetFilter() {
-    this.request = defaultEventSearchRequest()
-    this.showHistory = false
-    this.request.from = DateTime.now().startOf('day').toISODate() ?? ''
+    this.request.from = this.getToday()
+    this.request.to = ''
+    this.showHistory.set(false)
+    this.filtered.set(false)
     this.search()
   }
 
-  exportEvents() {
-    if (this.exportingEvents) return
-    this.exportingEvents = true
-    this.exportService.exportEvents(this.request).subscribe({
-      next: (r) => {
-        download(r)
-        this.exportingEvents = false
+  publish(entry: EventSearchEntry) {
+    this.service.publish(entry.id).subscribe({
+      next: () => {
+        this.toast.success(this.translate.instant('event.message.published'))
+        this.load(this.pageNumber(), this.pageSize())
       },
-      error: () => {
-        this.exportingEvents = false
-      }
+      error: () => this.toast.error(this.translate.instant('action.failed'))
     })
   }
 
-  exportNotice() {
-    if (this.exportingNotice) return
-    this.exportingNotice = true
-    this.exportService.exportNotice(this.request).subscribe({
-      next: (r) => {
-        download(r)
-        this.exportingNotice = false
-      },
-      error: () => {
-        this.exportingNotice = false
-      }
-    })
+  delete(entry: EventSearchEntry) {
+    this.confirm
+      .run({ title: 'event.dialog.delete.title', text: 'event.dialog.delete.question', details: [entry.title] }, () => this.service.deleteEvent(entry.id))
+      .subscribe(() => this.load(this.pageNumber(), this.pageSize()))
   }
 
-  exportCards() {
-    if (this.exportingCards) return
-    this.exportingCards = true
-    this.exportService.exportCards(this.request).subscribe({
-      next: (r) => {
-        download(r)
-        this.exportingCards = false
-      },
-      error: () => {
-        this.exportingCards = false
-      }
-    })
+  export(type: 'exportEvents' | 'exportCards' | 'exportNotice' | 'exportSummary') {
+    this.runExport(this.exportService[type](this.request))
+  }
+
+  exportSingle(entry: EventSearchEntry) {
+    this.runExport(this.exportService.exportEvent(entry.id))
   }
 
   exportMail() {
     this.exportService.exportEventsToEmail(this.request).subscribe({
-      next: () => this.translateService.get('backoffice.export.action.mail.success').subscribe((t) => this.toast.success(t)),
-      error: () => this.translateService.get('backoffice.export.action.mail.failed').subscribe((t) => this.toast.error(t))
+      next: () => this.toast.success(this.translate.instant('backoffice.export.action.mail.success')),
+      error: () => this.toast.error(this.translate.instant('backoffice.export.action.mail.failed'))
     })
   }
 
-  exportSummary() {
-    if (this.exportingSummary) return
-    this.exportingSummary = true
-    this.exportService.exportSummary(this.request).subscribe({
-      next: (r) => {
-        download(r)
-        this.exportingSummary = false
+  private runExport(action: Observable<HttpResponse<Blob>>) {
+    if (this.exporting()) return
+    this.exporting.set(true)
+    action.subscribe({
+      next: (response) => {
+        download(response)
+        this.exporting.set(false)
       },
       error: () => {
-        this.exportingSummary = false
+        this.exporting.set(false)
+        this.toast.error(this.translate.instant('backoffice.export.action.mail.failed'))
       }
     })
+  }
+
+  private getToday() {
+    return DateTime.now().toISODate() ?? ''
   }
 
   private load(page: number, size: number) {
-    if (this.reloading) return
-    this.reloading = true
+    if (this.reloading()) return
+    this.reloading.set(true)
     this.service.search(this.request, page, size, this.sort).subscribe({
-      next: (value) => this.handleData(value),
+      next: ({ result }) => {
+        this.data.set(result.content)
+        this.pageSize.set(result.pageable.size)
+        this.pageNumber.set(result.pageable.number)
+        this.totalElements.set(result.totalSize)
+        this.reloading.set(false)
+      },
       error: () => {
-        this.toast.error()
-        this.reloading = false
+        this.toast.error(this.translate.instant('event.message.loadFailed'))
+        this.reloading.set(false)
       }
     })
-  }
-
-  private handleData(response: EventSearchResponse) {
-    const p = response.result
-    this.data = p.content
-    this.pageSize = p.pageable.size
-    this.pageNumber = p.pageable.number
-    this.totalElements = p.totalSize
-    this.reloading = false
   }
 }

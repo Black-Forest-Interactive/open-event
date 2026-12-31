@@ -115,7 +115,6 @@ export const adminRoutes: RouteDef[] = [
   'event',
   'account',
   'activity',
-  'address',
   'audience',
   'category',
   'area',

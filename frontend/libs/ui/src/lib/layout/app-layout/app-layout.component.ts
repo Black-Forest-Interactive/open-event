@@ -22,6 +22,8 @@ import { AppTabsComponent } from '../app-tabs/app-tabs.component'
 export class AppLayoutComponent {
   navGroups = input<MenuGroup[]>([])
   tabs = input<MenuEntry[]>([])
+  sections = input(false)
+  badges = input<Record<string, number>>({})
   menuFailed = input(false)
   menuRetry = output<void>()
   title = input<string>('')
@@ -32,7 +34,7 @@ export class AppLayoutComponent {
   readonly sidenavCollapsed = signal(false)
   readonly sidenavOpen = signal(true)
   readonly sidenavMode = computed<'over' | 'side'>(() => (this.isHandset() ? 'over' : 'side'))
-  readonly sidenavWidth = computed(() => (this.showTabs() ? '100%' : this.sidenavCollapsed() ? '64px' : '232px'))
+  readonly sidenavWidth = computed(() => (this.showTabs() ? '100%' : this.sidenavCollapsed() ? '64px' : this.sections() ? '258px' : '232px'))
   private readonly breakpointObserver = inject(BreakpointObserver)
   private readonly router = inject(Router)
   private readonly breakpointResult = toSignal(this.breakpointObserver.observe('(max-width: 767.98px)'))

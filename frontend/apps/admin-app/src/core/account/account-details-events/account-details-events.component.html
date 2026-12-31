@@ -1,99 +1,30 @@
-<div class="p-2">
-    <admin-board-card title="account.details.events">
-        <board-card-toolbar-actions>
-            <button (click)="createEvent()" color="primary" mat-flat-button>
-                <mat-icon>add_circle</mat-icon>
-                {{ 'event.action.create' | translate }}
-            </button>
-        </board-card-toolbar-actions>
-
-        <table [dataSource]="events()" mat-table>
-
-            <ng-container matColumnDef="id">
-                <th *matHeaderCellDef mat-header-cell>{{ 'event.property.id' | translate }}</th>
-                <td *matCellDef="let event" mat-cell>{{ event.id }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="owner">
-                <th *matHeaderCellDef mat-header-cell>{{ 'event.property.owner' | translate }}</th>
-                <td *matCellDef="let event" mat-cell>{{ event.owner | accountDisplayName }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="title">
-                <th *matHeaderCellDef mat-header-cell>{{ 'event.property.title' | translate }}</th>
-                <td *matCellDef="let event" mat-cell>{{ event.title }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="start">
-                <th *matHeaderCellDef mat-header-cell>{{ 'event.property.start' | translate }}</th>
-                <td *matCellDef="let event" mat-cell>{{ event.start |date:'medium' }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="finish">
-                <th *matHeaderCellDef mat-header-cell>{{ 'event.property.finish' | translate }}</th>
-                <td *matCellDef="let event" mat-cell>{{ event.finish |date:'medium' }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="date">
-                <th *matHeaderCellDef mat-header-cell>{{ 'event.property.date' | translate }}</th>
-                <td *matCellDef="let event" mat-cell>
-                    <div class="flex flex-col gap-1">
-                        <div class="text-sm">{{ event.start |date:'medium' }}</div>
-                        <div class="text-sm">{{ event.finish |date:'medium' }}</div>
-                    </div>
-                </td>
-            </ng-container>
-
-            <ng-container matColumnDef="published">
-                <th *matHeaderCellDef mat-header-cell>{{ 'event.property.published' | translate }}</th>
-                <td *matCellDef="let event" mat-cell>
-                    <lib-event-published-icon [event]="event"></lib-event-published-icon>
-                </td>
-            </ng-container>
-
-            <ng-container matColumnDef="tags">
-                <th *matHeaderCellDef mat-header-cell>{{ 'event.property.tags' | translate }}</th>
-                <td *matCellDef="let event" mat-cell>{{ event.tags }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="cmd">
-                <th *matHeaderCellDef class="col-1" mat-header-cell></th>
-                <td *matCellDef="let event" mat-cell>
-                    <div class="flex flex-row gap-2 justify-end">
-                        @if (!event.published) {
-                            <button [attr.aria-label]="'event.action.publish' | translate" (click)="publishEvent(event); $event.stopPropagation()" color="primary"
-                                    mat-icon-button>
-                                <mat-icon>publish</mat-icon>
-                            </button>
-                        }
-                        <button [attr.aria-label]="'event.action.edit' | translate" (click)="editEvent(event); $event.stopPropagation()" color="primary" mat-icon-button>
-                            <mat-icon>edit</mat-icon>
-                        </button>
-                        <button [attr.aria-label]="'event.action.delete' | translate" (click)="deleteEvent(event); $event.stopPropagation()" color="warn" mat-icon-button>
-                            <mat-icon>delete</mat-icon>
-                        </button>
-                        <button [attr.aria-label]="'action.details' | translate" color="accent" mat-icon-button routerLink="/event/details/{{event.id}}">
-                            <mat-icon>arrow_circle_right</mat-icon>
-                        </button>
-                    </div>
-                </td>
-            </ng-container>
-
-            <tr *matHeaderRowDef="displayedColumns" class="bg-primary-default" mat-header-row></tr>
-            <tr *matRowDef="let row; columns: displayedColumns;" class="table-content-row cursor-pointer" mat-row
-                routerLink="/event/details/{{row.id}}"></tr>
-
-        </table>
-        @if (totalSize() > size()) {
-            <mat-paginator
-                    (page)="handlePageChange($event)"
-                    [disabled]="loading()"
-                    [length]="totalSize()"
-                    [pageIndex]="page()"
-                    [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="size()"
-                    showFirstLastButtons
-            >
-            </mat-paginator>
+<lib-loading-bar [reloading]="loading()"/>
+<div class="flex flex-col gap-3 p-4 text-sm text-on-surface-variant">
+    <a [routerLink]="['/account', data().id, 'event']" class="self-start" matButton="outlined">
+        <mat-icon>add</mat-icon>
+        {{ 'event.action.create' | translate }}
+    </a>
+    @if (failed()) {
+        <p role="alert">{{ 'account.details.eventsFailed' | translate }}</p>
+    }
+    <ul class="divide-y divide-outline-variant">
+        @for (event of events(); track event.id) {
+            <li>
+                <a [routerLink]="'/event/details/' + event.id" class="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 hover:bg-surface-container-low">
+                    <span class="flex-1 min-w-48">
+                        <strong class="block font-medium text-on-surface break-words">{{ event.title }}</strong>
+                        {{ event.start | date: 'dd.MM.yyyy, HH:mm' }} – {{ event.finish | date: 'HH:mm' }}
+                    </span>
+                    <span class="px-2.5 rounded-full bg-surface-container-high text-on-surface text-xs leading-6">{{ 'event.status.' + event.status | translate }}</span>
+                </a>
+            </li>
+        } @empty {
+            @if (!loading() && !failed()) {
+                <li>{{ 'account.details.noEvents' | translate }}</li>
+            }
         }
-    </admin-board-card>
+    </ul>
+    @if (totalSize() > 10) {
+        <mat-paginator (page)="handlePageChange($event)" [disabled]="loading()" [length]="totalSize()" [pageIndex]="page()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="size()" showFirstLastButtons></mat-paginator>
+    }
 </div>

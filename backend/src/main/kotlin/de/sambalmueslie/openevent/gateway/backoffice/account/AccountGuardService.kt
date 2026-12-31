@@ -24,6 +24,7 @@ import de.sambalmueslie.openevent.error.InvalidRequestException
 import de.sambalmueslie.openevent.infrastructure.audit.AuditService
 import de.sambalmueslie.openevent.infrastructure.audit.api.AuditAction
 import de.sambalmueslie.openevent.infrastructure.keycloak.KeycloakService
+import io.micronaut.data.exceptions.DataAccessException
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication
@@ -110,8 +111,8 @@ class AccountGuardService(
             searchOperator.search(system, request, pageable)
         }
 
-    fun getByStatus(auth: Authentication, status: AccountStatus, pageable: Pageable): Page<AccountReviewInfo> =
-        auth.checkPermission(PERMISSION_ADMIN) { service.getByStatus(status, Pageable.from(pageable.number, pageable.size.coerceIn(1, 100))).map { getReviewInfo(it) } }
+    fun getByStatus(auth: Authentication, status: AccountStatus, search: String, pageable: Pageable): Page<AccountReviewInfo> =
+        auth.checkPermission(PERMISSION_ADMIN) { service.getByStatus(status, search, Pageable.from(pageable.number, pageable.size.coerceIn(1, 100))).map { getReviewInfo(it) } }
 
     fun getReview(auth: Authentication, id: Long): AccountReviewInfo? =
         auth.checkPermission(PERMISSION_ADMIN) { service.get(id)?.let { getReviewInfo(it) } }
@@ -179,9 +180,17 @@ class AccountGuardService(
             logger.traceUpdate(auth, request) { service.update(service.find(auth), id, request) }
         }
 
-    fun delete(auth: Authentication, id: Long) =
+    fun delete(auth: Authentication, id: Long): Account? =
         auth.checkPermission(PERMISSION_ADMIN) {
-            logger.traceDelete(auth) { service.delete(service.find(auth), id) }
+            val actor = service.find(auth)
+            val account = service.get(id) ?: return@checkPermission null
+            if (account.serviceAccount || account.id == actor.id) throw InvalidRequestException("Account $id cannot be deleted")
+            try {
+                logger.traceDelete(auth) { service.delete(actor, id) }
+            } catch (e: DataAccessException) {
+                log.info("[$id] account is still in use")
+                throw InvalidRequestException("Account $id is still in use")
+            }
         }
 
     fun setup(auth: Authentication, request: AccountSetupRequest) =

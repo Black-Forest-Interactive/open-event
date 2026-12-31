@@ -3,9 +3,8 @@ import { toPromise } from '@open-event/shared'
 import { EventService } from '@open-event/admin'
 import { ActivatedRoute } from '@angular/router'
 import { Location } from '@angular/common'
-import { BoardComponent, BoardToolbarActions } from '../../../shared/board/board.component'
+import { BoardComponent } from '../../../shared/board/board.component'
 import { EventDetailsActionsComponent } from '../event-details-actions/event-details-actions.component'
-import { EventPublishButtonComponent } from '../event-publish-button/event-publish-button.component'
 import { TranslatePipe } from '@ngx-translate/core'
 import { EventDetailsRegistrationComponent } from '../event-details-registration/event-details-registration.component'
 import { EventDetailsTicketsComponent } from '../event-details-tickets/event-details-tickets.component'
@@ -19,9 +18,7 @@ import { RegistrationStatusComponent } from '@open-event/ui'
   selector: 'admin-event-details',
   imports: [
     BoardComponent,
-    BoardToolbarActions,
     EventDetailsActionsComponent,
-    EventPublishButtonComponent,
     TranslatePipe,
     EventDetailsRegistrationComponent,
     EventDetailsTicketsComponent,
@@ -44,7 +41,7 @@ export class EventDetailsComponent {
     params: this.id,
     loader: (param) => toPromise(this.service.getEventInfo(param.params), param.abortSignal)
   })
-  readonly event = computed(this.eventResource.value ?? undefined)
+  readonly event = computed(() => (this.eventResource.hasValue() ? this.eventResource.value() : undefined))
   readonly loading = this.eventResource.isLoading
   readonly error = this.eventResource.error
 

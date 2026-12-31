@@ -11,8 +11,8 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-    <button matButton mat-dialog-close>{{ 'action.cancel' | translate }}</button>
-    <button (click)="cancel()" [disabled]="cancelling() || !reason().trim()" color="warn" matButton="filled">
+    <button mat-dialog-close matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+    <button (click)="cancel()" [disabled]="cancelling() || !reason().trim()" matButton="filled" type="button">
         {{ 'event.dialog.cancel.confirm' | translate }}
     </button>
 </mat-dialog-actions>

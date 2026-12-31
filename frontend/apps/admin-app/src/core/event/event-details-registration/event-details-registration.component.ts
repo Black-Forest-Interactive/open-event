@@ -1,50 +1,33 @@
-import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core'
-import { EventInfo, ParticipateResponse } from '@open-event/core'
-import { RegistrationTableComponent } from '../../registration/registration-table/registration-table.component'
-import { TranslatePipe, TranslateService } from '@ngx-translate/core'
+import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core'
 import { MatButton } from '@angular/material/button'
-import { MatIcon } from '@angular/material/icon'
 import { MatCard } from '@angular/material/card'
-import { MatDialog } from '@angular/material/dialog'
-import { RegistrationParticipantAddManualDialogComponent } from '../../registration/registration-participant-add-manual-dialog/registration-participant-add-manual-dialog.component'
-import { RegistrationParticipantAddAccountDialogComponent } from '../../registration/registration-participant-add-account-dialog/registration-participant-add-account-dialog.component'
+import { MatIcon } from '@angular/material/icon'
+import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
+import { EventInfo, ParticipantDetails, ParticipateResponse } from '@open-event/core'
+import { RegistrationFormComponent, RegistrationFormMode } from '../../registration/registration-form/registration-form.component'
+import { RegistrationTableComponent } from '../../registration/registration-table/registration-table.component'
 
 @Component({
   selector: 'admin-event-details-registration',
-  imports: [RegistrationTableComponent, MatButton, MatIcon, MatCard, TranslatePipe],
   templateUrl: './event-details-registration.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './event-details-registration.component.scss'
+  imports: [MatButton, MatCard, MatIcon, TranslatePipe, RegistrationFormComponent, RegistrationTableComponent],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventDetailsRegistrationComponent {
-  event = input.required<EventInfo>()
-  changeResponse = output<ParticipateResponse>()
-  private dialog = inject(MatDialog)
   private hotToast = inject(HotToastService)
   private translation = inject(TranslateService)
 
-  addParticipantAccount() {
-    const event = this.event()
-    const registration = event.registration?.registration
-    if (!registration) return
-    const dialogRef = this.dialog.open(RegistrationParticipantAddAccountDialogComponent, { data: { registration: registration } })
-    dialogRef.afterClosed().subscribe((response) => {
-      if (response) this.handleParticipateResponse(response)
-    })
+  event = input.required<EventInfo>()
+  changeResponse = output<ParticipateResponse>()
+  readonly forms = signal<{ mode: RegistrationFormMode; participant?: ParticipantDetails }[]>([])
+
+  open(mode: RegistrationFormMode, participant?: ParticipantDetails) {
+    this.forms.set([{ mode, participant }])
   }
 
-  addParticipantManual() {
-    const event = this.event()
-    const registration = event.registration?.registration
-    if (!registration) return
-    const dialogRef = this.dialog.open(RegistrationParticipantAddManualDialogComponent, { data: { registration: registration } })
-    dialogRef.afterClosed().subscribe((response) => {
-      if (response) this.handleParticipateResponse(response)
-    })
-  }
-
-  protected handleParticipateResponse(response: ParticipateResponse) {
+  handleParticipateResponse(response: ParticipateResponse) {
+    this.forms.set([])
     switch (response.status) {
       case 'ACCEPTED':
         this.translation.get('registration.message.accepted').subscribe((msg) => this.hotToast.success(msg))

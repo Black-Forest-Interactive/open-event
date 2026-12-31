@@ -3,12 +3,11 @@ import { Component, inject, ChangeDetectionStrategy } from '@angular/core'
 import { TranslatePipe } from '@ngx-translate/core'
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle } from '@angular/material/dialog'
 import { MatButton } from '@angular/material/button'
-import { MatIcon } from '@angular/material/icon'
 import { ConfirmDialogConfig } from './confirm-dialog-config'
 
 @Component({
   selector: 'lib-confirm-dialog',
-  imports: [TranslatePipe, MatDialogActions, MatDialogClose, MatDialogTitle, MatDialogContent, MatButton, MatIcon],
+  imports: [TranslatePipe, MatDialogActions, MatDialogClose, MatDialogTitle, MatDialogContent, MatButton],
   templateUrl: './confirm-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './confirm-dialog.component.scss'

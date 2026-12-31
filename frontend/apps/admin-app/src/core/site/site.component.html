@@ -5,11 +5,11 @@
             {{ 'site.create' | translate }}
         </button>
     </board-toolbar-actions>
-    <div class="grid gap-4 items-start lg:grid-cols-[1fr_2fr] text-sm text-on-surface-variant">
-        <div class="min-w-0">
-            <div class="panel divide-y divide-outline-variant">
+    <div class="grid gap-4 items-start lg:grid-cols-[250px_minmax(0,1fr)] text-sm text-on-surface-variant">
+        <div [class.max-lg:hidden]="editing()" class="min-w-0">
+            <div class="panel !p-1 divide-y divide-outline-variant">
                 @for (entry of entries(); track entry.id) {
-                    <button (click)="edit(entry)" [attr.aria-pressed]="entry.id === selected()?.id" [class.bg-surface-container]="entry.id === selected()?.id" class="block w-full px-2 py-2.5 rounded text-left cursor-pointer" type="button">
+                    <button (click)="edit(entry)" [attr.aria-pressed]="entry.id === selected()?.id" [class.bg-surface-container]="entry.id === selected()?.id" class="block w-full px-3 py-2.5 rounded-md text-left cursor-pointer" type="button">
                         <strong class="block font-medium text-on-surface break-words">{{ entry.name }}</strong>
                         {{ 'site.status.' + entry.status | translate }}
                     </button>
@@ -27,8 +27,52 @@
         </div>
         <div class="min-w-0 flex flex-col gap-4">
             @if (editing()) {
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <button (click)="close()" class="lg:!hidden" matButton="text" type="button">
+                        <mat-icon>arrow_back</mat-icon>
+                        {{ 'site.toList' | translate }}
+                    </button>
+                    <h2 class="min-w-0 break-words text-xl font-medium text-on-surface">{{ selected()?.name ?? ('site.create' | translate) }}</h2>
+                    @if (selected(); as site) {
+                        <span class="rounded-full px-2.5 text-xs leading-6 bg-surface-container text-on-surface">{{ 'site.status.' + site.status | translate }}</span>
+                    }
+                </div>
+                @if (selected(); as site) {
+                    <mat-tab-group [(selectedIndex)]="tab" animationDuration="0" mat-stretch-tabs="false">
+                        <mat-tab [label]="'site.tab.data' | translate">
+                            <div class="p-px pt-4"><ng-container [ngTemplateOutlet]="data"></ng-container></div>
+                        </mat-tab>
+                        <mat-tab [label]="getLabel('site.room.title', rooms.failed() || rooms.loading() ? undefined : rooms.entries().length)">
+                            <div class="p-px pt-4">
+                                <admin-site-room-list #rooms [initialRoom]="site.id === returned.site ? returned.room : undefined" [siteId]="site.id" class="panel block"></admin-site-room-list>
+                            </div>
+                        </mat-tab>
+                        <mat-tab [label]="getLabel('site.group.title', groups.entries()?.length)">
+                            <div class="p-px pt-4">
+                                <admin-site-group-list #groups [archived]="site.status !== 'ACTIVE'" [siteId]="site.id" class="panel block"></admin-site-group-list>
+                            </div>
+                        </mat-tab>
+                        <mat-tab [label]="getLabel('site.permission.title', permissions.failed() || permissions.loading() ? undefined : permissions.entries().length)">
+                            <div class="p-px pt-4">
+                                <admin-site-permission-list #permissions [siteId]="site.id" class="panel block"></admin-site-permission-list>
+                            </div>
+                        </mat-tab>
+                        <mat-tab [label]="'site.tab.visitCode' | translate">
+                            <div class="p-px pt-4">
+                                <admin-site-visit-code [siteId]="site.id" class="panel block"></admin-site-visit-code>
+                            </div>
+                        </mat-tab>
+                    </mat-tab-group>
+                } @else {
+                    <ng-container [ngTemplateOutlet]="data"></ng-container>
+                }
+            } @else {
+                <p class="panel">{{ 'site.hint' | translate }}</p>
+            }
+        </div>
+    </div>
+    <ng-template #data>
                 <div class="panel flex flex-col gap-4">
-                    <h2 class="!mb-0">{{ (selected() ? 'site.edit' : 'site.create') | translate }}</h2>
                     <form (ngSubmit)="save()" [formGroup]="fg" class="flex flex-col gap-4" id="site-form">
                         <div class="grid gap-3 items-start sm:grid-cols-[2fr_1fr]">
                             <mat-form-field subscriptSizing="dynamic">
@@ -91,15 +135,5 @@
                         </div>
                     }
                 </div>
-                @if (selected(); as site) {
-                    <admin-site-room-list [initialRoom]="site.id === returned.site ? returned.room : undefined" [siteId]="site.id" class="panel"></admin-site-room-list>
-                    <admin-site-group-list [archived]="site.status !== 'ACTIVE'" [siteId]="site.id" class="panel"></admin-site-group-list>
-                    <admin-site-permission-list [siteId]="site.id" class="panel"></admin-site-permission-list>
-                    <admin-site-visit-code [siteId]="site.id" class="panel"></admin-site-visit-code>
-                }
-            } @else {
-                <p class="panel">{{ 'site.hint' | translate }}</p>
-            }
-        </div>
-    </div>
+    </ng-template>
 </admin-board>

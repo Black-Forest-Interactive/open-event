@@ -1,89 +1,87 @@
-import { Component, computed, effect, inject, input, resource, signal, ChangeDetectionStrategy } from '@angular/core'
-import { Account, Address } from '@open-event/core'
-import { TranslatePipe } from '@ngx-translate/core'
-import { toPromise } from '@open-event/shared'
-import { AccountService } from '@open-event/admin'
-import { MatTableModule } from '@angular/material/table'
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator'
-import { MatIconModule } from '@angular/material/icon'
-import { MatButtonModule } from '@angular/material/button'
-import { MatDialog } from '@angular/material/dialog'
-import { AddressChangeDialogComponent } from '../../address/address-change-dialog/address-change-dialog.component'
-import { AddressDeleteDialogComponent } from '../../address/address-delete-dialog/address-delete-dialog.component'
-import { AddressCreateDialogComponent } from '../../address/address-create-dialog/address-create-dialog.component'
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, resource, signal } from '@angular/core'
+import { MatButton, MatIconButton } from '@angular/material/button'
+import { MatIcon } from '@angular/material/icon'
+import { MatPaginator, PageEvent } from '@angular/material/paginator'
+import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
-import { BoardCardComponent, BoardCardToolbarActions } from '../../../shared/board-card/board-card.component'
+import { AccountService, AddressService } from '@open-event/admin'
+import { Account, Address, AddressChangeRequest } from '@open-event/core'
+import { LoadingBarComponent, toPromise } from '@open-event/shared'
+import { AddressChangeComponent } from '@open-event/ui'
+import { Observable } from 'rxjs'
+import { ConfirmService } from '../../../shared/confirm.service'
 
 @Component({
   selector: 'admin-account-details-address',
-  imports: [MatTableModule, MatPaginatorModule, MatIconModule, MatButtonModule, TranslatePipe, BoardCardComponent, BoardCardToolbarActions],
   templateUrl: './account-details-address.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './account-details-address.component.scss'
+  imports: [MatButton, MatIconButton, MatIcon, MatPaginator, TranslatePipe, LoadingBarComponent, AddressChangeComponent],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class AccountDetailsAddressComponent {
-  data = input.required<Account>()
-  page = signal(0)
-  size = signal(20)
-  readonly addressCriteria = computed(() => ({
-    data: this.data(),
-    page: this.page(),
-    size: this.size()
-  }))
-  readonly address = computed(() => this.result()?.content ?? [])
-  readonly totalSize = computed(() => this.result()?.totalSize ?? 0)
-  displayedColumns: string[] = ['street', 'streetNumber', 'zip', 'city', 'country', 'additionalInfo', 'cmd']
   private service = inject(AccountService)
+  private addressService = inject(AddressService)
+  private confirm = inject(ConfirmService)
   private toast = inject(HotToastService)
-  private dialog = inject(MatDialog)
+  private translate = inject(TranslateService)
+
+  readonly data = input.required<Account>()
+  readonly size = signal(25)
+  readonly page = linkedSignal({ source: () => this.data().id, computation: () => 0 })
+  readonly forms = signal<{ address?: Address }[]>([])
+  readonly processing = signal(false)
+
   private addressResource = resource({
-    params: this.addressCriteria,
-    loader: (param) => toPromise(this.service.getAddress(param.params.data.id, param.params.page, param.params.size), param.abortSignal)
+    params: () => ({ id: this.data().id, page: this.page(), size: this.size() }),
+    loader: ({ params, abortSignal }) => toPromise(this.service.getAddress(params.id, params.page, params.size), abortSignal)
   })
-  readonly result = computed(this.addressResource.value ?? undefined)
+  private result = computed(() => (this.addressResource.hasValue() ? this.addressResource.value() : undefined))
+
+  readonly addresses = computed(() => this.result()?.content ?? [])
+  readonly totalSize = computed(() => this.result()?.totalSize ?? 0)
+  readonly loaded = computed(() => !!this.result())
   readonly loading = this.addressResource.isLoading
-  readonly error = this.addressResource.error
+  readonly failed = computed(() => !!this.addressResource.error())
 
-  constructor() {
-    effect(() => {
-      this.handleError(this.error())
-    })
+  handlePageChange(event: PageEvent) {
+    this.page.set(event.pageIndex)
+    this.size.set(event.pageSize)
   }
 
-  handlePageChange($event: PageEvent) {
-    this.page.set($event.pageIndex)
-    this.size.set($event.pageSize)
+  open(address?: Address) {
+    this.forms.set([{ address }])
   }
 
-  createAddress() {
-    this.dialog
-      .open(AddressCreateDialogComponent, { data: this.data() })
-      .afterClosed()
-      .subscribe(() => this.addressResource.reload())
-  }
-
-  editAddress(address: Address) {
-    this.dialog
-      .open(AddressChangeDialogComponent, { data: address })
-      .afterClosed()
-      .subscribe(() => this.addressResource.reload())
-  }
-
-  deleteAddress(address: Address) {
-    this.dialog
-      .open(AddressDeleteDialogComponent, { data: address })
-      .afterClosed()
-      .subscribe(() => this.addressResource.reload())
+  save(address: Address | undefined, request: AddressChangeRequest) {
+    this.run(address ? this.addressService.updateAddress(address.id, request) : this.service.createAddress(this.data().id, request))
   }
 
   importAddress() {
-    this.service.importAddress(this.data().id).subscribe({
-      next: () => this.addressResource.reload(),
-      error: (e) => this.handleError(e)
-    })
+    this.run(this.service.importAddress(this.data().id))
   }
 
-  private handleError(e: any) {
-    if (e) this.toast.error()
+  delete(address: Address) {
+    const details = [`${address.street} ${address.streetNumber}`, `${address.zip} ${address.city}`]
+    this.confirm
+      .run({ title: 'address.dialog.delete.title', text: 'address.dialog.delete.question', details }, () => this.addressService.deleteAddress(address.id))
+      .subscribe(() => {
+        this.forms.set([])
+        this.addressResource.reload()
+      })
+  }
+
+  private run(action: Observable<unknown>) {
+    if (this.processing()) return
+    this.processing.set(true)
+    action.subscribe({
+      next: () => {
+        this.processing.set(false)
+        this.forms.set([])
+        this.addressResource.reload()
+      },
+      error: () => {
+        this.processing.set(false)
+        this.toast.error(this.translate.instant('address.message.error'))
+      }
+    })
   }
 }

@@ -24,12 +24,6 @@ export const appRoutes: Route[] = [
     data: { roles: [Roles.ACTIVITY_ADMIN] }
   },
   {
-    path: 'address',
-    loadChildren: () => import('../core/address/address.routes').then((m) => m.routes),
-    canActivate: [canActivateAuthRole],
-    data: { roles: [Roles.ADDRESS_ADMIN] }
-  },
-  {
     path: 'audience',
     loadChildren: () => import('../core/audience/audience.routes').then((m) => m.routes),
     canActivate: [canActivateAuthRole],

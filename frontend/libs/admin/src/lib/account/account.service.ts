@@ -73,8 +73,8 @@ export class AccountService extends BaseService {
     return this.post('search', request, params)
   }
 
-  getByStatus(status: AccountStatus, page: number, size: number): Observable<Page<AccountReviewInfo>> {
-    const params = new HttpParams().set('status', status).set('page', page).set('size', size)
+  getByStatus(status: AccountStatus, page: number, size: number, search = ''): Observable<Page<AccountReviewInfo>> {
+    const params = new HttpParams().set('status', status).set('search', search).set('page', page).set('size', size)
     return this.get('review', params)
   }
 

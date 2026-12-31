@@ -45,7 +45,8 @@ class AccountController(private val service: AccountGuardService) {
     fun createEvent(auth: Authentication, id: Long, @Body request: EventChangeRequest) = service.createEvent(auth, id, request)
 
     @Get("/review")
-    fun getByStatus(auth: Authentication, @QueryValue status: AccountStatus, pageable: Pageable) = service.getByStatus(auth, status, pageable)
+    fun getByStatus(auth: Authentication, @QueryValue status: AccountStatus, @QueryValue(defaultValue = "") search: String, pageable: Pageable) =
+        service.getByStatus(auth, status, search, pageable)
 
     @Get("/{id}/review")
     fun getReview(auth: Authentication, id: Long) = service.getReview(auth, id)

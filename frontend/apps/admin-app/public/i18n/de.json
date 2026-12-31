@@ -24,7 +24,7 @@
     "no": "Nein",
     "logout": "Ausloggen",
     "collapse": "Einklappen",
-    "close": "Schliesen",
+    "close": "Schließen",
     "ok": "Ok",
     "details": "Details",
     "edit": "Bearbeiten",
@@ -38,7 +38,8 @@
     "themeLight": "Hell",
     "menu": "Menü",
     "reload": "Neu laden",
-    "loadMore": "Mehr laden"
+    "loadMore": "Mehr laden",
+    "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal."
   },
   "event": {
     "type": "Veranstaltungen",
@@ -47,15 +48,15 @@
     "create": "Neue Veranstaltung erstellen",
     "action": {
       "create": "Veranstaltung erstellen",
-      "edit": "Veranstaltung Bearbeiten",
+      "edit": "Bearbeiten",
       "copy": "Veranstaltung Kopieren",
-      "delete": "Veranstaltung Löschen",
-      "cancel": "Veranstaltung absagen",
+      "delete": "Löschen",
+      "cancel": "Absagen",
       "mailOwner": "E-Mail schreiben",
       "share": "Freigabe-Link",
       "shareCopied": "Link kopiert",
-      "featured": "Featured",
-      "publish": "Veranstaltung Veröffentlichen",
+      "featured": "Hervorgehoben",
+      "publish": "Veröffentlichen",
       "admin": "Teilnehmer anzeigen"
     },
     "step": {
@@ -199,12 +200,12 @@
     "filter": {
       "reset": "Filter zurücksetzen",
       "hide": "Filter schließen",
-      "history": "Vergangenheit anzeigen",
+      "history": "Vergangene anzeigen",
       "own": "Meine Angebote anzeigen",
       "available": "Verfügbare anzeigen",
       "participating": "Meine Teilnahme anzeigen",
       "range": {
-        "label": "Zeitraum wählen",
+        "label": "Zeitraum",
         "today": "Nur heute anzeigen",
         "week": "Diese Woche anzeigen",
         "next": "Nächste Woche anzeigen",
@@ -219,7 +220,9 @@
       "description": "Beschreibung",
       "status": "Status",
       "category": "Kategorien",
-      "label": "Markierung"
+      "label": "Markierung",
+      "occupied": "{{used}} von {{max}}",
+      "waiting": "{{count}} auf der Warteliste"
     },
     "property": {
       "id": "ID",
@@ -264,16 +267,24 @@
       "error": "Ein unerwarteter Fehler ist aufgetreten",
       "noAnnouncements": "Noch keine Ankündigungen.",
       "change": {
-        "failed": "Die Änderungen konnten nicht gespeichert werden"
+        "failed": "Die Änderungen konnten nicht gespeichert werden",
+        "succeed": "Änderungen gespeichert"
       },
       "venueFailed": "Die Veranstaltung ist gespeichert, das Venue konnte aber nicht zugeordnet werden.",
-      "roomOccupied": "Der Raum ist zu dieser Zeit schon belegt. Es wurde nichts gespeichert."
+      "roomOccupied": "Der Raum ist zu dieser Zeit schon belegt. Es wurde nichts gespeichert.",
+      "empty": "Keine Veranstaltungen gefunden.",
+      "loadFailed": "Die Veranstaltungen konnten nicht geladen werden.",
+      "published": "Veranstaltung veröffentlicht"
     },
     "status": {
       "DRAFT": "Entwurf",
       "ACTIVE": "Aktiv",
       "CANCELED": "Abgesagt",
       "ENDED": "Beendet"
+    },
+    "editor": {
+      "owner": "Veranstalter: {{name}}",
+      "loadFailed": "Die Daten konnten nicht geladen werden."
     }
   },
   "registration": {
@@ -282,8 +293,8 @@
     "waitlist": "Warteliste",
     "action": {
       "participate": "Teilnehmen",
-      "participateAccount": "Account hinzufügen",
-      "participateManual": "Manuell hinzufügen",
+      "participateAccount": "Benutzer hinzufügen",
+      "participateManual": "Person ohne Konto",
       "edit": "Teilnahme ändern",
       "cancel": "Absagen",
       "editParticipant": "Ändern",
@@ -297,29 +308,31 @@
         "question": "Mit wie vielen Personen möchtest du teilnehmen?"
       },
       "edit": {
-        "title": "Teilnehmer anpassen",
+        "title": "Anmeldung ändern",
         "question": "Mit wie vielen Personen möchtest du teilnehmen?",
         "message": "Deine Änderungen wurden erfolgreich übernommen"
       },
       "cancel": {
-        "title": "Teilnahme absagen",
-        "question": "Möchtest du wirklich deine Teilnahme absagen?",
+        "title": "Anmeldung entfernen",
+        "question": "Soll die Anmeldung wirklich entfernt werden?",
         "message": "Deine Absage wurde erfolgreich verarbeitet"
       },
       "manual": {
-        "title": "Manuellen Teilnehmer hinzufügen",
+        "title": "Person ohne Konto hinzufügen",
         "question": "Bitte Daten des Teilnehmers eingeben"
       },
       "account": {
-        "title": "Teilnehmer hinzufügen",
+        "title": "Benutzer hinzufügen",
         "question": "Bitte die Daten des Teilnehmers eingeben"
       }
     },
     "message": {
-      "accepted": "Deine Anmeldung wurde erfolgreich verarbeitet.",
-      "waiting": "Keine oder zu wenig Plätze frei, aber auf der Warteliste vorgemerkt.",
-      "declined": "Deine Absage wurde erfolgreich verarbeitet.",
-      "failed": "Ein unerwarteter Fehler ist aufgetreten bitte kontaktiere den support"
+      "accepted": "Anmeldung gespeichert",
+      "waiting": "Nicht genug Plätze frei, die Anmeldung steht auf der Warteliste.",
+      "declined": "Anmeldung entfernt",
+      "failed": "Die Anmeldung konnte nicht gespeichert werden.",
+      "empty": "Noch keine Anmeldungen.",
+      "loadFailed": "Die Anmeldungen konnten nicht geladen werden."
     },
     "status": {
       "full": "Ausgebucht",
@@ -329,10 +342,11 @@
       "firstName": "Vorname",
       "lastName": "Familienname",
       "email": "Email",
-      "note": "Notiz"
+      "note": "Notiz",
+      "contactHint": "Gib mindestens eine E-Mail-Adresse oder Telefonnummer an."
     },
     "table": {
-      "rank": "Platz",
+      "rank": "Nr.",
       "size": "Personen",
       "status": "Status",
       "waitlist": "Warteliste",
@@ -340,7 +354,7 @@
       "email": "Email",
       "phone": "Telefon",
       "mobile": "Mobil",
-      "timestamp": "Timestamp",
+      "timestamp": "Angemeldet",
       "enum": {
         "ACCEPTED": "Bestätigt",
         "INTERESTED": "Interessiert",
@@ -377,7 +391,8 @@
     "form": {
       "name": "Name",
       "iconUrl": "Icon URL"
-    }
+    },
+    "hint": "Wähle links eine Zielgruppe zum Bearbeiten aus oder lege eine neue an."
   },
   "category": {
     "type": "Kategorien",
@@ -406,7 +421,8 @@
         "name": "Name der Kategorie",
         "iconUrl": "URL zu einem Icon für die Kategorie"
       }
-    }
+    },
+    "hint": "Wähle links eine Kategorie zum Bearbeiten aus oder lege eine neue an."
   },
   "settings": {
     "type": "Einstellungen",
@@ -418,8 +434,8 @@
       "type": "Typ"
     },
     "form": {
-      "key": "Key",
-      "value": "Value",
+      "key": "Schlüssel",
+      "value": "Wert",
       "type": "Typ"
     },
     "dialog": {
@@ -429,13 +445,30 @@
       "change": {
         "title": "Parameter bearbeiten"
       }
+    },
+    "hint": "Wähle links einen Parameter aus, um den Wert zu ändern.",
+    "types": {
+      "URL": "Link",
+      "EMAIL": "E-Mail",
+      "BOOLEAN": "Ja/Nein",
+      "STRING": "Text",
+      "NUMBER": "Zahl"
     }
   },
   "cache": {
     "type": "Cache",
     "action": {
-      "clear": "Cache leeren"
-    }
+      "clear": "{{name}} leeren",
+      "clearHint": "Cache leeren"
+    },
+    "table": {
+      "name": "Name",
+      "rate": "Trefferquote",
+      "hits": "Treffer",
+      "misses": "Fehlgriffe",
+      "evictions": "Verdrängt"
+    },
+    "empty": "Keine Caches aktiv."
   },
   "user": {
     "logout": {
@@ -460,43 +493,51 @@
       },
       "search": {
         "title": "Existierende Benutzer durchsuchen"
+      },
+      "edit": {
+        "title": "Benutzer bearbeiten"
+      },
+      "delete": {
+        "title": "Benutzer löschen",
+        "question": "Konto und Profil werden endgültig gelöscht. Meldet sich die Person wieder an, entsteht ein neues Konto.",
+        "failed": "Das Konto lässt sich nicht löschen, meist weil noch etwas daran hängt, zum Beispiel Veranstaltungen, Anmeldungen oder Gruppen. Du kannst es stattdessen sperren."
       }
     },
     "form": {
       "name": "Name",
       "firstName": "Vorname",
-      "lastName": "Familienname",
-      "email": "Email",
+      "lastName": "Nachname",
+      "email": "E-Mail",
       "phone": "Telefon",
-      "mobile": "Mobilfunk"
+      "mobile": "Mobil"
     },
     "message": {
       "created": "Benutzer erfolgreich erstellt"
     },
     "table": {
+      "person": "Person",
       "name": "Benutzername",
-      "firstname": "Vorname",
-      "lastname": "Nachname",
-      "email": "E-Mail",
       "phone": "Telefon",
-      "mobile": "Mobil"
+      "actions": "Aktionen für {{name}}"
     },
     "property": {
       "id": "ID",
-      "externalId": "External ID",
+      "externalId": "Externe ID",
       "name": "Name",
-      "registered": "Registrierungsdatum",
+      "registered": "Registriert",
       "login": "Letzter Login",
       "linked": "IDP verbunden",
       "status": "Status"
     },
     "details": {
       "events": "Veranstaltungen",
-      "address": "Addressen",
-      "title": "Allgemein",
-      "profile": "Profil",
-      "preferences": "Einstellungen",
-      "idp": "Zugang"
+      "address": "Adressen",
+      "idp": "Zugang",
+      "technical": "Technische Angaben",
+      "subscribed": "Abonniert",
+      "notSubscribed": "Nicht abonniert",
+      "noEvents": "Noch keine Veranstaltungen.",
+      "eventsFailed": "Die Veranstaltungen konnten nicht geladen werden."
     },
     "status": {
       "NEW": "Neu",
@@ -523,7 +564,6 @@
       "registered": "Angelegt am {{date}}",
       "lastLogin": "zuletzt angemeldet am {{date}}",
       "withoutLogin": "ohne Login",
-      "groups": "Gruppen: {{groups}}",
       "confirmedBy": "Bestätigt von {{name}} am {{date}}",
       "empty": "Keine Konten mit diesem Status.",
       "message": {
@@ -533,8 +573,31 @@
         "failed": "Das hat nicht geklappt",
         "loadFailed": "Die Konten konnten nicht geladen werden"
       },
-      "knownBy": "Persönlich bekannt bei: {{names}}",
-      "visited": "Vor Ort gescannt: {{site}}, {{date}}"
+      "search": "Name oder E-Mail",
+      "noResult": "Niemand gefunden.",
+      "toList": "Zurück zur Liste",
+      "details": "Ganzes Benutzerprofil öffnen",
+      "confirmSelected": "Ausgewählte bestätigen",
+      "column": {
+        "person": "Person",
+        "registered": "Angelegt",
+        "signals": "Hinweise"
+      },
+      "tag": {
+        "groups": "In Gruppen",
+        "knownBy": "Persönlich bekannt",
+        "visited": "Vor Ort",
+        "none": "Keine Hinweise"
+      },
+      "signal": {
+        "title": "Woher kennen wir die Person?",
+        "groups": "Gruppen",
+        "noGroups": "In keiner Gruppe",
+        "knownBy": "Persönlich bekannt bei",
+        "noKnownBy": "Noch bei niemandem",
+        "visited": "Vor Ort gescannt",
+        "noVisits": "Noch nicht"
+      }
     },
     "disabled": {
       "reason": "Grund",
@@ -590,7 +653,8 @@
         "loggedOut": "Überall abgemeldet",
         "failed": "Das hat nicht geklappt"
       }
-    }
+    },
+    "noResults": "Niemand gefunden."
   },
   "backoffice": {
     "type": "Backoffice",
@@ -601,7 +665,7 @@
     "export": {
       "title": "Export",
       "action": {
-        "single": "Veranstaltung exportieren",
+        "single": "Als PDF exportieren",
         "all": "Flyer exportieren",
         "cards": "Visitenkarten exportieren",
         "notice": "Aushang exportieren",
@@ -758,7 +822,9 @@
     },
     "message": {
       "saved": "Adresse wurde gespeichert",
-      "error": "Adresse konnte nicht gespeichert werden"
+      "error": "Adresse konnte nicht gespeichert werden",
+      "empty": "Noch keine Adressen.",
+      "loadFailed": "Die Adressen konnten nicht geladen werden."
     }
   },
   "share": {
@@ -835,7 +901,7 @@
       }
     },
     "table": {
-      "type": "Typ",
+      "type": "Was ist passiert",
       "title": "Titel",
       "actor": "Benutzer",
       "timestamp": "Datum",
@@ -844,7 +910,8 @@
     },
     "action": {
       "read": "Gelesen",
-      "readAll": "Alle gelesen"
+      "readAll": "Alle gelesen",
+      "cleanup": "Aufräumen"
     },
     "form": {
       "timestamp": "Zeitpunkt",
@@ -856,7 +923,8 @@
       "cleanup": {
         "title": "Benachrichtigungen aufräumen"
       }
-    }
+    },
+    "empty": "Noch keine Benachrichtigungen."
   },
   "paginator": {
     "items": "Anzahl pro Seite",
@@ -872,7 +940,9 @@
       "event": "Ereignisse",
       "account": "Konten",
       "category": "Kategorien",
-      "audience": "Zielgruppen"
+      "audience": "Zielgruppen",
+      "group": "Gruppen",
+      "member": "Mitglieder"
     },
     "status": {
       "UNKNOWN": "Unbekannt",
@@ -888,7 +958,9 @@
     },
     "action": {
       "setup": "Neu erstellen"
-    }
+    },
+    "hint": "Fehlen Einträge in einer Suche, lege den Index neu an. Solange er aufgebaut wird, ist die Suche unvollständig.",
+    "empty": "Kein Suchindex vorhanden."
   },
   "location": {
     "property": {
@@ -936,6 +1008,12 @@
       "details": {
         "title": "Fehler-Details"
       }
+    },
+    "empty": "Keine Fehler gemeldet.",
+    "action": {
+      "resolve": "Als gelöst markieren",
+      "start": "In Bearbeitung nehmen",
+      "reopen": "Wieder öffnen"
     }
   },
   "metrics": {
@@ -1025,7 +1103,9 @@
         "title": "Feedback-Details"
       }
     },
-    "title": "Feedback"
+    "title": "Feedback",
+    "empty": "Noch kein Feedback.",
+    "stars": "{{count}} von 5"
   },
   "newsletter": {
     "type": "Newsletter",
@@ -1044,8 +1124,8 @@
     }
   },
   "notification": {
-    "type": "Benachrichtigungen",
-    "title": "Benachrichtigungen",
+    "type": "Abonnements",
+    "title": "Abonnements",
     "table": {
       "name": "Name",
       "key": "Schlüssel",
@@ -1624,6 +1704,11 @@
         "createFailed": "Der Code konnte nicht erstellt werden. Ist die Adresse des Portals (url.portal) in den Einstellungen eingetragen?",
         "failed": "Das hat nicht geklappt"
       }
+    },
+    "toList": "Zurück zur Liste",
+    "tab": {
+      "data": "Stammdaten",
+      "visitCode": "QR-Code"
     }
   },
   "room": {
@@ -1701,5 +1786,65 @@
         "FREE": "Freie Platzwahl"
       }
     }
+  },
+  "start": {
+    "title": "Übersicht",
+    "links": "Schnellzugriff",
+    "task": {
+      "title": "Das wartet auf dich",
+      "empty": "Gerade ist nichts offen.",
+      "failed": "Nicht alles konnte geladen werden. Bitte lade die Seite neu.",
+      "account": {
+        "one": "1 neues Konto",
+        "many": "{{count}} neue Konten",
+        "text": "Angemeldet, aber noch von niemandem bestätigt.",
+        "action": "Prüfen"
+      },
+      "issue": {
+        "one": "1 offener Fehler",
+        "many": "{{count}} offene Fehler",
+        "text": "Gemeldet und noch nicht gelöst.",
+        "action": "Ansehen"
+      },
+      "mail": {
+        "one": "1 E-Mail nicht zugestellt",
+        "many": "{{count}} E-Mails nicht zugestellt",
+        "text": "Der Versand ist fehlgeschlagen.",
+        "action": "Ansehen"
+      }
+    },
+    "history": {
+      "title": "Zuletzt bei den Veranstaltungen",
+      "empty": "Noch nichts passiert.",
+      "failed": "Die letzten Änderungen konnten nicht geladen werden.",
+      "all": "Alles ansehen",
+      "change": {
+        "event_create": "Angelegt",
+        "event_update": "Geändert",
+        "event_delete": "Gelöscht",
+        "event_publish": "Veröffentlicht",
+        "event_unpublish": "Veröffentlichung zurückgenommen",
+        "event_canceled": "Abgesagt",
+        "event_featured": "Hervorgehoben",
+        "event_unfeatured": "Nicht mehr hervorgehoben",
+        "event_title": "Titel geändert",
+        "event_short_text": "Kurzbeschreibung geändert",
+        "event_long_text": "Beschreibung geändert",
+        "event_tags": "Hashtags geändert",
+        "event_text": "Beschreibung geändert",
+        "event_category": "Kategorien geändert",
+        "event_audience": "Zielgruppen geändert",
+        "event_announcement_added": "Ankündigung hinzugefügt",
+        "event_announcement_removed": "Ankündigung entfernt",
+        "participant_update": "Anmeldung geändert",
+        "participant_remove": "Anmeldung entfernt"
+      }
+    }
+  },
+  "label": {
+    "saved": "Gespeichert",
+    "empty": "Noch keine Einträge.",
+    "loadFailed": "Die Einträge konnten nicht geladen werden.",
+    "nameMissing": "Bitte gib einen Namen an"
   }
 }

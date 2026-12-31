@@ -1,0 +1,12 @@
+<admin-board (back)="close()" [reloading]="loading()" [showBack]="true" [showReload]="false" [showSearch]="false" [title]="eventId() ? 'event.dialog.change.title' : 'event.dialog.create.title'">
+    @if (failed()) {
+        <p class="text-sm" role="alert">{{ 'event.editor.loadFailed' | translate }}</p>
+    }
+    @if (context(); as c) {
+        <div class="w-full max-w-[720px] mx-auto">
+            <p class="mb-3 text-sm text-on-surface-variant">{{ 'event.editor.owner' | translate: { name: c.owner } }}</p>
+            <lib-event-change #change (cancelled)="close()" (request)="save($event, change)" [addressReadAPI]="addressReadAPI" [audienceReadAPI]="audienceService" [categoryReadAPI]="categoryService"
+                              [eventReadAPI]="eventService" [event]="c.event" [submitLabel]="c.event ? 'action.save' : 'event.action.create'" [venueReadAPI]="c.venueAPI"/>
+        </div>
+    }
+</admin-board>

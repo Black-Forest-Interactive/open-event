@@ -875,3 +875,12 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 - **Vor dem Ausrollen:** Der Token muss `email_verified` enthalten (Client-Scope `email`), sonst kommt niemand mehr rein.
 - **Gesamtplan** nach Phasen: `plans/komplettplan.md`.
 - **Offen**: Plätze, Ticket-Übersicht für Veranstalter, Rolle `site.admin` in Keycloak anlegen.
+
+## Backoffice im Black Forest Design System
+
+- **Rahmen**: `admin-board` zeichnet Seitenkopf, Werkzeugzeile und Inhalt für alle Seiten, das Symbol kommt aus dem Menü (`DashboardService.getEntry`). `lib-app-layout` kennt dafür `sections` und `badges`, das Portal nutzt beides nicht.
+- **Übersicht** (`shared/start`): offene Aufgaben über `OpenTaskService` (neue Konten, offene Fehler, fehlgeschlagene Mails), nur mit dem passenden Recht. Keine eigenen Endpunkte.
+- **Konten prüfen**: `GET /api/backoffice/account/review` kann zusätzlich `search` (Name oder E-Mail).
+- **Sites**: Reiter statt einer langen Seite.
+- **Benutzerliste**: Person (Name und E-Mail), Benutzername, Telefon und ein Menü je Zeile, auf dem Handy nur Person und Menü. „Benutzer bearbeiten“ lädt Konto und Profil vor dem Speichern, damit Sprache, Geburtsdatum, Webseite und Benutzername erhalten bleiben.
+- **Offen**: Veranstaltungen, Benutzerprofil und Dialoge einzeln nachziehen.

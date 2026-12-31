@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core'
 import { MatCard } from '@angular/material/card'
-import { MatIconModule } from '@angular/material/icon'
 import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-toggle'
 import { MatTableModule } from '@angular/material/table'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
@@ -11,7 +10,7 @@ import { BoardComponent } from '../../shared/board/board.component'
 
 @Component({
   selector: 'admin-notification',
-  imports: [MatCard, MatIconModule, MatSlideToggle, MatTableModule, TranslatePipe, BoardComponent],
+  imports: [MatCard, MatSlideToggle, MatTableModule, TranslatePipe, BoardComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './notification.component.html'
 })

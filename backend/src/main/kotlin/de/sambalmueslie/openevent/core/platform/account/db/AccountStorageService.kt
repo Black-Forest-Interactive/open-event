@@ -105,6 +105,11 @@ class AccountStorageService(
         return page.map { it.convert() }
     }
 
+    override fun searchByStatus(status: AccountStatus, search: String, pageable: Pageable): Page<Account> {
+        val pattern = "%" + search.replace(Regex("[\\\\%_]")) { "\\" + it.value } + "%"
+        return repository.searchByStatus(status.name, pattern, pageable).map { it.convert() }
+    }
+
     override fun getUnusedSince(date: LocalDateTime): List<Account> {
         return repository.findByStatusInAndExternalIdIsNotNullAndServiceAccountFalseAndLastLoginDateBefore(setOf(AccountStatus.NEW, AccountStatus.CONFIRMED), date).map { it.convert() }
     }

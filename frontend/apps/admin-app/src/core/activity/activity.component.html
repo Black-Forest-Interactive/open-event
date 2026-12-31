@@ -1,7 +1,8 @@
 <admin-board (reload)="reload()" [reloading]="reloading" [showSearch]="false" title="activity.title">
     <board-toolbar-actions>
-        <button [attr.aria-label]="'activity.dialog.cleanup.title' | translate" (click)="cleanup()" color="accent" mat-flat-button>
-            <mat-icon class="!m-0">auto_delete</mat-icon>
+        <button (click)="cleanup()" matButton="outlined" type="button">
+            <mat-icon>auto_delete</mat-icon>
+            {{ 'activity.action.cleanup' | translate }}
         </button>
     </board-toolbar-actions>
     <mat-card>

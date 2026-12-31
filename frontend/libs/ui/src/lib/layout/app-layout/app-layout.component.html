@@ -14,8 +14,10 @@
                      class="!border-r !border-line !p-0 transition-[width] duration-[250ms] ease-in-out">
             <lib-app-sidenav (collapseClick)="toggleCollapse()"
                              (logoutClick)="logoutClick.emit()"
+                             [badges]="badges()"
                              [collapsed]="sidenavCollapsed()"
                              [navGroups]="navGroups()"
+                             [sections]="sections()"
                              [showCollapse]="!isHandset()"/>
         </mat-sidenav>
 

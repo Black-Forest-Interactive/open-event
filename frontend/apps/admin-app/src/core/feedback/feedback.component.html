@@ -1,13 +1,37 @@
-<admin-board (reload)="reload()" [reloading]="reloading" [showSearch]="false" title="feedback.title">
-    <board-toolbar-actions>
-
-    </board-toolbar-actions>
-    <mat-card>
-        <admin-feedback-table (pageEvent)="handlePageChange($event)"
-                              [data]="data"
-                              [pageNumber]="pageNumber"
-                              [pageSize]="pageSize"
-                              [reloading]="reloading"
-                              [totalElements]="totalElements"/>
-    </mat-card>
+<admin-board (reload)="reload()" [reloading]="reloading()" [showSearch]="false" title="feedback.title">
+    <div class="grid gap-4 items-start text-sm text-on-surface-variant lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div [class.max-lg:hidden]="opened()" class="min-w-0">
+            <ul class="rounded-lg border border-line divide-y divide-outline-variant overflow-hidden">
+                @for (entry of entries(); track entry.id) {
+                    <li>
+                        <button (click)="opened.set(entry.id)" [attr.aria-pressed]="entry.id === current()?.id" [class.lg:bg-surface-container]="entry.id === current()?.id" class="flex items-start gap-3 w-full px-4 py-3 text-left cursor-pointer" type="button">
+                            <span class="flex-1 min-w-0" style="overflow-wrap: anywhere">
+                                <strong class="block font-medium text-on-surface">{{ entry.subject }}</strong>
+                                <span class="block text-xs">{{ entry.account.name }} · {{ entry.timestamp | date: 'dd.MM.yyyy, HH:mm' }}</span>
+                            </span>
+                            <span class="shrink-0 tabular-nums">{{ 'feedback.stars' | translate: { count: entry.rating } }}</span>
+                        </button>
+                    </li>
+                } @empty {
+                    @if (failed()) {
+                        <li class="p-4" role="alert">{{ 'label.loadFailed' | translate }}</li>
+                    } @else if (!reloading()) {
+                        <li class="p-4">{{ 'feedback.empty' | translate }}</li>
+                    }
+                }
+            </ul>
+            @if (totalSize() > 10) {
+                <mat-paginator (page)="handlePageChange($event)" [disabled]="reloading()" [length]="totalSize()" [pageIndex]="page()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="size()" class="!bg-transparent" showFirstLastButtons></mat-paginator>
+            }
+        </div>
+        @if (current(); as entry) {
+            <div [class.max-lg:hidden]="!opened()" class="min-w-0">
+                <button (click)="opened.set(undefined)" class="lg:!hidden" matButton="text" type="button">
+                    <mat-icon>arrow_back</mat-icon>
+                    {{ 'account.review.toList' | translate }}
+                </button>
+                <admin-feedback-card [feedback]="entry"/>
+            </div>
+        }
+    </div>
 </admin-board>

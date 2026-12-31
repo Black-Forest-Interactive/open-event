@@ -1,62 +1,52 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core'
-
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, resource, signal } from '@angular/core'
+import { DatePipe } from '@angular/common'
+import { MatButton } from '@angular/material/button'
+import { MatIcon } from '@angular/material/icon'
+import { MatPaginator, PageEvent } from '@angular/material/paginator'
+import { TranslatePipe } from '@ngx-translate/core'
 import { IssueService } from '@open-event/admin'
-import { PageEvent } from '@angular/material/paginator'
-import { Issue } from '@open-event/core'
-import { Page } from '@open-event/shared'
-import { BoardComponent, BoardToolbarActions } from '../../shared/board/board.component'
-import { MatCard } from '@angular/material/card'
-import { HotToastService } from '@ngxpert/hot-toast'
-import { IssueTableComponent } from './issue-table/issue-table.component'
+import { toPromise } from '@open-event/shared'
+import { BoardComponent } from '../../shared/board/board.component'
+import { OpenTaskService } from '../../shared/open-task.service'
+import { IssueCardComponent } from './issue-card/issue-card.component'
 
 @Component({
   selector: 'admin-issue',
-  imports: [BoardComponent, BoardToolbarActions, MatCard, IssueTableComponent],
   templateUrl: './issue.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './issue.component.scss'
+  imports: [DatePipe, MatButton, MatIcon, MatPaginator, TranslatePipe, BoardComponent, IssueCardComponent],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
-export class IssueComponent implements OnInit {
-  reloading: boolean = false
-  pageNumber = 0
-  pageSize = 25
-  totalElements = 0
-  data: Issue[] = []
+export class IssueComponent {
   private service = inject(IssueService)
-  private toast = inject(HotToastService)
+  private openTaskService = inject(OpenTaskService)
 
-  ngOnInit(): void {
-    this.reload()
-  }
+  readonly page = signal(0)
+  readonly size = signal(25)
+
+  private dataResource = resource({
+    params: () => ({ page: this.page(), size: this.size() }),
+    loader: ({ params, abortSignal }) => toPromise(this.service.getAllIssues(params.page, params.size), abortSignal)
+  })
+  private result = computed(() => (this.dataResource.hasValue() ? this.dataResource.value() : undefined))
+
+  readonly reloading = this.dataResource.isLoading
+  readonly failed = computed(() => !!this.dataResource.error())
+  readonly entries = computed(() => this.result()?.content ?? [])
+  readonly totalSize = computed(() => this.result()?.totalSize ?? 0)
+  readonly opened = linkedSignal<number, number | undefined>({ source: this.page, computation: () => undefined })
+  readonly current = computed(() => this.entries().find((entry) => entry.id === this.opened()) ?? this.entries()[0])
 
   reload() {
-    this.load(0, this.pageSize)
+    this.dataResource.reload()
   }
 
   handlePageChange(event: PageEvent) {
-    if (this.reloading) return
-    this.pageSize = event.pageSize
-    this.load(event.pageIndex, event.pageSize)
+    this.page.set(event.pageIndex)
+    this.size.set(event.pageSize)
   }
 
-  private load(page: number, size: number) {
-    if (this.reloading) return
-    this.reloading = true
-    this.service.getAllIssues(page, size).subscribe({
-      next: (value) => this.handleData(value),
-      error: (err) => this.handleError(err)
-    })
-  }
-
-  private handleData(value: Page<Issue>) {
-    this.data = value.content
-    this.totalElements = value.totalSize
-    this.pageNumber = value.pageable.number
-    this.reloading = false
-  }
-
-  private handleError(err: any) {
-    if (err) this.toast.error()
-    this.reloading = false
+  handleChanged() {
+    this.reload()
+    this.openTaskService.reload()
   }
 }

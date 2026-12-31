@@ -1,4 +1,4 @@
-<h1 mat-dialog-title>{{ "account.dialog.create.title" | translate }}</h1>
+<h1 mat-dialog-title>{{ (data ? 'account.dialog.edit.title' : 'account.dialog.create.title') | translate }}</h1>
 <div mat-dialog-content>
     <form [formGroup]="fg">
         <div class="flex flex-col gap-2 py-2">
@@ -31,13 +31,9 @@
     </form>
 </div>
 <mat-dialog-actions align="end">
-    <button (click)="submit()" [disabled]="!fg.valid" color="primary" mat-flat-button>
+    <button mat-dialog-close matButton="text" type="button">{{ "action.cancel" | translate }}</button>
+    <button (click)="submit()" [disabled]="!fg.valid || processing()" matButton="filled" type="button">
         <mat-icon>check</mat-icon>
         {{ "action.submit" | translate }}
     </button>
-    <button color="warn" mat-dialog-close mat-flat-button>
-        <mat-icon>cancel</mat-icon>
-        {{ "action.cancel" | translate }}
-    </button>
 </mat-dialog-actions>
-

@@ -1,1 +1,90 @@
+@use '@angular/material' as mat;
 
+:host {
+  display: block;
+  padding: 16px;
+  --ev-lift: 0 0 0 1px var(--ev-line);
+
+  @include mat.card-overrides((
+          elevated-container-elevation: var(--ev-lift),
+          elevated-container-shape: 8px,
+          outlined-container-elevation: var(--ev-lift),
+          outlined-container-shape: 8px
+  ));
+}
+
+.board {
+  overflow: clip;
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-lowest);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+
+.board-head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 0 8px 0 18px;
+  background: #3c3c3c;
+  color: #ffffff;
+
+  @include mat.icon-button-overrides((icon-color: #ffffff, state-layer-color: #ffffff));
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 500;
+  }
+
+  button:first-child {
+    margin-left: -12px;
+  }
+
+  button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: -4px;
+  }
+}
+
+.board-body {
+  padding: 16px;
+}
+
+:host ::ng-deep .mat-mdc-card:not(.overflow-x-auto) {
+  overflow: hidden;
+}
+
+.board-slot:not(:has(> * > *)),
+.board-bar:not(:has(lib-board-search)):not(:has(.board-slot > * > *)) {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  :host {
+    padding: 0;
+  }
+
+  .board {
+    min-height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .board-head {
+    height: 52px;
+
+    h1 {
+      font-size: 18px;
+      line-height: 24px;
+    }
+  }
+
+  .board-body {
+    padding: 12px;
+  }
+}

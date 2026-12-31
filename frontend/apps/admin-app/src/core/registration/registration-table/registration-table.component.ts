@@ -1,78 +1,50 @@
-import { Component, computed, effect, inject, input, output, resource, signal, ChangeDetectionStrategy } from '@angular/core'
-import { RegistrationService } from '@open-event/admin'
-import { Participant, ParticipantDetails, ParticipateResponse, RegistrationInfo } from '@open-event/core'
-import { toPromise } from '@open-event/shared'
-import { MatTableDataSource, MatTableModule } from '@angular/material/table'
-import { MatButtonModule } from '@angular/material/button'
-import { MatIconModule } from '@angular/material/icon'
-import { MatPaginatorModule } from '@angular/material/paginator'
-import { MatSortModule } from '@angular/material/sort'
-import { TranslatePipe } from '@ngx-translate/core'
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, resource } from '@angular/core'
 import { DatePipe } from '@angular/common'
-import { MatDialog } from '@angular/material/dialog'
-import { RegistrationParticipantEditDialogComponent } from '../registration-participant-edit-dialog/registration-participant-edit-dialog.component'
-import { RegistrationParticipantRemoveDialogComponent } from '../registration-participant-remove-dialog/registration-participant-remove-dialog.component'
+import { MatIconButton } from '@angular/material/button'
+import { MatIcon } from '@angular/material/icon'
+import { MatMenuModule } from '@angular/material/menu'
+import { MatTableModule } from '@angular/material/table'
+import { TranslatePipe } from '@ngx-translate/core'
+import { RegistrationService } from '@open-event/admin'
+import { ParticipantDetails, ParticipateResponse, RegistrationInfo } from '@open-event/core'
+import { LoadingBarComponent, toPromise } from '@open-event/shared'
 import { AccountDisplayNamePipe } from '@open-event/ui'
+import { ConfirmService } from '../../../shared/confirm.service'
 
 @Component({
   selector: 'admin-registration-table',
-  imports: [MatTableModule, MatButtonModule, MatIconModule, MatPaginatorModule, MatSortModule, TranslatePipe, DatePipe, AccountDisplayNamePipe],
   templateUrl: './registration-table.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './registration-table.component.scss'
+  imports: [DatePipe, MatIconButton, MatIcon, MatMenuModule, MatTableModule, TranslatePipe, LoadingBarComponent, AccountDisplayNamePipe],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RegistrationTableComponent {
-  data = input.required<RegistrationInfo>()
-  changeResponse = output<ParticipateResponse>()
-  updating = signal(false)
-  displayedColumns: string[] = ['rank', 'size', 'status', 'waitinglist', 'name', 'email', 'phone', 'mobile', 'timestamp', 'action']
-  dataSource = new MatTableDataSource<ParticipantDetails>([])
   private service = inject(RegistrationService)
-  private dialog = inject(MatDialog)
+  private confirm = inject(ConfirmService)
+
+  readonly data = input.required<RegistrationInfo>()
+  readonly editEvent = output<ParticipantDetails>()
+  readonly changeResponse = output<ParticipateResponse>()
+
   private registrationResource = resource({
-    params: this.data,
-    loader: (param) => toPromise(this.service.getRegistrationDetails(param.params.registration.id), param.abortSignal)
+    params: () => this.data(),
+    loader: ({ params, abortSignal }) => toPromise(this.service.getRegistrationDetails(params.registration.id), abortSignal)
   })
-  readonly registration = computed(this.registrationResource.value ?? undefined)
-  readonly loading = computed(() => this.registrationResource.isLoading() || this.updating())
-  readonly error = this.registrationResource.error
+  readonly participants = computed(() => (this.registrationResource.hasValue() ? this.registrationResource.value().participants : []))
+  readonly loading = this.registrationResource.isLoading
+  readonly failed = computed(() => !!this.registrationResource.error())
 
-  constructor() {
-    effect(() => {
-      this.dataSource.data = this.registration()?.participants ?? []
-    })
+  displayedColumns: string[] = ['rank', 'person', 'size', 'status', 'timestamp', 'cmd']
+
+  getContacts(participant: ParticipantDetails): string[] {
+    const { email, phone, mobile } = participant.author
+    return [...new Set([email, phone, mobile])].filter((value) => !!value)
   }
 
-  editParticipant(part: Participant) {
-    this.updating.set(true)
-    const dialogRef = this.dialog.open(RegistrationParticipantEditDialogComponent, {
-      data: {
-        registration: this.registration()?.registration,
-        participant: part
-      }
-    })
-    dialogRef.afterClosed().subscribe((response) => {
-      if (response) this.handleParticipateResponse(response)
-      this.updating.set(false)
-    })
-  }
-
-  removeParticipant(part: Participant) {
-    this.updating.set(true)
-    const dialogRef = this.dialog.open(RegistrationParticipantRemoveDialogComponent, {
-      data: {
-        registration: this.registration()?.registration,
-        participant: part
-      }
-    })
-    dialogRef.afterClosed().subscribe((response) => {
-      if (response) this.handleParticipateResponse(response)
-      this.updating.set(false)
-    })
-  }
-
-  private handleParticipateResponse(response: ParticipateResponse) {
-    this.changeResponse.emit(response)
-    this.registrationResource.reload()
+  remove(participant: ParticipantDetails) {
+    const { firstName, lastName, name } = participant.author
+    const details = [firstName && lastName ? `${firstName} ${lastName}` : name]
+    this.confirm
+      .run({ title: 'registration.dialog.cancel.title', text: 'registration.dialog.cancel.question', details }, () => this.service.removeParticipant(this.data().registration.id, participant.id))
+      .subscribe((response) => this.changeResponse.emit(response))
   }
 }

@@ -1,0 +1,55 @@
+<admin-board (reload)="reload()" (searchChange)="search.set($event)" [reloading]="reloading() || processing()" [searchPlaceholder]="prefix() + '.search'" [title]="prefix() + '.title'">
+    <board-toolbar-actions>
+        <button (click)="create()" matButton="filled" type="button">
+            <mat-icon>add</mat-icon>
+            {{ prefix() + '.create' | translate }}
+        </button>
+    </board-toolbar-actions>
+    <div class="grid gap-4 items-start lg:grid-cols-2 text-sm text-on-surface-variant">
+        <div class="min-w-0 max-lg:order-2">
+            <div class="panel divide-y divide-outline-variant">
+                @for (entry of entries(); track entry.id) {
+                    <div [class.bg-surface-container]="entry.id === selectedId()" class="flex items-center gap-2 px-2 py-1 rounded">
+                        <button (click)="edit(entry)" class="flex-1 min-w-0 min-h-10 text-left cursor-pointer font-medium text-on-surface break-words" type="button">{{ entry.name }}</button>
+                        <button (click)="delete(entry)" [attr.aria-label]="'action.delete' | translate" [disabled]="processing()" matIconButton type="button">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+                } @empty {
+                    @if (failed()) {
+                        <p class="py-3" role="alert">{{ 'label.loadFailed' | translate }}</p>
+                    } @else if (!reloading()) {
+                        <p class="py-3">{{ 'label.empty' | translate }}</p>
+                    }
+                }
+            </div>
+            @if (totalSize() > 10) {
+                <mat-paginator (page)="handlePageChange($event)" [disabled]="reloading()" [length]="totalSize()" [pageIndex]="page()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="size()" class="!bg-transparent" showFirstLastButtons></mat-paginator>
+            }
+        </div>
+        @if (editing()) {
+            <form (ngSubmit)="save()" [formGroup]="fg" class="panel min-w-0 flex flex-col gap-4 max-lg:order-1 lg:sticky lg:top-20">
+                <h2 class="!mb-0">{{ prefix() + (selectedId() ? '.dialog.change.title' : '.dialog.create.title') | translate }}</h2>
+                <mat-form-field subscriptSizing="dynamic">
+                    <mat-label>{{ prefix() + '.form.name' | translate }}</mat-label>
+                    <input [maxlength]="maxLength()" formControlName="name" matInput>
+                    <mat-hint align="end">{{ fg.controls.name.value.length }}/{{ maxLength() }}</mat-hint>
+                    <mat-error>{{ 'label.nameMissing' | translate }}</mat-error>
+                </mat-form-field>
+                <mat-form-field subscriptSizing="dynamic">
+                    <mat-label>{{ prefix() + '.form.iconUrl' | translate }}</mat-label>
+                    <input formControlName="iconUrl" matInput>
+                </mat-form-field>
+                <div class="flex justify-end gap-2">
+                    <button (click)="close()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                    <button [disabled]="processing()" matButton="filled" type="submit">
+                        <mat-icon>check</mat-icon>
+                        {{ 'action.save' | translate }}
+                    </button>
+                </div>
+            </form>
+        } @else {
+            <p class="panel max-lg:!hidden">{{ prefix() + '.hint' | translate }}</p>
+        }
+    </div>
+</admin-board>

@@ -1,67 +1,42 @@
-import { Component, computed, inject, resource, signal, ChangeDetectionStrategy } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, resource } from '@angular/core'
+import { Location } from '@angular/common'
+import { toSignal } from '@angular/core/rxjs-interop'
+import { MatTabsModule } from '@angular/material/tabs'
 import { ActivatedRoute } from '@angular/router'
+import { TranslatePipe } from '@ngx-translate/core'
 import { AccountService } from '@open-event/admin'
 import { toPromise } from '@open-event/shared'
-import { MatCardModule } from '@angular/material/card'
-import { MatToolbarModule } from '@angular/material/toolbar'
-import { AccountDetailsTitleComponent } from '../account-details-title/account-details-title.component'
-import { AccountDetailsPreferencesComponent } from '../account-details-preferences/account-details-preferences.component'
-import { AccountDetailsProfileComponent } from '../account-details-profile/account-details-profile.component'
+import { map } from 'rxjs'
+import { BoardComponent } from '../../../shared/board/board.component'
 import { AccountDetailsAddressComponent } from '../account-details-address/account-details-address.component'
 import { AccountDetailsEventsComponent } from '../account-details-events/account-details-events.component'
 import { AccountDetailsIdpComponent } from '../account-details-idp/account-details-idp.component'
-import { MatIconModule } from '@angular/material/icon'
-import { MatButtonModule } from '@angular/material/button'
-import { Location } from '@angular/common'
-import { MatTabsModule } from '@angular/material/tabs'
-import { BoardComponent } from '../../../shared/board/board.component'
-import { TranslatePipe } from '@ngx-translate/core'
+import { AccountDetailsPersonComponent } from '../account-details-person/account-details-person.component'
 
 @Component({
   selector: 'admin-account-details',
-  imports: [
-    MatCardModule,
-    MatToolbarModule,
-    MatIconModule,
-    MatButtonModule,
-    AccountDetailsTitleComponent,
-    AccountDetailsPreferencesComponent,
-    AccountDetailsProfileComponent,
-    AccountDetailsAddressComponent,
-    AccountDetailsEventsComponent,
-    AccountDetailsIdpComponent,
-    MatTabsModule,
-    BoardComponent,
-    TranslatePipe
-  ],
   templateUrl: './account-details.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './account-details.component.scss'
+  imports: [MatTabsModule, TranslatePipe, BoardComponent, AccountDetailsAddressComponent, AccountDetailsEventsComponent, AccountDetailsIdpComponent, AccountDetailsPersonComponent],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class AccountDetailsComponent {
-  id = signal(-1)
   private service = inject(AccountService)
-  private route = inject(ActivatedRoute)
   private location = inject(Location)
+  private id = toSignal(inject(ActivatedRoute).paramMap.pipe(map((params) => Number(params.get('id')))))
+
   private accountResource = resource({
-    params: this.id,
-    loader: (param) => toPromise(this.service.getAccount(param.params), param.abortSignal)
+    params: () => this.id() || undefined,
+    loader: ({ params, abortSignal }) => toPromise(this.service.getAccount(params), abortSignal)
   })
 
-  readonly account = computed(this.accountResource.value ?? undefined)
+  readonly account = computed(() => (this.accountResource.hasValue() ? this.accountResource.value() : undefined))
   readonly loading = this.accountResource.isLoading
-  readonly error = this.accountResource.error
-
-  constructor() {
-    this.route.paramMap.subscribe((params) => {
-      const id = params.get('id')
-      if (id) this.id.set(+id)
-    })
-  }
+  readonly failed = computed(() => !!this.accountResource.error())
 
   back() {
     this.location.back()
   }
+
   reload() {
     this.accountResource.reload()
   }

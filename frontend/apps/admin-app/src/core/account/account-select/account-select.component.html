@@ -2,13 +2,11 @@
     <mat-form-field class="dense-1 flex-auto">
         <mat-label>{{ 'account.action.select' | translate }}</mat-label>
         <input #input (keyup)="keyUp.emit(input.value)" [matAutocomplete]="auto" matInput type="text">
-        <!--    <mat-icon *ngIf="loading()">-->
-        <!--      <mat-spinner diameter="18"></mat-spinner>-->
-        <!--    </mat-icon>-->
         <mat-autocomplete #auto="matAutocomplete" autoActiveFirstOption>
             @for (a of accounts(); track a.id) {
                 <mat-option (onSelectionChange)="select($event, a)" [value]="a.name">
-                    {{ a.name }}
+                    {{ a.firstName }} {{ a.lastName }}
+                    <span class="block text-xs text-on-surface-variant">{{ a.email || a.name }}</span>
                 </mat-option>
             }
         </mat-autocomplete>

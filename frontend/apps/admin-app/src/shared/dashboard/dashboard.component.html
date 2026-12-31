@@ -1,7 +1,7 @@
-<lib-app-layout (logoutClick)="logout()" (menuRetry)="reloadMenu()" [menuFailed]="menuFailed()" [navGroups]="navGroups()" [tabs]="tabs()" [title]="title()">
+<lib-app-layout (logoutClick)="logout()" (menuRetry)="reloadMenu()" [badges]="badges()" [menuFailed]="menuFailed()" [navGroups]="navGroups()" [sections]="true" [tabs]="tabs()" [title]="title()">
     <ng-container toolbar-right>
         @if (newsletterState.accessible()) {
-            <admin-newsletter-status-button class="mr-1"></admin-newsletter-status-button>
+            <admin-newsletter-status-button [toolbar]="true" class="mr-1"></admin-newsletter-status-button>
         }
         @if (info(); as info) {
             <button [attr.aria-label]="'action.userMenu' | translate" [matMenuTriggerFor]="userMenu" class="flex items-center gap-2 cursor-pointer px-2 bg-transparent border-0 text-inherit rounded-full focus-visible:outline-2 focus-visible:outline-offset-2" type="button">
@@ -12,14 +12,6 @@
     </ng-container>
 </lib-app-layout>
 <mat-menu #userMenu="matMenu" panelClass="user-menu-panel">
-    <button mat-menu-item routerLink="/account" routerLinkActive="active-route">
-        <mat-icon>admin_panel_settings</mat-icon>
-        <span>{{ 'profile.title' | translate }}</span>
-    </button>
-    <button mat-menu-item routerLink="/address" routerLinkActive="active-route">
-        <mat-icon>contact_mail</mat-icon>
-        <span>{{ 'address.title' | translate }}</span>
-    </button>
     <button mat-menu-item routerLink="/activity" routerLinkActive="active-route">
         <mat-icon>notifications</mat-icon>
         <span>{{ 'activity.title' | translate }}</span>

@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core'
 
-import { RouterLink } from '@angular/router'
+import { Router, RouterLink } from '@angular/router'
 import { MatButton } from '@angular/material/button'
 import { MatCard } from '@angular/material/card'
 import { MatIcon } from '@angular/material/icon'
@@ -11,10 +11,9 @@ import { HotToastService } from '@ngxpert/hot-toast'
 import { MatDialog } from '@angular/material/dialog'
 import { PageEvent } from '@angular/material/paginator'
 import { AccountChangeDialogComponent } from './account-change-dialog/account-change-dialog.component'
-import { AccountDeleteDialogComponent } from './account-delete-dialog/account-delete-dialog.component'
 import { AccountTableComponent } from './account-table/account-table.component'
 import { BoardComponent, BoardToolbarActions } from '../../shared/board/board.component'
-import { EventCreateDialogComponent } from '../event/event-create-dialog/event-create-dialog.component'
+import { ConfirmService } from '../../shared/confirm.service'
 
 @Component({
   selector: 'admin-account',
@@ -25,7 +24,7 @@ import { EventCreateDialogComponent } from '../event/event-create-dialog/event-c
 })
 export class AccountComponent implements OnInit {
   reloading: boolean = false
-  pageSize: number = 20
+  pageSize: number = 25
   pageNumber: number = 0
   totalElements: number = 0
   data: AccountSearchEntry[] = []
@@ -33,6 +32,8 @@ export class AccountComponent implements OnInit {
   private service = inject(AccountService)
   private toast = inject(HotToastService)
   private dialog = inject(MatDialog)
+  private confirm = inject(ConfirmService)
+  private router = inject(Router)
 
   get fullTextSearch(): string {
     return this.request.fullTextSearch
@@ -64,35 +65,33 @@ export class AccountComponent implements OnInit {
 
   create() {
     const dialogRef = this.dialog.open(AccountChangeDialogComponent, {
-      width: '350px',
+      width: '400px',
       data: null
     })
-    dialogRef.afterClosed().subscribe(() => this.search())
+    dialogRef.afterClosed().subscribe((account) => {
+      if (account) this.search()
+    })
   }
 
   edit(entry: AccountSearchEntry) {
     const dialogRef = this.dialog.open(AccountChangeDialogComponent, {
-      width: '350px',
+      width: '400px',
       data: entry
     })
-    dialogRef.afterClosed().subscribe(() => this.search())
+    dialogRef.afterClosed().subscribe((account) => {
+      if (account) this.search()
+    })
   }
 
   delete(entry: AccountSearchEntry) {
-    const dialogRef = this.dialog.open(AccountDeleteDialogComponent, {
-      width: '350px',
-      data: entry
-    })
-    dialogRef.afterClosed().subscribe(() => this.search())
+    const details = [`${entry.firstName} ${entry.lastName}`, entry.email].filter((value) => value.trim())
+    this.confirm
+      .run({ title: 'account.dialog.delete.title', text: 'account.dialog.delete.question', details }, () => this.service.deleteAccount(entry.id), 'account.dialog.delete.failed')
+      .subscribe(() => this.search())
   }
 
   createEvent(entry: AccountSearchEntry) {
-    this.dialog
-      .open(EventCreateDialogComponent, { data: entry })
-      .afterClosed()
-      .subscribe((value) => {
-        if (value) this.search()
-      })
+    this.router.navigate(['/account', entry.id, 'event'])
   }
 
   private load(page: number, size: number) {

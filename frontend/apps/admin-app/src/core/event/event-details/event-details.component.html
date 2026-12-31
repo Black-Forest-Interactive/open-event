@@ -1,14 +1,9 @@
 <admin-board (back)="back()" (reload)="reload()" [reloading]="loading()" [showBack]="true" [showSearch]="false"
              title="event.title">
-    <board-toolbar-actions class="flex flex-row gap-2">
-        @if (!loading() && event()) {
-            <admin-event-publish-button [data]="event()!!.event"></admin-event-publish-button>
-        }
-    </board-toolbar-actions>
     @if (event(); as info) {
-        <div class="grid gap-6 items-start" style="grid-template-columns: minmax(0, 1fr) 340px">
+        <div class="grid gap-4 items-start lg:grid-cols-[minmax(0,1fr)_340px]">
 
-            <div class="flex flex-col gap-6 min-w-0">
+            <div class="flex flex-col gap-4 min-w-0 max-lg:order-2">
                 <admin-event-details-info [event]="info"></admin-event-details-info>
                 <admin-event-details-registration (changeResponse)="reload()" [event]="info"></admin-event-details-registration>
                 @if (registration()?.registration?.ticketsEnabled) {
@@ -17,7 +12,7 @@
                 <admin-event-details-history [event]="info"></admin-event-details-history>
             </div>
 
-            <div class="flex flex-col gap-6">
+            <div class="flex flex-col gap-4 min-w-0">
                 <admin-event-details-actions (changed)="reload()" [event]="info"></admin-event-details-actions>
 
                 <mat-card>
@@ -28,17 +23,10 @@
                         </div>
                         <lib-registration-status [data]="registration()"></lib-registration-status>
                         @if (waitingCount() > 0) {
-                            <span class="inline-flex items-center gap-1 self-start px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                            <span class="inline-flex items-center gap-1 self-start px-3 py-1 rounded-full text-xs font-medium bg-surface-container-high text-on-surface">
                                 {{ waitingCount() }} {{ 'registration.waitlist' | translate }} · {{ waitingPeople() }} {{ 'registration.people' | translate }}
                             </span>
                         }
-                    </div>
-                </mat-card>
-
-                <mat-card>
-                    <div class="flex flex-col gap-2 p-5">
-                        <h2 class="text-base font-medium m-0">{{ 'event.details.announcements' | translate }}</h2>
-                        <span class="text-sm" style="color: var(--mat-sys-on-surface-variant)">{{ 'event.message.noAnnouncements' | translate }}</span>
                     </div>
                 </mat-card>
 

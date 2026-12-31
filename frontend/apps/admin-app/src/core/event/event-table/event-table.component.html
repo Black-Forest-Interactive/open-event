@@ -1,111 +1,89 @@
 <table (matSortChange)="sortEvent.emit($event)" [dataSource]="data()" mat-table matSort>
 
-    <ng-container matColumnDef="id">
-        <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ 'event.property.id' | translate }}</th>
-        <td *matCellDef="let event" mat-cell>{{ event.id }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="owner">
-        <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ 'event.property.owner' | translate }}</th>
-        <td *matCellDef="let event" mat-cell>{{ event.owner | accountDisplayName }}</td>
-    </ng-container>
-
     <ng-container matColumnDef="title">
-        <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ 'event.property.title' | translate }}</th>
-        <td *matCellDef="let event" mat-cell>{{ event.title }}</td>
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ 'event.title' | translate }}</th>
+        <td *matCellDef="let event" class="!py-2" mat-cell style="overflow-wrap: anywhere">
+            <a (click)="$event.stopPropagation()" [routerLink]="'/event/details/' + event.id" class="font-medium text-on-surface hover:underline">{{ event.title }}</a>
+            <span class="block text-on-surface-variant">{{ event.owner | accountDisplayName }}</span>
+            <span class="block text-on-surface-variant md:hidden">{{ event.start | date: 'dd.MM.yyyy, HH:mm' }}</span>
+        </td>
     </ng-container>
 
     <ng-container matColumnDef="date">
-        <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ 'event.property.date' | translate }}</th>
-        <td *matCellDef="let event" mat-cell>
-            <div class="flex flex-col gap-1">
-                <div class="text-sm">{{ event.start |date:'medium' }}</div>
-                <div class="text-sm">{{ event.finish |date:'medium' }}</div>
-            </div>
+        <th *matHeaderCellDef class="max-md:!hidden" mat-header-cell mat-sort-header>{{ 'event.property.date' | translate }}</th>
+        <td *matCellDef="let event" class="max-md:!hidden" mat-cell>
+            <span class="block">{{ event.start | date: 'EE, dd.MM.yyyy' }}</span>
+            <span class="block text-on-surface-variant">{{ event.start | date: 'HH:mm' }} – {{ event.finish | date: 'HH:mm' }}</span>
         </td>
     </ng-container>
 
     <ng-container matColumnDef="participants">
-        <th *matHeaderCellDef mat-header-cell>{{ 'event.property.participants' | translate }}</th>
-        <td *matCellDef="let event" mat-cell>
-            <div class="flex flex-row gap-1">
-                <div class="text-sm bg-gray-200 rounded px-2 py-1 flex flex-row gap-2 justify-center items-center">
-                    @if (event.hasSpaceLeft) {
-                        <div class="rounded-lg bg-green-500 p-1.5"></div>
-                    } @else {
-                        <div class="rounded-lg bg-orange-300 p-1.5"></div>
-                    }
-                    <div>{{ event.maxGuestAmount }}</div>
-                    @if (event.amountAccepted > 0) {
-                        <div> // {{ event.amountAccepted }}</div>
-                    }
-
-                    @if (event.amountOnWaitingList > 0) {
-                        <div> // {{ event.amountOnWaitingList }}</div>
-                    }
-                </div>
-            </div>
+        <th *matHeaderCellDef class="max-lg:!hidden" mat-header-cell>{{ 'registration.title' | translate }}</th>
+        <td *matCellDef="let event" class="max-lg:!hidden" mat-cell>
+            <span class="block tabular-nums">{{ 'event.table.occupied' | translate: { used: event.amountAccepted, max: event.maxGuestAmount } }}</span>
+            @if (event.amountOnWaitingList > 0) {
+                <span class="block text-on-surface-variant">{{ 'event.table.waiting' | translate: { count: event.amountOnWaitingList } }}</span>
+            } @else if (!event.hasSpaceLeft) {
+                <span class="block text-on-surface-variant">{{ 'registration.availability.soldOut' | translate }}</span>
+            }
         </td>
     </ng-container>
 
     <ng-container matColumnDef="published">
-        <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ 'event.property.published' | translate }}</th>
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ 'event.property.status' | translate }}</th>
         <td *matCellDef="let event" mat-cell>
-            <lib-event-published-icon [event]="event"/>
+            <span class="px-2.5 rounded-full bg-surface-container-high text-on-surface text-xs leading-6 whitespace-nowrap">{{ 'event.status.' + event.status | translate }}</span>
         </td>
     </ng-container>
 
     <ng-container matColumnDef="updated">
-        <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ 'event.property.changed' | translate }}</th>
-        <td *matCellDef="let event" mat-cell>
-            {{ event.updated |date:'shortDate' }}
-        </td>
-    </ng-container>
-
-    <ng-container matColumnDef="tags">
-        <th *matHeaderCellDef mat-header-cell>{{ 'event.property.tags' | translate }}</th>
-        <td *matCellDef="let event" mat-cell>{{ event.tags }}</td>
+        <th *matHeaderCellDef class="max-lg:!hidden" mat-header-cell mat-sort-header>{{ 'event.property.changed' | translate }}</th>
+        <td *matCellDef="let event" class="max-lg:!hidden" mat-cell>{{ event.updated | date: 'dd.MM.yyyy' }}</td>
     </ng-container>
 
     <ng-container matColumnDef="cmd">
-        <th *matHeaderCellDef class="col-1" mat-header-cell></th>
-        <td *matCellDef="let event" mat-cell>
-            <div class="flex flex-row gap-2 justify-end">
-                @if (!event.published) {
-                    <button [attr.aria-label]="'event.action.publish' | translate" (click)="publishEvent.emit(event); $event.stopPropagation()" color="primary"
-                            mat-icon-button>
-                        <mat-icon>publish</mat-icon>
-                    </button>
-                }
-                <admin-export-event-button [event]="event" type="icon"></admin-export-event-button>
-
-                <button [attr.aria-label]="'event.action.edit' | translate" (click)="editEvent.emit(event); $event.stopPropagation()" color="primary" mat-icon-button>
-                    <mat-icon>edit</mat-icon>
-                </button>
-                <button [attr.aria-label]="'event.action.delete' | translate" (click)="deleteEvent.emit(event); $event.stopPropagation()" color="warn" mat-icon-button>
-                    <mat-icon>delete</mat-icon>
-                </button>
-                <button [attr.aria-label]="'action.details' | translate" color="accent" mat-icon-button routerLink="/event/details/{{event.id}}">
-                    <mat-icon>arrow_circle_right</mat-icon>
-                </button>
-
-            </div>
+        <th *matHeaderCellDef class="w-16" mat-header-cell></th>
+        <td (click)="$event.stopPropagation()" *matCellDef="let event" class="cursor-default" mat-cell>
+            <button [attr.aria-label]="'account.table.actions' | translate: { name: event.title }" [matMenuTriggerData]="{ event }" [matMenuTriggerFor]="menu" matIconButton type="button">
+                <mat-icon>more_vert</mat-icon>
+            </button>
         </td>
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumns" class="bg-primary-default" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns;" class="table-content-row cursor-pointer" mat-row
-        routerLink="/event/details/{{row.id}}"></tr>
-
+    <tr *matRowDef="let row; columns: displayedColumns;" [routerLink]="'/event/details/' + row.id" class="table-content-row cursor-pointer" mat-row tabindex="-1"></tr>
+    <tr *matNoDataRow>
+        <td [attr.colspan]="displayedColumns.length" class="p-4 text-on-surface-variant">
+            @if (!reloading()) {
+                {{ 'event.message.empty' | translate }}
+            }
+        </td>
+    </tr>
 </table>
-@if (totalElements() > data().length) {
-    <mat-paginator
-            (page)="pageEvent.emit($event)"
-            [disabled]="reloading()"
-            [length]="totalElements()"
-            [pageIndex]="pageNumber()"
-            [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()"
-            showFirstLastButtons
-    >
-    </mat-paginator>
+
+<mat-menu #menu="matMenu">
+    <ng-template let-event="event" matMenuContent>
+        @if (!event.published) {
+            <button (click)="publishEvent.emit(event)" mat-menu-item type="button">
+                <mat-icon>publish</mat-icon>
+                <span>{{ 'event.action.publish' | translate }}</span>
+            </button>
+        }
+        <a [routerLink]="'/event/edit/' + event.id" mat-menu-item>
+            <mat-icon>edit</mat-icon>
+            <span>{{ 'action.edit' | translate }}</span>
+        </a>
+        <button (click)="exportEvent.emit(event)" mat-menu-item type="button">
+            <mat-icon>download</mat-icon>
+            <span>{{ 'backoffice.export.action.single' | translate }}</span>
+        </button>
+        <button (click)="deleteEvent.emit(event)" mat-menu-item type="button">
+            <mat-icon>delete</mat-icon>
+            <span>{{ 'action.delete' | translate }}</span>
+        </button>
+    </ng-template>
+</mat-menu>
+
+@if (totalElements() > 10) {
+    <mat-paginator (page)="pageEvent.emit($event)" [disabled]="reloading()" [length]="totalElements()" [pageIndex]="pageNumber()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()" showFirstLastButtons></mat-paginator>
 }

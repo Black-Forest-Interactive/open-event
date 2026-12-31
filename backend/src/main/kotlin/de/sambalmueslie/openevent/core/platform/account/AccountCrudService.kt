@@ -10,13 +10,14 @@ import de.sambalmueslie.openevent.error.InvalidRequestException
 import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
 import io.micronaut.security.authentication.Authentication
+import io.micronaut.transaction.annotation.Transactional
 import jakarta.inject.Singleton
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.time.LocalDateTime
 
 @Singleton
-class AccountCrudService(
+open class AccountCrudService(
     private val storage: AccountStorage,
     private val profileService: ProfileCrudService,
     private val preferencesService: PreferencesCrudService,
@@ -183,7 +184,8 @@ class AccountCrudService(
         return AccountInfo.create(account, profile)
     }
 
-    fun getByStatus(status: AccountStatus, pageable: Pageable): Page<Account> = storage.getByStatus(status, pageable)
+    fun getByStatus(status: AccountStatus, search: String, pageable: Pageable): Page<Account> =
+        if (search.isBlank()) storage.getByStatus(status, pageable) else storage.searchByStatus(status, search.trim(), pageable)
 
     fun getUnusedSince(date: LocalDateTime): List<Account> = storage.getUnusedSince(date)
 
@@ -238,6 +240,7 @@ class AccountCrudService(
         return AccountInfo.create(result, profile)
     }
 
+    @Transactional
     override fun delete(actor: Account, id: Long): Account? {
         val data = storage.get(id) ?: return null
         val profile = profileService.getForAccount(data)

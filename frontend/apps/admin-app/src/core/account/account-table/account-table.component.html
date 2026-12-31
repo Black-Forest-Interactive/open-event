@@ -1,119 +1,72 @@
 <table [dataSource]="data()" mat-table>
 
-    <!-- name column -->
+    <ng-container matColumnDef="person">
+        <th *matHeaderCellDef mat-header-cell>{{ 'account.table.person' | translate }}</th>
+        <td *matCellDef="let entry" class="!py-2" mat-cell style="overflow-wrap: anywhere">
+            <a (click)="$event.stopPropagation()" [routerLink]="'./details/' + entry.id" class="font-medium text-on-surface hover:underline">{{ getName(entry) }}</a>
+            <span class="block text-on-surface-variant">{{ entry.email || ('account.review.noEmail' | translate) }}</span>
+        </td>
+    </ng-container>
+
     <ng-container matColumnDef="name">
-        <th *matHeaderCellDef mat-header-cell>
-            <div class="flex flex-row gap-3 items-center">
-                <mat-icon>badge</mat-icon>
-                <span>{{ 'account.table.name' | translate }}</span>
-            </div>
-        </th>
-        <td *matCellDef="let entry" mat-cell>
-            {{ entry.name }}
-        </td>
+        <th *matHeaderCellDef class="max-md:!hidden" mat-header-cell>{{ 'account.table.name' | translate }}</th>
+        <td *matCellDef="let entry" class="max-md:!hidden" mat-cell style="overflow-wrap: anywhere">{{ entry.name }}</td>
     </ng-container>
 
-    <!-- email column -->
-    <ng-container matColumnDef="email">
-        <th *matHeaderCellDef mat-header-cell>
-            <div class="flex flex-row gap-3 items-center">
-                <mat-icon>contact_mail</mat-icon>
-                <span>{{ 'account.table.email' | translate }}</span>
-            </div>
-        </th>
-        <td *matCellDef="let entry" mat-cell>
-            {{ entry.email }}
-        </td>
-    </ng-container>
-
-    <!-- phone column -->
     <ng-container matColumnDef="phone">
-        <th *matHeaderCellDef mat-header-cell>
-            <div class="flex flex-row gap-3 items-center">
-                <mat-icon>call</mat-icon>
-                <span>{{ 'account.table.phone' | translate }}</span>
-            </div>
-        </th>
-        <td *matCellDef="let entry" mat-cell>
-            {{ entry.phone }}
+        <th *matHeaderCellDef class="max-md:!hidden" mat-header-cell>{{ 'account.table.phone' | translate }}</th>
+        <td *matCellDef="let entry" class="max-md:!hidden" mat-cell>
+            @for (phone of getPhones(entry); track phone) {
+                <span class="block">{{ phone }}</span>
+            }
         </td>
     </ng-container>
 
-
-    <!-- mobile column -->
-    <ng-container matColumnDef="mobile">
-        <th *matHeaderCellDef mat-header-cell>
-            <div class="flex flex-row gap-3 items-center">
-                <mat-icon>smartphone</mat-icon>
-                <span>{{ 'account.table.mobile' | translate }}</span>
-            </div>
-        </th>
-        <td *matCellDef="let entry" mat-cell>
-            {{ entry.mobile }}
-        </td>
-    </ng-container>
-
-    <!-- firstname column -->
-    <ng-container matColumnDef="firstname">
-        <th *matHeaderCellDef mat-header-cell>
-            <div class="flex flex-row gap-3 items-center">
-                <span>{{ 'account.table.firstname' | translate }}</span>
-            </div>
-        </th>
-        <td *matCellDef="let entry" mat-cell>
-            {{ entry.firstName }}
-        </td>
-    </ng-container>
-
-
-    <!-- lastname column -->
-    <ng-container matColumnDef="lastname">
-        <th *matHeaderCellDef mat-header-cell>
-            <div class="flex flex-row gap-3 items-center">
-                <span>{{ 'account.table.lastname' | translate }}</span>
-            </div>
-        </th>
-        <td *matCellDef="let entry" mat-cell>
-            {{ entry.lastName }}
-        </td>
-    </ng-container>
-
-
-    <!-- name cmd -->
     <ng-container matColumnDef="cmd">
-        <th *matHeaderCellDef mat-header-cell>
-        </th>
-        <td *matCellDef="let entry" mat-cell>
-            <div class="flex flex-row gap-2 justify-end">
-                <button [attr.aria-label]="'event.action.create' | translate" (click)="createEvent.emit(entry); $event.stopPropagation()" color="accent" mat-icon-button>
-                    <mat-icon>event</mat-icon>
-                </button>
-                <button [attr.aria-label]="'action.edit' | translate" (click)="editEvent.emit(entry); $event.stopPropagation()" color="primary" mat-icon-button>
-                    <mat-icon>edit</mat-icon>
-                </button>
-                <button [attr.aria-label]="'action.delete' | translate" (click)="deleteEvent.emit(entry); $event.stopPropagation()" color="warn" mat-icon-button>
-                    <mat-icon>delete</mat-icon>
-                </button>
-
-                <a [attr.aria-label]="'action.details' | translate" color="accent" mat-icon-button routerLink="./details/{{entry.id}}">
-                    <mat-icon>arrow_circle_right</mat-icon>
-                </a>
-            </div>
+        <th *matHeaderCellDef class="w-16" mat-header-cell></th>
+        <td (click)="$event.stopPropagation()" *matCellDef="let entry" class="cursor-default" mat-cell>
+            <button [attr.aria-label]="'account.table.actions' | translate: { name: getName(entry) }" [matMenuTriggerData]="{ entry }" [matMenuTriggerFor]="menu" matIconButton type="button">
+                <mat-icon>more_vert</mat-icon>
+            </button>
         </td>
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumns" class="bg-primary-default" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns;" class="table-content-row cursor-pointer" mat-row
-        routerLink="./details/{{row.id}}"></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" [routerLink]="'./details/' + row.id" class="table-content-row cursor-pointer" mat-row tabindex="-1"></tr>
+    <tr *matNoDataRow>
+        <td [attr.colspan]="displayedColumns.length" class="p-4 text-on-surface-variant">
+            @if (!reloading()) {
+                {{ 'account.noResults' | translate }}
+            }
+        </td>
+    </tr>
 </table>
 
+<mat-menu #menu="matMenu">
+    <ng-template let-entry="entry" matMenuContent>
+        <button (click)="editEvent.emit(entry)" mat-menu-item type="button">
+            <mat-icon>edit</mat-icon>
+            <span>{{ 'action.edit' | translate }}</span>
+        </button>
+        <button (click)="createEvent.emit(entry)" mat-menu-item type="button">
+            <mat-icon>event</mat-icon>
+            <span>{{ 'event.action.create' | translate }}</span>
+        </button>
+        <button (click)="deleteEvent.emit(entry)" mat-menu-item type="button">
+            <mat-icon>delete</mat-icon>
+            <span>{{ 'action.delete' | translate }}</span>
+        </button>
+    </ng-template>
+</mat-menu>
 
-<mat-paginator
-        (page)="pageEvent.emit($event)"
-        [disabled]="reloading()"
-        [length]="totalElements()"
-        [pageIndex]="pageNumber()"
-        [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()"
-        showFirstLastButtons
->
-</mat-paginator>
+@if (totalElements() > 10) {
+    <mat-paginator
+            (page)="pageEvent.emit($event)"
+            [disabled]="reloading()"
+            [length]="totalElements()"
+            [pageIndex]="pageNumber()"
+            [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()"
+            showFirstLastButtons
+    >
+    </mat-paginator>
+}

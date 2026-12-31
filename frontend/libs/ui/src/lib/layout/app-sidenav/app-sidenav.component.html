@@ -1,9 +1,9 @@
 <div class="flex-1 overflow-y-auto overflow-x-hidden flex flex-col py-1.5">
     @for (group of navGroups(); track $index) {
         @if (group.items.length > 0) {
-            <div class="flex flex-col px-2.5 pt-2 pb-0.5">
+            <div class="nav-group flex flex-col px-2.5 pt-2 pb-0.5">
                 @if (group.title && !collapsed()) {
-                    <div class="text-xs font-medium px-2.5 pt-1.5 pb-1 text-on-surface-variant">{{ group.title | navLabel }}
+                    <div class="nav-title text-xs font-medium px-2.5 pt-1.5 pb-1 text-on-surface-variant">{{ group.title | navLabel }}
                     </div>
                 }
                 @for (item of group.items; track item.url) {
@@ -20,6 +20,9 @@
                         <mat-icon class="shrink-0" style="font-size: 20px; width: 20px; height: 20px">{{ item.icon }}</mat-icon>
                         @if (!collapsed()) {
                             <span class="text-sm overflow-hidden text-ellipsis whitespace-nowrap">{{ item.text | translate }}</span>
+                            @if (badges()[item.url]; as count) {
+                                <span class="nav-badge ml-auto shrink-0 rounded-full px-2 text-xs font-medium">{{ count }}</span>
+                            }
                             @if (!item.active) {
                                 <span class="ml-auto shrink-0 rounded-full border border-line px-2 text-xs font-normal text-on-surface-variant">{{ 'nav.inactive' | translate }}</span>
                             }
@@ -31,7 +34,7 @@
     }
 </div>
 
-<div class="shrink-0 border-t border-line px-2.5 py-2">
+<div class="nav-foot shrink-0 border-t border-line px-2.5 py-2">
     @if (showCollapse()) {
         <div>
             <button (click)="collapseClick.emit()"

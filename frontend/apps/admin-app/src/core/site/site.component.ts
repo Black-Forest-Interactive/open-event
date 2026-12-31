@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, resource, signal, viewChild } from '@angular/core'
+import { NgTemplateOutlet } from '@angular/common'
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { MatButton } from '@angular/material/button'
 import { MatFormFieldModule } from '@angular/material/form-field'
@@ -6,6 +7,7 @@ import { MatIcon } from '@angular/material/icon'
 import { MatInput } from '@angular/material/input'
 import { MatPaginator, PageEvent } from '@angular/material/paginator'
 import { MatSelectModule } from '@angular/material/select'
+import { MatTab, MatTabGroup } from '@angular/material/tabs'
 import { ActivatedRoute } from '@angular/router'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { HotToastService } from '@ngxpert/hot-toast'
@@ -24,6 +26,7 @@ import { SiteVisitCodeComponent } from './site-visit-code/site-visit-code.compon
   selector: 'admin-site',
   templateUrl: './site.component.html',
   imports: [
+    NgTemplateOutlet,
     ReactiveFormsModule,
     MatButton,
     MatFormFieldModule,
@@ -31,6 +34,8 @@ import { SiteVisitCodeComponent } from './site-visit-code/site-visit-code.compon
     MatInput,
     MatPaginator,
     MatSelectModule,
+    MatTab,
+    MatTabGroup,
     TranslatePipe,
     BoardComponent,
     BoardToolbarActions,
@@ -64,6 +69,7 @@ export class SiteComponent {
   readonly selected = signal<Site | undefined>(undefined)
   readonly confirming = signal(false)
   readonly processing = signal(false)
+  readonly tab = signal(this.returned.room ? 1 : 0)
   readonly pageIndex = signal(0)
   readonly pageSize = signal(25)
 
@@ -97,6 +103,11 @@ export class SiteComponent {
   reload() {
     this.dataResource.reload()
     if (this.addressError()) this.addressResource.reload()
+  }
+
+  getLabel(key: string, count: number | undefined): string {
+    const label = this.translate.instant(key)
+    return count === undefined ? label : `${label} (${count})`
   }
 
   handlePageChange(event: PageEvent) {

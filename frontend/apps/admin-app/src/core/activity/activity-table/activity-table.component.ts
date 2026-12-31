@@ -23,5 +23,5 @@ export class ActivityTableComponent {
   totalElements = input.required<number>()
 
   pageEvent = output<PageEvent>()
-  displayedColumns: string[] = ['title', 'actor', 'source', 'type', 'timestamp', 'cmd']
+  displayedColumns: string[] = ['type', 'actor', 'timestamp']
 }

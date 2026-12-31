@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnDestroy, OnInit, resource, signal, ChangeDetectionStrategy } from '@angular/core'
 import { DatePipe } from '@angular/common'
+import { ActivatedRoute } from '@angular/router'
 import { MailJob } from '@open-event/core'
 import { MailService } from '@open-event/admin'
 import { toPromise } from '@open-event/shared'
@@ -23,13 +24,14 @@ import { BoardComponent, BoardFilters } from '../../shared/board/board.component
 export class MailComponent implements OnInit, OnDestroy {
   readonly FILTERS = ['all', 'FINISHED', 'QUEUED', 'RETRY', 'FAILED']
 
+  private status = inject(ActivatedRoute).snapshot.queryParamMap.get('status')
   private service = inject(MailService)
   private toast = inject(HotToastService)
   private translateService = inject(TranslateService)
 
   private page = signal(0)
   private size = signal(25)
-  readonly typeFilter = signal('all')
+  readonly typeFilter = signal(this.FILTERS.find((entry) => entry === this.status) ?? 'all')
   private criteria = computed(() => ({ page: this.page(), size: this.size(), status: this.typeFilter() }))
   private jobsResource = resource({
     params: this.criteria,

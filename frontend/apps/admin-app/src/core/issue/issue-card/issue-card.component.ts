@@ -1,15 +1,16 @@
 import { Component, inject, model, ChangeDetectionStrategy } from '@angular/core'
 import { Issue } from '@open-event/core'
 import { DatePipe } from '@angular/common'
+import { RouterLink } from '@angular/router'
 import { TranslatePipe } from '@ngx-translate/core'
-import { MatDivider } from '@angular/material/divider'
+import { MatIcon } from '@angular/material/icon'
 import { MatButton } from '@angular/material/button'
 import { IssueService } from '@open-event/admin'
 import { HotToastService } from '@ngxpert/hot-toast'
 
 @Component({
   selector: 'admin-issue-card',
-  imports: [DatePipe, MatButton, MatDivider, TranslatePipe],
+  imports: [DatePipe, MatButton, MatIcon, RouterLink, TranslatePipe],
   templateUrl: './issue-card.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './issue-card.component.scss'

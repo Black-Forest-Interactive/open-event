@@ -1,6 +1,8 @@
 package de.sambalmueslie.openevent.gateway.backoffice
 
 import de.sambalmueslie.openevent.TimeBasedTest
+import de.sambalmueslie.openevent.core.base.address.AddressCrudService
+import de.sambalmueslie.openevent.core.base.address.api.AddressChangeRequest
 import de.sambalmueslie.openevent.core.platform.account.AccountCrudService
 import de.sambalmueslie.openevent.core.platform.account.AccountInactiveJob
 import de.sambalmueslie.openevent.core.platform.account.api.Account
@@ -44,6 +46,9 @@ class AccountReviewTest : TimeBasedTest() {
     lateinit var service: AccountCrudService
 
     @Inject
+    lateinit var addressService: AddressCrudService
+
+    @Inject
     lateinit var job: AccountInactiveJob
 
     @Inject
@@ -78,7 +83,7 @@ class AccountReviewTest : TimeBasedTest() {
 
     private fun status(id: Long = account.id) = service.get(id)!!.status
 
-    private fun ids(status: AccountStatus) = guard.getByStatus(admin, status, Pageable.from(0, 100)).map { it.account.id }.toSet()
+    private fun ids(status: AccountStatus, search: String = "") = guard.getByStatus(admin, status, search, Pageable.from(0, 100)).map { it.account.id }.toSet()
 
     @Test
     fun officeConfirmsNewAccounts() {
@@ -93,7 +98,36 @@ class AccountReviewTest : TimeBasedTest() {
         assertEquals(listOf(AccountStatus.CONFIRMED, now, "test-first-name test-last-name"), listOf(info.status, info.confirmed, info.confirmedBy))
         assertTrue(account.id in ids(AccountStatus.CONFIRMED) && account.id !in ids(AccountStatus.NEW))
         assertThrows<InsufficientPermissionsException> { guard.confirm(user, setOf(account.id)) }
-        assertThrows<InsufficientPermissionsException> { guard.getByStatus(user, AccountStatus.NEW, Pageable.from(0)) }
+        assertThrows<InsufficientPermissionsException> { guard.getByStatus(user, AccountStatus.NEW, "", Pageable.from(0)) }
+    }
+
+    @Test
+    fun unusedAccountIsDeletedWithItsProfile() {
+        assertThrows<InsufficientPermissionsException> { guard.delete(user, account.id) }
+        assertThrows<InvalidRequestException> { guard.delete(admin, office.id) }
+        assertThrows<InvalidRequestException> { guard.delete(admin, service.getSystemAccount().id) }
+        assertNull(guard.delete(admin, -1))
+        assertEquals(account.id, guard.delete(admin, account.id)!!.id)
+        assertNull(service.get(account.id))
+    }
+
+    @Test
+    fun accountInUseIsNotDeleted() {
+        addressService.create(account, account, AddressChangeRequest("Weg", "1", "12345", "Ort", "Deutschland", "", 0.0, 0.0))
+        assertThrows<InvalidRequestException> { guard.delete(admin, account.id) }
+    }
+
+    @Test
+    fun searchFindsNameAndEmailWithinTheStatus() {
+        val guest = service.getOrCreate(office, "Gast", "Ohne", "guest@review.de")
+        service.rename(office, account.id, "Pia", "Neu_mann")
+        assertEquals(setOf(account.id), ids(AccountStatus.NEW, "NEW@review"))
+        assertEquals(setOf(account.id), ids(AccountStatus.NEW, " pia neu_ "))
+        assertEquals(setOf(office.id, account.id), ids(AccountStatus.NEW, "@review.de"))
+        assertTrue(guest.id !in ids(AccountStatus.NEW, "guest"))
+        assertEquals(emptySet<Long>(), ids(AccountStatus.NEW, "%"))
+        assertEquals(emptySet<Long>(), ids(AccountStatus.CONFIRMED, "pia"))
+        assertEquals(2, guard.getByStatus(admin, AccountStatus.NEW, "@review.de", Pageable.from(0, 1)).totalSize)
     }
 
     @Test

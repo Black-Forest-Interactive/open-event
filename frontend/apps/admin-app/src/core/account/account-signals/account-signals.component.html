@@ -1,0 +1,22 @@
+<h3 class="font-medium text-on-surface">{{ 'account.review.signal.title' | translate }}</h3>
+<ul class="divide-y divide-outline-variant">
+    <li class="flex gap-3 py-2.5">
+        <mat-icon [class.text-primary]="info().groups.length > 0" class="shrink-0">{{ info().groups.length > 0 ? 'groups' : 'remove' }}</mat-icon>
+        <span class="min-w-0 break-words"><strong class="block font-medium text-on-surface">{{ 'account.review.signal.groups' | translate }}</strong>{{ info().groups.join(', ') || ('account.review.signal.noGroups' | translate) }}</span>
+    </li>
+    <li class="flex gap-3 py-2.5">
+        <mat-icon [class.text-primary]="info().knownBy.length > 0" class="shrink-0">{{ info().knownBy.length > 0 ? 'handshake' : 'remove' }}</mat-icon>
+        <span class="min-w-0 break-words"><strong class="block font-medium text-on-surface">{{ 'account.review.signal.knownBy' | translate }}</strong>{{ info().knownBy.join(', ') || ('account.review.signal.noKnownBy' | translate) }}</span>
+    </li>
+    <li class="flex gap-3 py-2.5">
+        <mat-icon [class.text-primary]="info().visits.length > 0" class="shrink-0">{{ info().visits.length > 0 ? 'qr_code_scanner' : 'remove' }}</mat-icon>
+        <span class="min-w-0 break-words">
+            <strong class="block font-medium text-on-surface">{{ 'account.review.signal.visited' | translate }}</strong>
+            @for (visit of info().visits; track visit.site) {
+                <span class="block">{{ visit.site }}, {{ visit.visited | date: 'mediumDate' }}</span>
+            } @empty {
+                {{ 'account.review.signal.noVisits' | translate }}
+            }
+        </span>
+    </li>
+</ul>

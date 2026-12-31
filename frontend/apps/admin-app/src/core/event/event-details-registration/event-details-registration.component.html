@@ -2,17 +2,22 @@
     <div class="flex flex-col gap-4 p-5">
         <div class="flex flex-row items-center justify-between gap-3 flex-wrap">
             <h2 class="text-lg font-medium m-0">{{ 'registration.title' | translate }}</h2>
-            <div class="flex flex-row gap-2">
-                <button (click)="addParticipantAccount()" matButton="tonal">
+            <div class="flex flex-row flex-wrap gap-2">
+                <button (click)="open('account')" matButton="outlined" type="button">
                     <mat-icon>person_add</mat-icon>
                     {{ 'registration.action.participateAccount' | translate }}
                 </button>
-                <button (click)="addParticipantManual()" matButton="tonal">
+                <button (click)="open('manual')" matButton="outlined" type="button">
                     <mat-icon>edit_note</mat-icon>
                     {{ 'registration.action.participateManual' | translate }}
                 </button>
             </div>
         </div>
-        <admin-registration-table (changeResponse)="handleParticipateResponse($event)" [data]="event().registration!!"/>
+        @if (event().registration; as registration) {
+            @for (form of forms(); track form) {
+                <admin-registration-form (closed)="forms.set([])" (saved)="handleParticipateResponse($event)" [mode]="form.mode" [participant]="form.participant" [registrationId]="registration.registration.id"/>
+            }
+            <admin-registration-table (changeResponse)="handleParticipateResponse($event)" (editEvent)="open('edit', $event)" [data]="registration"/>
+        }
     </div>
 </mat-card>

@@ -30,3 +30,44 @@ button.logout-btn {
     color: var(--mat-sys-on-error-container);
   }
 }
+
+.nav-badge {
+  background-color: var(--mat-sys-inverse-surface);
+  color: var(--mat-sys-inverse-on-surface);
+  line-height: 20px;
+}
+
+:host(.sections) {
+  .nav-group {
+    padding: 8px 0 6px;
+
+    & + .nav-group {
+      border-top: 1px solid var(--ev-line);
+    }
+  }
+
+  .nav-title {
+    padding: 6px 16px 8px;
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .nav-foot {
+    padding: 6px 0;
+  }
+
+  .nav-item, .collapse-btn, .logout-btn {
+    height: 42px;
+    border-radius: 0;
+
+    &:not(.justify-center) {
+      padding: 0 20px;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+}

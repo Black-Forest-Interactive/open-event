@@ -1,61 +1,40 @@
 <table [dataSource]="data()" mat-table>
-    <ng-container matColumnDef="title">
-        <th *matHeaderCellDef mat-header-cell>{{ 'activity.table.title' | translate }}</th>
-        <td *matCellDef="let activity" mat-cell>{{ activity.title }}</td>
+    <ng-container matColumnDef="type">
+        <th *matHeaderCellDef mat-header-cell>{{ 'activity.table.type' | translate }}</th>
+        <td *matCellDef="let activity" class="!py-2" mat-cell style="overflow-wrap: anywhere">
+            <span class="block font-medium text-on-surface">{{ 'activity.type.' + activity.type | translate }}</span>
+            @if (activity.source === 'event' || activity.source === 'registration') {
+                <a [routerLink]="'/event/details/' + activity.referenceId" class="text-on-surface-variant underline hover:text-on-surface">{{ activity.title }}</a>
+            } @else {
+                <span class="text-on-surface-variant">{{ activity.title }}</span>
+            }
+        </td>
     </ng-container>
 
     <ng-container matColumnDef="actor">
-        <th *matHeaderCellDef class="col-2" mat-header-cell>{{ 'activity.table.actor' | translate }}</th>
-        <td *matCellDef="let activity" mat-cell>
-            <div class="flex flex-col gap-1 ">
-                <div>{{ activity.actor.name }}</div>
-                <div class="text-xs">{{ activity.actor.email }}</div>
-            </div>
+        <th *matHeaderCellDef class="max-md:!hidden" mat-header-cell>{{ 'activity.table.actor' | translate }}</th>
+        <td *matCellDef="let activity" class="max-md:!hidden" mat-cell style="overflow-wrap: anywhere">
+            <span class="block">{{ activity.actor.name }}</span>
+            <span class="block text-on-surface-variant">{{ activity.actor.email }}</span>
         </td>
-    </ng-container>
-
-    <ng-container matColumnDef="source">
-        <th *matHeaderCellDef class="col-2" mat-header-cell>{{ 'activity.table.source' | translate }}</th>
-        <td *matCellDef="let activity" mat-cell>
-            <div class="flex flex-col gap-1 ">
-                <div>{{ activity.source }}</div>
-                <div>{{ activity.referenceId }}</div>
-            </div>
-        </td>
-    </ng-container>
-
-    <ng-container matColumnDef="type">
-        <th *matHeaderCellDef mat-header-cell>{{ 'activity.table.type' | translate }}</th>
-        <td *matCellDef="let activity" mat-cell>{{ 'activity.type.' + activity.type | translate }}</td>
     </ng-container>
 
     <ng-container matColumnDef="timestamp">
-        <th *matHeaderCellDef class="col-2" mat-header-cell>{{ 'activity.table.timestamp' | translate }}</th>
-        <td *matCellDef="let activity" mat-cell>{{ activity.timestamp | date:'medium' }}</td>
-    </ng-container>
-
-
-    <ng-container matColumnDef="cmd">
-        <th *matHeaderCellDef class="col-1" mat-header-cell></th>
-        <td *matCellDef="let activity" mat-cell>
-            <button [attr.aria-label]="'action.details' | translate" color="accent" mat-icon-button routerLink="./details/{{activity.id}}">
-                <mat-icon>arrow_circle_right</mat-icon>
-            </button>
-        </td>
+        <th *matHeaderCellDef mat-header-cell>{{ 'activity.table.timestamp' | translate }}</th>
+        <td *matCellDef="let activity" mat-cell>{{ activity.timestamp | date: 'dd.MM.yyyy, HH:mm' }}</td>
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumns" class="bg-primary-default" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns;" class="table-content-row cursor-pointer" mat-row
-        routerLink="./details/{{row.id}}"></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
+    <tr *matNoDataRow>
+        <td [attr.colspan]="displayedColumns.length" class="p-4 text-on-surface-variant">
+            @if (!reloading()) {
+                {{ 'activity.empty' | translate }}
+            }
+        </td>
+    </tr>
 </table>
 
-
-<mat-paginator
-        (page)="pageEvent.emit($event)"
-        [disabled]="reloading()"
-        [length]="totalElements()"
-        [pageIndex]="pageNumber()"
-        [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()"
-        showFirstLastButtons
->
-</mat-paginator>
+@if (totalElements() > 10) {
+    <mat-paginator (page)="pageEvent.emit($event)" [disabled]="reloading()" [length]="totalElements()" [pageIndex]="pageNumber()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()" showFirstLastButtons></mat-paginator>
+}

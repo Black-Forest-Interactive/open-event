@@ -3,7 +3,7 @@ import { EventInfo } from '@open-event/core'
 import { EventService, ExportService } from '@open-event/admin'
 import { download } from '@open-event/shared'
 import { MatDialog } from '@angular/material/dialog'
-import { Router } from '@angular/router'
+import { Router, RouterLink } from '@angular/router'
 import { HotToastService } from '@ngxpert/hot-toast'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { MatButton } from '@angular/material/button'
@@ -11,20 +11,14 @@ import { MatIcon } from '@angular/material/icon'
 import { MatSlideToggle } from '@angular/material/slide-toggle'
 import { MatProgressSpinner } from '@angular/material/progress-spinner'
 import { MatCard } from '@angular/material/card'
-import { EventChangeDialogComponent } from '../event-change-dialog/event-change-dialog.component'
-import { EventDeleteDialogComponent } from '../event-delete-dialog/event-delete-dialog.component'
+import { ConfirmService } from '../../../shared/confirm.service'
 import { EventCancelDialogComponent } from '../event-cancel-dialog/event-cancel-dialog.component'
 
-const STATUS_STYLE: Record<string, { icon: string; badgeClass: string }> = {
-  DRAFT: { icon: 'edit_note', badgeClass: 'bg-blue-100 text-blue-700' },
-  ACTIVE: { icon: 'check_circle', badgeClass: 'bg-green-100 text-green-700' },
-  CANCELED: { icon: 'cancel', badgeClass: 'bg-red-100 text-red-700' },
-  ENDED: { icon: 'event_busy', badgeClass: 'bg-gray-200 text-gray-700' }
-}
+const STATUS_ICON: Record<string, string> = { DRAFT: 'edit_note', ACTIVE: 'check_circle', CANCELED: 'cancel', ENDED: 'event_busy' }
 
 @Component({
   selector: 'admin-event-details-actions',
-  imports: [TranslatePipe, MatButton, MatIcon, MatSlideToggle, MatProgressSpinner, MatCard],
+  imports: [RouterLink, TranslatePipe, MatButton, MatIcon, MatSlideToggle, MatProgressSpinner, MatCard],
   templateUrl: './event-details-actions.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './event-details-actions.component.scss'
@@ -36,18 +30,19 @@ export class EventDetailsActionsComponent {
   private service = inject(EventService)
   private exportService = inject(ExportService)
   private dialog = inject(MatDialog)
+  private confirm = inject(ConfirmService)
   private router = inject(Router)
   private toast = inject(HotToastService)
   private translation = inject(TranslateService)
 
   featuring = signal(false)
   exporting = signal(false)
+  publishing = signal(false)
   copied = signal(false)
   private copyTimeout?: ReturnType<typeof setTimeout>
 
   readonly status = computed(() => this.event().event.status)
-  readonly statusIcon = computed(() => STATUS_STYLE[this.status()]?.icon ?? 'help')
-  readonly statusBadgeClass = computed(() => STATUS_STYLE[this.status()]?.badgeClass ?? 'bg-gray-200 text-gray-700')
+  readonly statusIcon = computed(() => STATUS_ICON[this.status()] ?? 'help')
   readonly cancelable = computed(() => this.status() !== 'CANCELED' && this.status() !== 'ENDED')
 
   readonly featured = computed(() => this.event().event.featured)
@@ -77,18 +72,25 @@ export class EventDetailsActionsComponent {
     this.copyTimeout = setTimeout(() => this.copied.set(false), 1600)
   }
 
-  editEvent() {
-    this.dialog
-      .open(EventChangeDialogComponent, { data: this.event().event })
-      .afterClosed()
-      .subscribe((value) => {
-        if (value) this.changed.emit()
-      })
+  publish() {
+    if (this.publishing()) return
+    this.publishing.set(true)
+    this.service.publish(this.event().event.id).subscribe({
+      next: () => {
+        this.publishing.set(false)
+        this.toast.success(this.translation.instant('event.message.published'))
+        this.changed.emit()
+      },
+      error: () => {
+        this.publishing.set(false)
+        this.toast.error(this.translation.instant('event.message.error'))
+      }
+    })
   }
 
   cancelEvent() {
     this.dialog
-      .open(EventCancelDialogComponent, { width: '350px', data: this.event().event })
+      .open(EventCancelDialogComponent, { width: '400px', data: this.event().event })
       .afterClosed()
       .subscribe((result) => {
         if (result) this.changed.emit()
@@ -96,20 +98,24 @@ export class EventDetailsActionsComponent {
   }
 
   deleteEvent() {
-    this.dialog
-      .open(EventDeleteDialogComponent, { width: '350px', data: this.event() })
-      .afterClosed()
-      .subscribe((result) => {
-        if (result) this.service.deleteEvent(this.event().event.id).subscribe(() => this.router.navigate(['event']))
-      })
+    const { id, title } = this.event().event
+    this.confirm
+      .run({ title: 'event.dialog.delete.title', text: 'event.dialog.delete.question', details: [title] }, () => this.service.deleteEvent(id))
+      .subscribe(() => this.router.navigate(['event']))
   }
 
   exportEvent() {
     if (this.exporting()) return
     this.exporting.set(true)
-    this.exportService.exportEvent(this.event().event.id).subscribe((response) => {
-      download(response)
-      this.exporting.set(false)
+    this.exportService.exportEvent(this.event().event.id).subscribe({
+      next: (response) => {
+        download(response)
+        this.exporting.set(false)
+      },
+      error: () => {
+        this.exporting.set(false)
+        this.toast.error(this.translation.instant('event.message.error'))
+      }
     })
   }
 }

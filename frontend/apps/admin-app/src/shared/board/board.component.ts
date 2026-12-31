@@ -1,9 +1,11 @@
-import { Component, Directive, input, output, ChangeDetectionStrategy } from '@angular/core'
+import { Component, computed, Directive, inject, input, output, ChangeDetectionStrategy } from '@angular/core'
+import { Router } from '@angular/router'
 import { LoadingBarComponent } from '@open-event/shared'
 import { MatIconButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
 import { BoardSearchComponent } from '@open-event/ui'
 import { TranslatePipe } from '@ngx-translate/core'
+import { DashboardService } from '../dashboard/dashboard.service'
 
 @Component({
   selector: 'admin-board',
@@ -13,6 +15,10 @@ import { TranslatePipe } from '@ngx-translate/core'
   styleUrl: './board.component.scss'
 })
 export class BoardComponent {
+  private dashboardService = inject(DashboardService)
+  private url = inject(Router).url
+
+  readonly icon = computed(() => this.dashboardService.getEntry(this.url)?.icon)
   reloading = input(false)
   title = input('')
   searchPlaceholder = input('')
@@ -25,8 +31,8 @@ export class BoardComponent {
   back = output<boolean>()
 }
 
-@Directive({ selector: 'board-toolbar-actions, [board-toolbar-actions]' })
+@Directive({ selector: 'board-toolbar-actions, [board-toolbar-actions]', host: { class: 'contents' } })
 export class BoardToolbarActions {}
 
-@Directive({ selector: 'board-filters, [board-filters]' })
+@Directive({ selector: 'board-filters, [board-filters]', host: { class: 'contents' } })
 export class BoardFilters {}

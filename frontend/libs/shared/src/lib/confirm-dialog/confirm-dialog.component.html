@@ -1,15 +1,11 @@
 <h1 mat-dialog-title>{{ config.title | translate }}</h1>
 <div mat-dialog-content>
     <p>{{ config.text | translate }}</p>
+    @for (detail of config.details; track $index) {
+        <p [class.mt-3]="$first" class="font-medium text-on-surface" style="overflow-wrap: anywhere">{{ detail }}</p>
+    }
 </div>
 <mat-dialog-actions align="end">
-    <button [mat-dialog-close]="true" cdkFocusInitial color="primary" mat-flat-button>
-        <mat-icon>check</mat-icon>
-        {{ "action.yes" | translate }}
-    </button>
-    <button color="warn" mat-dialog-close mat-flat-button>
-        <mat-icon>cancel</mat-icon>
-        {{ "action.no" | translate }}
-    </button>
+    <button mat-dialog-close matButton="text" type="button">{{ "action.no" | translate }}</button>
+    <button [mat-dialog-close]="true" cdkFocusInitial matButton="filled" type="button">{{ "action.yes" | translate }}</button>
 </mat-dialog-actions>
-

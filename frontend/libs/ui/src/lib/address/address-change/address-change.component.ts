@@ -39,7 +39,10 @@ export class AddressChangeComponent implements OnInit {
   }
 
   submit() {
-    if (!this.fg.valid) return
+    if (!this.fg.valid) {
+      this.fg.markAllAsTouched()
+      return
+    }
     const value = this.fg.value
     const request = value as AddressChangeRequest
     this.request.emit(request)

@@ -1,43 +1,26 @@
-<admin-board (back)="back()" (reload)="reload()" [reloading]="loading()" [showBack]="true" [showSearch]="false"
-             title="account.title">
-    <div class="flex flex-col gap-4 p-4 content-stretch ">
-        @if (account()) {
-            <div class="flex flex-row gap-6">
-                <div class="flex flex-col gap-4 content-stretch">
-                    <admin-account-details-title [data]="account()!!" class="flex-auto"></admin-account-details-title>
-                    <admin-account-details-profile [data]="account()!!"
-                                                   class="flex-auto"></admin-account-details-profile>
-                    <admin-account-details-preferences [data]="account()!!"
-                                                       class="flex-auto"></admin-account-details-preferences>
-                </div>
-                <div class="rounded-lg border-gray-500 border flex-auto">
-                    <mat-tab-group>
-                        <mat-tab>
-                            <ng-template mat-tab-label>
-                                <mat-icon>event_note</mat-icon>
-                                {{ 'account.details.events' | translate }}
-                            </ng-template>
-                            <admin-account-details-events [data]="account()!!"></admin-account-details-events>
-                        </mat-tab>
-                        <mat-tab>
-                            <ng-template mat-tab-label>
-                                <mat-icon>home_pin</mat-icon>
-                                {{ 'account.details.address' | translate }}
-                            </ng-template>
-                            <admin-account-details-address [data]="account()!!"></admin-account-details-address>
-                        </mat-tab>
-                        <mat-tab>
-                            <ng-template mat-tab-label>
-                                <mat-icon>key</mat-icon>
-                                {{ 'account.details.idp' | translate }}
-                            </ng-template>
-                            <ng-template matTabContent>
-                                <admin-account-details-idp [data]="account()!!"></admin-account-details-idp>
-                            </ng-template>
-                        </mat-tab>
-                    </mat-tab-group>
-                </div>
+<admin-board (back)="back()" (reload)="reload()" [reloading]="loading()" [showBack]="true" [showSearch]="false" title="account.type">
+    @if (account(); as account) {
+        <div class="grid gap-4 items-start lg:grid-cols-[360px_minmax(0,1fr)]">
+            <admin-account-details-person (changed)="reload()" [data]="account"/>
+            <div class="min-w-0 rounded-lg border border-line overflow-hidden">
+                <mat-tab-group mat-stretch-tabs="false">
+                    <mat-tab [label]="'account.details.events' | translate">
+                        <admin-account-details-events [data]="account"/>
+                    </mat-tab>
+                    <mat-tab [label]="'account.details.address' | translate">
+                        <ng-template matTabContent>
+                            <admin-account-details-address [data]="account"/>
+                        </ng-template>
+                    </mat-tab>
+                    <mat-tab [label]="'account.details.idp' | translate">
+                        <ng-template matTabContent>
+                            <admin-account-details-idp [data]="account"/>
+                        </ng-template>
+                    </mat-tab>
+                </mat-tab-group>
             </div>
-        }
-    </div>
+        </div>
+    } @else if (failed()) {
+        <p class="text-sm" role="alert">{{ 'account.review.message.loadFailed' | translate }}</p>
+    }
 </admin-board>

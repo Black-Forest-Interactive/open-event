@@ -463,6 +463,11 @@
   color: #ffffff !important;
 }
 
+tr.bg-primary-default {
+  background-color: var(--mat-sys-surface-container-low) !important;
+  color: var(--mat-sys-on-surface-variant) !important;
+}
+
 .bg-accent-default {
   background-color: var(--mat-sys-secondary) !important;
   color: var(--mat-sys-on-secondary) !important;

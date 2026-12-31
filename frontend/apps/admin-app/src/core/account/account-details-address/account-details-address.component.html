@@ -1,79 +1,55 @@
-<div class="p-2">
-    <admin-board-card title="account.details.address">
-        <board-card-toolbar-actions class="flex flex-row gap-2">
-            @if (address().length === 0 && !loading()) {
-                <button (click)="importAddress()" color="primary" mat-flat-button>
-                    <mat-icon>import_contacts</mat-icon>
-                    {{ 'address.action.import' | translate }}
+<lib-loading-bar [reloading]="loading() || processing()"/>
+<div class="flex flex-col gap-3 p-4 text-sm text-on-surface-variant">
+    @for (form of forms(); track form) {
+        <section class="max-w-xl">
+            <h3 class="font-medium text-on-surface">{{ (form.address ? 'address.dialog.change.title' : 'address.dialog.create.title') | translate }}</h3>
+            <lib-address-change #change (request)="save(form.address, $event)" [data]="form.address"/>
+            <div class="flex justify-end gap-2">
+                <button (click)="forms.set([])" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                <button (click)="change.submit()" [disabled]="processing()" matButton="filled" type="button">
+                    <mat-icon>check</mat-icon>
+                    {{ 'action.save' | translate }}
                 </button>
-            }
-            <button (click)="createAddress()" color="primary" mat-flat-button>
-                <mat-icon>add_circle</mat-icon>
+            </div>
+        </section>
+    } @empty {
+        <div class="flex flex-wrap gap-2">
+            <button (click)="open()" matButton="outlined" type="button">
+                <mat-icon>add</mat-icon>
                 {{ 'address.action.create' | translate }}
             </button>
-        </board-card-toolbar-actions>
-
-        <table [dataSource]="address()" mat-table>
-
-            <ng-container matColumnDef="street">
-                <th *matHeaderCellDef mat-header-cell>{{ 'address.property.street' | translate }}</th>
-                <td *matCellDef="let address" mat-cell>{{ address.street }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="streetNumber">
-                <th *matHeaderCellDef mat-header-cell>{{ 'address.property.streetNumber' | translate }}</th>
-                <td *matCellDef="let address" mat-cell>{{ address.streetNumber }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="zip">
-                <th *matHeaderCellDef mat-header-cell>{{ 'address.property.zip' | translate }}</th>
-                <td *matCellDef="let address" mat-cell>{{ address.zip }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="city">
-                <th *matHeaderCellDef mat-header-cell>{{ 'address.property.city' | translate }}</th>
-                <td *matCellDef="let address" mat-cell>{{ address.city }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="country">
-                <th *matHeaderCellDef mat-header-cell>{{ 'address.property.country' | translate }}</th>
-                <td *matCellDef="let address" mat-cell>{{ address.country }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="additionalInfo">
-                <th *matHeaderCellDef mat-header-cell>{{ 'address.property.additionalInfo' | translate }}</th>
-                <td *matCellDef="let address" mat-cell>{{ address.additionalInfo }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="cmd">
-                <th *matHeaderCellDef class="col-1" mat-header-cell></th>
-                <td *matCellDef="let address" mat-cell>
-                    <div class="flex flex-row gap-2 justify-end">
-                        <button [attr.aria-label]="'action.edit' | translate" (click)="editAddress(address)" color="primary" mat-icon-button>
-                            <mat-icon>edit</mat-icon>
-                        </button>
-                        <button [attr.aria-label]="'action.delete' | translate" (click)="deleteAddress(address)" color="warn" mat-icon-button>
-                            <mat-icon>delete</mat-icon>
-                        </button>
-                    </div>
-                </td>
-            </ng-container>
-
-            <tr *matHeaderRowDef="displayedColumns" class="bg-primary-default" mat-header-row></tr>
-            <tr *matRowDef="let row; columns: displayedColumns;" class="table-content-row cursor-pointer" mat-row></tr>
-
-        </table>
-        @if (totalSize() > size()) {
-            <mat-paginator
-                    (page)="handlePageChange($event)"
-                    [disabled]="loading()"
-                    [length]="totalSize()"
-                    [pageIndex]="page()"
-                    [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="size()"
-                    showFirstLastButtons
-            >
-            </mat-paginator>
+            @if (loaded() && totalSize() === 0) {
+                <button (click)="importAddress()" [disabled]="processing()" matButton="text" type="button">{{ 'address.action.import' | translate }}</button>
+            }
+        </div>
+    }
+    @if (failed()) {
+        <p role="alert">{{ 'address.message.loadFailed' | translate }}</p>
+    }
+    <ul class="divide-y divide-outline-variant">
+        @for (address of addresses(); track address.id) {
+            <li class="flex items-center gap-2 py-2">
+                <span class="flex-1 min-w-0 break-words">
+                    <strong class="block font-medium text-on-surface">{{ address.street }} {{ address.streetNumber }}</strong>
+                    {{ address.zip }} {{ address.city }}, {{ address.country }}
+                    @if (address.additionalInfo) {
+                        <span class="block text-xs">{{ address.additionalInfo }}</span>
+                    }
+                </span>
+                <button (click)="open(address)" [attr.aria-label]="'action.edit' | translate" matIconButton type="button">
+                    <mat-icon>edit</mat-icon>
+                </button>
+                <button (click)="delete(address)" [attr.aria-label]="'action.delete' | translate" [disabled]="processing()" matIconButton type="button">
+                    <mat-icon>delete</mat-icon>
+                </button>
+            </li>
+        } @empty {
+            @if (loaded()) {
+                <li>{{ 'address.message.empty' | translate }}</li>
+            }
         }
-
-    </admin-board-card>
+    </ul>
+    @if (totalSize() > 10) {
+        <mat-paginator (page)="handlePageChange($event)" [disabled]="loading()" [length]="totalSize()" [pageIndex]="page()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="size()" showFirstLastButtons></mat-paginator>
+    }
 </div>

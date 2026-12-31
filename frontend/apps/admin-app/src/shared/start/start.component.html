@@ -1,0 +1,69 @@
+<admin-board (reload)="reload()" [reloading]="loading()" [showSearch]="false" title="start.title">
+    <div class="grid gap-4 items-start text-sm text-on-surface-variant lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div class="flex flex-col gap-4 min-w-0">
+            <section class="panel">
+                <h2>{{ 'start.task.title' | translate }}</h2>
+                @if (taskService.failed()) {
+                    <p class="py-2" role="alert">{{ 'start.task.failed' | translate }}</p>
+                }
+                <ul class="divide-y divide-outline-variant">
+                    @for (task of tasks(); track task.key) {
+                        <li class="flex flex-wrap items-center gap-3 py-3">
+                            <span class="grid place-items-center w-10 h-10 shrink-0 rounded-lg bg-surface-container text-primary">
+                                <mat-icon>{{ task.icon }}</mat-icon>
+                            </span>
+                            <span class="flex-1 min-w-40">
+                                <strong class="block font-medium text-on-surface">{{ 'start.task.' + task.key + (task.count === 1 ? '.one' : '.many') | translate: { count: task.count } }}</strong>
+                                {{ 'start.task.' + task.key + '.text' | translate }}
+                            </span>
+                            <a [queryParams]="task.params" [routerLink]="task.url" matButton="outlined">{{ 'start.task.' + task.key + '.action' | translate }}</a>
+                        </li>
+                    } @empty {
+                        @if (!taskService.loading() && !taskService.failed()) {
+                            <li class="flex items-center gap-3 py-3">
+                                <mat-icon class="shrink-0 text-primary">check_circle</mat-icon>
+                                {{ 'start.task.empty' | translate }}
+                            </li>
+                        }
+                    }
+                </ul>
+            </section>
+            @if (showHistory()) {
+                <section class="panel">
+                    <h2>{{ 'start.history.title' | translate }}</h2>
+                    <ul class="divide-y divide-outline-variant">
+                        @for (line of history(); track line.entry.id) {
+                            <li class="grid gap-x-4 py-2.5 sm:grid-cols-[130px_minmax(0,1fr)]">
+                                <span>{{ line.entry.timestamp | date: 'short' }}</span>
+                                <span class="min-w-0 break-words">
+                                    <a [routerLink]="'/event/details/' + line.entry.eventId" class="font-medium text-on-surface hover:underline">{{ line.title || ('history.table.enum.source.EVENT' | translate) }}</a>
+                                    <span class="block">{{ 'start.history.change.' + line.change | translate }} · {{ line.entry.actor.name }}</span>
+                                </span>
+                            </li>
+                        } @empty {
+                            @if (historyFailed()) {
+                                <li class="py-2" role="alert">{{ 'start.history.failed' | translate }}</li>
+                            } @else if (!loading()) {
+                                <li class="py-2">{{ 'start.history.empty' | translate }}</li>
+                            }
+                        }
+                    </ul>
+                    <a class="inline-block mt-2 font-medium text-primary hover:underline" routerLink="/history">{{ 'start.history.all' | translate }}</a>
+                </section>
+            }
+        </div>
+        @if (links().length > 0) {
+            <nav [attr.aria-label]="'start.links' | translate" class="panel !py-1 divide-y divide-outline-variant">
+                @for (link of links(); track link.url) {
+                    <a [routerLink]="link.url" class="flex items-center gap-3 min-h-16 no-underline hover:underline">
+                        <span class="grid place-items-center w-10 h-10 shrink-0 rounded text-white" style="background: var(--ev-filled)">
+                            <mat-icon>{{ link.icon }}</mat-icon>
+                        </span>
+                        <span class="flex-1 min-w-0 font-medium text-primary">{{ link.text | translate }}</span>
+                        <mat-icon class="shrink-0">chevron_right</mat-icon>
+                    </a>
+                }
+            </nav>
+        }
+    </div>
+</admin-board>

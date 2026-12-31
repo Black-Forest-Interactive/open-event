@@ -1,48 +1,53 @@
-<div class="flex flex-col gap-2 p-4 content-stretch ">
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'issue.property.subject' | translate }}</div>
-        <div class="flex-auto">{{ issue().subject }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'issue.property.description' | translate }}</div>
-        <div class="flex-auto">{{ issue().description }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs shrink-0">{{ 'issue.property.error' | translate }}</div>
-        <div class="flex-auto text-wrap">{{ issue().error }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'issue.property.url' | translate }}</div>
-        <div class="flex-auto">{{ issue().url }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'issue.property.status' | translate }}</div>
-        <div class="flex-auto">{{ 'issue.status.' + issue().status | translate }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'issue.property.client_ip' | translate }}</div>
-        <div class="flex-auto">{{ issue().clientIp }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'issue.property.user_agent' | translate }}</div>
-        <div class="flex-auto">{{ issue().userAgent }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'issue.property.timestamp' | translate }}</div>
-        <div class="flex-auto">{{ issue().timestamp | date:'medium' }}</div>
-    </div>
-
-    <mat-divider></mat-divider>
-    <div class="flex flex-row gap-6 justify-end">
-        @if (issue().status !== 'IN_PROGRESS') {
-            <button (click)="changeStatus('IN_PROGRESS')" [disabled]="loading" color="accent" mat-flat-button>
-                {{ 'issue.status.IN_PROGRESS' | translate }}
-            </button>
+<section class="rounded-lg border border-line p-4 text-sm text-on-surface-variant" style="overflow-wrap: anywhere">
+    <h2 class="text-lg font-semibold text-on-surface">{{ issue().subject || issue().error }}</h2>
+    <p class="text-xs">{{ 'issue.status.' + issue().status | translate }} · {{ issue().timestamp | date: 'medium' }}</p>
+    <dl class="mt-4 flex flex-col gap-3">
+        @if (issue().account) {
+            <div>
+                <dt class="text-xs">{{ 'issue.property.account' | translate }}</dt>
+                <dd class="text-on-surface"><a [routerLink]="'/account/details/' + issue().account.id" class="underline">{{ issue().account.name }}</a></dd>
+            </div>
         }
+        @if (issue().description) {
+            <div>
+                <dt class="text-xs">{{ 'issue.property.description' | translate }}</dt>
+                <dd class="whitespace-pre-wrap text-on-surface">{{ issue().description }}</dd>
+            </div>
+        }
+        @if (issue().error) {
+            <div>
+                <dt class="text-xs">{{ 'issue.property.error' | translate }}</dt>
+                <dd class="whitespace-pre-wrap text-on-surface">{{ issue().error }}</dd>
+            </div>
+        }
+        @if (issue().url) {
+            <div>
+                <dt class="text-xs">{{ 'issue.property.url' | translate }}</dt>
+                <dd class="text-on-surface">{{ issue().url }}</dd>
+            </div>
+        }
+        @if (issue().userAgent) {
+            <div>
+                <dt class="text-xs">{{ 'issue.property.user_agent' | translate }}</dt>
+                <dd class="text-on-surface">{{ issue().userAgent }}</dd>
+            </div>
+        }
+        @if (issue().clientIp) {
+            <div>
+                <dt class="text-xs">{{ 'issue.property.client_ip' | translate }}</dt>
+                <dd class="text-on-surface">{{ issue().clientIp }}</dd>
+            </div>
+        }
+    </dl>
+    <div class="mt-4 flex flex-wrap gap-2">
         @if (issue().status !== 'RESOLVED') {
-            <button (click)="changeStatus('RESOLVED')" [disabled]="loading" color="primary" mat-flat-button>
-                {{ 'issue.status.RESOLVED' | translate }}
+            <button (click)="changeStatus('RESOLVED')" [disabled]="loading" matButton="filled" type="button">
+                <mat-icon>check</mat-icon>
+                {{ 'issue.action.resolve' | translate }}
             </button>
         }
+        @if (issue().status !== 'IN_PROGRESS') {
+            <button (click)="changeStatus('IN_PROGRESS')" [disabled]="loading" matButton="outlined" type="button">{{ (issue().status === 'RESOLVED' ? 'issue.action.reopen' : 'issue.action.start') | translate }}</button>
+        }
     </div>
-</div>
+</section>

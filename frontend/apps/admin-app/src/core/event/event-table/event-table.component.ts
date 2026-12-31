@@ -1,34 +1,21 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core'
-import { EventSearchEntry } from '@open-event/core'
-import { AccountDisplayNamePipe, EventPublishedIconComponent } from '@open-event/ui'
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator'
-import { MatIconModule } from '@angular/material/icon'
-import { MatButtonModule } from '@angular/material/button'
-import { MatTableModule } from '@angular/material/table'
-import { TranslatePipe } from '@ngx-translate/core'
-import { RouterLink } from '@angular/router'
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core'
 import { DatePipe } from '@angular/common'
+import { MatIconButton } from '@angular/material/button'
+import { MatIcon } from '@angular/material/icon'
+import { MatMenuModule } from '@angular/material/menu'
+import { MatPaginator, PageEvent } from '@angular/material/paginator'
 import { MatSortModule, Sort } from '@angular/material/sort'
-import { ExportEventButtonComponent } from '../../export/export-event-button/export-event-button.component'
+import { MatTableModule } from '@angular/material/table'
+import { RouterLink } from '@angular/router'
+import { TranslatePipe } from '@ngx-translate/core'
+import { EventSearchEntry } from '@open-event/core'
+import { AccountDisplayNamePipe } from '@open-event/ui'
 
 @Component({
   selector: 'admin-event-table',
-  imports: [
-    MatIconModule,
-    MatButtonModule,
-    MatPaginatorModule,
-    MatTableModule,
-    MatSortModule,
-    TranslatePipe,
-    RouterLink,
-    AccountDisplayNamePipe,
-    DatePipe,
-    EventPublishedIconComponent,
-    ExportEventButtonComponent
-  ],
   templateUrl: './event-table.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './event-table.component.scss'
+  imports: [DatePipe, MatIconButton, MatIcon, MatMenuModule, MatPaginator, MatSortModule, MatTableModule, RouterLink, TranslatePipe, AccountDisplayNamePipe],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class EventTableComponent {
   data = input.required<EventSearchEntry[]>()
@@ -39,10 +26,9 @@ export class EventTableComponent {
 
   pageEvent = output<PageEvent>()
   sortEvent = output<Sort>()
-  editEvent = output<EventSearchEntry>()
   deleteEvent = output<EventSearchEntry>()
   exportEvent = output<EventSearchEntry>()
   publishEvent = output<EventSearchEntry>()
 
-  displayedColumns: string[] = ['id', 'owner', 'title', 'date', 'published', 'updated', 'participants', 'tags', 'cmd']
+  displayedColumns: string[] = ['title', 'date', 'participants', 'published', 'updated', 'cmd']
 }

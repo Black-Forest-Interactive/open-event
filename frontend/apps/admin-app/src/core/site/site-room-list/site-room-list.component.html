@@ -18,21 +18,25 @@
         @for (entry of entries(); track entry.id) {
             <div class="py-1">
                 <button (click)="toggle(entry.id)" [attr.aria-expanded]="opened() === entry.id" class="flex w-full items-center gap-2 px-2 py-2 text-left cursor-pointer" type="button">
-                    <span class="flex-1 min-w-0">
-                        <strong class="block font-medium text-on-surface break-words">{{ entry.name }}</strong>
-                        <span class="flex flex-wrap gap-x-3">
+                    <span class="flex-1 min-w-0 flex flex-wrap gap-x-4 md:grid md:grid-cols-[2fr_2fr_2fr_1fr] md:items-center">
+                        <strong class="max-md:basis-full min-w-0 font-medium text-on-surface break-words">{{ entry.name }}</strong>
+                        <span [class.max-md:hidden]="!entry.label && entry.floor === null" class="min-w-0 flex flex-wrap gap-x-2">
                             @if (entry.label) {
                                 <span class="min-w-0 break-words">{{ entry.label }}</span>
                             }
                             @if (entry.floor !== null) {
                                 <span>{{ getFloorKey(entry.floor) | translate: { level: getFloorLevel(entry) } }}</span>
                             }
-                            <span>{{ 'site.room.type.' + entry.type | translate }}</span>
-                            @if (entry.capacity !== null) {
-                                <span>{{ 'site.room.seats' | translate: { count: entry.capacity } }}</span>
-                            }
+                        </span>
+                        <span>
+                            {{ 'site.room.type.' + entry.type | translate }}
                             @if (entry.status !== 'ACTIVE') {
-                                <span>{{ 'site.status.' + entry.status | translate }}</span>
+                                · {{ 'site.status.' + entry.status | translate }}
+                            }
+                        </span>
+                        <span>
+                            @if (entry.capacity !== null) {
+                                {{ 'site.room.seats' | translate: { count: entry.capacity } }}
                             }
                         </span>
                     </span>

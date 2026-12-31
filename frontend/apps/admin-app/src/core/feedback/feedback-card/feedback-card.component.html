@@ -1,38 +1,42 @@
-<div class="flex flex-col gap-2 p-4 content-stretch ">
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'feedback.property.subject' | translate }}</div>
-        <div class="flex-auto">{{ feedback().subject }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'feedback.property.description' | translate }}</div>
-        <div class="flex-auto">{{ feedback().description }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs shrink-0">{{ 'feedback.property.topic' | translate }}</div>
-        <div class="flex-auto text-wrap">{{ feedback().topic }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'feedback.property.tags' | translate }}</div>
-        <div class="flex-auto">{{ feedback().tags }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'feedback.property.rating' | translate }}</div>
-        <div class="flex-auto">{{ feedback().rating }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'feedback.property.account' | translate }}</div>
-        <div class="flex-auto">{{ feedback().account.name }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'feedback.property.client_ip' | translate }}</div>
-        <div class="flex-auto">{{ feedback().clientIp }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'feedback.property.user_agent' | translate }}</div>
-        <div class="flex-auto">{{ feedback().userAgent }}</div>
-    </div>
-    <div class="flex flex-row gap-6">
-        <div class="font-bold basis-3xs">{{ 'feedback.property.timestamp' | translate }}</div>
-        <div class="flex-auto">{{ feedback().timestamp | date:'medium' }}</div>
-    </div>
-</div>
+<section class="rounded-lg border border-line p-4 text-sm text-on-surface-variant" style="overflow-wrap: anywhere">
+    <h2 class="text-lg font-semibold text-on-surface">{{ feedback().subject }}</h2>
+    <p class="text-xs">{{ 'feedback.stars' | translate: { count: feedback().rating } }} · {{ feedback().timestamp | date: 'medium' }}</p>
+    <dl class="mt-4 flex flex-col gap-3">
+        @if (feedback().description) {
+            <div>
+                <dt class="text-xs">{{ 'feedback.property.description' | translate }}</dt>
+                <dd class="whitespace-pre-wrap text-on-surface">{{ feedback().description }}</dd>
+            </div>
+        }
+        @if (feedback().account) {
+            <div>
+                <dt class="text-xs">{{ 'feedback.property.account' | translate }}</dt>
+                <dd class="text-on-surface"><a [routerLink]="'/account/details/' + feedback().account.id" class="underline">{{ feedback().account.name }}</a></dd>
+            </div>
+        }
+        @if (feedback().topic) {
+            <div>
+                <dt class="text-xs">{{ 'feedback.property.topic' | translate }}</dt>
+                <dd class="text-on-surface">{{ feedback().topic }}</dd>
+            </div>
+        }
+        @if (feedback().tags.length > 0) {
+            <div>
+                <dt class="text-xs">{{ 'feedback.property.tags' | translate }}</dt>
+                <dd class="text-on-surface">{{ feedback().tags.join(', ') }}</dd>
+            </div>
+        }
+        @if (feedback().userAgent) {
+            <div>
+                <dt class="text-xs">{{ 'feedback.property.user_agent' | translate }}</dt>
+                <dd class="text-on-surface">{{ feedback().userAgent }}</dd>
+            </div>
+        }
+        @if (feedback().clientIp) {
+            <div>
+                <dt class="text-xs">{{ 'feedback.property.client_ip' | translate }}</dt>
+                <dd class="text-on-surface">{{ feedback().clientIp }}</dd>
+            </div>
+        }
+    </dl>
+</section>

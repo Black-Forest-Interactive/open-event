@@ -38,7 +38,8 @@
     "themeLight": "Light",
     "menu": "Menu",
     "reload": "Reload",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "failed": "That did not work. Please try again."
   },
   "event": {
     "type": "Event",
@@ -47,15 +48,15 @@
     "create": "Create new event",
     "action": {
       "create": "Create Event",
-      "edit": "Edit Event",
+      "edit": "Edit",
       "copy": "Copy Event",
-      "delete": "Delete Event",
+      "delete": "Delete",
       "cancel": "Cancel event",
       "mailOwner": "Send email",
       "share": "Share link",
       "shareCopied": "Link copied",
       "featured": "Featured",
-      "publish": "Publish Event",
+      "publish": "Publish",
       "admin": "Event Administration"
     },
     "step": {
@@ -199,12 +200,12 @@
     "filter": {
       "reset": "Reset filter",
       "hide": "Close fitler",
-      "history": "Show history",
+      "history": "Show past events",
       "own": "Show own",
       "available": "Show available",
       "participating": "Show participating",
       "range": {
-        "label": "Enter a date range",
+        "label": "Period",
         "today": "Today",
         "week": "This week",
         "next": "Next week",
@@ -219,7 +220,9 @@
       "description": "Description",
       "status": "Status",
       "category": "Category",
-      "label": "Label"
+      "label": "Label",
+      "occupied": "{{used}} of {{max}}",
+      "waiting": "{{count}} on the waiting list"
     },
     "property": {
       "id": "Event ID",
@@ -264,16 +267,24 @@
       "error": "An unexpected error occurred",
       "noAnnouncements": "No announcements yet.",
       "change": {
-        "failed": "The changes could not be saved"
+        "failed": "The changes could not be saved",
+        "succeed": "Changes saved"
       },
       "venueFailed": "The event was saved, but the venue could not be assigned.",
-      "roomOccupied": "The room is already booked at this time. Nothing was saved."
+      "roomOccupied": "The room is already booked at this time. Nothing was saved.",
+      "empty": "No events found.",
+      "loadFailed": "The events could not be loaded.",
+      "published": "Event published"
     },
     "status": {
       "DRAFT": "Draft",
       "ACTIVE": "Active",
       "CANCELED": "Canceled",
       "ENDED": "Ended"
+    },
+    "editor": {
+      "owner": "Host: {{name}}",
+      "loadFailed": "The data could not be loaded."
     }
   },
   "registration": {
@@ -282,8 +293,8 @@
     "waitlist": "Waiting List",
     "action": {
       "participate": "Participate",
-      "participateAccount": "Add Account",
-      "participateManual": "Add manual",
+      "participateAccount": "Add account",
+      "participateManual": "Person without account",
       "edit": "Change Participation",
       "cancel": "Cancel Participation",
       "editParticipant": "Change",
@@ -297,29 +308,31 @@
         "question": "With how much people will you attend on the event?"
       },
       "edit": {
-        "title": "Modify participation",
+        "title": "Change registration",
         "question": "With how much people will you attend on the event?",
         "message": "Participation change successfully processed"
       },
       "cancel": {
-        "title": "Cancel participation",
-        "question": "Do you relay want to cancel the participation?",
+        "title": "Remove registration",
+        "question": "Do you really want to remove this registration?",
         "message": "Participation cancel successfully processed"
       },
       "manual": {
-        "title": "Add manual participant",
+        "title": "Add person without account",
         "question": "Add the data of the participant please"
       },
       "account": {
-        "title": "Add participant",
+        "title": "Add account",
         "question": "Add the data of the participant please"
       }
     },
     "message": {
-      "accepted": "Participation change successfully processed",
-      "waiting": "You have been added to the waiting list",
-      "declined": "Participation cancel successfully processed",
-      "failed": "Some critical error occurred contact site admin"
+      "accepted": "Registration saved",
+      "waiting": "Not enough places left, the registration is on the waiting list.",
+      "declined": "Registration removed",
+      "failed": "The registration could not be saved.",
+      "empty": "No registrations yet.",
+      "loadFailed": "The registrations could not be loaded."
     },
     "status": {
       "full": "Full",
@@ -329,10 +342,11 @@
       "firstName": "First Name",
       "lastName": "Last Name",
       "email": "Email",
-      "note": "Note"
+      "note": "Note",
+      "contactHint": "Enter at least an email address or a phone number."
     },
     "table": {
-      "rank": "Rank",
+      "rank": "No.",
       "size": "Size",
       "status": "Status",
       "waitlist": "Waitlist",
@@ -340,7 +354,7 @@
       "email": "Email",
       "phone": "Phone",
       "mobile": "Mobile",
-      "timestamp": "Timestamp",
+      "timestamp": "Registered",
       "enum": {
         "ACCEPTED": "Accepted",
         "INTERESTED": "Interested",
@@ -377,7 +391,8 @@
     "form": {
       "name": "Name",
       "iconUrl": "Icon URL"
-    }
+    },
+    "hint": "Select an audience on the left to edit it, or create a new one."
   },
   "category": {
     "type": "Category",
@@ -406,7 +421,8 @@
         "name": "Name of the category",
         "iconUrl": "URL of an icon for the category"
       }
-    }
+    },
+    "hint": "Select a category on the left to edit it, or create a new one."
   },
   "settings": {
     "type": "Settings",
@@ -429,13 +445,30 @@
       "change": {
         "title": "Change parameter"
       }
+    },
+    "hint": "Select a parameter on the left to change its value.",
+    "types": {
+      "URL": "Link",
+      "EMAIL": "Email",
+      "BOOLEAN": "Yes/No",
+      "STRING": "Text",
+      "NUMBER": "Number"
     }
   },
   "cache": {
     "type": "Cache",
     "action": {
-      "clear": "Clear cache"
-    }
+      "clear": "Clear {{name}}",
+      "clearHint": "Clear cache"
+    },
+    "table": {
+      "name": "Name",
+      "rate": "Hit rate",
+      "hits": "Hits",
+      "misses": "Misses",
+      "evictions": "Evicted"
+    },
+    "empty": "No active caches."
   },
   "user": {
     "logout": {
@@ -460,6 +493,14 @@
       },
       "search": {
         "title": "Search for existing account"
+      },
+      "edit": {
+        "title": "Edit account"
+      },
+      "delete": {
+        "title": "Delete account",
+        "question": "The account and its profile are deleted permanently. If the person logs in again, a new account is created.",
+        "failed": "The account cannot be deleted, usually because something still depends on it, such as events, registrations or groups. You can disable it instead."
       }
     },
     "form": {
@@ -474,12 +515,10 @@
       "created": "Account created successfully"
     },
     "table": {
+      "person": "Person",
       "name": "Username",
-      "firstname": "First Name",
-      "lastname": "Last Name",
-      "email": "E-Mail",
       "phone": "Phone",
-      "mobile": "Mobile"
+      "actions": "Actions for {{name}}"
     },
     "property": {
       "id": "Account ID",
@@ -493,10 +532,12 @@
     "details": {
       "events": "Events",
       "address": "Locations",
-      "title": "Common",
-      "profile": "Profile",
-      "preferences": "Preferences",
-      "idp": "Access"
+      "idp": "Access",
+      "technical": "Technical details",
+      "subscribed": "Subscribed",
+      "notSubscribed": "Not subscribed",
+      "noEvents": "No events yet.",
+      "eventsFailed": "The events could not be loaded."
     },
     "status": {
       "NEW": "New",
@@ -523,7 +564,6 @@
       "registered": "Created on {{date}}",
       "lastLogin": "last sign-in on {{date}}",
       "withoutLogin": "without login",
-      "groups": "Groups: {{groups}}",
       "confirmedBy": "Confirmed by {{name}} on {{date}}",
       "empty": "No accounts with this status.",
       "message": {
@@ -533,8 +573,31 @@
         "failed": "That did not work",
         "loadFailed": "The accounts could not be loaded"
       },
-      "knownBy": "Personally known to: {{names}}",
-      "visited": "Scanned on site: {{site}}, {{date}}"
+      "search": "Name or email",
+      "noResult": "Nobody found.",
+      "toList": "Back to the list",
+      "details": "Open full user profile",
+      "confirmSelected": "Confirm selected",
+      "column": {
+        "person": "Person",
+        "registered": "Created",
+        "signals": "Hints"
+      },
+      "tag": {
+        "groups": "In groups",
+        "knownBy": "Known personally",
+        "visited": "On site",
+        "none": "No hints"
+      },
+      "signal": {
+        "title": "How do we know this person?",
+        "groups": "Groups",
+        "noGroups": "In no group",
+        "knownBy": "Known personally by",
+        "noKnownBy": "Nobody yet",
+        "visited": "Scanned on site",
+        "noVisits": "Not yet"
+      }
     },
     "disabled": {
       "reason": "Reason",
@@ -590,7 +653,8 @@
         "loggedOut": "Signed out everywhere",
         "failed": "That did not work"
       }
-    }
+    },
+    "noResults": "Nobody found."
   },
   "backoffice": {
     "type": "Backoffice",
@@ -601,7 +665,7 @@
     "export": {
       "title": "Export",
       "action": {
-        "single": "Export event",
+        "single": "Export as PDF",
         "all": "Export flyer",
         "cards": "Export business cards",
         "notice": "Export Notice",
@@ -758,7 +822,9 @@
     },
     "message": {
       "saved": "Address has been saved",
-      "error": "Address could not be saved"
+      "error": "Address could not be saved",
+      "empty": "No addresses yet.",
+      "loadFailed": "The addresses could not be loaded."
     }
   },
   "share": {
@@ -849,7 +915,7 @@
       }
     },
     "table": {
-      "type": "Type",
+      "type": "What happened",
       "title": "Title",
       "actor": "Actor",
       "timestamp": "Timestamp",
@@ -858,7 +924,8 @@
     },
     "action": {
       "read": "Read",
-      "readAll": "All read"
+      "readAll": "All read",
+      "cleanup": "Clean up"
     },
     "form": {
       "timestamp": "Timestamp",
@@ -870,7 +937,8 @@
       "cleanup": {
         "title": "Clean up notifications"
       }
-    }
+    },
+    "empty": "No notifications yet."
   },
   "paginator": {
     "items": "Items per page",
@@ -886,7 +954,9 @@
       "event": "Events",
       "account": "Accounts",
       "category": "Categories",
-      "audience": "Audiences"
+      "audience": "Audiences",
+      "group": "Groups",
+      "member": "Members"
     },
     "status": {
       "UNKNOWN": "Unknown",
@@ -902,7 +972,9 @@
     },
     "action": {
       "setup": "Setup"
-    }
+    },
+    "hint": "If entries are missing from a search, rebuild its index. The search is incomplete while it is being rebuilt.",
+    "empty": "No search index available."
   },
   "location": {
     "property": {
@@ -936,6 +1008,12 @@
       "details": {
         "title": "Issue details"
       }
+    },
+    "empty": "No issues reported.",
+    "action": {
+      "resolve": "Mark as resolved",
+      "start": "Start working on it",
+      "reopen": "Reopen"
     }
   },
   "metrics": {
@@ -1025,7 +1103,9 @@
       "client_ip": "Client IP",
       "user_agent": "User Agent"
     },
-    "title": "Feedback"
+    "title": "Feedback",
+    "empty": "No feedback yet.",
+    "stars": "{{count}} of 5"
   },
   "newsletter": {
     "type": "Newsletter",
@@ -1044,8 +1124,8 @@
     }
   },
   "notification": {
-    "type": "Notifications",
-    "title": "Notifications",
+    "type": "Subscriptions",
+    "title": "Subscriptions",
     "table": {
       "name": "Name",
       "key": "Key",
@@ -1624,6 +1704,11 @@
         "createFailed": "The code could not be created. Is the portal address (url.portal) set in the settings?",
         "failed": "That did not work"
       }
+    },
+    "toList": "Back to the list",
+    "tab": {
+      "data": "Basic data",
+      "visitCode": "QR code"
     }
   },
   "room": {
@@ -1701,5 +1786,65 @@
         "FREE": "Free seating"
       }
     }
+  },
+  "start": {
+    "title": "Overview",
+    "links": "Quick links",
+    "task": {
+      "title": "Waiting for you",
+      "empty": "Nothing to do right now.",
+      "failed": "Not everything could be loaded. Please reload the page.",
+      "account": {
+        "one": "1 new account",
+        "many": "{{count}} new accounts",
+        "text": "Signed up, but not confirmed by anyone yet.",
+        "action": "Review"
+      },
+      "issue": {
+        "one": "1 open issue",
+        "many": "{{count}} open issues",
+        "text": "Reported and not solved yet.",
+        "action": "View"
+      },
+      "mail": {
+        "one": "1 email not delivered",
+        "many": "{{count}} emails not delivered",
+        "text": "Sending failed.",
+        "action": "View"
+      }
+    },
+    "history": {
+      "title": "Latest event changes",
+      "empty": "Nothing has happened yet.",
+      "failed": "The latest changes could not be loaded.",
+      "all": "View all",
+      "change": {
+        "event_create": "Created",
+        "event_update": "Changed",
+        "event_delete": "Deleted",
+        "event_publish": "Published",
+        "event_unpublish": "Unpublished",
+        "event_canceled": "Canceled",
+        "event_featured": "Featured",
+        "event_unfeatured": "No longer featured",
+        "event_title": "Title changed",
+        "event_short_text": "Short description changed",
+        "event_long_text": "Description changed",
+        "event_tags": "Hashtags changed",
+        "event_text": "Description changed",
+        "event_category": "Categories changed",
+        "event_audience": "Audiences changed",
+        "event_announcement_added": "Announcement added",
+        "event_announcement_removed": "Announcement removed",
+        "participant_update": "Registration changed",
+        "participant_remove": "Registration removed"
+      }
+    }
+  },
+  "label": {
+    "saved": "Saved",
+    "empty": "No entries yet.",
+    "loadFailed": "The entries could not be loaded.",
+    "nameMissing": "Please enter a name"
   }
 }

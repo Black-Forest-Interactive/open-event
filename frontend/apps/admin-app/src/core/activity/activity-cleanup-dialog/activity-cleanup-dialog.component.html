@@ -14,13 +14,6 @@
     </form>
 </div>
 <mat-dialog-actions align="end">
-    <button (click)="submit()" [disabled]="!fg.valid" color="primary" mat-flat-button>
-        <mat-icon>check</mat-icon>
-        {{ "action.submit" | translate }}
-    </button>
-    <button color="warn" mat-dialog-close mat-flat-button>
-        <mat-icon>cancel</mat-icon>
-        {{ "action.cancel" | translate }}
-    </button>
+    <button mat-dialog-close matButton="text" type="button">{{ "action.cancel" | translate }}</button>
+    <button (click)="submit()" [disabled]="!fg.valid" matButton="filled" type="button">{{ "action.delete" | translate }}</button>
 </mat-dialog-actions>
-
