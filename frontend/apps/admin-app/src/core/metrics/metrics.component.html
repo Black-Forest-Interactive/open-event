@@ -1,319 +1,276 @@
-<admin-board (reload)="reload()" [reloading]="loading()" [showSearch]="false" title="metrics.type" class="font-['Figtree'] text-[#1c241d] antialiased">
-  <board-toolbar-actions>
-    <button (click)="recalculateWeekly()" [disabled]="recalculating()" matButton="outlined">
-      <mat-icon [class.animate-spin]="recalculating()">autorenew</mat-icon>
-      {{ 'metrics.action.recalculateWeekly' | translate }}
-    </button>
-  </board-toolbar-actions>
-
-  <board-filters class="block w-full">
-    <div class="flex items-center gap-3.5 flex-wrap py-2 w-full max-w-[1440px] mx-auto">
-      <div class="flex items-center gap-1.5 text-[#737d6f] font-semibold text-[13px] uppercase tracking-[0.05em]">
-        <mat-icon class="w-[18px]! h-[18px]! text-[18px]!">filter_list</mat-icon>
-        <span>{{ 'metrics.filter.period' | translate }}</span>
-      </div>
-      <div class="inline-flex items-center gap-[7px] px-3 py-1.5 bg-[#f3f5ec] border border-[#e4e7da] rounded-[9px] font-semibold text-sm text-[#1c241d]">
-        <mat-icon class="w-4! h-4! text-[16px]! text-[#2e7d32]!">date_range</mat-icon>
-        {{ dateLabel() }}
-      </div>
-      <mat-chip-listbox>
-        <mat-chip-option (selectionChange)="onPresetChange($event, 'today')" [selected]="preset() === 'today'" value="today">
-          <mat-icon matChipAvatar>today</mat-icon>
-          {{ 'metrics.filter.today' | translate }}
-        </mat-chip-option>
-        <mat-chip-option (selectionChange)="onPresetChange($event, 'lastmonth')" [selected]="preset() === 'lastmonth'" value="lastmonth">
-          <mat-icon matChipAvatar>calendar_month</mat-icon>
-          {{ lastMonthReference | date: 'MMMM' }}
-        </mat-chip-option>
-        <mat-chip-option (selectionChange)="onPresetChange($event, 'month')" [selected]="preset() === 'month'" value="month">
-          <mat-icon matChipAvatar>calendar_month</mat-icon>
-          {{ monthReference | date: 'MMMM' }}
-        </mat-chip-option>
-        <mat-chip-option (selectionChange)="onPresetChange($event, 'year')" [selected]="preset() === 'year'" value="year">
-          <mat-icon matChipAvatar>event_note</mat-icon>
-          {{ selectedYear() }}
-        </mat-chip-option>
-      </mat-chip-listbox>
-      @if (preset() === 'year') {
-        <div class="flex items-center gap-0.5">
-          <button [attr.aria-label]="'metrics.filter.previousYear' | translate" (click)="previousYear()" matIconButton>
-            <mat-icon>chevron_left</mat-icon>
-          </button>
-          <button [attr.aria-label]="'metrics.filter.nextYear' | translate" (click)="nextYear()" matIconButton>
-            <mat-icon>chevron_right</mat-icon>
-          </button>
-        </div>
-      }
-      <div class="w-[280px] shrink-0">
-        <lib-event-range-picker #rangePicker (rangeChanged)="handleCustomRange($event)" [required]="false"/>
-      </div>
-      <button (click)="reset(); rangePicker.clear()" class="ml-auto" matButton="text">
-        <mat-icon>restart_alt</mat-icon>
-        {{ 'metrics.filter.reset' | translate }}
-      </button>
-    </div>
-  </board-filters>
-
-  <div class="max-w-[1440px] w-full mx-auto">
-  <p class="m-0 mb-4 text-[#737d6f] text-sm">{{ 'metrics.subtitle' | translate }}</p>
-
-  <section class="grid grid-cols-5 max-[1100px]:grid-cols-2 gap-3.5 mb-5">
-      <div class="bg-white border border-[#e4e7da] rounded-[14px] p-[18px] shadow-[0_1px_2px_rgba(20,30,20,0.04)] flex flex-col gap-3.5">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-[12.5px] text-[#737d6f] uppercase tracking-[0.04em]">{{ 'metrics.kpi.totalViews' | translate }}</span>
-          <span class="w-[34px] h-[34px] rounded-[9px] inline-flex items-center justify-center text-[#2e7d32] bg-[#eaf3ea]">
-            <svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18">
-              <path d="M2 12c2.5-4.5 6-7 10-7s7.5 2.5 10 7c-2.5 4.5-6 7-10 7s-7.5-2.5-10-7Z M12 9a3 3 0 100 6 3 3 0 000-6Z"></path>
-            </svg>
-          </span>
-        </div>
-        <div>
-          <div class="font-bold text-[32px] tracking-[-0.02em] leading-none [font-variant-numeric:tabular-nums] font-['Space_Grotesk']">{{ kpis().totalViews | number }}</div>
-          <div class="mt-1.5 text-[12.5px] text-[#9aa394]">{{ 'metrics.kpi.inPeriod' | translate }}</div>
-        </div>
-      </div>
-
-      <div class="bg-white border border-[#e4e7da] rounded-[14px] p-[18px] shadow-[0_1px_2px_rgba(20,30,20,0.04)] flex flex-col gap-3.5">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-[12.5px] text-[#737d6f] uppercase tracking-[0.04em]">{{ 'metrics.kpi.uniqueViews' | translate }}</span>
-          <span class="w-[34px] h-[34px] rounded-[9px] inline-flex items-center justify-center text-[#b6820f] bg-[#f7eed8]">
-            <svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18">
-              <path d="M12 12a4 4 0 100-8 4 4 0 000 8Z M5 20a7 7 0 0114 0"></path>
-            </svg>
-          </span>
-        </div>
-        <div>
-          <div class="font-bold text-[32px] tracking-[-0.02em] leading-none [font-variant-numeric:tabular-nums] font-['Space_Grotesk']">{{ kpis().uniqueViews | number }}</div>
-          <div class="mt-1.5 text-[12.5px] text-[#9aa394]">{{ 'metrics.kpi.distinctVisitors' | translate }}</div>
-        </div>
-      </div>
-
-      <div class="bg-white border border-[#e4e7da] rounded-[14px] p-[18px] shadow-[0_1px_2px_rgba(20,30,20,0.04)] flex flex-col gap-3.5">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-[12.5px] text-[#737d6f] uppercase tracking-[0.04em]">{{ 'metrics.kpi.registrations' | translate }}</span>
-          <span class="w-[34px] h-[34px] rounded-[9px] inline-flex items-center justify-center text-[#2e7d32] bg-[#eaf3ea]">
-            <svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18">
-              <path d="M12 3l7 3v5c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6l7-3Z M9 12l2 2 4-4"></path>
-            </svg>
-          </span>
-        </div>
-        <div>
-          <div class="font-bold text-[32px] tracking-[-0.02em] leading-none [font-variant-numeric:tabular-nums] font-['Space_Grotesk']">{{ kpis().totalParticipants | number }}</div>
-          <div class="mt-1.5 text-[12.5px] text-[#9aa394]">{{ 'metrics.kpi.confirmedParticipants' | translate }}</div>
-        </div>
-      </div>
-
-      <div class="bg-white border border-[#e4e7da] rounded-[14px] p-[18px] shadow-[0_1px_2px_rgba(20,30,20,0.04)] flex flex-col gap-3.5">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-[12.5px] text-[#737d6f] uppercase tracking-[0.04em]">{{ 'metrics.kpi.utilization' | translate }}</span>
-          <span class="w-[34px] h-[34px] rounded-[9px] inline-flex items-center justify-center text-[#2e7d32] bg-[#eaf3ea]">
-            <svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18">
-              <path d="M4 19a8 8 0 1116 0 M12 19l4.5-5.5"></path>
-            </svg>
-          </span>
-        </div>
-        <div>
-          <div class="font-bold text-[32px] tracking-[-0.02em] leading-none [font-variant-numeric:tabular-nums] font-['Space_Grotesk']">{{ kpis().utilization }}%</div>
-          <div class="mt-1.5 text-[12.5px] text-[#9aa394]">{{ kpis().bookedSeats }} {{ 'metrics.kpi.of' | translate }} {{ kpis().totalSeats }} {{ 'metrics.kpi.seats' | translate }}</div>
-        </div>
-      </div>
-
-      <div class="bg-white border border-[#e4e7da] rounded-[14px] p-[18px] shadow-[0_1px_2px_rgba(20,30,20,0.04)] flex flex-col gap-3.5">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-[12.5px] text-[#737d6f] uppercase tracking-[0.04em]">{{ 'metrics.kpi.avgViewsPerEvent' | translate }}</span>
-          <span class="w-[34px] h-[34px] rounded-[9px] inline-flex items-center justify-center text-[#b6820f] bg-[#f7eed8]">
-            <svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18">
-              <path d="M3 16l5-4 4 3 8-8 M21 7v4 M21 7h-4"></path>
-            </svg>
-          </span>
-        </div>
-        <div>
-          <div class="font-bold text-[32px] tracking-[-0.02em] leading-none [font-variant-numeric:tabular-nums] font-['Space_Grotesk']">{{ kpis().avgViews | number: '1.0-1' }}</div>
-          <div class="mt-1.5 text-[12.5px] text-[#9aa394]">{{ kpis().eventCount }} {{ 'metrics.kpi.activeEvents' | translate }}</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="bg-white border border-[#e4e7da] rounded-[14px] px-[22px] py-[18px] mb-5 shadow-[0_1px_2px_rgba(20,30,20,0.04)] flex flex-col gap-3.5">
-      <div class="flex items-center justify-between gap-4 flex-wrap">
-        <h2 class="m-0 font-semibold text-[17px] font-['Space_Grotesk']">{{ 'metrics.sources.title' | translate }}</h2>
-        <div class="flex items-center gap-[22px] flex-wrap">
-          @for (s of sourcesSummary(); track s.source) {
-            <span class="inline-flex items-center gap-2 text-[13px]">
-              <span [class]="'w-[11px] h-[11px] rounded-[3px] flex-none inline-block ' + (s.source === 'PORTAL' ? 'bg-[#2e7d32]' : 'bg-[#d18c1f]')"></span>
-              <span class="font-semibold text-[13px] text-[#1c241d]">{{ 'metrics.source.' + s.source | translate }}</span>
-              <span class="font-semibold text-[15px] [font-variant-numeric:tabular-nums] font-['Space_Grotesk']">{{ s.total | number }}</span>
-              <span class="text-[#9aa394]">· {{ s.pct }}%</span>
-            </span>
-          }
-        </div>
-      </div>
-      <div class="flex h-[14px] rounded-[7px] overflow-hidden bg-[#eef1e6]">
-        @for (s of sourcesSummary(); track s.source) {
-          <div [class]="'h-full ' + (s.source === 'PORTAL' ? 'bg-[#2e7d32]' : 'bg-[#d18c1f]')" [style.width.%]="s.pct"></div>
-        }
-      </div>
-    </section>
-
-    <section class="bg-white border border-[#e4e7da] rounded-[14px] pt-5 px-[22px] pb-3 mb-5 shadow-[0_1px_2px_rgba(20,30,20,0.04)]">
-      <div class="flex items-center justify-between gap-4 flex-wrap mb-2">
-        <div>
-          <h2 class="m-0 font-semibold text-[17px] font-['Space_Grotesk']">{{ 'metrics.chart.title' | translate }}</h2>
-          <p class="mt-1 mx-0 mb-0 text-[#9aa394] text-[13px]">{{ 'metrics.chart.subtitle' | translate }}</p>
-        </div>
-        <div class="flex items-center gap-[18px]">
-          <div class="flex items-center gap-4 text-[13px] text-[#737d6f]">
-            <span class="inline-flex items-center gap-[7px]">
-              <span class="w-3.5 h-[3px] rounded-[2px] inline-block bg-[#2e7d32]"></span>{{ 'metrics.chart.total' | translate }}
-            </span>
-            <button (click)="toggleUnique()" [class]="'inline-flex items-center gap-[7px] min-w-0! h-auto p-0! font-normal text-[13px] tracking-normal normal-case ' + (!showUnique() ? 'text-[#c2c9b7] opacity-[0.55] line-through' : 'text-[#737d6f]')" matButton="text">
-              <span class="w-3.5 h-[3px] rounded-[2px] inline-block bg-[#d18c1f]"></span>{{ 'metrics.chart.unique' | translate }}
-            </button>
-          </div>
-          <div class="inline-flex bg-[#f3f5ec] border border-[#e4e7da] rounded-[9px] p-[3px]">
-            <button (click)="setGranularity('day')" [class]="'min-w-0! h-auto py-[7px]! px-[15px]! rounded-[7px] font-semibold text-[13px] tracking-normal normal-case transition-all duration-150 ' + (granularity() === 'day' ? 'bg-white text-[#2e7d32] shadow-[0_1px_3px_rgba(20,30,20,0.12)]' : 'bg-transparent text-[#737d6f]')" matButton="text">{{ 'metrics.table.daily' | translate }}</button>
-            <button (click)="setGranularity('week')" [class]="'min-w-0! h-auto py-[7px]! px-[15px]! rounded-[7px] font-semibold text-[13px] tracking-normal normal-case transition-all duration-150 ' + (granularity() === 'week' ? 'bg-white text-[#2e7d32] shadow-[0_1px_3px_rgba(20,30,20,0.12)]' : 'bg-transparent text-[#737d6f]')" matButton="text">{{ 'metrics.table.weekly' | translate }}</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="relative w-full">
-        <svg (mouseleave)="onChartLeave()" (mousemove)="onChartMove($event)" class="w-full h-auto block overflow-visible" viewBox="0 0 1000 340">
-          @for (t of yTicks(); track t.label) {
-            <line [attr.y1]="t.y" [attr.y2]="t.y" stroke="#eef1e6" stroke-width="1" x1="46" x2="978"></line>
-            <text [attr.y]="t.ty" fill="#b3bba9" font-family="Figtree,sans-serif" font-size="13" text-anchor="end" x="38">{{ t.label }}</text>
-          }
-          @for (t of xTicks(); track t.i) {
-            <text [attr.x]="t.x" fill="#b3bba9" font-family="Figtree,sans-serif" font-size="13" text-anchor="middle" y="330">{{ t.label }}</text>
-          }
-          <path [attr.d]="areaPath()" fill="rgba(46,125,50,0.08)" stroke="none"></path>
-          @if (showUnique()) {
-            <path [attr.d]="uniquePath()" fill="none" stroke="#d18c1f" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
-          }
-          <path [attr.d]="totalPath()" fill="none" stroke="#2e7d32" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
-          @if (hoverActive()) {
-            <line [attr.x1]="hover()!.x" [attr.x2]="hover()!.x" stroke="#c7cebb" stroke-dasharray="4 4" stroke-width="1" y1="22" y2="306"></line>
-            <circle [attr.cx]="hover()!.x" [attr.cy]="hover()!.totalY" fill="#2e7d32" r="5" stroke="#fff" stroke-width="2"></circle>
-            @if (showUnique()) {
-              <circle [attr.cx]="hover()!.x" [attr.cy]="hover()!.uniqueY" fill="#d18c1f" r="5" stroke="#fff" stroke-width="2"></circle>
+<admin-board (reload)="reload()" [reloading]="loading()" [showSearch]="false" title="metrics.type">
+    <board-toolbar-actions>
+        <button (click)="recalculateWeekly()" [disabled]="recalculating()" matButton="outlined" type="button">
+            <mat-icon [class.animate-spin]="recalculating()">autorenew</mat-icon>
+            {{ 'metrics.action.recalculateWeekly' | translate }}
+        </button>
+    </board-toolbar-actions>
+    <board-filters>
+        <div [attr.aria-label]="'metrics.filter.period' | translate" class="flex flex-wrap items-center gap-2" role="group">
+            <button (click)="setPreset('today')" [attr.aria-pressed]="preset() === 'today'" class="choice-chip" type="button">{{ 'metrics.filter.today' | translate }}</button>
+            <button (click)="setPreset('lastmonth')" [attr.aria-pressed]="preset() === 'lastmonth'" class="choice-chip" type="button">{{ lastMonthReference | date: 'MMMM' }}</button>
+            <button (click)="setPreset('month')" [attr.aria-pressed]="preset() === 'month'" class="choice-chip" type="button">{{ monthReference | date: 'MMMM' }}</button>
+            <button (click)="setPreset('year')" [attr.aria-pressed]="preset() === 'year'" class="choice-chip" type="button">{{ selectedYear() }}</button>
+            @if (preset() === 'year') {
+                <span class="flex items-center">
+                    <button (click)="previousYear()" [attr.aria-label]="'metrics.filter.previousYear' | translate" matIconButton type="button">
+                        <mat-icon>chevron_left</mat-icon>
+                    </button>
+                    <button (click)="nextYear()" [attr.aria-label]="'metrics.filter.nextYear' | translate" matIconButton type="button">
+                        <mat-icon>chevron_right</mat-icon>
+                    </button>
+                </span>
             }
-          }
-        </svg>
+        </div>
+        <lib-event-range-picker #rangePicker (rangeChanged)="handleCustomRange($event)" [required]="false" class="w-70 max-w-full"/>
+        <button (click)="reset(); rangePicker.clear()" matButton="text" type="button">
+            <mat-icon>restart_alt</mat-icon>
+            {{ 'metrics.filter.reset' | translate }}
+        </button>
+    </board-filters>
 
-        @if (hoverActive()) {
-          <div [style.left.%]="hover()!.leftPct" [style.top.%]="hover()!.topPct" class="absolute -translate-x-1/2 -translate-y-[115%] bg-white border border-[#e4e7da] rounded-[10px] px-3 py-2.5 min-w-[150px] pointer-events-none shadow-[0_8px_24px_rgba(20,30,20,0.12)] z-[5] animate-[om-fade_0.12s_ease]">
-            <div class="font-semibold text-xs text-[#9aa394] mb-1.5">{{ hover()!.date }}</div>
-            <div class="flex items-center gap-[7px] text-[13px] mt-[3px] first:mt-0">
-              <span class="w-2 h-2 rounded-[2px] bg-[#2e7d32]"></span>
-              <span class="text-[#737d6f]">{{ 'metrics.chart.total' | translate }}</span>
-              <span class="ml-auto font-semibold text-[13px] font-['Space_Grotesk']">{{ hover()!.total | number }}</span>
-            </div>
-            @if (showUnique()) {
-              <div class="flex items-center gap-[7px] text-[13px] mt-[3px] first:mt-0">
-                <span class="w-2 h-2 rounded-[2px] bg-[#d18c1f]"></span>
-                <span class="text-[#737d6f]">{{ 'metrics.chart.unique' | translate }}</span>
-                <span class="ml-auto font-semibold text-[13px] font-['Space_Grotesk']">{{ hover()!.unique | number }}</span>
-              </div>
-            }
-          </div>
+    <div class="flex flex-col gap-4 text-sm text-on-surface-variant">
+        <p>
+            <strong class="font-medium text-on-surface">{{ dateLabel() }}</strong>
+            · {{ 'metrics.subtitle' | translate }}
+        </p>
+        @if (failed()) {
+            <p class="panel" role="alert">{{ 'metrics.message.loadFailed' | translate }}</p>
         }
 
-        @if (chartEmpty()) {
-          <div class="absolute inset-0 flex items-center justify-center text-[#b3bba9] text-sm pointer-events-none">{{ 'metrics.chart.empty' | translate }}</div>
-        }
-      </div>
-    </section>
-
-    <section class="bg-white border border-[#e4e7da] rounded-[14px] shadow-[0_1px_2px_rgba(20,30,20,0.04)] overflow-hidden">
-      <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#eef1e6]">
-        <h2 class="m-0 font-semibold text-[17px] font-['Space_Grotesk']">{{ 'metrics.table.allEvents' | translate }}</h2>
-        <span class="text-[13px] text-[#9aa394]">{{ eventCountLabel() }} {{ 'metrics.table.events' | translate }}</span>
-      </div>
-
-      <div class="grid [grid-template-columns:2.4fr_1fr_0.9fr_0.9fr_1.3fr_1.5fr] max-[1100px]:[grid-template-columns:2fr_1fr_1fr_1fr] items-center gap-3 px-[22px] py-3 bg-[#fafbf5] border-b border-[#eef1e6] font-semibold text-xs text-[#9aa394] uppercase tracking-[0.04em]">
-        <div>{{ 'metrics.table.event' | translate }}</div>
-        <div>{{ 'metrics.table.date' | translate }}</div>
-        <div (click)="setSort('total')" class="cursor-pointer select-none flex items-center gap-1 hover:text-[#2e7d32]">{{ 'metrics.table.total' | translate }} {{ sortArrow('total') }}</div>
-        <div (click)="setSort('unique')" class="cursor-pointer select-none flex items-center gap-1 hover:text-[#2e7d32]">{{ 'metrics.table.unique' | translate }} {{ sortArrow('unique') }}</div>
-        <div (click)="setSort('participants')" class="cursor-pointer select-none flex items-center gap-1 hover:text-[#2e7d32] max-[1100px]:hidden">{{ 'metrics.table.registrations' | translate }} {{ sortArrow('participants') }}</div>
-        <div class="max-[1100px]:hidden">{{ 'metrics.table.utilization' | translate }}</div>
-      </div>
-
-      @for (row of sortedRows(); track row.id) {
-        <div class="border-b border-[#f2f4ea]">
-          <div (click)="toggleExpand(row.id)" class="grid [grid-template-columns:2.4fr_1fr_0.9fr_0.9fr_1.3fr_1.5fr] max-[1100px]:[grid-template-columns:2fr_1fr_1fr_1fr] items-center gap-3 px-[22px] py-4 cursor-pointer transition-colors duration-[120ms] hover:bg-[#fafbf5]">
-            <div class="flex items-center gap-[11px] min-w-0">
-              <span [class]="'w-[9px] h-[9px] rounded-full flex-none ' + (row.status === 'ACTIVE' ? 'bg-[#2e7d32]' : 'bg-[#c25b4c]')"></span>
-              <div class="min-w-0">
-                <div class="font-semibold text-[15px] whitespace-nowrap overflow-hidden text-ellipsis">{{ row.title }}</div>
-                <span [class]="'inline-block mt-[3px] px-[9px] py-0.5 rounded-full text-[11.5px] font-semibold ' + (row.status === 'ACTIVE' ? 'bg-[#eaf3ea] text-[#2e7d32]' : 'bg-[#f6e7e4] text-[#b23b2e]')">{{ 'metrics.status.' + row.status | translate }}</span>
-              </div>
+        <dl class="m-0 grid gap-4 grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
+            <div class="panel flex flex-col gap-1">
+                <dt>{{ 'metrics.kpi.totalViews' | translate }}</dt>
+                <dd class="m-0">
+                    <strong class="block text-3xl font-bold text-on-surface">{{ kpis().totalViews | number }}</strong>
+                    {{ 'metrics.kpi.inPeriod' | translate }}
+                </dd>
             </div>
-            <div class="text-sm text-[#737d6f] [font-variant-numeric:tabular-nums]">{{ row.date | date: 'mediumDate' }}</div>
-            <div class="font-semibold text-base [font-variant-numeric:tabular-nums] font-['Space_Grotesk']">{{ row.total | number }}</div>
-            <div class="font-semibold text-base text-[#737d6f] [font-variant-numeric:tabular-nums] font-['Space_Grotesk']">{{ row.unique | number }}</div>
-            <div class="flex items-center gap-[9px] max-[1100px]:hidden">
-              <span class="font-semibold text-sm [font-variant-numeric:tabular-nums] font-['Space_Grotesk']">{{ row.participants.length }}</span>
-              <svg [class]="'text-[#737d6f] transition-transform duration-200' + (isExpanded(row.id) ? ' rotate-180' : '')" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16">
-                <path d="M6 9l6 6 6-6"></path>
-              </svg>
+            <div class="panel flex flex-col gap-1">
+                <dt>{{ 'metrics.kpi.uniqueViews' | translate }}</dt>
+                <dd class="m-0">
+                    <strong class="block text-3xl font-bold text-on-surface">{{ kpis().uniqueViews | number }}</strong>
+                    {{ 'metrics.kpi.distinctVisitors' | translate }}
+                </dd>
             </div>
-            <div class="flex flex-col gap-[5px] max-[1100px]:hidden">
-              <div class="flex justify-between text-xs text-[#9aa394]">
-                <span>{{ row.bookedSeats }} / {{ row.seats }}</span>
-                <span class="font-semibold text-[#737d6f]">{{ row.utilPct }}%</span>
-              </div>
-              <div class="h-1.5 rounded-[4px] bg-[#eef1e6] overflow-hidden">
-                <div [style.width.%]="row.utilPct" [class]="'h-full rounded-[4px] transition-[width] duration-300 ' + (row.status === 'ACTIVE' ? 'bg-[#2e7d32]' : 'bg-[#c9a24a]')"></div>
-              </div>
+            <div class="panel flex flex-col gap-1">
+                <dt>{{ 'metrics.kpi.registrations' | translate }}</dt>
+                <dd class="m-0">
+                    <strong class="block text-3xl font-bold text-on-surface">{{ kpis().totalParticipants | number }}</strong>
+                    {{ 'metrics.kpi.confirmedParticipants' | translate }}
+                </dd>
             </div>
-          </div>
+            <div class="panel flex flex-col gap-1">
+                <dt>{{ 'metrics.kpi.utilization' | translate }}</dt>
+                <dd class="m-0">
+                    <strong class="block text-3xl font-bold text-on-surface">{{ kpis().utilization }} %</strong>
+                    {{ kpis().bookedSeats | number }} {{ 'metrics.kpi.of' | translate }} {{ kpis().totalSeats | number }} {{ 'metrics.kpi.seats' | translate }}
+                </dd>
+            </div>
+            <div class="panel flex flex-col gap-1">
+                <dt>{{ 'metrics.kpi.avgViewsPerEvent' | translate }}</dt>
+                <dd class="m-0">
+                    <strong class="block text-3xl font-bold text-on-surface">{{ kpis().avgViews | number: '1.0-1' }}</strong>
+                    {{ kpis().eventCount | number }} {{ 'metrics.kpi.activeEvents' | translate }}
+                </dd>
+            </div>
+        </dl>
 
-          @if (isExpanded(row.id)) {
-            <div class="pt-2 pr-[22px] pb-5 pl-[42px] bg-[#fafbf5] grid grid-cols-2 max-[1100px]:grid-cols-1 gap-7">
-              <div>
-                <div class="font-semibold text-xs text-[#9aa394] uppercase tracking-[0.04em] mt-2 mb-3">{{ 'metrics.sources.title' | translate }}</div>
-                <div class="flex flex-col gap-[11px]">
-                  @for (s of row.sources; track s.source) {
-                    <div class="flex items-center gap-[11px]">
-                      <span [class]="'w-[11px] h-[11px] rounded-[3px] flex-none inline-block ' + (s.source === 'PORTAL' ? 'bg-[#2e7d32]' : 'bg-[#d18c1f]')"></span>
-                      <span class="font-semibold text-sm w-[66px] flex-none">{{ 'metrics.source.' + s.source | translate }}</span>
-                      <div class="flex-1 h-1.5 rounded-[4px] bg-[#eef1e6] overflow-hidden">
-                        <div [class]="'h-full ' + (s.source === 'PORTAL' ? 'bg-[#2e7d32]' : 'bg-[#d18c1f]')" [style.width.%]="row.total ? (s.total / row.total) * 100 : 0"></div>
-                      </div>
-                      <span class="font-semibold text-sm [font-variant-numeric:tabular-nums] font-['Space_Grotesk'] w-[26px] text-right flex-none">{{ s.total | number }}</span>
-                      <span class="text-[12.5px] text-[#9aa394] whitespace-nowrap w-[66px] flex-none">{{ s.unique | number }} unique</span>
-                    </div>
-                  }
+        <section class="panel">
+            <div class="mb-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+                <div>
+                    <h2 class="!mb-0">{{ 'metrics.chart.title' | translate }}</h2>
+                    <p>{{ 'metrics.chart.subtitle' | translate }}</p>
                 </div>
-              </div>
-              <div>
-                <div class="font-semibold text-xs text-[#9aa394] uppercase tracking-[0.04em] mt-2 mb-3">{{ 'metrics.table.participants' | translate }} · {{ row.participants.length }}</div>
-                @if (row.participants.length) {
-                  <div class="flex flex-col gap-2">
-                    @for (p of row.participants; track p.id) {
-                      <div class="flex items-center gap-3 bg-white border border-[#e4e7da] rounded-[10px] px-3.5 py-2.5">
-                        <span class="w-[34px] h-[34px] rounded-full bg-[#eaf3ea] text-[#2e7d32] inline-flex items-center justify-center font-semibold text-[13px] flex-none font-['Space_Grotesk']">{{ initials(p.author | accountDisplayName) }}</span>
-                        <div class="min-w-0">
-                          <div class="font-semibold text-sm">{{ p.author | accountDisplayName }}</div>
-                          <div class="text-[12.5px] text-[#9aa394]">{{ p.author.email }}</div>
-                        </div>
-                        <span class="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eaf3ea] text-[#2e7d32] font-semibold text-xs">{{ 'registration.table.enum.' + p.status | translate }}</span>
-                        <span class="text-[12.5px] text-[#b3bba9] whitespace-nowrap">{{ p.timestamp | date: 'medium' }}</span>
-                      </div>
-                    }
-                  </div>
-                } @else {
-                  <div class="flex items-center gap-2.5 text-[#b3bba9] text-sm py-1.5">
-                    <mat-icon class="w-[18px]! h-[18px]! text-[18px]!">group</mat-icon>
-                    {{ 'metrics.table.noParticipants' | translate }}
-                  </div>
-                }
-              </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span class="inline-flex items-center gap-2"><span class="swatch line" style="background: var(--m-total)"></span>{{ 'metrics.chart.total' | translate }}</span>
+                    <button (click)="toggleUnique()" [attr.aria-pressed]="showUnique()" [class.line-through]="!showUnique()" class="inline-flex items-center gap-2 min-h-9 cursor-pointer hover:underline" type="button"><span class="swatch line" style="background: var(--m-unique)"></span>{{ 'metrics.chart.unique' | translate }}</button>
+                    <mat-button-toggle-group (change)="setGranularity($event.value)" [aria-label]="'metrics.chart.granularity' | translate" [value]="granularity()" hideSingleSelectionIndicator>
+                        <mat-button-toggle value="day">{{ 'metrics.table.daily' | translate }}</mat-button-toggle>
+                        <mat-button-toggle value="week">{{ 'metrics.table.weekly' | translate }}</mat-button-toggle>
+                    </mat-button-toggle-group>
+                </div>
             </div>
-          }
-        </div>
-      }
-    </section>
-  </div>
+            <div #chart class="relative w-full">
+                <svg (pointerdown)="onChartMove($event)" (pointerleave)="onChartLeave()" (pointermove)="onChartMove($event)" [attr.aria-label]="'metrics.chart.title' | translate" [attr.height]="chartHeight" [attr.width]="chartWidth()" class="block max-w-full" role="img">
+                    @for (tick of yTicks(); track tick.value) {
+                        <line [attr.x1]="plot.left" [attr.x2]="chartWidth()" [attr.y1]="tick.y" [attr.y2]="tick.y" stroke="var(--mat-sys-outline-variant)"></line>
+                        <text [attr.x]="plot.left - 8" [attr.y]="tick.ty" text-anchor="end">{{ tick.value | number }}</text>
+                    }
+                    @for (tick of xTicks(); track tick.i) {
+                        <text [attr.x]="tick.x" [attr.y]="chartHeight - 8" text-anchor="middle">{{ tick.label }}</text>
+                    }
+                    @if (!chartEmpty()) {
+                        <path [attr.d]="areaPath()" fill="var(--m-total)" fill-opacity="0.08"></path>
+                        @if (showUnique()) {
+                            <path [attr.d]="uniquePath()" fill="none" stroke="var(--m-unique)" stroke-linejoin="round" stroke-width="2"></path>
+                        }
+                        <path [attr.d]="totalPath()" fill="none" stroke="var(--m-total)" stroke-linejoin="round" stroke-width="2"></path>
+                        @if (hover() ?? singlePoint(); as point) {
+                            <line [attr.x1]="point.x" [attr.x2]="point.x" [attr.y1]="plot.top" [attr.y2]="plot.bottom" stroke="var(--mat-sys-outline)"></line>
+                            @if (showUnique()) {
+                                <circle [attr.cx]="point.x" [attr.cy]="point.uniqueY" fill="var(--m-unique)" r="5" stroke="var(--mat-sys-surface-container-lowest)" stroke-width="2"></circle>
+                            }
+                            <circle [attr.cx]="point.x" [attr.cy]="point.totalY" fill="var(--m-total)" r="5" stroke="var(--mat-sys-surface-container-lowest)" stroke-width="2"></circle>
+                        }
+                    }
+                </svg>
+                @if (chartEmpty()) {
+                    <p class="absolute inset-0 grid place-items-center pointer-events-none">{{ 'metrics.chart.empty' | translate }}</p>
+                } @else if (hover(); as point) {
+                    <div [style.left.px]="point.left" class="absolute top-0 -translate-x-1/2 w-40 p-3 rounded-lg border border-outline-variant bg-surface-container-lowest pointer-events-none" style="box-shadow: var(--ev-lift)">
+                        <strong class="block mb-1 font-medium text-on-surface">{{ point.date }}</strong>
+                        <span class="flex items-center gap-2"><span class="swatch line" style="background: var(--m-total)"></span>{{ 'metrics.chart.total' | translate }}<strong class="ml-auto font-medium text-on-surface">{{ point.total | number }}</strong></span>
+                        @if (showUnique()) {
+                            <span class="flex items-center gap-2"><span class="swatch line" style="background: var(--m-unique)"></span>{{ 'metrics.chart.unique' | translate }}<strong class="ml-auto font-medium text-on-surface">{{ point.unique | number }}</strong></span>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        @if (sourcesSummary().length > 0) {
+            <section class="panel">
+                <h2>{{ 'metrics.sources.title' | translate }}</h2>
+                <div aria-hidden="true" class="flex gap-0.5 h-3 rounded overflow-hidden">
+                    @for (source of sourcesSummary(); track source.source) {
+                        <div [style.background]="sourceColor(source.source)" [style.flex-grow]="source.total"></div>
+                    }
+                </div>
+                <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+                    @for (source of sourcesSummary(); track source.source) {
+                        <li class="flex items-center gap-2">
+                            <span [style.background]="sourceColor(source.source)" class="swatch"></span>
+                            {{ 'metrics.source.' + source.source | translate }}
+                            <strong class="font-medium text-on-surface">{{ source.total | number }}</strong>
+                            {{ source.pct }} %
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        <section class="panel">
+            <h2>{{ 'metrics.table.allEvents' | translate }} ({{ eventCountLabel() }})</h2>
+            <table [dataSource]="sortedRows()" class="w-full" mat-table multiTemplateDataRows>
+                <ng-container matColumnDef="event">
+                    <th *matHeaderCellDef mat-header-cell>{{ 'metrics.table.event' | translate }}</th>
+                    <td *matCellDef="let row" class="!py-2" mat-cell style="overflow-wrap: anywhere">
+                        <span class="block font-medium text-on-surface">{{ row.title }}</span>
+                        <span class="text-on-surface-variant">{{ 'metrics.status.' + row.status | translate }}</span>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="date">
+                    <th *matHeaderCellDef class="max-md:!hidden" mat-header-cell>{{ 'metrics.table.date' | translate }}</th>
+                    <td *matCellDef="let row" class="max-md:!hidden" mat-cell>{{ row.date | date: 'mediumDate' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="total">
+                    <th *matHeaderCellDef [attr.aria-sort]="ariaSort('total')" mat-header-cell>
+                        <button (click)="setSort('total')" class="inline-flex items-center gap-1 cursor-pointer" type="button">
+                            {{ 'metrics.table.total' | translate }}
+                            @if (sortKey() === 'total') {
+                                <mat-icon style="font-size:16px; width:16px; height:16px">{{ sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+                            }
+                        </button>
+                    </th>
+                    <td *matCellDef="let row" class="tabular-nums" mat-cell>{{ row.total | number }}</td>
+                </ng-container>
+                <ng-container matColumnDef="unique">
+                    <th *matHeaderCellDef [attr.aria-sort]="ariaSort('unique')" class="max-md:!hidden" mat-header-cell>
+                        <button (click)="setSort('unique')" class="inline-flex items-center gap-1 cursor-pointer" type="button">
+                            {{ 'metrics.table.unique' | translate }}
+                            @if (sortKey() === 'unique') {
+                                <mat-icon style="font-size:16px; width:16px; height:16px">{{ sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+                            }
+                        </button>
+                    </th>
+                    <td *matCellDef="let row" class="max-md:!hidden tabular-nums" mat-cell>{{ row.unique | number }}</td>
+                </ng-container>
+                <ng-container matColumnDef="participants">
+                    <th *matHeaderCellDef [attr.aria-sort]="ariaSort('participants')" class="max-md:!hidden" mat-header-cell>
+                        <button (click)="setSort('participants')" class="inline-flex items-center gap-1 cursor-pointer" type="button">
+                            {{ 'metrics.table.registrations' | translate }}
+                            @if (sortKey() === 'participants') {
+                                <mat-icon style="font-size:16px; width:16px; height:16px">{{ sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+                            }
+                        </button>
+                    </th>
+                    <td *matCellDef="let row" class="max-md:!hidden tabular-nums" mat-cell>{{ row.participants.length | number }}</td>
+                </ng-container>
+                <ng-container matColumnDef="utilization">
+                    <th *matHeaderCellDef class="max-lg:!hidden" mat-header-cell>{{ 'metrics.table.utilization' | translate }}</th>
+                    <td *matCellDef="let row" class="max-lg:!hidden w-44" mat-cell>
+                        @if (row.seats > 0) {
+                            <span class="flex justify-between gap-2 mb-1 tabular-nums">
+                                <span>{{ row.bookedSeats }} / {{ row.seats }}</span>
+                                <span>{{ row.utilPct }} %</span>
+                            </span>
+                            <div class="meter">
+                                <div [style.width.%]="row.utilPct" style="background: var(--m-total)"></div>
+                            </div>
+                        } @else {
+                            –
+                        }
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="expand">
+                    <th *matHeaderCellDef class="w-12" mat-header-cell></th>
+                    <td *matCellDef="let row" class="!px-0" mat-cell>
+                        <button (click)="$event.stopPropagation(); toggleExpand(row.id)" [attr.aria-expanded]="isExpanded(row.id)" [attr.aria-label]="'metrics.table.details' | translate: { name: row.title }" matIconButton type="button">
+                            <mat-icon>{{ isExpanded(row.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                        </button>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="detail">
+                    <td *matCellDef="let row" [attr.colspan]="columns.length" class="!py-4" mat-cell>
+                        <div class="grid gap-x-8 gap-y-5 md:grid-cols-2 text-on-surface-variant">
+                            <div class="min-w-0">
+                                <h3 class="mb-2 font-medium text-on-surface">{{ 'metrics.sources.title' | translate }}</h3>
+                                @for (source of row.sources; track source.source) {
+                                    <div class="py-1">
+                                        <span class="flex flex-wrap justify-between gap-x-3 mb-1">
+                                            <span class="text-on-surface">{{ 'metrics.source.' + source.source | translate }}</span>
+                                            <span>{{ 'metrics.sources.count' | translate: { total: source.total, unique: source.unique } }}</span>
+                                        </span>
+                                        <div class="meter">
+                                            <div [style.background]="sourceColor(source.source)" [style.width.%]="source.pct"></div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="mb-2 font-medium text-on-surface">{{ 'metrics.table.participants' | translate }} ({{ row.participants.length }})</h3>
+                                <ul class="divide-y divide-outline-variant">
+                                    @for (participant of row.participants; track participant.id) {
+                                        <li class="flex flex-wrap justify-between gap-x-4 py-2">
+                                            <span class="min-w-0" style="overflow-wrap: anywhere">
+                                                <span class="block text-on-surface">{{ participant.author | accountDisplayName }}</span>
+                                                {{ participant.author.email }}
+                                            </span>
+                                            <span class="sm:text-right">
+                                                <span class="block text-on-surface">{{ 'registration.table.enum.' + participant.status | translate }}</span>
+                                                {{ participant.timestamp | date: 'short' }}
+                                            </span>
+                                        </li>
+                                    } @empty {
+                                        <li>{{ 'metrics.table.noParticipants' | translate }}</li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    </td>
+                </ng-container>
+                <tr *matHeaderRowDef="columns" class="bg-primary-default" mat-header-row></tr>
+                <tr (click)="toggleExpand(row.id)" *matRowDef="let row; columns: columns" class="table-content-row cursor-pointer" mat-row></tr>
+                <tr *matRowDef="let row; columns: ['detail']" [class.!hidden]="!isExpanded(row.id)" mat-row></tr>
+                <tr *matNoDataRow>
+                    <td [attr.colspan]="columns.length" class="p-4">
+                        @if (!loading()) {
+                            {{ 'metrics.table.empty' | translate }}
+                        }
+                    </td>
+                </tr>
+            </table>
+        </section>
+    </div>
 </admin-board>

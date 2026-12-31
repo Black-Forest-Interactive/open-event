@@ -1030,16 +1030,17 @@
     }
   },
   "metrics": {
-    "type": "Metrics",
-    "title": "Metrics",
-    "subtitle": "Aufrufe, Reichweite und Anmeldungen deiner Veranstaltungen im Überblick.",
+    "type": "Statistik",
+    "title": "Statistik",
+    "subtitle": "Events, die in diesem Zeitraum beginnen, mit allen ihren Aufrufen und Anmeldungen.",
     "action": {
       "recalculateWeekly": "Wochenstatistik neu berechnen",
       "refresh": "Aktualisieren"
     },
     "message": {
       "recalculateWeeklySuccess": "Wochenstatistik wurde neu berechnet",
-      "recalculateWeeklyError": "Wochenstatistik konnte nicht neu berechnet werden"
+      "recalculateWeeklyError": "Wochenstatistik konnte nicht neu berechnet werden",
+      "loadFailed": "Die Statistik konnte nicht geladen werden."
     },
     "filter": {
       "period": "Zeitraum",
@@ -1050,23 +1051,24 @@
     },
     "kpi": {
       "totalViews": "Gesamt-Aufrufe",
-      "inPeriod": "im Zeitraum",
-      "uniqueViews": "Unique-Besucher",
-      "distinctVisitors": "eindeutige Personen",
+      "inPeriod": "aller Events im Zeitraum",
+      "uniqueViews": "Besucher",
+      "distinctVisitors": "pro Tag und Event gezählt",
       "registrations": "Anmeldungen",
-      "confirmedParticipants": "bestätigte Teilnehmer",
+      "confirmedParticipants": "Buchungen, auch Warteliste",
       "utilization": "Auslastung",
       "of": "von",
       "seats": "Plätzen",
       "avgViewsPerEvent": "Ø Aufrufe / Event",
-      "activeEvents": "Events aktiv"
+      "activeEvents": "Events im Zeitraum"
     },
     "chart": {
       "title": "Aufrufe über Zeit",
-      "subtitle": "Seitenaufrufe der Event-Seiten im gewählten Zeitraum",
+      "subtitle": "Seitenaufrufe dieser Events, auch vor dem Zeitraum",
       "total": "Gesamt",
-      "unique": "Unique",
-      "empty": "Keine Aufrufe im gewählten Zeitraum"
+      "unique": "Besucher",
+      "empty": "Keine Aufrufe",
+      "granularity": "Zeitschritt"
     },
     "table": {
       "allEvents": "Alle Events",
@@ -1077,11 +1079,13 @@
       "date": "Datum",
       "week": "Woche",
       "total": "Aufrufe",
-      "unique": "Unique",
+      "unique": "Besucher",
       "registrations": "Anmeldungen",
       "utilization": "Auslastung",
       "participants": "Teilnehmer",
-      "noParticipants": "Noch keine Anmeldungen"
+      "noParticipants": "Noch keine Anmeldungen",
+      "details": "Details zu {{ name }}",
+      "empty": "Keine Events in diesem Zeitraum"
     },
     "status": {
       "DRAFT": "Entwurf",
@@ -1090,7 +1094,8 @@
       "ENDED": "Beendet"
     },
     "sources": {
-      "title": "Zugriffsquellen"
+      "title": "Zugriffsquellen",
+      "count": "{{ total }} Aufrufe, {{ unique }} Besucher"
     },
     "source": {
       "PORTAL": "Portal",
@@ -1872,5 +1877,82 @@
   },
   "notice": {
     "title": "Schwarzes Brett"
+  },
+  "group": {
+    "title": "Gruppen",
+    "search": "Gruppe suchen",
+    "create": "Gruppe anlegen",
+    "toList": "Zur Liste",
+    "noSite": "Keine Site",
+    "noArea": "Es gibt noch kein Gebiet. Lege zuerst unter „Gebiete“ eines an.",
+    "hint": "Wähle links eine Gruppe aus oder lege eine neue an. Termine, Links und Neuigkeiten pflegt die Leitung im Portal.",
+    "createHint": "Du wirst zuerst selbst Leitung. Danach kannst du weitere Personen hinzufügen und die Leitung abgeben.",
+    "type": {
+      "HOME": "Hauskreis",
+      "TEAM": "Team",
+      "KIDS": "Kinder"
+    },
+    "status": {
+      "DRAFT": "Entwurf",
+      "ACTIVE": "Aktiv",
+      "CANCELED": "Abgesagt",
+      "ENDED": "Beendet"
+    },
+    "form": {
+      "title": "Name",
+      "type": "Art",
+      "status": "Status",
+      "shortText": "Kurze Beschreibung",
+      "longText": "Ausführlich",
+      "area": "Gebiet",
+      "maxMembers": "Höchstzahl Mitglieder (optional)",
+      "openForRequests": "Offen für neue Teilnehmer",
+      "error": {
+        "title": "Bitte einen Namen angeben",
+        "area": "Bitte ein Gebiet auswählen",
+        "maxMembers": "Bitte eine ganze Zahl ab 1 angeben"
+      }
+    },
+    "delete": {
+      "title": "„{{ name }}“ löschen?",
+      "text": "Die Gruppe wird endgültig gelöscht, auch ihre Mitgliedschaften, Termine und Links. Soll sie nur ruhen, setze den Status auf „Beendet“."
+    },
+    "member": {
+      "title": "Mitglieder",
+      "addHint": "Wer hinzugefügt wird, bekommt eine E-Mail.",
+      "locked": "Diese Gruppe gibt ihren Mitgliedern Rechte an einer Site. Mitglieder ändern kann nur, wer auch Sites verwalten darf.",
+      "empty": "Noch keine Mitglieder.",
+      "withoutLogin": "Ohne Login",
+      "remove": "Entfernen",
+      "removeTitle": "{{ name }} aus der Gruppe entfernen?",
+      "removeLabel": "{{ name }} entfernen",
+      "roleLabel": "Rolle von {{ name }}",
+      "role": {
+        "LEADER": "Leitung",
+        "HOST": "Gastgeber",
+        "MEMBER": "Mitglied"
+      },
+      "status": {
+        "REQUESTED": "Angefragt",
+        "INACTIVE": "Nicht aktiv"
+      },
+      "message": {
+        "loadFailed": "Die Mitglieder konnten nicht geladen werden.",
+        "added": "Person hinzugefügt",
+        "roleSaved": "Rolle geändert",
+        "removed": "Person entfernt",
+        "failed": "Das hat nicht geklappt. Vielleicht ist die Gruppe voll oder nicht aktiv."
+      }
+    },
+    "message": {
+      "empty": "Noch keine Gruppe angelegt.",
+      "noResult": "Keine Gruppe gefunden.",
+      "listFailed": "Die Gruppen konnten nicht geladen werden.",
+      "loadFailed": "Die Gruppe konnte nicht geladen werden",
+      "saved": "Gruppe gespeichert",
+      "saveFailed": "Gruppe konnte nicht gespeichert werden",
+      "deleted": "Gruppe gelöscht",
+      "deleteFailed": "Gruppe konnte nicht gelöscht werden"
+    }
   }
 }

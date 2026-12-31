@@ -906,3 +906,5 @@ Quelle: Claude-Design-Artefakt „Open Event“. Umgesetzt ist nur, wofür es ei
 - **Teilnehmer entfernen**: `POST /api/portal/registration/{id}/participant/{participantId}/cancel` mit `message` und `notify`. Der Grund steht in `registration.participant.declined`.
 - **Plakat**: `GET /api/portal/event/{id}/pdf?format=A4|A5|SQUARE`. A5 ist das verkleinerte A4, das Quadrat ein PNG mit 1080 × 1080 aus `event-square-v1.vm`.
 - **Adressen**: `address.name` (V1), freiwillig.
+- **Gruppen im Backoffice**: Seite „Gruppen“ (`/group`, `group.admin`) mit Suche, Stammdaten und Mitgliedern. Dazu `GET /api/backoffice/group/{id}/info`, `GET …/member`, `POST …/member/{accountId}`, `PUT …/member/{memberId}/role` und `DELETE …/member/{memberId}`. Die letzte Leitung lässt sich nicht entfernen. Hängt ein Berechtigungs-Set an der Gruppe, braucht das Ändern der Mitglieder zusätzlich `site.admin`.
+- **Statistik im Backoffice**: Seite `/metrics` im aktuellen Design, auch dunkel und auf dem Handy. Tage ohne Aufrufe stehen im Diagramm als 0.

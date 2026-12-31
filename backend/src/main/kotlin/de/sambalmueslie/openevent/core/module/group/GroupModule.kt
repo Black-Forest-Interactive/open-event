@@ -23,8 +23,9 @@ class GroupModule : BusinessModule {
         MenuItemDefinition(PORTAL, "lineup", PORTAL_COMMUNITY, 2, "/lineup", "lineup.title", "assignment_ind", setOf(GroupMenuPermissionProvider.LINEUP_ACCESS)),
         MenuItemDefinition(PORTAL, "room", PORTAL_COMMUNITY, 4, "/room", "room.title", "meeting_room", RoomMenuPermissionProvider.ROLES.map { it.key }.toSet()),
 
-        MenuItemDefinition(BACKOFFICE, "area", BACKOFFICE_COMMUNITY, 0, "/area", "area.type", "map", setOf("group.admin")),
-        MenuItemDefinition(BACKOFFICE, "property", BACKOFFICE_COMMUNITY, 1, "/property", "property.type", "tune", setOf("group.admin")),
-        MenuItemDefinition(BACKOFFICE, "responsibility", BACKOFFICE_COMMUNITY, 2, "/responsibility", "responsibility.type", "assignment_ind", setOf("group.admin")),
+        MenuItemDefinition(BACKOFFICE, "group", BACKOFFICE_COMMUNITY, 0, "/group", "group.title", "groups", setOf("group.admin")),
+        MenuItemDefinition(BACKOFFICE, "area", BACKOFFICE_COMMUNITY, 1, "/area", "area.type", "map", setOf("group.admin")),
+        MenuItemDefinition(BACKOFFICE, "property", BACKOFFICE_COMMUNITY, 2, "/property", "property.type", "tune", setOf("group.admin")),
+        MenuItemDefinition(BACKOFFICE, "responsibility", BACKOFFICE_COMMUNITY, 3, "/responsibility", "responsibility.type", "assignment_ind", setOf("group.admin")),
     )
 }

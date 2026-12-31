@@ -1,9 +1,11 @@
 package de.sambalmueslie.openevent.gateway.backoffice.group
 
+import de.sambalmueslie.openevent.common.PatchRequest
 import de.sambalmueslie.openevent.core.base.area.api.AreaChangeRequest
 import de.sambalmueslie.openevent.core.base.property.api.PropertyChangeRequest
 import de.sambalmueslie.openevent.core.base.responsibility.api.ResponsibilityChangeRequest
 import de.sambalmueslie.openevent.core.module.group.api.GroupChangeRequest
+import de.sambalmueslie.openevent.core.module.group.member.api.MemberRole
 import de.sambalmueslie.openevent.core.module.group.search.api.GroupSearchRequest
 import io.micronaut.data.model.Pageable
 import io.micronaut.http.annotation.*
@@ -20,8 +22,20 @@ class GroupController(private val service: GroupGuardService) {
     @Get()
     fun getAll(auth: Authentication, pageable: Pageable) = service.getAll(auth, pageable)
 
+    @Get("/{id}/info")
+    fun getInfo(auth: Authentication, id: Long) = service.getInfo(auth, id)
+
     @Get("/{id}/member")
     fun getMembers(auth: Authentication, id: Long) = service.getMembers(auth, id)
+
+    @Post("/{id}/member/{accountId}")
+    fun addMember(auth: Authentication, id: Long, accountId: Long) = service.addMember(auth, id, accountId)
+
+    @Put("/{id}/member/{memberId}/role")
+    fun setMemberRole(auth: Authentication, id: Long, memberId: Long, @Body value: PatchRequest<MemberRole>) = service.setMemberRole(auth, id, memberId, value.value)
+
+    @Delete("/{id}/member/{memberId}")
+    fun removeMember(auth: Authentication, id: Long, memberId: Long) = service.removeMember(auth, id, memberId)
 
     @Post("/search")
     fun search(auth: Authentication, @Body request: GroupSearchRequest, pageable: Pageable) = service.search(auth, request, pageable)

@@ -1,14 +1,44 @@
 :host {
+  --m-total: #026e2f;
+  --m-unique: #c77700;
+  --m-portal: #55554f;
+  --m-external: #8f8f89;
+
   display: block;
 }
 
-@keyframes om-fade {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+:host-context(html.dark) {
+  --m-total: #86cf9c;
+  --m-unique: #c98524;
+  --m-portal: #b7bab5;
+  --m-external: #7d817e;
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+
+  &.line {
+    height: 3px;
   }
-  to {
-    opacity: 1;
-    transform: none;
+}
+
+.meter {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--mat-sys-surface-container);
+  overflow: hidden;
+
+  > div {
+    height: 100%;
+    border-radius: 3px;
   }
+}
+
+svg text {
+  fill: var(--mat-sys-on-surface-variant);
+  font-size: 12px;
 }

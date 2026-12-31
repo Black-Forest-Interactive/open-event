@@ -100,10 +100,10 @@ class MemberCrudService(
         return activate(actor, group, account).also { member -> notify { it.handleAdded(actor, group, member) } }
     }
 
-    fun remove(actor: Account, group: Group, memberId: Long): Member? {
+    fun remove(actor: Account, group: Group, memberId: Long, unrestricted: Boolean = false): Member? {
         val member = getActive(group, memberId)
         if (isLastLeader(group, member)) throw InvalidRequestException("The last leader of group ${group.id} cannot be removed")
-        if (member.role != MemberRole.MEMBER && !isActive(group, actor, setOf(MemberRole.LEADER)) && !accessService.canManageMembers(actor, group)) {
+        if (!unrestricted && member.role != MemberRole.MEMBER && !isActive(group, actor, setOf(MemberRole.LEADER)) && !accessService.canManageMembers(actor, group)) {
             throw IllegalAccessException("Only an active leader can remove a leader or host")
         }
         return delete(actor, member.id)
@@ -136,8 +136,8 @@ class MemberCrudService(
         return result
     }
 
-    fun updateRole(actor: Account, group: Group, memberId: Long, role: MemberRole): Member {
-        if (!isActive(group, actor, setOf(MemberRole.LEADER)) && !accessService.canManageMembers(actor, group)) throw IllegalAccessException("Only an active leader can change roles")
+    fun updateRole(actor: Account, group: Group, memberId: Long, role: MemberRole, unrestricted: Boolean = false): Member {
+        if (!unrestricted && !isActive(group, actor, setOf(MemberRole.LEADER)) && !accessService.canManageMembers(actor, group)) throw IllegalAccessException("Only an active leader can change roles")
         val member = getActive(group, memberId)
         if (member.role == role) return member
         if (isLastLeader(group, member)) throw InvalidRequestException("The last leader of group ${group.id} cannot change the role")

@@ -1,0 +1,133 @@
+<admin-board (reload)="reload()" (searchChange)="search($event)" [reloading]="reloading() || processing()" [searchPlaceholder]="'group.search' | translate" title="group.title">
+    <board-toolbar-actions>
+        <button (click)="create()" matButton="filled" type="button">
+            <mat-icon>add</mat-icon>
+            {{ 'group.create' | translate }}
+        </button>
+    </board-toolbar-actions>
+    <div class="grid gap-4 items-start lg:grid-cols-[300px_minmax(0,1fr)] text-sm text-on-surface-variant">
+        <div [class.max-lg:hidden]="editing()" class="min-w-0">
+            <div class="panel !p-1 divide-y divide-outline-variant">
+                @for (entry of entries(); track entry.id) {
+                    <button (click)="edit(entry)" [attr.aria-pressed]="isSelected(entry)" [class.bg-surface-container]="isSelected(entry)" class="block w-full px-3 py-2.5 rounded-md text-left cursor-pointer" type="button">
+                        <strong class="block font-medium text-on-surface break-words">{{ entry.title }}</strong>
+                        {{ 'group.type.' + entry.type | translate }} · {{ 'group.status.' + entry.status | translate }}
+                    </button>
+                } @empty {
+                    @if (error()) {
+                        <p class="p-3">{{ 'group.message.listFailed' | translate }}</p>
+                    } @else if (!reloading()) {
+                        <p class="p-3">{{ (query() ? 'group.message.noResult' : 'group.message.empty') | translate }}</p>
+                    }
+                }
+            </div>
+            @if (totalSize() > 10) {
+                <mat-paginator (page)="handlePageChange($event)" [disabled]="reloading()" [length]="totalSize()" [pageIndex]="pageIndex()" [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="pageSize()" class="!bg-transparent" showFirstLastButtons></mat-paginator>
+            }
+        </div>
+        <div class="min-w-0 flex flex-col gap-4">
+            @if (editing()) {
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <button (click)="close()" class="lg:!hidden" matButton="text" type="button">
+                        <mat-icon>arrow_back</mat-icon>
+                        {{ 'group.toList' | translate }}
+                    </button>
+                    <h2 class="min-w-0 break-words text-xl font-medium text-on-surface">{{ detail()?.group?.title ?? (selectedId() ? '' : ('group.create' | translate)) }}</h2>
+                    @if (detail(); as info) {
+                        <span class="rounded-full px-2.5 text-xs leading-6 bg-surface-container text-on-surface">{{ info.site ?? ('group.noSite' | translate) }}</span>
+                    }
+                </div>
+                @if (detail() || !selectedId()) {
+                    <form (ngSubmit)="save()" [formGroup]="fg" class="panel flex flex-col gap-4">
+                        @if (noArea()) {
+                            <p class="flex items-start gap-2 text-on-surface">
+                                <mat-icon class="shrink-0">info</mat-icon>
+                                {{ 'group.noArea' | translate }}
+                            </p>
+                        }
+                        <div class="grid gap-3 items-start sm:grid-cols-[2fr_1fr_1fr]">
+                            <mat-form-field subscriptSizing="dynamic">
+                                <mat-label>{{ 'group.form.title' | translate }}</mat-label>
+                                <input formControlName="title" matInput maxlength="255">
+                                <mat-error>{{ 'group.form.error.title' | translate }}</mat-error>
+                            </mat-form-field>
+                            <mat-form-field subscriptSizing="dynamic">
+                                <mat-label>{{ 'group.form.type' | translate }}</mat-label>
+                                <mat-select formControlName="type">
+                                    @for (type of types; track type) {
+                                        <mat-option [value]="type">{{ 'group.type.' + type | translate }}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                            <mat-form-field subscriptSizing="dynamic">
+                                <mat-label>{{ 'group.form.status' | translate }}</mat-label>
+                                <mat-select formControlName="status">
+                                    @for (status of statuses; track status) {
+                                        <mat-option [value]="status">{{ 'group.status.' + status | translate }}</mat-option>
+                                    }
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                        <mat-form-field subscriptSizing="dynamic">
+                            <mat-label>{{ 'group.form.shortText' | translate }}</mat-label>
+                            <input formControlName="shortText" matInput maxlength="255">
+                        </mat-form-field>
+                        <mat-form-field subscriptSizing="dynamic">
+                            <mat-label>{{ 'group.form.longText' | translate }}</mat-label>
+                            <textarea formControlName="longText" matInput rows="4"></textarea>
+                        </mat-form-field>
+                        <div class="grid gap-3 items-start sm:grid-cols-2">
+                            <mat-form-field subscriptSizing="dynamic">
+                                <mat-label>{{ 'group.form.area' | translate }}</mat-label>
+                                <mat-select formControlName="areaId">
+                                    @for (area of areas(); track area.id) {
+                                        <mat-option [value]="area.id">{{ area.name }}</mat-option>
+                                    }
+                                </mat-select>
+                                <mat-error>{{ 'group.form.error.area' | translate }}</mat-error>
+                            </mat-form-field>
+                            <mat-form-field subscriptSizing="dynamic">
+                                <mat-label>{{ 'group.form.maxMembers' | translate }}</mat-label>
+                                <input formControlName="maxMembers" matInput min="1" type="number">
+                                <mat-error>{{ 'group.form.error.maxMembers' | translate }}</mat-error>
+                            </mat-form-field>
+                        </div>
+                        <mat-slide-toggle formControlName="openForRequests">{{ 'group.form.openForRequests' | translate }}</mat-slide-toggle>
+                        @if (!detail()) {
+                            <p>{{ 'group.createHint' | translate }}</p>
+                        }
+                        @if (confirming() && detail(); as info) {
+                            <div class="p-4 rounded-lg bg-surface-container text-on-surface" role="alert">
+                                <strong class="block font-medium break-words">{{ 'group.delete.title' | translate: { name: info.group.title } }}</strong>
+                                <p class="mt-1">{{ 'group.delete.text' | translate }}</p>
+                                <div class="mt-3 flex flex-wrap justify-end gap-2">
+                                    <button (click)="confirming.set(false)" [disabled]="processing()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                                    <button (click)="delete(info.group)" [disabled]="processing()" matButton="filled" type="button">{{ 'action.delete' | translate }}</button>
+                                </div>
+                            </div>
+                        } @else {
+                            <div class="flex flex-wrap justify-end gap-2">
+                                @if (detail()) {
+                                    <button (click)="confirming.set(true)" [disabled]="processing()" class="mr-auto" matButton="text" type="button">
+                                        <mat-icon>delete</mat-icon>
+                                        {{ 'action.delete' | translate }}
+                                    </button>
+                                }
+                                <button (click)="close()" matButton="text" type="button">{{ 'action.cancel' | translate }}</button>
+                                <button [disabled]="processing()" matButton="filled" type="submit">
+                                    <mat-icon>check</mat-icon>
+                                    {{ 'action.save' | translate }}
+                                </button>
+                            </div>
+                        }
+                    </form>
+                    @if (detail(); as info) {
+                        <admin-group-member-list [canManage]="info.canManageMembers" [groupId]="info.group.id" class="panel block"></admin-group-member-list>
+                    }
+                }
+            } @else {
+                <p class="panel">{{ 'group.hint' | translate }}</p>
+            }
+        </div>
+    </div>
+</admin-board>

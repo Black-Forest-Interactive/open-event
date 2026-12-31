@@ -1030,16 +1030,17 @@
     }
   },
   "metrics": {
-    "type": "Metrics",
-    "title": "Metrics",
-    "subtitle": "Views, reach and registrations of your events at a glance.",
+    "type": "Statistics",
+    "title": "Statistics",
+    "subtitle": "Events that start in this period, with all their views and registrations.",
     "action": {
       "recalculateWeekly": "Recalculate weekly stats",
       "refresh": "Refresh"
     },
     "message": {
       "recalculateWeeklySuccess": "Weekly stats recalculated",
-      "recalculateWeeklyError": "Failed to recalculate weekly stats"
+      "recalculateWeeklyError": "Failed to recalculate weekly stats",
+      "loadFailed": "The statistics could not be loaded."
     },
     "filter": {
       "period": "Period",
@@ -1050,23 +1051,24 @@
     },
     "kpi": {
       "totalViews": "Total views",
-      "inPeriod": "in period",
-      "uniqueViews": "Unique visitors",
-      "distinctVisitors": "distinct people",
+      "inPeriod": "of all events in the period",
+      "uniqueViews": "Visitors",
+      "distinctVisitors": "counted per day and event",
       "registrations": "Registrations",
-      "confirmedParticipants": "confirmed participants",
+      "confirmedParticipants": "Bookings, including waiting list",
       "utilization": "Utilization",
       "of": "of",
       "seats": "seats",
       "avgViewsPerEvent": "Avg. views / event",
-      "activeEvents": "active events"
+      "activeEvents": "events in the period"
     },
     "chart": {
       "title": "Views over time",
-      "subtitle": "Page views of the event pages in the selected period",
+      "subtitle": "Page views of these events, including earlier ones",
       "total": "Total",
-      "unique": "Unique",
-      "empty": "No views in the selected period"
+      "unique": "Visitors",
+      "empty": "No views",
+      "granularity": "Time step"
     },
     "table": {
       "allEvents": "All events",
@@ -1077,11 +1079,13 @@
       "date": "Date",
       "week": "Week",
       "total": "Views",
-      "unique": "Unique",
+      "unique": "Visitors",
       "registrations": "Registrations",
       "utilization": "Utilization",
       "participants": "Participants",
-      "noParticipants": "No registrations yet"
+      "noParticipants": "No registrations yet",
+      "details": "Details for {{ name }}",
+      "empty": "No events in this period"
     },
     "status": {
       "DRAFT": "Draft",
@@ -1090,7 +1094,8 @@
       "ENDED": "Ended"
     },
     "sources": {
-      "title": "Access sources"
+      "title": "Access sources",
+      "count": "{{ total }} views, {{ unique }} visitors"
     },
     "source": {
       "PORTAL": "Portal",
@@ -1872,5 +1877,82 @@
   },
   "notice": {
     "title": "Notice board"
+  },
+  "group": {
+    "title": "Groups",
+    "search": "Search groups",
+    "create": "Create group",
+    "toList": "Back to list",
+    "noSite": "No site",
+    "noArea": "There is no area yet. Create one under “Areas” first.",
+    "hint": "Select a group on the left or create a new one. The leaders manage dates, links and news in the portal.",
+    "createHint": "You become the leader first. Afterwards you can add people and hand over the lead.",
+    "type": {
+      "HOME": "Home group",
+      "TEAM": "Team",
+      "KIDS": "Kids"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "CANCELED": "Canceled",
+      "ENDED": "Ended"
+    },
+    "form": {
+      "title": "Name",
+      "type": "Type",
+      "status": "Status",
+      "shortText": "Short description",
+      "longText": "Details",
+      "area": "Area",
+      "maxMembers": "Maximum members (optional)",
+      "openForRequests": "Open for new members",
+      "error": {
+        "title": "Please enter a name",
+        "area": "Please select an area",
+        "maxMembers": "Please enter a whole number from 1"
+      }
+    },
+    "delete": {
+      "title": "Delete “{{ name }}”?",
+      "text": "The group is deleted permanently, including its memberships, dates and links. If it is only pausing, set the status to “Ended”."
+    },
+    "member": {
+      "title": "Members",
+      "addHint": "People you add receive an email.",
+      "locked": "This group gives its members permissions for a site. Only people who may manage sites can change its members.",
+      "empty": "No members yet.",
+      "withoutLogin": "Without login",
+      "remove": "Remove",
+      "removeTitle": "Remove {{ name }} from the group?",
+      "removeLabel": "Remove {{ name }}",
+      "roleLabel": "Role of {{ name }}",
+      "role": {
+        "LEADER": "Leader",
+        "HOST": "Host",
+        "MEMBER": "Member"
+      },
+      "status": {
+        "REQUESTED": "Requested",
+        "INACTIVE": "Not active"
+      },
+      "message": {
+        "loadFailed": "The members could not be loaded.",
+        "added": "Person added",
+        "roleSaved": "Role changed",
+        "removed": "Person removed",
+        "failed": "That did not work. The group may be full or not active."
+      }
+    },
+    "message": {
+      "empty": "No group yet.",
+      "noResult": "No group found.",
+      "listFailed": "The groups could not be loaded.",
+      "loadFailed": "The group could not be loaded",
+      "saved": "Group saved",
+      "saveFailed": "The group could not be saved",
+      "deleted": "Group deleted",
+      "deleteFailed": "The group could not be deleted"
+    }
   }
 }

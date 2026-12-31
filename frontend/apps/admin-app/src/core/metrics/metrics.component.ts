@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, resource, signal, viewChild } from '@angular/core'
 import { EventMetricsDaily, EventMetricsWeekly, MetricsSource, Participant } from '@open-event/core'
 import { MetricsService } from '@open-event/admin'
 import { toPromise } from '@open-event/shared'
@@ -8,11 +8,11 @@ import { DatePipe, DecimalPipe } from '@angular/common'
 import { DateTime } from 'luxon'
 import { MatButton } from '@angular/material/button'
 import { MatIcon } from '@angular/material/icon'
-import { MatChipAvatar, MatChipListbox, MatChipOption, MatChipSelectionChange } from '@angular/material/chips'
+import { MatButtonToggleModule } from '@angular/material/button-toggle'
+import { MatTableModule } from '@angular/material/table'
 import { MatIconButton } from '@angular/material/button'
 import { AccountDisplayNamePipe, EventRangePickerComponent, EventRangeSelection } from '@open-event/ui'
 import { BoardComponent, BoardFilters, BoardToolbarActions } from '../../shared/board/board.component'
-import { smoothPath } from './metrics-chart.util'
 
 type Preset = 'today' | 'month' | 'lastmonth' | 'year' | 'custom'
 type Granularity = 'day' | 'week'
@@ -50,12 +50,11 @@ interface EventRow {
   sources: SourceStat[]
 }
 
-const CHART_WIDTH = 1000
-const CHART_HEIGHT = 340
-const PAD_LEFT = 46
-const PAD_RIGHT = 22
-const PAD_TOP = 22
-const PAD_BOTTOM = 34
+const CHART_HEIGHT = 260
+const PAD_LEFT = 40
+const PAD_RIGHT = 16
+const PAD_TOP = 12
+const PAD_BOTTOM = 30
 
 @Component({
   selector: 'admin-metrics',
@@ -66,9 +65,8 @@ const PAD_BOTTOM = 34
     MatButton,
     MatIconButton,
     MatIcon,
-    MatChipListbox,
-    MatChipOption,
-    MatChipAvatar,
+    MatButtonToggleModule,
+    MatTableModule,
     BoardComponent,
     BoardToolbarActions,
     BoardFilters,
@@ -83,6 +81,13 @@ export class MetricsComponent {
   private service = inject(MetricsService)
   private toast = inject(HotToastService)
   private translateService = inject(TranslateService)
+  private destroyRef = inject(DestroyRef)
+  private chart = viewChild<ElementRef<HTMLElement>>('chart')
+
+  readonly columns = ['event', 'date', 'total', 'unique', 'participants', 'utilization', 'expand']
+  readonly chartHeight = CHART_HEIGHT
+  readonly plot = { left: PAD_LEFT, top: PAD_TOP, bottom: CHART_HEIGHT - PAD_BOTTOM }
+  readonly chartWidth = signal(800)
 
   readonly preset = signal<Preset>('month')
   readonly granularity = signal<Granularity>('day')
@@ -109,6 +114,19 @@ export class MetricsComponent {
     loader: (param) => toPromise(this.service.getWeekly(param.params.start, param.params.end), param.abortSignal)
   })
 
+  constructor() {
+    const observer = new ResizeObserver(([entry]) => this.chartWidth.set(Math.max(240, Math.round(entry.contentRect.width))))
+    effect(() => {
+      const element = this.chart()?.nativeElement
+      observer.disconnect()
+      if (element) observer.observe(element)
+    })
+    this.destroyRef.onDestroy(() => observer.disconnect())
+  }
+
+  private daily = computed(() => (this.dailyResource.hasValue() ? this.dailyResource.value() : []))
+  private weekly = computed(() => (this.weeklyResource.hasValue() ? this.weeklyResource.value() : []))
+  readonly failed = computed(() => !!this.dailyResource.error() || !!this.weeklyResource.error())
   readonly loading = computed(() => this.dailyResource.isLoading() || this.weeklyResource.isLoading())
 
   readonly dateLabel = computed(() => {
@@ -117,26 +135,26 @@ export class MetricsComponent {
     return `${this.formatDate(start)} – ${this.formatDate(end)}`
   })
 
-  private dailyBuckets = computed<Bucket[]>(() => this.aggregateBuckets(this.dailyResource.value() ?? []))
-  private weeklyBuckets = computed<Bucket[]>(() => this.aggregateBuckets(this.weeklyResource.value() ?? []))
+  private dailyBuckets = computed<Bucket[]>(() => this.aggregateBuckets(this.daily(), 1))
+  private weeklyBuckets = computed<Bucket[]>(() => this.aggregateBuckets(this.weekly(), 7))
   private buckets = computed(() => (this.granularity() === 'day' ? this.dailyBuckets() : this.weeklyBuckets()))
 
   private chartGeometry = computed(() => {
     const buckets = this.buckets()
+    const width = this.chartWidth()
     const n = buckets.length
-    const maxV = Math.max(4, ...buckets.map((b) => b.total))
-    const xF = (i: number) => (n <= 1 ? PAD_LEFT + (CHART_WIDTH - PAD_LEFT - PAD_RIGHT) / 2 : PAD_LEFT + (i * (CHART_WIDTH - PAD_LEFT - PAD_RIGHT)) / (n - 1))
+    const half = Math.max(2, Math.ceil(Math.max(0, ...buckets.map((b) => b.total)) / 2))
+    const maxV = half * 2
+    const xF = (i: number) => (n <= 1 ? PAD_LEFT + (width - PAD_LEFT - PAD_RIGHT) / 2 : PAD_LEFT + (i * (width - PAD_LEFT - PAD_RIGHT)) / (n - 1))
     const yF = (v: number) => CHART_HEIGHT - PAD_BOTTOM - (v / maxV) * (CHART_HEIGHT - PAD_TOP - PAD_BOTTOM)
-    const totalPoints = buckets.map((b, i) => ({ x: xF(i), y: yF(b.total) }))
-    const uniquePoints = buckets.map((b, i) => ({ x: xF(i), y: yF(b.unique) }))
-    const totalPath = smoothPath(totalPoints)
-    const uniquePath = smoothPath(uniquePoints)
-    const areaPath = totalPoints.length ? `${totalPath} L ${xF(n - 1).toFixed(1)},${CHART_HEIGHT - PAD_BOTTOM} L ${xF(0).toFixed(1)},${CHART_HEIGHT - PAD_BOTTOM} Z` : ''
-    const tickVals = [...new Set([0, Math.round(maxV / 2), maxV])]
-    const yTicks = tickVals.map((v) => ({ y: yF(v), ty: yF(v) + 4, label: String(v) }))
-    const step = Math.max(1, Math.ceil(n / 8))
-    const xTicks = buckets.map((b, i) => ({ i, x: xF(i), label: this.bucketLabel(b.date) })).filter((t) => this.granularity() === 'week' || t.i % step === 0 || t.i === n - 1)
-    return { buckets, n, xF, yF, totalPath, uniquePath, areaPath, yTicks, xTicks }
+    const path = (value: (b: Bucket) => number) => buckets.map((b, i) => `${i ? 'L' : 'M'} ${xF(i).toFixed(1)},${yF(value(b)).toFixed(1)}`).join(' ')
+    const totalPath = path((b) => b.total)
+    const uniquePath = path((b) => b.unique)
+    const areaPath = n > 1 ? `${totalPath} L ${xF(n - 1).toFixed(1)},${yF(0)} L ${xF(0).toFixed(1)},${yF(0)} Z` : ''
+    const yTicks = [0, half, maxV].map((v) => ({ y: yF(v), ty: yF(v) + 4, value: v }))
+    const step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((width - PAD_LEFT) / 70))))
+    const xTicks = buckets.map((b, i) => ({ i, x: xF(i), label: this.bucketLabel(b.date) })).filter((t) => (n - 1 - t.i) % step === 0 && t.x >= PAD_LEFT)
+    return { buckets, n, width, xF, yF, totalPath, uniquePath, areaPath, yTicks, xTicks }
   })
 
   readonly yTicks = computed(() => this.chartGeometry().yTicks)
@@ -144,12 +162,11 @@ export class MetricsComponent {
   readonly totalPath = computed(() => this.chartGeometry().totalPath)
   readonly uniquePath = computed(() => this.chartGeometry().uniquePath)
   readonly areaPath = computed(() => this.chartGeometry().areaPath)
-  readonly chartEmpty = computed(() => this.kpis().totalViews === 0)
-
-  readonly hoverActive = computed(() => {
-    const i = this.hoverIndex()
-    return i != null && i >= 0 && i < this.chartGeometry().n
+  readonly singlePoint = computed(() => {
+    const { buckets, n, xF, yF } = this.chartGeometry()
+    return n === 1 ? { x: xF(0), totalY: yF(buckets[0].total), uniqueY: yF(buckets[0].unique) } : undefined
   })
+  readonly chartEmpty = computed(() => this.buckets().every((bucket) => bucket.total === 0))
 
   readonly hover = computed(() => {
     const geo = this.chartGeometry()
@@ -157,7 +174,6 @@ export class MetricsComponent {
     if (i == null || i < 0 || i >= geo.n) return undefined
     const b = geo.buckets[i]
     const x = geo.xF(i)
-    const top = Math.min(geo.yF(b.total), geo.yF(b.unique))
     return {
       x,
       totalY: geo.yF(b.total),
@@ -165,13 +181,12 @@ export class MetricsComponent {
       date: this.bucketFullLabel(b.date),
       total: b.total,
       unique: b.unique,
-      leftPct: (x / CHART_WIDTH) * 100,
-      topPct: (top / CHART_HEIGHT) * 100
+      left: Math.max(80, Math.min(geo.width - 80, x))
     }
   })
 
   readonly kpis = computed(() => {
-    const data = this.dailyResource.value() ?? []
+    const data = this.daily()
     const totalViews = data.reduce((s, e) => s + e.metrics.reduce((s2, m) => s2 + m.totalCount, 0), 0)
     const uniqueViews = data.reduce((s, e) => s + e.metrics.reduce((s2, m) => s2 + m.uniqueCount, 0), 0)
     const eventCount = data.length
@@ -184,12 +199,12 @@ export class MetricsComponent {
   })
 
   readonly sourcesSummary = computed<SourceStat[]>(() => {
-    const data = this.dailyResource.value() ?? []
+    const data = this.daily()
     return this.aggregateSources(data.flatMap((e) => e.metrics.flatMap((m) => m.entries)))
   })
 
   private eventRows = computed<EventRow[]>(() =>
-    (this.dailyResource.value() ?? []).map((e) => {
+    this.daily().map((e) => {
       const seats = e.event.registration?.registration.maxGuestAmount ?? 0
       const participants = e.event.registration?.participants ?? []
       const bookedSeats = this.countBookedSeats(participants)
@@ -222,7 +237,7 @@ export class MetricsComponent {
       map.set(entry.source, cur)
     }
     const grandTotal = [...map.values()].reduce((s, v) => s + v.total, 0) || 1
-    return [...map.entries()].map(([source, v]) => ({ source, total: v.total, unique: v.unique, pct: Math.round((v.total / grandTotal) * 100) }))
+    return [...map.entries()].sort(([a], [b]) => b.localeCompare(a)).map(([source, v]) => ({ source, total: v.total, unique: v.unique, pct: Math.round((v.total / grandTotal) * 100) }))
   }
 
   readonly sortedRows = computed(() => {
@@ -235,7 +250,7 @@ export class MetricsComponent {
 
   readonly eventCountLabel = computed(() => this.eventRows().length)
 
-  private aggregateBuckets(data: (EventMetricsDaily | EventMetricsWeekly)[]): Bucket[] {
+  private aggregateBuckets(data: (EventMetricsDaily | EventMetricsWeekly)[], days: number): Bucket[] {
     const map = new Map<string, Bucket>()
     for (const entry of data) {
       for (const m of entry.metrics) {
@@ -244,6 +259,13 @@ export class MetricsComponent {
         bucket.unique += m.uniqueCount
         map.set(m.timestamp, bucket)
       }
+    }
+    const dates = [...map.keys()].sort()
+    if (dates.length === 0) return []
+    const last = DateTime.fromISO(dates[dates.length - 1])
+    for (let date = DateTime.fromISO(dates[0]); date < last; date = date.plus({ days })) {
+      const key = date.toISODate() ?? ''
+      if (!map.has(key)) map.set(key, { date: key, total: 0, unique: 0 })
     }
     return [...map.values()].sort((a, b) => a.date.localeCompare(b.date))
   }
@@ -278,20 +300,14 @@ export class MetricsComponent {
 
   private bucketLabel(iso: string): string {
     const d = DateTime.fromISO(iso)
-    if (!d.isValid) return ''
-    if (this.granularity() === 'week') return `${d.toFormat('dd.MM.')} – ${d.plus({ days: 6 }).toFormat('dd.MM.')}`
-    return d.toFormat('dd.MM.')
+    return d.isValid ? d.toFormat('dd.MM.') : ''
   }
 
   private bucketFullLabel(iso: string): string {
     const d = DateTime.fromISO(iso)
     if (!d.isValid) return ''
     if (this.granularity() === 'week') return `${d.toFormat('dd.MM.')} – ${d.plus({ days: 6 }).toFormat('dd.MM.yyyy')}`
-    return d.toFormat('dd. MMMM yyyy')
-  }
-
-  onPresetChange(event: MatChipSelectionChange, preset: Preset) {
-    if (event.selected) this.setPreset(preset)
+    return d.toFormat('dd.MM.yyyy')
   }
 
   setPreset(preset: Preset) {
@@ -336,15 +352,12 @@ export class MetricsComponent {
     this.customRange.set(null)
   }
 
-  onChartMove(event: MouseEvent) {
+  onChartMove(event: PointerEvent) {
     const geo = this.chartGeometry()
     if (geo.n === 0) return
-    const svg = event.currentTarget as SVGSVGElement
-    const rect = svg.getBoundingClientRect()
-    const xv = ((event.clientX - rect.left) / rect.width) * CHART_WIDTH
-    let i = geo.n <= 1 ? 0 : Math.round((xv - PAD_LEFT) / ((CHART_WIDTH - PAD_LEFT - PAD_RIGHT) / (geo.n - 1)))
-    i = Math.max(0, Math.min(geo.n - 1, i))
-    if (i !== this.hoverIndex()) this.hoverIndex.set(i)
+    const x = event.clientX - (event.currentTarget as SVGSVGElement).getBoundingClientRect().left
+    const i = geo.n <= 1 ? 0 : Math.round((x - PAD_LEFT) / ((geo.width - PAD_LEFT - PAD_RIGHT) / (geo.n - 1)))
+    this.hoverIndex.set(Math.max(0, Math.min(geo.n - 1, i)))
   }
 
   onChartLeave() {
@@ -359,9 +372,13 @@ export class MetricsComponent {
     }
   }
 
-  sortArrow(key: SortKey): string {
-    if (this.sortKey() !== key) return ''
-    return this.sortDir() === 'asc' ? '▲' : '▼'
+  ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
+    if (this.sortKey() !== key) return 'none'
+    return this.sortDir() === 'asc' ? 'ascending' : 'descending'
+  }
+
+  sourceColor(source: MetricsSource): string {
+    return source === 'PORTAL' ? 'var(--m-portal)' : 'var(--m-external)'
   }
 
   isExpanded(id: number): boolean {
@@ -373,16 +390,6 @@ export class MetricsComponent {
     if (next.has(id)) next.delete(id)
     else next.add(id)
     this.expanded.set(next)
-  }
-
-  initials(name: string): string {
-    return name
-      .split(' ')
-      .map((w) => w[0])
-      .filter(Boolean)
-      .slice(0, 2)
-      .join('')
-      .toUpperCase()
   }
 
   reload() {

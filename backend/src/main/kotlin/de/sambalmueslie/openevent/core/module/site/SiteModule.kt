@@ -16,6 +16,6 @@ class SiteModule : BusinessModule {
     override val activitySources = emptySet<String>()
     override val notificationSources = emptySet<String>()
     override val menuItems = listOf(
-        MenuItemDefinition(BACKOFFICE, "site", BACKOFFICE_COMMUNITY, 3, "/site", "site.type", "church", setOf("site.admin")),
+        MenuItemDefinition(BACKOFFICE, "site", BACKOFFICE_COMMUNITY, 4, "/site", "site.type", "church", setOf("site.admin")),
     )
 }
